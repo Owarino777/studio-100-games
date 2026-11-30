@@ -167,6 +167,7 @@ func _physics_process(delta: float) -> void:
 	_groan_timer -= delta
 	if _groan_timer <= 0.0:
 		_groan_timer = randf_range(3.5, 8.0)
+		_groan.stream = Sfx.get_stream("groan")
 		_groan.play()
 
 

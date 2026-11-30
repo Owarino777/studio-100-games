@@ -6,7 +6,20 @@ const RATE := 22050
 static var _bank: Dictionary = {}
 
 
-static func get_stream(sound: String) -> AudioStreamWAV:
+## Recorded sounds (see assets/CREDITS.md) replace the synthesised ones;
+## several variants are picked at random to avoid repetition.
+const FILES := {
+	"pistol": ["res://assets/sounds/gun_pistol.ogg"],
+	"rifle": ["res://assets/sounds/gun_rifle.ogg"],
+	"groan": ["res://assets/sounds/zombie_1.ogg", "res://assets/sounds/zombie_2.ogg", "res://assets/sounds/zombie_3.ogg",
+		"res://assets/sounds/zombie_4.ogg", "res://assets/sounds/zombie_5.ogg", "res://assets/sounds/zombie_6.ogg"],
+}
+
+
+static func get_stream(sound: String) -> AudioStream:
+	if FILES.has(sound):
+		var variants: Array = FILES[sound]
+		return load(variants[randi() % variants.size()])
 	if _bank.is_empty():
 		_build()
 	return _bank.get(sound)
