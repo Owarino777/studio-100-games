@@ -33,4 +33,6 @@ Rien. Prochaine priorité à choisir après la prochaine partie du propriétaire
 
 - Nouvelle courbe de difficulté (tournée 5 adoucie) : à rejouer, sur téléphone de préférence.
 - Rafales après un pont sur les ports 9 et 10 : peut-être trop serrées pour un humain.
-- Ergonomie tactile réelle (taille des leviers, pouce qui masque le plateau) : brancher un Android en débogage USB ; `adb` absent du PATH.
+- Ergonomie tactile réelle sur iPhone via Safari (taille des leviers, pouce qui masque le plateau, son qui ne démarre qu'après un premier toucher).
+- Paquet Web de 10 Mo : il embarque encore les assets des anciennes tranches ; filtrer l'export Web Rush.
+- Île azur très étroite à la tournée 5 (coincée entre deux voies) : retoucher le réseau si elle gêne.

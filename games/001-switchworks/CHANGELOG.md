@@ -1,5 +1,12 @@
 # SWITCHWORKS — Journal du jeu
 
+## 2026-11-30 — SWITCHWORKS Rush : cohérence visuelle et version iPhone
+
+- Plus aucun chevauchement : emprise des quais et îles calculée par niveau, trois ponts déplacés, feux placés du côté dégagé, conteneurs du rivage éloignés des libellés ; test géométrique sur tous les niveaux (vérifié en échec sur l'ancien placement).
+- Îles de l'Archipel en ellipse ajustée à leur emprise.
+- Export Web « Web Rush » pour Safari sur iPhone (`Rush.ps1 -Action ExportWeb`), titre « SWITCHWORKS Rush » ; vérifié en local, pas encore sur iPhone.
+- 780 vérifications.
+
 ## 2026-11-30 — SWITCHWORKS Rush : difficulté progressive et défi du jour
 
 - Courbe de difficulté refaite après la deuxième partie (tournée 5 adoucie) et verrouillée par un test d'indice de pression.
