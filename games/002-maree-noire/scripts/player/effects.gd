@@ -7,6 +7,7 @@ const MAX_DECALS := 48
 static var _decals: Array[Node3D] = []
 static var _scorch: Texture2D
 static var _tracer_mat: StandardMaterial3D
+static var _burst_meshes: Dictionary = {}
 
 
 static func tracer(root: Node, from: Vector3, to: Vector3) -> void:
@@ -74,15 +75,17 @@ static func _burst(root: Node, at: Vector3, normal: Vector3, color: Color, amoun
 	particles.gravity = Vector3(0, -9.8, 0)
 	particles.scale_amount_min = 0.5
 	particles.scale_amount_max = 1.0
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.025, 0.025, 0.025)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.emission_enabled = color.r > 0.5
-	mat.emission = color
-	mat.emission_energy_multiplier = 3.0
-	mesh.material = mat
-	particles.mesh = mesh
+	if not _burst_meshes.has(color):
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.025, 0.025, 0.025)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.emission_enabled = color.r > 0.5
+		mat.emission = color
+		mat.emission_energy_multiplier = 3.0
+		mesh.material = mat
+		_burst_meshes[color] = mesh
+	particles.mesh = _burst_meshes[color]
 	root.add_child(particles)
 	particles.global_position = at + normal * 0.02
 	if absf(normal.dot(Vector3.UP)) < 0.99:

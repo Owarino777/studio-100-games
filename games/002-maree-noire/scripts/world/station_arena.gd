@@ -14,6 +14,8 @@ var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -24), Vector3(24, 0.2, 2), V
 var player_start := Vector3(0, 1.0, 9)
 var nav_region := NavigationRegion3D.new()
 var lighthouse_beam: SpotLight3D
+var environment: Environment
+var lamps: Array[OmniLight3D] = []
 
 var _mats: Dictionary = {}
 
@@ -143,6 +145,7 @@ func _build_environment() -> void:
 	env.volumetric_fog_albedo = Color(0.55, 0.62, 0.7)
 	env.volumetric_fog_anisotropy = 0.5
 	env.volumetric_fog_length = 60.0
+	environment = env
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -150,6 +153,7 @@ func _build_environment() -> void:
 	moon.light_color = Color(0.55, 0.65, 0.88)
 	moon.light_energy = 0.35
 	moon.shadow_enabled = true
+	moon.directional_shadow_max_distance = 45.0
 	moon.rotation_degrees = Vector3(-38, 30, 0)
 	add_child(moon)
 
@@ -259,7 +263,9 @@ func _build_lamps() -> void:
 		light.light_energy = 3.4
 		light.omni_range = 12.0
 		light.omni_attenuation = 1.4
-		light.shadow_enabled = i < 4
+		# Dual paraboloid: one shadow render per lamp instead of six (cube).
+		light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+		lamps.append(light)
 		light.light_volumetric_fog_energy = 1.5
 		light.position = base + Vector3(0.25, 4.0, 0)
 		add_child(light)
