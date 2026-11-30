@@ -33,6 +33,8 @@ var chapter := "archipel"
 var unlock_stars := 0
 ## Probability that a spawned train is an express (faster, double points).
 var express_chance := 0.0
+## Optional contextual hint: {text, at ("bridge", "depot" or a switch id), seconds}.
+var hint: Dictionary = {}
 ## node id -> {type: String, pos: Vector2, color: String, state: int}
 var nodes: Dictionary = {}
 ## Each edge: {from, to, points: PackedVector2Array, cum: PackedFloat32Array, length: float}
@@ -167,6 +169,12 @@ func _parse(data: Dictionary) -> void:
 	chapter = str(data.get("chapter", "archipel"))
 	unlock_stars = int(data.get("unlock_stars", 0))
 	express_chance = float(data.get("express_chance", 0.0))
+	var raw_hint: Variant = data.get("hint", null)
+	if raw_hint is Dictionary:
+		hint = {"text": str(raw_hint.get("text", "")), "at": str(raw_hint.get("at", "depot")),
+			"seconds": float(raw_hint.get("seconds", 8.0))}
+		if hint["text"].is_empty() or hint["text"].length() > 32 or hint["seconds"] < 1.0 or hint["seconds"] > 30.0:
+			errors.append("hint needs 1-32 characters and 1-30 seconds")
 	if not CHAPTERS.has(chapter):
 		errors.append("unknown chapter %s" % chapter)
 	if express_chance < 0.0 or express_chance > 0.6:

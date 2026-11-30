@@ -50,6 +50,8 @@ func _test_levels_load() -> void:
 	var port_levels := levels.filter(func(l: RushLevel) -> bool: return l.chapter == "port")
 	_expect(port_levels.size() == 10, "chapter 2 has ten levels")
 	_expect(port_levels[0].unlock_stars == 15, "chapter 2 opens at 15 stars")
+	_expect(port_levels[0].hint.get("at") == "bridge" and port_levels[2].hint.get("at") == "depot",
+		"first bridge and first express levels teach with a hint")
 	var bridged := port_levels.filter(func(l: RushLevel) -> bool: return not l.bridge_edges().is_empty()).size()
 	var express := port_levels.filter(func(l: RushLevel) -> bool: return l.express_chance > 0.0).size()
 	_expect(bridged >= 7 and express >= 7, "chapter 2 uses bridges (%d) and express trains (%d)" % [bridged, express])
@@ -88,6 +90,8 @@ func _test_validation_rejects_bad_data() -> void:
 		"express chance too high": func(d: Dictionary) -> void: d["express_chance"] = 0.9,
 		"bridge off the track": func(d: Dictionary) -> void:
 			d["edges"][1]["bridge"] = {"pos": [3, 3], "period": 6, "open": 2},
+		"hint too long": func(d: Dictionary) -> void:
+			d["hint"] = {"text": "Un texte beaucoup trop long pour une bulle d'aide", "at": "d"},
 		"bridge cycle unplayable": func(d: Dictionary) -> void:
 			d["edges"][1]["bridge"] = {"pos": [0, 1], "period": 3, "open": 2.5},
 	}

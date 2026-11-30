@@ -496,6 +496,8 @@ func _draw_actors() -> void:
 		c.draw_string(font, at, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(f["color"], alpha))
 	if level.tutorial and sim != null and sim.toggles == 0 and sim.state == "playing":
 		_draw_tutorial_hint(c)
+	elif not level.hint.is_empty() and sim != null and sim.state == "playing" and sim.time < level.hint["seconds"]:
+		_draw_bubble(c, _hint_anchor(), level.hint["text"])
 
 
 ## Drawbridges: lowered = steel girders over the gap; raised = open water with
@@ -723,6 +725,35 @@ func _draw_tutorial_hint(c: Control) -> void:
 	_fill(c, P.rounded_rect(box.get_center(), box.size, 12), P.PAPER)
 	_fill(c, PackedVector2Array([at + Vector2(0, cell * 0.62), at + Vector2(-9, cell * 0.92), at + Vector2(9, cell * 0.92)]), P.PAPER)
 	c.draw_string(font, box.position + Vector2(12, fs + 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK)
+
+
+func _hint_anchor() -> Vector2:
+	var at: String = level.hint["at"]
+	if at == "bridge" and not level.bridge_edges().is_empty():
+		var edge_index: int = level.bridge_edges()[0]
+		return to_px(level.sample(edge_index, level.edges[edge_index]["bridge"]["s"])[0])
+	if level.nodes.has(at):
+		return to_px(level.nodes[at]["pos"])
+	return to_px(level.nodes[level.depot_id]["pos"])
+
+
+## Speech bubble pointing at `at`; opens upwards in the lower part of the screen.
+func _draw_bubble(c: Control, at: Vector2, text: String) -> void:
+	var font := P.font(900)
+	var fs := int(cell * 0.42)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var up := at.y > size.y * 0.55
+	var dir := -1.0 if up else 1.0
+	var box_size := Vector2(w + 24, fs + 18)
+	var center := at + Vector2(0, dir * (cell * 0.9 + box_size.y / 2.0))
+	center.x = clampf(center.x, box_size.x / 2.0 + 6.0, size.x - box_size.x / 2.0 - 6.0)
+	var pulse := 0.5 + 0.5 * sin(time * 5.0)
+	c.draw_circle(at, cell * (0.6 + pulse * 0.2), Color(1, 1, 1, 0.6 - pulse * 0.35), false, 4.0, true)
+	_fill(c, P.rounded_rect(center + Vector2(0, 3), box_size, 12), P.SHADOW)
+	_fill(c, P.rounded_rect(center, box_size, 12), P.PAPER)
+	var tip := at + Vector2(0, dir * cell * 0.55)
+	_fill(c, PackedVector2Array([tip, tip + Vector2(-9, dir * cell * 0.36), tip + Vector2(9, dir * cell * 0.36)]), P.PAPER)
+	c.draw_string(font, center - box_size / 2.0 + Vector2(12, fs + 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK)
 
 
 # ---------------------------------------------------------------- helpers

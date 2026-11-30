@@ -1682,7 +1682,12 @@
       ],
       "chapter": "port",
       "express_chance": 0.0,
-      "unlock_stars": 15
+      "unlock_stars": 15,
+      "hint": {
+        "text": "Feu rouge : on attend !",
+        "at": "bridge",
+        "seconds": 14
+      }
     },
     {
       "id": "port-02",
@@ -1958,7 +1963,12 @@
         }
       ],
       "chapter": "port",
-      "express_chance": 0.3
+      "express_chance": 0.3,
+      "hint": {
+        "text": "Éclair : rapide et x2 !",
+        "at": "depot",
+        "seconds": 12
+      }
     },
     {
       "id": "port-04",
