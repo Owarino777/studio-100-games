@@ -16,7 +16,7 @@ func _initialize() -> void:
 	game = (load("res://scenes/rush.tscn") as PackedScene).instantiate() as RushGame
 	game.save = RushSave.new("user://capture_save.json")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save.path))
-	game.save.stars = {"rush-01": 3, "rush-02": 2, "rush-03": 3, "rush-04": 1, "rush-05": 2}
+	game.save.stars = {"rush-01": 3, "rush-02": 2, "rush-03": 3, "rush-04": 1, "rush-05": 2, "rush-06": 2, "rush-07": 2}
 	game.save.best = {"rush-endless": 7400}
 	root.add_child(game)
 	process_frame.connect(func() -> void:
@@ -51,7 +51,7 @@ func _run() -> void:
 	await _until(func() -> bool: return game.mode == "results", 120.0)
 	await _wait(1.8)
 	await _shot("07-results")
-	game.start_level(10)
+	game.start_level(game.levels.size() - 1)
 	await _wait(40.0)
 	await _shot("08-endless")
 	game.start_level(5)
@@ -61,6 +61,22 @@ func _run() -> void:
 	await _until(func() -> bool: return game.sim.combo == 5, 60.0)
 	await _wait(0.2)
 	await _shot("10-level10-combo")
+	autopilot = false
+	game.show_menu()
+	game._chapter = "port"
+	game._refresh_level_list()
+	await _wait(1.0)
+	await _shot("11-menu-port")
+	var port_first := game._first_of_chapter("port")
+	game.start_level(port_first + 1)
+	autopilot = true
+	await _until(func() -> bool: return game.sim.trains.filter(func(t: Dictionary) -> bool: return t["waiting"]).size() >= 1, 60.0)
+	await _wait(0.3)
+	await _shot("12-port2-bridge-queue")
+	game.start_level(port_first + 9)
+	await _until(func() -> bool: return game.sim.trains.any(func(t: Dictionary) -> bool: return t["express"]), 60.0)
+	await _wait(6.0)
+	await _shot("13-port10-express")
 	print("RUSH_CAPTURE done -> %s" % out_dir)
 	quit(0)
 
