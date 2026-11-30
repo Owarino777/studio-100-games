@@ -25,6 +25,7 @@ var _level_label: Label
 var _menu: Control
 var _level_list: GridContainer
 var _endless_button: Button
+var _level_info: Label
 var _toggles: Dictionary = {"sound": [], "music": [], "motion": []}
 var _pause_layer: Control
 var _results_layer: Control
@@ -261,7 +262,6 @@ func _build_hud() -> void:
 	row.add_child(_score_label)
 	var pause := Button.new()
 	pause.text = "II"
-	pause.tooltip_text = "Pause"
 	pause.custom_minimum_size = Vector2(48, 48)
 	pause.focus_mode = Control.FOCUS_NONE
 	pause.pressed.connect(func() -> void: _set_paused(true))
@@ -345,19 +345,24 @@ func _build_menu() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	sheet.add_child(column)
-	var header := _label("Tournées", 22, P.INK)
-	column.add_child(header)
+	# Replaces tooltips: readable on touch screens, follows hover and focus.
+	_level_info = _label("", 16, P.INK)
+	_level_info.name = "LevelInfo"
+	_level_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_level_info)
 	_level_list = GridContainer.new()
 	_level_list.columns = 5
 	_level_list.add_theme_constant_override("h_separation", 6)
 	_level_list.add_theme_constant_override("v_separation", 6)
 	column.add_child(_level_list)
 	_endless_button = Button.new()
-	_endless_button.custom_minimum_size = Vector2(0, 50)
+	_endless_button.custom_minimum_size = Vector2(0, 46)
 	_endless_button.name = "Endless"
 	_endless_button.clip_text = true
 	_endless_button.add_theme_font_size_override("font_size", 17)
-	_endless_button.tooltip_text = "Gagnez la tournée 5 pour ouvrir le mode infini."
+	_bind_info(_endless_button, func() -> String:
+		return "Service continu : les colis ne s'arrêtent jamais et accélèrent. Battez votre record !" \
+			if not _endless_button.disabled else "Service continu : gagnez la tournée 5 pour l'ouvrir.")
 	_endless_button.pressed.connect(func() -> void: start_level(levels.size() - 1))
 	column.add_child(_endless_button)
 	column.add_child(_settings_row())
@@ -375,11 +380,13 @@ func _refresh_level_list() -> void:
 		var unlocked := save.is_unlocked(levels, i)
 		var earned := int(save.stars.get(level.id, 0))
 		var tile := Button.new()
-		tile.custom_minimum_size = Vector2(0, 62)
+		tile.custom_minimum_size = Vector2(0, 54)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.disabled = not unlocked
 		tile.name = "Level%d" % (i + 1)
-		tile.tooltip_text = "%s : %s" % [level.title, level.subtitle]
+		var info := "%d · %s : %s" % [i + 1, level.title, level.subtitle] if unlocked \
+			else "%d · Verrouillée : gagnez la tournée %d pour l'ouvrir." % [i + 1, i]
+		_bind_info(tile, func() -> String: return info)
 		var idx := i
 		tile.pressed.connect(func() -> void: start_level(idx))
 		var accent := P.mail(level.colors[i % level.colors.size()])
@@ -426,14 +433,30 @@ func _refresh_level_list() -> void:
 	first_focus.call_deferred("grab_focus")
 
 
+## Shows a button's description in the menu info line on hover or focus.
+func _bind_info(button: Button, text: Callable) -> void:
+	var show := func() -> void:
+		if _level_info != null:
+			_level_info.text = text.call()
+	button.mouse_entered.connect(show)
+	button.focus_entered.connect(show)
+
+
 func _settings_row() -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("h_separation", 4)
 	row.add_child(_setting_toggle("sound", "Sons", save.sound))
 	row.add_child(_setting_toggle("music", "Musique", save.music))
-	row.add_child(_setting_toggle("motion", "Mouvement réduit", save.reduced_motion))
-	return row
+	row.add_child(_setting_toggle("motion", "Animations réduites", save.reduced_motion))
+	box.add_child(row)
+	var hint := _label("Animations réduites : sans tremblement, fumée ni vibration.", 12, Color(P.INK, 0.6))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(hint)
+	return box
 
 
 func _setting_toggle(key: String, text: String, value: bool) -> CheckButton:

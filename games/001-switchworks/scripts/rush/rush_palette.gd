@@ -129,7 +129,9 @@ static func make_theme() -> Theme:
 		theme.set_color(state, "Button", INK)
 	theme.set_color("font_disabled_color", "Button", Color(INK, 0.4))
 	theme.set_stylebox("normal", "Button", button_box(PAPER))
-	theme.set_stylebox("hover", "Button", button_box(Color("fffdf8")))
+	var hover := button_box(Color("fff1cf"))
+	hover.border_color = GOLD.darkened(0.2)
+	theme.set_stylebox("hover", "Button", hover)
 	var pressed := button_box(Color("f1e6cf"), 18, 2)
 	pressed.content_margin_top = 13
 	theme.set_stylebox("pressed", "Button", pressed)
