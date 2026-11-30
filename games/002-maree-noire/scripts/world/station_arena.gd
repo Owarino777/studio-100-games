@@ -8,6 +8,8 @@ const LAYER_WORLD := 1
 const HALF := 16.0
 const WALL_H := 4.0
 const SODIUM := Color(1.0, 0.62, 0.3)
+const CLINIC := Color(0.37, 0.82, 0.77)
+const PH := "res://assets/polyhaven/"
 
 ## Where the Drowned appear (outside the breaches) and where the player starts.
 var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -24), Vector3(24, 0.2, 2), Vector3(-24, 0.2, -3), Vector3(14, 0.2, 24)]
@@ -39,6 +41,7 @@ func _ready() -> void:
 	_build_cover()
 	_build_lamps()
 	_build_backdrop()
+	_build_puddles()
 	nav_region.bake_navigation_mesh(false)
 
 
@@ -106,6 +109,29 @@ func _make_materials() -> void:
 	sea.roughness = 0.08
 	sea.metallic = 0.3
 	_mats["sea"] = sea
+	# Real PBR surfaces (Poly Haven, CC0) replace the procedural placeholders.
+	_mats["floor"] = _pbr("damaged_concrete_floor_02", 0.3, Color(0.78, 0.78, 0.78))
+	_mats["wall"] = _pbr("concrete_wall_006", 0.33, Color(0.8, 0.8, 0.8))
+	_mats["lab"] = _pbr("concrete_wall_006", 0.33, Color(1.0, 0.98, 0.94))
+	_mats["metal"] = _pbr("rusty_metal_02", 0.5, Color(0.85, 0.85, 0.85))
+	_mats["rust"] = _mats["metal"]
+	_mats["wood"] = _pbr("rusty_metal_02", 0.7, Color(0.55, 0.62, 0.68))
+	_mats["shutter"] = _pbr("painted_metal_shutter", 0.4, Color(1, 1, 1))
+
+
+func _pbr(texture_id: String, scale: float, tint: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var base := PH + "textures/" + texture_id + "/"
+	m.albedo_texture = load(base + "albedo.jpg")
+	m.albedo_color = tint
+	m.roughness_texture = load(base + "rough.jpg")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	m.normal_enabled = true
+	m.normal_texture = load(base + "normal.jpg")
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(scale, scale, scale)
+	return m
 
 
 func _concrete(color: Color, grain: Texture2D) -> StandardMaterial3D:
@@ -239,17 +265,104 @@ func _build_lab() -> void:
 		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 3.37, -2.45), "metal", 0.0, false)
 		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 2.23, -2.45), "metal", 0.0, false)
 		_box(Vector3(0.06, 1.1, 0.1), Vector3(x, 2.8, -2.45), "metal", 0.0, false)
-	_box(Vector3(1.8, 2.6, 0.08), Vector3(0, 1.3, -2.46), "metal", 0.0, false)
+	_box(Vector3(1.8, 2.6, 0.08), Vector3(0, 1.3, -2.46), "shutter", 0.0, false)
+	# Clinical cyan over the lab door: the light has a visible source.
+	_prop("industrial_pipe_lamp", Vector3(0, 3.25, -2.3), 0.0, false)
+	var door_light := OmniLight3D.new()
+	door_light.light_color = CLINIC
+	door_light.light_energy = 1.6
+	door_light.omni_range = 6.0
+	door_light.position = Vector3(0, 3.0, -1.9)
+	add_child(door_light)
 	_box(Vector3(2.4, 0.15, 1.2), Vector3(0, 2.8, -2.0), "metal", 0.0, false)
 
 
 func _build_cover() -> void:
+	# Steel cargo boxes (station supplies).
 	for p: Vector3 in [Vector3(-8, 0.6, 3), Vector3(-6.8, 0.6, 3.4), Vector3(-7.4, 1.8, 3.2), Vector3(9, 0.6, -1), Vector3(7.5, 0.6, 9)]:
 		_box(Vector3(1.2, 1.2, 1.2), p, "wood", p.x)
-	for p: Vector3 in [Vector3(-4, 0.5, 11), Vector3(5, 0.5, 4), Vector3(-11, 0.5, -9)]:
-		_box(Vector3(3.0, 1.0, 0.5), p, "wall", 0.4 if p.x > 0 else -0.3)
-	for p: Vector3 in [Vector3(10.5, 0.6, -9), Vector3(11.3, 0.6, -8.2), Vector3(-12, 0.6, 8)]:
-		_cylinder(0.4, 1.2, p, "rust")
+	# Concrete road barriers in short rows (low cover, keeps the centre open).
+	for row: Array in [[Vector3(-4, 0, 11), -0.3], [Vector3(5, 0, 4), 0.4], [Vector3(-11, 0, -9), -0.3]]:
+		var basis := Basis(Vector3.UP, row[1])
+		for k in [-1, 0, 1]:
+			_prop("concrete_road_barrier", row[0] + basis * Vector3(k * 1.1, 0, 0), row[1] + PI / 2.0)
+	for p: Vector3 in [Vector3(10.5, 0, -9), Vector3(11.3, 0, -8.2), Vector3(10.6, 0, -7.4), Vector3(-12, 0, 8)]:
+		_prop("Barrel_01", p, p.x * 1.3)
+	for p: Vector3 in [Vector3(4.6, 0, -2.0), Vector3(-5.2, 0, -2.1)]:
+		_prop("metal_trash_can", p, p.x)
+	for p: Vector3 in [Vector3(-7.9, 1.2, 2.8), Vector3(8.6, 1.2, -1.3)]:
+		_prop("ammo_box", p, 0.4, false)
+	# Lifebuoys hung on the inner face of the sea wall.
+	for x: float in [-9.0, 6.0]:
+		_prop("lifebuoy", Vector3(x, 1.9, -15.62), 0.0, false)
+
+
+## Instances a Poly Haven glTF prop; with `collide`, adds a box collider
+## fitted to the model's bounds (used by physics and the navmesh bake).
+func _prop(model_id: String, pos: Vector3, rot_y: float, collide: bool = true) -> void:
+	var scene := load(PH + "models/%s/%s_1k.gltf" % [model_id, model_id]) as PackedScene
+	if scene == null:
+		push_warning("missing prop %s" % model_id)
+		return
+	var visual := scene.instantiate() as Node3D
+	var holder := StaticBody3D.new() if collide else Node3D.new()
+	holder.position = pos
+	holder.rotation.y = rot_y
+	holder.add_child(visual)
+	if collide:
+		(holder as StaticBody3D).collision_layer = LAYER_WORLD
+		var bounds := _bounds(visual, Transform3D.IDENTITY)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = bounds.size
+		shape.shape = box
+		shape.position = bounds.get_center()
+		holder.add_child(shape)
+		nav_region.add_child(holder)
+	else:
+		add_child(holder)
+
+
+func _bounds(node: Node, xform: Transform3D) -> AABB:
+	var result := AABB()
+	var first := true
+	var local := xform * ((node as Node3D).transform if node is Node3D else Transform3D.IDENTITY)
+	if node is MeshInstance3D:
+		result = local * (node as MeshInstance3D).get_aabb()
+		first = false
+	for child in node.get_children():
+		var child_bounds := _bounds(child, local)
+		if child_bounds.size == Vector3.ZERO:
+			continue
+		result = child_bounds if first else result.merge(child_bounds)
+		first = false
+	return result
+
+
+## Puddles only where water gathers: wall feet, drains, under lamps.
+func _build_puddles() -> void:
+	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.02
+	var orm := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	for y in 256:
+		for x in 256:
+			var edge := clampf(1.0 - Vector2(x - 128, y - 128).length() / 128.0, 0.0, 1.0)
+			var mask := smoothstep(0.35, 0.55, noise.get_noise_2d(x, y) * 0.5 + 0.5 + edge * 0.45 - 0.25) * smoothstep(0.0, 0.3, edge)
+			image.set_pixel(x, y, Color(0.02, 0.025, 0.03, mask * 0.55))
+			orm.set_pixel(x, y, Color(1.0, 0.04, 0.0, mask))
+	var albedo := ImageTexture.create_from_image(image)
+	var orm_texture := ImageTexture.create_from_image(orm)
+	var spots: Array[Vector3] = [Vector3(-14.5, 0, -14), Vector3(14, 0, -12), Vector3(-10, 0, -11), Vector3(10, 0, -11),
+		Vector3(-12, 0, 5.5), Vector3(12.5, 0, 6), Vector3(0, 0, -1.2), Vector3(-3, 0, 12), Vector3(8, 0, 12), Vector3(14.5, 0, 14)]
+	for i in spots.size():
+		var decal := Decal.new()
+		decal.texture_albedo = albedo
+		decal.texture_orm = orm_texture
+		decal.size = Vector3(4.5 + (i % 3), 0.6, 3.5 + (i % 2) * 1.5)
+		decal.position = spots[i]
+		decal.rotation.y = i * 1.3
+		add_child(decal)
 
 
 func _build_lamps() -> void:
