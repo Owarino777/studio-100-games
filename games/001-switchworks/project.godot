@@ -11,7 +11,8 @@ config_version=5
 [application]
 
 config/name="SWITCHWORKS Rush"
-config/name.web="SWITCHWORKS - Archipel Postal Web Test"
+config/name.web="SWITCHWORKS Rush"
+config/name.web_test="SWITCHWORKS - Archipel Postal Web Test"
 config/description="SWITCHWORKS Rush : aiguillages en temps reel dans un archipel postal."
 config/icon="res://icons/verification.svg"
 run/main_scene="res://scenes/rush.tscn"
