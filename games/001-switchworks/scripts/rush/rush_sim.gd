@@ -32,6 +32,8 @@ var best_combo := 0
 var time := 0.0
 var state := "playing"
 var toggles := 0
+## Last wrong delivery: {color, station_color}; shown on the defeat screen.
+var last_mistake: Dictionary = {}
 
 var _spawn_timer := FIRST_SPAWN
 var _spawn_period := FIRST_SPAWN
@@ -266,6 +268,7 @@ func _deliver(train: Dictionary, station_id: String, ok: bool, events: Array[Dic
 	else:
 		delivered_bad += 1
 		combo = 0
+		last_mistake = {"color": train["color"], "station_color": level.nodes[station_id]["color"]}
 		hearts -= 1
 	events.append({
 		"type": "delivered",

@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 					audio.play_good(event["combo"])
 					if event["combo"] >= 5 and event["combo"] % 5 == 0:
 						audio.play("combo")
-						_show_banner("Série x%d !" % event["combo"], 0.6)
+						_show_banner(("Parfait ! x%d" if event["combo"] % 10 == 0 else "Série x%d !") % event["combo"], 0.6)
 				else:
 					audio.play("bad")
 					_vibrate(60)
@@ -192,6 +192,8 @@ func _show_results() -> void:
 		_results_title.text = "Tournée bouclée !" if won else "Tournée interrompue"
 		_results_detail.text = "Score  %d\nMeilleure série  x%d\nColis livrés  %d / %d" % [
 			sim.score, sim.best_combo, sim.delivered_ok, level.trains_total]
+	if not won and not sim.last_mistake.is_empty():
+		_results_detail.text += "\n\n" + mistake_text(sim.last_mistake)
 	_results_stars.visible = not level.endless
 	_next_button.visible = won and current + 1 < levels.size() and not levels[current + 1].endless \
 		and save.is_unlocked(levels, current + 1)
@@ -201,6 +203,12 @@ func _show_results() -> void:
 	_pop_in(panel)
 	(_next_button if _next_button.visible else _results_layer.find_child("Replay", true, false) as Button).grab_focus()
 	print("RUSH_END level=%s state=%s score=%d stars=%d" % [level.id, sim.state, sim.score, earned])
+
+
+## Explains the decisive error in plain words.
+static func mistake_text(mistake: Dictionary) -> String:
+	return "Dernière erreur : le colis %s est parti vers l'île %s." % [
+		P.MAIL_NAMES.get(mistake["color"], mistake["color"]), P.MAIL_NAMES.get(mistake["station_color"], mistake["station_color"])]
 
 
 func _set_paused(value: bool) -> void:

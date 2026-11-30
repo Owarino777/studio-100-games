@@ -176,6 +176,9 @@ func _test_idle_player_loses() -> void:
 	var sim := _play(levels[2], false, 600.0)
 	_expect(sim.state == "lost", "doing nothing on level 3 loses")
 	_expect(sim.hearts == 0 and sim.delivered_bad == RushSim.MAX_HEARTS, "three mistakes end the run")
+	_expect(not sim.last_mistake.is_empty() and sim.last_mistake["color"] != sim.last_mistake["station_color"], "the decisive mistake is recorded")
+	var text := RushGame.mistake_text(sim.last_mistake)
+	_expect(text.contains(RushPalette.MAIL_NAMES[sim.last_mistake["color"]]) and text.contains("île"), "defeat screen names the colours: %s" % text)
 
 
 func _test_determinism() -> void:
