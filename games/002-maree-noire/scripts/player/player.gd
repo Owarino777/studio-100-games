@@ -48,7 +48,7 @@ var _shake := 0.0
 
 func _ready() -> void:
 	collision_layer = LAYER_PLAYER
-	collision_mask = 1 | 4
+	collision_mask = 1 | 4 | StationArena.LAYER_PLAYER_CLIP
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.35

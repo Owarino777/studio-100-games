@@ -21,6 +21,7 @@ func _run() -> void:
 	var nav := game.arena.nav_region.navigation_mesh
 	_expect(nav.get_polygon_count() > 20, "navigation mesh baked (%d polygons)" % nav.get_polygon_count())
 	await _test_overlay_lets_clicks_through()
+	await _test_boundaries()
 	await _test_head_and_body()
 	await _test_wall_from_inside()
 	await _test_drowned_attacks()
@@ -73,6 +74,35 @@ func _click(at: Vector2) -> void:
 		click.position = at
 		click.global_position = at
 		root.push_input(click)
+
+
+## Playtest: the player walked out through a breach and fell into the void.
+## Walk at every breach: the player must stay inside, Drowned must come in.
+func _test_boundaries() -> void:
+	for breach: Array in StationArena.BREACHES:
+		var centre: Vector3 = breach[0]
+		var inward := -Vector3(signf(centre.x) if absf(centre.x) > 15.0 else 0.0, 0, signf(centre.z) if absf(centre.z) > 15.0 else 0.0)
+		_place_player(centre + inward * 3.0 + Vector3(0, 0.1, 0))
+		await _frames(2)
+		for i in 240:
+			game.player.velocity.x = -inward.x * Player.SPRINT
+			game.player.velocity.z = -inward.z * Player.SPRINT
+			game.player.move_and_slide()
+			await physics_frame
+		var depth: float = (game.player.global_position - centre).dot(-inward)
+		_expect(depth < 0.5, "player cannot leave through the breach at %s (%.2f m out)" % [centre, depth])
+	var outside := game.spawn_drowned(Vector3(0, 0.1, -22))
+	outside.global_position = Vector3(0, 0.1, -22)
+	_place_player(Vector3(0, 0.1, 6))
+	var waited := 0
+	while outside.global_position.z < -14.0 and waited < 1200:
+		await physics_frame
+		waited += 1
+	_expect(outside.global_position.z > -14.0, "a Drowned walks in through the north barricade (%.1fs)" % (waited / 120.0))
+	outside.take_hit(10000.0, false, Vector3.FORWARD)
+	game.player.global_position = Vector3(0, -20, 0)
+	game._process(0.016)
+	_expect(game.player.global_position.y > -1.0, "a falling player is put back in the courtyard")
 
 
 func _aim_at(point: Vector3) -> void:

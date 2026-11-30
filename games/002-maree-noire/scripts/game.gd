@@ -108,6 +108,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if get_tree().paused or not player.alive:
 		return
+	# Safety net (like Halo's kill barriers): never leave the player falling.
+	if player.global_position.y < -6.0:
+		player.global_position = arena.player_start
+		player.velocity = Vector3.ZERO
+		print("MAREE_RESCUE player returned to the courtyard")
 	if _intermission > 0.0:
 		_intermission -= delta
 		if _intermission <= 0.0:
