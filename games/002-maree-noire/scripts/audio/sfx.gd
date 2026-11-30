@@ -1,0 +1,82 @@
+class_name Sfx
+extends RefCounted
+## Procedural sound bank, synthesised once at startup (no third-party audio).
+
+const RATE := 22050
+static var _bank: Dictionary = {}
+
+
+static func get_stream(sound: String) -> AudioStreamWAV:
+	if _bank.is_empty():
+		_build()
+	return _bank.get(sound)
+
+
+static func _build() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17
+	# Gunshots: a noise crack over a low body thump, with a short room tail.
+	_bank["pistol"] = _make(0.45, func(t: float) -> float:
+		var crack := rng.randf_range(-1, 1) * exp(-t * 55.0)
+		var body := sin(TAU * lerpf(150.0, 55.0, minf(t * 8.0, 1.0)) * t) * exp(-t * 14.0)
+		var tail := rng.randf_range(-1, 1) * 0.12 * exp(-t * 7.0)
+		return (crack * 0.8 + body * 0.9 + tail) * 0.8)
+	_bank["rifle"] = _make(0.35, func(t: float) -> float:
+		var crack := rng.randf_range(-1, 1) * exp(-t * 70.0)
+		var body := sin(TAU * lerpf(190.0, 70.0, minf(t * 10.0, 1.0)) * t) * exp(-t * 18.0)
+		var tail := rng.randf_range(-1, 1) * 0.1 * exp(-t * 9.0)
+		return (crack * 0.9 + body * 0.7 + tail) * 0.75)
+	_bank["dry"] = _make(0.06, func(t: float) -> float:
+		return rng.randf_range(-1, 1) * exp(-t * 120.0) * 0.5)
+	_bank["reload"] = _make(0.5, func(t: float) -> float:
+		var c1 := rng.randf_range(-1, 1) * exp(-t * 90.0)
+		var t2 := maxf(t - 0.32, 0.0)
+		var c2 := rng.randf_range(-1, 1) * exp(-t2 * 80.0) * (1.0 if t > 0.32 else 0.0)
+		return (c1 + c2) * 0.45)
+	_bank["hit"] = _make(0.07, func(t: float) -> float:
+		return sin(TAU * 2600.0 * t) * exp(-t * 60.0) * 0.35)
+	_bank["head"] = _make(0.18, func(t: float) -> float:
+		return (sin(TAU * 3400.0 * t) + 0.5 * sin(TAU * 5100.0 * t)) * exp(-t * 26.0) * 0.3)
+	_bank["kill"] = _make(0.25, func(t: float) -> float:
+		return sin(TAU * lerpf(900.0, 500.0, t * 4.0) * t) * exp(-t * 14.0) * 0.3)
+	_bank["hurt"] = _make(0.3, func(t: float) -> float:
+		return (sin(TAU * 70.0 * t) + rng.randf_range(-1, 1) * 0.3) * exp(-t * 12.0) * 0.8)
+	_bank["groan"] = _make(1.4, func(t: float) -> float:
+		var f := 95.0 + 25.0 * sin(t * 3.1) + 10.0 * sin(t * 11.0)
+		var voice := sin(TAU * f * t) * 0.6 + sin(TAU * f * 2.02 * t) * 0.25 + rng.randf_range(-1, 1) * 0.15
+		var env := sin(PI * clampf(t / 1.4, 0.0, 1.0))
+		return voice * env * 0.5)
+	_bank["swing"] = _make(0.3, func(t: float) -> float:
+		return rng.randf_range(-1, 1) * sin(PI * clampf(t / 0.3, 0.0, 1.0)) * 0.35)
+	_bank["step"] = _make(0.12, func(t: float) -> float:
+		return rng.randf_range(-1, 1) * exp(-t * 45.0) * 0.25)
+	_bank["round"] = _make(2.4, func(t: float) -> float:
+		# Foghorn-like round bell: two detuned low tones swelling and fading.
+		var env := sin(PI * clampf(t / 2.4, 0.0, 1.0))
+		return (sin(TAU * 110.0 * t) + 0.7 * sin(TAU * 110.8 * t) + 0.3 * sin(TAU * 220.0 * t)) * env * 0.3)
+	# Looping ambience: surf and wind (smoothed noise), 6 seconds.
+	# Lambdas capture by value: keep the filter state in an array (shared reference).
+	var surf: Array[float] = [0.0]
+	var ambience := func(t: float) -> float:
+		surf[0] = lerpf(surf[0], rng.randf_range(-1, 1), 0.04)
+		var swell := 0.55 + 0.45 * sin(TAU * t / 6.0)
+		return surf[0] * swell * 0.9
+	_bank["ambience"] = _make(6.0, ambience, true)
+
+
+static func _make(duration: float, wave: Callable, loop: bool = false) -> AudioStreamWAV:
+	var count := int(duration * RATE)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i in count:
+		var t := float(i) / RATE
+		var fade := 1.0 if loop else minf(1.0, (duration - t) * 60.0)
+		data.encode_s16(i * 2, int(clampf(float(wave.call(t)) * fade, -1.0, 1.0) * 30000.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = RATE
+	stream.data = data
+	if loop:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = count
+	return stream

@@ -1,0 +1,304 @@
+class_name StationArena
+extends Node3D
+## Blockout of the Kerlann station courtyard, built in code: wet concrete,
+## perimeter walls with breaches (spawn routes), lab block, cover, sodium
+## lamps, distant lighthouse, volumetric fog. Bakes its navigation mesh.
+
+const LAYER_WORLD := 1
+const HALF := 16.0
+const WALL_H := 4.0
+const SODIUM := Color(1.0, 0.62, 0.3)
+
+## Where the Drowned appear (outside the breaches) and where the player starts.
+var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -24), Vector3(24, 0.2, 2), Vector3(-24, 0.2, -3), Vector3(14, 0.2, 24)]
+var player_start := Vector3(0, 1.0, 9)
+var nav_region := NavigationRegion3D.new()
+var lighthouse_beam: SpotLight3D
+
+var _mats: Dictionary = {}
+
+
+func _ready() -> void:
+	_make_materials()
+	_build_environment()
+	add_child(nav_region)
+	var nav := NavigationMesh.new()
+	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nav.geometry_collision_mask = LAYER_WORLD
+	nav.agent_radius = 0.5
+	nav.agent_height = 1.75
+	nav.agent_max_climb = 0.25
+	nav.cell_size = 0.25
+	nav.cell_height = 0.25
+	nav_region.navigation_mesh = nav
+	_build_ground()
+	_build_walls()
+	_build_lab()
+	_build_cover()
+	_build_lamps()
+	_build_backdrop()
+	nav_region.bake_navigation_mesh(false)
+
+
+func _process(delta: float) -> void:
+	if lighthouse_beam != null:
+		lighthouse_beam.get_parent().rotate_y(delta * 0.6)
+
+
+# ---------------------------------------------------------------- look
+
+func _make_materials() -> void:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.02
+	noise.fractal_octaves = 4
+	var grain := NoiseTexture2D.new()
+	grain.noise = noise
+	# Low-contrast grain: concrete, not granite.
+	var grain_ramp := Gradient.new()
+	grain_ramp.set_color(0, Color(0.74, 0.74, 0.74))
+	grain_ramp.set_color(1, Color(1, 1, 1))
+	grain.color_ramp = grain_ramp
+	grain.seamless = true
+	grain.width = 512
+	grain.height = 512
+	var puddles := NoiseTexture2D.new()
+	var puddle_noise := FastNoiseLite.new()
+	puddle_noise.frequency = 0.008
+	puddles.noise = puddle_noise
+	# Roughness: wide glossy puddles (0.08) in rough concrete (0.95).
+	var puddle_ramp := Gradient.new()
+	puddle_ramp.offsets = PackedFloat32Array([0.0, 0.45, 0.55, 1.0])
+	puddle_ramp.colors = PackedColorArray([Color(0.08, 0.08, 0.08), Color(0.08, 0.08, 0.08), Color(0.95, 0.95, 0.95), Color(0.95, 0.95, 0.95)])
+	puddles.color_ramp = puddle_ramp
+	puddles.seamless = true
+	puddles.width = 512
+	puddles.height = 512
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.2, 0.21, 0.22)
+	floor_mat.albedo_texture = grain
+	floor_mat.roughness_texture = puddles
+	floor_mat.roughness = 1.0
+	floor_mat.uv1_triplanar = true
+	floor_mat.uv1_scale = Vector3(0.15, 0.15, 0.15)
+	_mats["floor"] = floor_mat
+	_mats["wall"] = _concrete(Color(0.32, 0.32, 0.31), grain)
+	_mats["lab"] = _concrete(Color(0.45, 0.44, 0.41), grain)
+	_mats["wood"] = _flat(Color(0.33, 0.22, 0.13), 0.8)
+	_mats["rust"] = _flat(Color(0.38, 0.14, 0.08), 0.6, 0.4)
+	_mats["metal"] = _flat(Color(0.16, 0.17, 0.18), 0.45, 0.7)
+	var window := StandardMaterial3D.new()
+	window.albedo_color = Color(0.03, 0.06, 0.07)
+	window.roughness = 0.1
+	window.emission_enabled = true
+	window.emission = Color(0.35, 0.62, 0.6)
+	window.emission_energy_multiplier = 0.22
+	_mats["window"] = window
+	var lamp := StandardMaterial3D.new()
+	lamp.albedo_color = Color(1, 0.8, 0.5)
+	lamp.emission_enabled = true
+	lamp.emission = SODIUM
+	lamp.emission_energy_multiplier = 6.0
+	_mats["lamp"] = lamp
+	var sea := StandardMaterial3D.new()
+	sea.albedo_color = Color(0.02, 0.05, 0.07)
+	sea.roughness = 0.08
+	sea.metallic = 0.3
+	_mats["sea"] = sea
+
+
+func _concrete(color: Color, grain: Texture2D) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.albedo_texture = grain
+	m.roughness = 0.9
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3(0.25, 0.25, 0.25)
+	return m
+
+
+func _flat(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = roughness
+	m.metallic = metallic
+	return m
+
+
+func _build_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.03, 0.045, 0.06)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.28, 0.33, 0.42)
+	env.ambient_light_energy = 0.6
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.4
+	env.glow_enabled = true
+	env.glow_intensity = 0.7
+	env.glow_bloom = 0.05
+	env.ssao_enabled = true
+	env.ssr_enabled = true
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.026
+	env.volumetric_fog_albedo = Color(0.55, 0.62, 0.7)
+	env.volumetric_fog_anisotropy = 0.5
+	env.volumetric_fog_length = 60.0
+	var world_env := WorldEnvironment.new()
+	world_env.environment = env
+	add_child(world_env)
+	var moon := DirectionalLight3D.new()
+	moon.light_color = Color(0.55, 0.65, 0.88)
+	moon.light_energy = 0.35
+	moon.shadow_enabled = true
+	moon.rotation_degrees = Vector3(-38, 30, 0)
+	add_child(moon)
+
+
+# ---------------------------------------------------------------- geometry
+
+func _box(size: Vector3, pos: Vector3, mat: String, rot_y: float = 0.0, collide: bool = true) -> Node3D:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = _mats[mat]
+	if not collide:
+		mesh.position = pos
+		mesh.rotation.y = rot_y
+		add_child(mesh)
+		return mesh
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_WORLD
+	body.position = pos
+	body.rotation.y = rot_y
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = size
+	shape.shape = box_shape
+	body.add_child(shape)
+	body.add_child(mesh)
+	nav_region.add_child(body)
+	return body
+
+
+func _cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_WORLD
+	body.position = pos
+	var shape := CollisionShape3D.new()
+	var cyl_shape := CylinderShape3D.new()
+	cyl_shape.radius = radius
+	cyl_shape.height = height
+	shape.shape = cyl_shape
+	var mesh := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = height
+	mesh.mesh = cyl
+	mesh.material_override = _mats[mat]
+	body.add_child(shape)
+	body.add_child(mesh)
+	nav_region.add_child(body)
+
+
+func _build_ground() -> void:
+	_box(Vector3(64, 0.4, 64), Vector3(0, -0.2, 0), "floor")
+
+
+## Perimeter with four breaches facing the spawn points.
+func _build_walls() -> void:
+	var t := 0.6
+	var y := WALL_H / 2.0
+	# North wall (z = -HALF), breach centred on x = 0.
+	_box(Vector3(HALF - 1.5, WALL_H, t), Vector3(-(HALF + 1.5) / 2.0, y, -HALF), "wall")
+	_box(Vector3(HALF - 1.5, WALL_H, t), Vector3((HALF + 1.5) / 2.0, y, -HALF), "wall")
+	# South wall (z = +HALF), breach at x = 11..14.
+	_box(Vector3(HALF + 11.0, WALL_H, t), Vector3((-HALF + 11.0) / 2.0, y, HALF), "wall")
+	_box(Vector3(2.0, WALL_H, t), Vector3(15.0, y, HALF), "wall")
+	# East wall (x = +HALF), breach at z = 0.5..3.5.
+	_box(Vector3(t, WALL_H, HALF + 0.5), Vector3(HALF, y, (-HALF + 0.5) / 2.0), "wall")
+	_box(Vector3(t, WALL_H, HALF - 3.5), Vector3(HALF, y, (HALF + 3.5) / 2.0), "wall")
+	# West wall (x = -HALF), breach at z = -4.5..-1.5.
+	_box(Vector3(t, WALL_H, HALF - 4.5), Vector3(-HALF, y, (-HALF - 4.5) / 2.0), "wall")
+	_box(Vector3(t, WALL_H, HALF + 1.5), Vector3(-HALF, y, (HALF - 1.5) / 2.0), "wall")
+	# Rubble at the breaches.
+	for p: Vector3 in [Vector3(-2.2, 0.3, -16.8), Vector3(2.4, 0.25, -17.2), Vector3(16.9, 0.3, 4.4), Vector3(-16.8, 0.3, -5.3)]:
+		_box(Vector3(0.9, 0.6, 0.8), p, "wall", p.x * 0.7)
+
+
+func _build_lab() -> void:
+	_box(Vector3(10, 5, 7), Vector3(0, 2.5, -6), "lab")
+	_box(Vector3(10.6, 0.4, 7.6), Vector3(0, 5.2, -6), "metal")
+	for x: float in [-3.5, -1.2, 1.2, 3.5]:
+		_box(Vector3(1.4, 1.1, 0.06), Vector3(x, 2.8, -2.47), "window", 0.0, false)
+		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 3.37, -2.45), "metal", 0.0, false)
+		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 2.23, -2.45), "metal", 0.0, false)
+		_box(Vector3(0.06, 1.1, 0.1), Vector3(x, 2.8, -2.45), "metal", 0.0, false)
+	_box(Vector3(1.8, 2.6, 0.08), Vector3(0, 1.3, -2.46), "metal", 0.0, false)
+	_box(Vector3(2.4, 0.15, 1.2), Vector3(0, 2.8, -2.0), "metal", 0.0, false)
+
+
+func _build_cover() -> void:
+	for p: Vector3 in [Vector3(-8, 0.6, 3), Vector3(-6.8, 0.6, 3.4), Vector3(-7.4, 1.8, 3.2), Vector3(9, 0.6, -1), Vector3(7.5, 0.6, 9)]:
+		_box(Vector3(1.2, 1.2, 1.2), p, "wood", p.x)
+	for p: Vector3 in [Vector3(-4, 0.5, 11), Vector3(5, 0.5, 4), Vector3(-11, 0.5, -9)]:
+		_box(Vector3(3.0, 1.0, 0.5), p, "wall", 0.4 if p.x > 0 else -0.3)
+	for p: Vector3 in [Vector3(10.5, 0.6, -9), Vector3(11.3, 0.6, -8.2), Vector3(-12, 0.6, 8)]:
+		_cylinder(0.4, 1.2, p, "rust")
+
+
+func _build_lamps() -> void:
+	var spots: Array[Vector3] = [Vector3(-10, 0, -12), Vector3(10, 0, -12), Vector3(-12, 0, 4), Vector3(12, 0, 5), Vector3(-3, 0, 13), Vector3(8, 0, 13)]
+	for i in spots.size():
+		var base := spots[i]
+		_cylinder(0.08, 4.2, base + Vector3(0, 2.1, 0), "metal")
+		_box(Vector3(0.6, 0.15, 0.35), base + Vector3(0.25, 4.25, 0), "lamp", 0.0, false)
+		var light := OmniLight3D.new()
+		light.light_color = SODIUM
+		light.light_energy = 3.4
+		light.omni_range = 12.0
+		light.omni_attenuation = 1.4
+		light.shadow_enabled = i < 4
+		light.light_volumetric_fog_energy = 1.5
+		light.position = base + Vector3(0.25, 4.0, 0)
+		add_child(light)
+
+
+## Sea to the north and a lighthouse whose beam sweeps through the fog.
+func _build_backdrop() -> void:
+	var sea := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(400, 200)
+	sea.mesh = plane
+	sea.material_override = _mats["sea"]
+	sea.position = Vector3(0, -0.5, -130)
+	add_child(sea)
+	var tower := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 1.6
+	cyl.bottom_radius = 2.4
+	cyl.height = 22.0
+	tower.mesh = cyl
+	tower.material_override = _mats["lab"]
+	tower.position = Vector3(34, 11, -48)
+	add_child(tower)
+	var pivot := Node3D.new()
+	pivot.position = Vector3(34, 22.5, -48)
+	add_child(pivot)
+	lighthouse_beam = SpotLight3D.new()
+	lighthouse_beam.light_color = Color(1.0, 0.92, 0.75)
+	lighthouse_beam.light_energy = 14.0
+	lighthouse_beam.spot_range = 90.0
+	lighthouse_beam.spot_angle = 7.0
+	lighthouse_beam.light_volumetric_fog_energy = 3.0
+	lighthouse_beam.rotation_degrees = Vector3(-6, 0, 0)
+	pivot.add_child(lighthouse_beam)
+	var lantern := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	lantern.mesh = sphere
+	lantern.material_override = _mats["lamp"]
+	lantern.position = Vector3(34, 22.5, -48)
+	add_child(lantern)
