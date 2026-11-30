@@ -29,6 +29,13 @@ Rien. Prochaine priorité à choisir après la prochaine partie du propriétaire
 - Plus de détails visuels (demandé par le joueur) : écume, mouettes, reflets.
 - Vidéo de démonstration à refaire avec le chapitre 2.
 
+## Retours du test iPhone (Safari, 30/11/2026)
+
+- Jeu fonctionnel au doigt ; le propriétaire le trouve réussi mais orienté jeune public, et met Rush en pause.
+- Baisses de fluidité par moments : profiler le rendu (redessin complet de la couche acteurs à chaque image, particules) et la version Web.
+- Retour au menu pendant une partie après un rechargement de page : probablement Safari qui recharge l'onglet (mémoire : paquet Web de 50 Mo) ; sauvegarder la partie en cours ou alléger le paquet.
+- Vrais assets d'immersion à prévoir plus tard.
+
 ## À vérifier
 
 - Nouvelle courbe de difficulté (tournée 5 adoucie) : à rejouer, sur téléphone de préférence.
