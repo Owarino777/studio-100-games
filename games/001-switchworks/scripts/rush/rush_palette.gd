@@ -26,6 +26,17 @@ const KRAFT_DARK := Color("a8723f")
 const GOOD := Color("2fbf71")
 const BAD := Color("ff4d4d")
 const GOLD := Color("ffc93c")
+# Chapter 2 "Le Port": stone quays, harbour water, steel bridges.
+const PORT_SEA_DEEP := Color("123f55")
+const PORT_SEA_LIGHT := Color("24697d")
+const QUAY := Color("d6ccb8")
+const QUAY_DARK := Color("9d927d")
+const QUAY_SEAM := Color(0.25, 0.2, 0.12, 0.12)
+const BOLLARD := Color("3a3f4b")
+const STEEL := Color("5b6b7a")
+const STEEL_LIGHT := Color("8fa2b3")
+const SIGNAL_RED := Color("ff4d4d")
+const SIGNAL_GREEN := Color("37d67a")
 
 const MAIL := {
 	"coral": Color("ff6b57"),
@@ -81,6 +92,16 @@ static func shape_points(shape: int, center: Vector2, radius: float) -> PackedVe
 				var rr := radius * (1.15 if i % 2 == 0 else 0.5)
 				pts.append(center + Vector2.from_angle(-PI / 2 + TAU * i / 10.0) * rr)
 	return pts
+
+
+## Lightning bolt marking express trains.
+static func bolt_points(center: Vector2, size: float) -> PackedVector2Array:
+	var pts: Array[Vector2] = [Vector2(0.15, -1.0), Vector2(-0.55, 0.12), Vector2(-0.05, 0.12),
+		Vector2(-0.2, 1.0), Vector2(0.55, -0.18), Vector2(0.05, -0.18)]
+	var out := PackedVector2Array()
+	for p: Vector2 in pts:
+		out.append(center + p * size)
+	return out
 
 
 static func rounded_rect(center: Vector2, size: Vector2, radius: float, rotation: float = 0.0) -> PackedVector2Array:

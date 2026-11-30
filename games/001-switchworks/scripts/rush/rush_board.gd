@@ -96,6 +96,10 @@ func handle_events(events: Array[Dictionary]) -> void:
 						_shake = 0.35
 			"pass":
 				_switch_bump[event["switch"]] = 0.0
+			"spawn":
+				if event.get("express", false):
+					var depot_at := to_px(level.nodes[level.depot_id]["pos"])
+					_floaters.append({"pos": depot_at + Vector2(0, -cell * 1.2), "text": "Express x2 !", "color": P.INK, "life": 1.2})
 
 
 func bump_switch(switch_id: String) -> void:
@@ -222,8 +226,10 @@ func _build_decor() -> void:
 func _draw_water() -> void:
 	var c := _water
 	var r := Rect2(Vector2.ZERO, size)
+	var deep := P.PORT_SEA_DEEP if _is_port() else P.SEA_DEEP
+	var light := P.PORT_SEA_LIGHT if _is_port() else P.SEA_LIGHT
 	c.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, 0), r.end, Vector2(0, r.end.y)]),
-		PackedColorArray([P.SEA_DEEP, P.SEA_DEEP, P.SEA_LIGHT, P.SEA_LIGHT]))
+		PackedColorArray([deep, deep, light, light]))
 	if level == null:
 		return
 	for w: Vector3 in _waves:
@@ -281,10 +287,22 @@ func _draw_static() -> void:
 			c.draw_circle(at + Vector2(cell * 0.05, cell * 0.1), cell * 0.46, P.SHADOW, true, -1.0, true)
 
 
+func _is_port() -> bool:
+	return level != null and level.chapter == "port"
+
+
+func _water_at(y: float) -> Color:
+	var t := clampf(y / maxf(size.y, 1.0), 0.0, 1.0)
+	return (P.PORT_SEA_DEEP if _is_port() else P.SEA_DEEP).lerp(P.PORT_SEA_LIGHT if _is_port() else P.SEA_LIGHT, t)
+
+
 func _draw_island(c: Control, isl: Dictionary) -> void:
 	var center := to_px(isl["pos"])
 	var r: float = isl["r"] * cell
 	var phase: float = isl["phase"]
+	if _is_port():
+		_draw_quay(c, center, r, isl["bushes"], phase)
+		return
 	c.draw_colored_polygon(_blob(center, r * 1.32, phase), Color(P.SHALLOW, 0.32))
 	c.draw_colored_polygon(_blob(center + Vector2(0, r * 0.12), r * 1.04, phase), P.SAND_DARK)
 	_fill(c, _blob(center, r, phase), P.SAND)
@@ -299,9 +317,37 @@ func _draw_island(c: Control, isl: Dictionary) -> void:
 			c.draw_circle(at + Vector2(-r * 0.04, -r * 0.05), r * 0.06, Color(1, 1, 1, 0.25), true, -1.0, true)
 
 
+## Stone quay with paving seams and bollards; stations get a container stack.
+func _draw_quay(c: Control, center: Vector2, r: float, cargo: bool, phase: float) -> void:
+	var side := Vector2(r * 2.0, r * 1.75)
+	_fill(c, P.rounded_rect(center, side * 1.25, r * 0.4), Color(P.SHALLOW, 0.22))
+	_fill(c, P.rounded_rect(center + Vector2(0, r * 0.16), side, r * 0.22), P.QUAY_DARK)
+	_fill(c, P.rounded_rect(center, side, r * 0.22), P.QUAY)
+	for k in range(1, 4):
+		var y := center.y - side.y / 2.0 + side.y * k / 4.0
+		c.draw_line(Vector2(center.x - side.x * 0.45, y), Vector2(center.x + side.x * 0.45, y), P.QUAY_SEAM, 1.5, true)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var at := center + corner * (side / 2.0 - Vector2(r * 0.18, r * 0.18))
+		c.draw_circle(at + Vector2(0, 1.5), r * 0.09, Color(0, 0, 0, 0.25), true, -1.0, true)
+		c.draw_circle(at, r * 0.09, P.BOLLARD, true, -1.0, true)
+	if cargo:
+		var colors: Array[Color] = [Color("c4553f"), Color("2f7f8f"), Color("d29a2c")]
+		for k in 2:
+			var at := center + Vector2((-0.62 if k == 0 else 0.62) * r, r * 0.42)
+			var tint: Color = colors[int(absf(phase * 10.0 + k)) % colors.size()]
+			_fill(c, P.rounded_rect(at + Vector2(1.5, 2.5), Vector2(r * 0.5, r * 0.36), 2.0), P.SHADOW)
+			_fill(c, P.rounded_rect(at, Vector2(r * 0.5, r * 0.36), 2.0), tint)
+			for line in 3:
+				var x := at.x - r * 0.15 + line * r * 0.15
+				c.draw_line(Vector2(x, at.y - r * 0.13), Vector2(x, at.y + r * 0.13), tint.darkened(0.25), 1.2, true)
+
+
 func _draw_islet(c: Control, islet: Dictionary) -> void:
 	var center := to_px(islet["pos"])
 	var r: float = islet["r"] * cell
+	if _is_port():
+		_draw_port_islet(c, center, r, islet)
+		return
 	match islet["kind"]:
 		0:
 			c.draw_colored_polygon(_blob(center, r * 1.4, islet["phase"]), Color(P.SHALLOW, 0.25))
@@ -311,6 +357,24 @@ func _draw_islet(c: Control, islet: Dictionary) -> void:
 			c.draw_colored_polygon(_blob(center, r * 1.5, islet["phase"]), Color(P.SHALLOW, 0.28))
 			_fill(c, _blob(center, r, islet["phase"]), P.SAND)
 			c.draw_circle(center + Vector2(0, -r * 0.2), r * 0.45, P.GRASS_DARK, true, -1.0, true)
+		_:
+			c.draw_circle(center, r * 0.5, Color(1, 1, 1, 0.10), false, 2.0, true)
+			c.draw_circle(center, r * 0.9, Color(1, 1, 1, 0.06), false, 2.0, true)
+
+
+## Harbour clutter: buoys, small barges with containers, ripples.
+func _draw_port_islet(c: Control, center: Vector2, r: float, islet: Dictionary) -> void:
+	match islet["kind"]:
+		0:
+			c.draw_circle(center, r * 0.9, Color(1, 1, 1, 0.08), false, 2.0, true)
+			c.draw_circle(center + Vector2(1, 2), r * 0.42, Color(0, 0, 0, 0.2), true, -1.0, true)
+			c.draw_circle(center, r * 0.42, P.SIGNAL_RED, true, -1.0, true)
+			c.draw_arc(center, r * 0.42, PI * 0.15, PI * 0.85, 10, P.PAPER, r * 0.18, true)
+		1:
+			_fill(c, P.rounded_rect(center + Vector2(2, 3), Vector2(r * 2.6, r * 1.0), r * 0.4), P.SHADOW)
+			_fill(c, P.rounded_rect(center, Vector2(r * 2.6, r * 1.0), r * 0.4), Color("3d4757"))
+			_fill(c, P.rounded_rect(center + Vector2(-r * 0.5, 0), Vector2(r * 0.8, r * 0.6), 2.0), Color("c4553f"))
+			_fill(c, P.rounded_rect(center + Vector2(r * 0.45, 0), Vector2(r * 0.8, r * 0.6), 2.0), Color("2f7f8f"))
 		_:
 			c.draw_circle(center, r * 0.5, Color(1, 1, 1, 0.10), false, 2.0, true)
 			c.draw_circle(center, r * 0.9, Color(1, 1, 1, 0.06), false, 2.0, true)
@@ -332,6 +396,9 @@ func _draw_depot_land(c: Control) -> void:
 	var sand := top.duplicate()
 	sand.append(Vector2(land.end.x, size.y + 10))
 	sand.append(Vector2(land.position.x, size.y + 10))
+	if _is_port():
+		_draw_port_shore(c, depot, land)
+		return
 	_fill(c, sand, P.SAND)
 	var grass := top.duplicate()
 	for i in grass.size():
@@ -354,6 +421,35 @@ func _draw_depot_land(c: Control) -> void:
 		x += cell * rng.randf_range(0.55, 1.0)
 
 
+## Straight paved quay with bollards, container stacks and a crane.
+func _draw_port_shore(c: Control, depot: Vector2, land: Rect2) -> void:
+	var top := land.position.y + cell * 0.1
+	var body := PackedVector2Array([Vector2(land.position.x, top), Vector2(land.end.x, top),
+		Vector2(land.end.x, size.y + 10), Vector2(land.position.x, size.y + 10)])
+	_fill(c, body, P.QUAY)
+	c.draw_rect(Rect2(land.position.x, top, land.size.x, cell * 0.16), P.QUAY_DARK)
+	var x := cell * 0.5
+	while x < size.x:
+		c.draw_circle(Vector2(x, top + cell * 0.35), cell * 0.08, P.BOLLARD, true, -1.0, true)
+		x += cell * 1.4
+	var y := top + cell * 0.7
+	while y < size.y:
+		c.draw_line(Vector2(0, y), Vector2(size.x, y), P.QUAY_SEAM, 1.5, true)
+		y += cell * 0.55
+	var rng := RandomNumberGenerator.new()
+	rng.seed = level.seed_value
+	var colors: Array[Color] = [Color("c4553f"), Color("2f7f8f"), Color("d29a2c"), Color("6c5bb5")]
+	for side: float in [-1.0, 1.0]:
+		var base_x := depot.x + side * cell * 3.9
+		for k in 3:
+			var at := Vector2(base_x + side * k * cell * 0.62, top + cell * (0.95 + 0.35 * (k % 2)))
+			if at.x < cell * 0.2 or at.x > size.x - cell * 0.2:
+				continue
+			var tint: Color = colors[rng.randi_range(0, colors.size() - 1)]
+			_fill(c, P.rounded_rect(at + Vector2(2, 3), Vector2(cell * 0.55, cell * 0.36), 2.0), P.SHADOW)
+			_fill(c, P.rounded_rect(at, Vector2(cell * 0.55, cell * 0.36), 2.0), tint)
+
+
 func _draw_sleepers(c: Control, edge_index: int) -> void:
 	var length: float = level.edges[edge_index]["length"]
 	var spacing := 0.2
@@ -374,6 +470,7 @@ func _draw_actors() -> void:
 	var c := _actors
 	_draw_switches(c)
 	_draw_depot_back(c)
+	_draw_bridges(c)
 	if sim != null:
 		for train: Dictionary in sim.trains:
 			_draw_train(c, train)
@@ -399,6 +496,53 @@ func _draw_actors() -> void:
 		c.draw_string(font, at, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(f["color"], alpha))
 	if level.tutorial and sim != null and sim.toggles == 0 and sim.state == "playing":
 		_draw_tutorial_hint(c)
+
+
+## Drawbridges: lowered = steel girders over the gap; raised = open water with
+## two tilted leaves. A signal light and ring show the time to the next change.
+func _draw_bridges(c: Control) -> void:
+	var now := sim.time if sim != null else time
+	for edge_index: int in level.bridge_edges():
+		var bridge: Dictionary = level.edges[edge_index]["bridge"]
+		var pose: Array = level.sample(edge_index, bridge["s"])
+		var at := to_px(pose[0])
+		var d: Vector2 = pose[1]
+		var n := Vector2(-d.y, d.x)
+		var angle := d.angle()
+		var span := cell * 0.9
+		var raised := level.bridge_raised(edge_index, now)
+		if raised:
+			# Open gap: water shows through, both leaves stand up, a striped
+			# barrier marks where trains stop.
+			_fill(c, P.rounded_rect(at, Vector2(span, cell * 0.8), 3.0, angle), _water_at(at.y))
+			for side: float in [-1.0, 1.0]:
+				var leaf_at := at + d * side * span * 0.5
+				_fill(c, P.rounded_rect(leaf_at + Vector2(cell * 0.1, cell * 0.18), Vector2(span * 0.28, cell * 0.8), 3.0, angle), P.SHADOW)
+				_fill(c, P.rounded_rect(leaf_at, Vector2(span * 0.28, cell * 0.8), 3.0, angle), P.STEEL)
+				_fill(c, P.rounded_rect(leaf_at - d * side * span * 0.06, Vector2(span * 0.12, cell * 0.8), 2.0, angle), P.STEEL_LIGHT)
+			var bar_at := at - d * (RushLevel.BRIDGE_STOP - 0.12) * cell
+			var half := n * cell * 0.42
+			c.draw_line(bar_at - half + Vector2(1, 2), bar_at + half + Vector2(1, 2), P.SHADOW, cell * 0.14, true)
+			for k in 4:
+				var a := bar_at - half + half * 2.0 * k / 4.0
+				var b := bar_at - half + half * 2.0 * (k + 1) / 4.0
+				c.draw_line(a, b, P.SIGNAL_RED if k % 2 == 0 else P.PAPER, cell * 0.12, true)
+		else:
+			for side: float in [-1.0, 1.0]:
+				var a := at + n * side * cell * 0.3 - d * span / 2.0
+				var b := at + n * side * cell * 0.3 + d * span / 2.0
+				c.draw_line(a, b, P.STEEL, cell * 0.08, true)
+				for k in 4:
+					var t := (k + 0.5) / 4.0
+					c.draw_line(a.lerp(b, t), a.lerp(b, t) - n * side * cell * 0.1, P.STEEL_LIGHT, 1.5, true)
+		var light_at := at + n * cell * 0.62
+		var phase := level.bridge_phase(edge_index, now)
+		var light := P.SIGNAL_RED if raised else P.SIGNAL_GREEN
+		c.draw_circle(light_at + Vector2(1, 2), cell * 0.2, Color(0, 0, 0, 0.25), true, -1.0, true)
+		c.draw_circle(light_at, cell * 0.2, P.INK, true, -1.0, true)
+		c.draw_arc(light_at, cell * 0.2, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - phase), 24, P.PAPER, cell * 0.05, true)
+		var glow := 0.75 + 0.25 * sin(time * 8.0) if raised and not reduced_motion else 1.0
+		c.draw_circle(light_at, cell * 0.11, Color(light, glow), true, -1.0, true)
 
 
 func _draw_switches(c: Control) -> void:
@@ -515,6 +659,10 @@ func _draw_depot_front(c: Control) -> void:
 		_fill(c, P.rounded_rect(box_at + Vector2(1, 2), Vector2(sz, sz), 4.0), P.SHADOW)
 		_fill(c, P.rounded_rect(box_at, Vector2(sz, sz), 4.0), P.mail(color) if i == 0 else Color(P.mail(color), 0.75))
 		_fill(c, P.shape_points(P.SHAPES[color], box_at, sz * 0.24), P.PAPER)
+		if sim.queue_express[i]:
+			var badge := box_at + Vector2(sz * 0.45, -sz * 0.45)
+			c.draw_circle(badge, cell * 0.15, P.INK, true, -1.0, true)
+			_fill(c, P.bolt_points(badge, cell * 0.11), P.GOLD)
 	var chevron := at + Vector2(-w * 0.5 - cell * 0.12, cell * 0.62)
 	_fill(c, PackedVector2Array([chevron + Vector2(-cell * 0.12, -cell * 0.14), chevron, chevron + Vector2(-cell * 0.12, cell * 0.14)]), Color(P.INK, 0.6))
 	if sim.remaining_to_spawn() > 0:
@@ -544,6 +692,16 @@ func _draw_train(c: Control, train: Dictionary) -> void:
 			_fill(c, P.shape_points(shape, at - d * car_len * 0.22, wid * 0.22), P.PAPER)
 			c.draw_circle(at + d * car_len * 0.2, wid * 0.16, Color("2a2f3a"), true, -1.0, true)
 			c.draw_circle(at + d * car_len * 0.42, wid * 0.1, Color("fff3b0"), true, -1.0, true)
+			if train["express"]:
+				_fill(c, P.bolt_points(at + d * car_len * 0.02, wid * 0.34), P.GOLD)
+				if not train["waiting"] and not reduced_motion:
+					var side_dir := Vector2(-d.y, d.x)
+					for k in 3:
+						var off := side_dir * (k - 1) * wid * 0.3
+						c.draw_line(at - d * car_len * (0.7 + 0.1 * k) + off, at - d * car_len * (1.15 + 0.1 * k) + off, Color(1, 1, 1, 0.45), 2.0, true)
+			if train["waiting"]:
+				var blink := 1.0 if reduced_motion else 0.55 + 0.45 * sin(time * 10.0)
+				c.draw_circle(at - d * car_len * 0.46, wid * 0.13, Color(P.SIGNAL_RED, blink), true, -1.0, true)
 		else:
 			_fill(c, P.rounded_rect(at, Vector2(car_len, wid), cell * 0.08, angle), color.darkened(0.15))
 			_fill(c, P.rounded_rect(at, Vector2(car_len * 0.78, wid * 0.78), cell * 0.05, angle), P.KRAFT)
