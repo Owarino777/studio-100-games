@@ -9,6 +9,9 @@ const COLORS: PackedStringArray = ["coral", "teal", "sun", "plum", "sky"]
 const NODE_TYPES: PackedStringArray = ["depot", "switch", "station"]
 const CORNER_RADIUS := 0.5
 const CURVE_STEPS := 10
+const CHAPTERS: PackedStringArray = ["archipel", "port"]
+## A train stops this far (in cells) before a raised bridge.
+const BRIDGE_STOP := 0.55
 
 var id := ""
 var title := ""
@@ -25,6 +28,11 @@ var tutorial := false
 var endless := false
 ## Optional id of the level whose win unlocks this one (default: previous level).
 var unlock_after := ""
+## Chapter (menu tab and decor). The first level of a chapter needs `unlock_stars`.
+var chapter := "archipel"
+var unlock_stars := 0
+## Probability that a spawned train is an express (faster, double points).
+var express_chance := 0.0
 ## node id -> {type: String, pos: Vector2, color: String, state: int}
 var nodes: Dictionary = {}
 ## Each edge: {from, to, points: PackedVector2Array, cum: PackedFloat32Array, length: float}
@@ -66,8 +74,33 @@ static func from_dict(data: Dictionary) -> RushLevel:
 		level._validate_topology()
 	if level.errors.is_empty():
 		level._bake_geometry()
+		level._resolve_bridges()
 		level._compute_routes()
 	return level
+
+
+## True while the drawbridge on `edge_index` is raised (trains must wait).
+func bridge_raised(edge_index: int, at_time: float) -> bool:
+	var bridge: Variant = edges[edge_index].get("bridge")
+	if bridge == null:
+		return false
+	return fposmod(at_time + float(bridge["offset"]), float(bridge["period"])) < float(bridge["open"])
+
+
+## 0..1 progress through the current raised or lowered phase, for the timer ring.
+func bridge_phase(edge_index: int, at_time: float) -> float:
+	var bridge: Dictionary = edges[edge_index]["bridge"]
+	var t := fposmod(at_time + float(bridge["offset"]), float(bridge["period"]))
+	var open := float(bridge["open"])
+	return t / open if t < open else (t - open) / (float(bridge["period"]) - open)
+
+
+func bridge_edges() -> Array[int]:
+	var result: Array[int] = []
+	for i in edges.size():
+		if edges[i].get("bridge") != null:
+			result.append(i)
+	return result
 
 
 func is_valid() -> bool:
@@ -131,6 +164,15 @@ func _parse(data: Dictionary) -> void:
 	tutorial = bool(data.get("tutorial", false))
 	endless = bool(data.get("endless", false))
 	unlock_after = str(data.get("unlock_after", ""))
+	chapter = str(data.get("chapter", "archipel"))
+	unlock_stars = int(data.get("unlock_stars", 0))
+	express_chance = float(data.get("express_chance", 0.0))
+	if not CHAPTERS.has(chapter):
+		errors.append("unknown chapter %s" % chapter)
+	if express_chance < 0.0 or express_chance > 0.6:
+		errors.append("express_chance must be within 0..0.6")
+	if unlock_stars < 0:
+		errors.append("unlock_stars must be >= 0")
 	if id.is_empty():
 		errors.append("missing id")
 	if cols < 3 or rows < 3 or cols > 20 or rows > 30:
@@ -192,7 +234,11 @@ func _parse(data: Dictionary) -> void:
 			errors.append("node %s has more than one entry" % to)
 		in_edge[to] = edges.size()
 		(out_edges[from] as Array).append(edges.size())
-		edges.append({"from": from, "to": to, "via": via})
+		var bridge: Variant = e.get("bridge", null)
+		if bridge != null and not bridge is Dictionary:
+			errors.append("edge %s->%s bridge must be an object" % [from, to])
+			bridge = null
+		edges.append({"from": from, "to": to, "via": via, "bridge_raw": bridge})
 
 
 func _validate_topology() -> void:
@@ -259,6 +305,36 @@ func _bake_geometry() -> void:
 		edge["points"] = dense
 		edge["cum"] = cum
 		edge["length"] = cum[cum.size() - 1]
+
+
+func _resolve_bridges() -> void:
+	for i in edges.size():
+		var edge: Dictionary = edges[i]
+		var raw: Variant = edge.get("bridge_raw")
+		edge["bridge"] = null
+		if raw == null:
+			continue
+		var pos := _vec((raw as Dictionary).get("pos", null))
+		var points: PackedVector2Array = edge["points"]
+		var cum: PackedFloat32Array = edge["cum"]
+		var best := INF
+		var best_s := 0.0
+		for k in range(1, points.size()):
+			var closest := Geometry2D.get_closest_point_to_segment(pos, points[k - 1], points[k])
+			var d := closest.distance_to(pos)
+			if d < best:
+				best = d
+				best_s = cum[k - 1] + points[k - 1].distance_to(closest)
+		var period := float(raw.get("period", 0.0))
+		var open := float(raw.get("open", 0.0))
+		var label := "%s->%s" % [edge["from"], edge["to"]]
+		if best > 0.2:
+			errors.append("bridge on %s is not on the track" % label)
+		if best_s < BRIDGE_STOP + 1.0 or best_s > edge["length"] - 0.6:
+			errors.append("bridge on %s is too close to an end" % label)
+		if period < 3.0 or open < 0.8 or open > period - 1.5:
+			errors.append("bridge on %s has an unplayable cycle" % label)
+		edge["bridge"] = {"s": best_s, "pos": pos, "period": period, "open": open, "offset": float(raw.get("offset", 0.0))}
 
 
 func _round_corners(pts: PackedVector2Array) -> PackedVector2Array:

@@ -25,6 +25,9 @@ func _run() -> void:
 	_test_determinism()
 	_test_toggle_rules()
 	_test_twin_stations()
+	_test_bridge_stops_and_queues()
+	_test_express()
+	_test_spacing_invariant()
 	_test_trains_enter_stations()
 	_test_endless()
 	_test_save()
@@ -74,6 +77,12 @@ func _test_validation_rejects_bad_data() -> void:
 		"two entries": func(d: Dictionary) -> void: d["edges"].append({"from": "s", "to": "a"}),
 		"too fast spawn": func(d: Dictionary) -> void: d["spawn_interval"] = 0.2,
 		"edge to unknown node": func(d: Dictionary) -> void: d["edges"].append({"from": "a", "to": "zz"}),
+		"unknown chapter": func(d: Dictionary) -> void: d["chapter"] = "lune",
+		"express chance too high": func(d: Dictionary) -> void: d["express_chance"] = 0.9,
+		"bridge off the track": func(d: Dictionary) -> void:
+			d["edges"][1]["bridge"] = {"pos": [3, 3], "period": 6, "open": 2},
+		"bridge cycle unplayable": func(d: Dictionary) -> void:
+			d["edges"][1]["bridge"] = {"pos": [0, 1], "period": 3, "open": 2.5},
 	}
 	for label: String in cases:
 		var data: Dictionary = base.duplicate(true)
@@ -192,6 +201,92 @@ func _test_twin_stations() -> void:
 			break
 	_expect(not oks.is_empty() and oks.all(func(e: Dictionary) -> bool: return e["color"] == "coral" and e["station"] == "d"),
 		"the second coral island also accepts coral parcels")
+
+
+func _bridge_level(extra: Dictionary = {}) -> RushLevel:
+	var data := {
+		"id": "bridge-test", "colors": ["coral", "teal"], "cols": 5, "rows": 9, "speed": 1.5,
+		"spawn_interval": 1.2, "trains_total": 4, "seed": 3,
+		"nodes": {
+			"d": {"type": "depot", "pos": [2, 8]},
+			"s": {"type": "switch", "pos": [2, 2]},
+			"a": {"type": "station", "pos": [0, 0], "color": "coral"},
+			"b": {"type": "station", "pos": [4, 0], "color": "teal"},
+		},
+		"edges": [
+			{"from": "d", "to": "s", "bridge": {"pos": [2, 5], "period": 100, "open": 90}},
+			{"from": "s", "to": "a", "via": [[0, 2]]},
+			{"from": "s", "to": "b", "via": [[4, 2]]},
+		],
+	}
+	data.merge(extra, true)
+	return RushLevel.from_dict(data)
+
+
+func _test_bridge_stops_and_queues() -> void:
+	var level := _bridge_level()
+	_expect(level.is_valid() and level.bridge_edges().size() == 1, "bridge level is valid")
+	if not level.is_valid():
+		return
+	var sim := RushSim.new(level)
+	while sim.time < 12.0:
+		sim.step(DT)
+	var stop: float = level.edges[0]["bridge"]["s"] - RushLevel.BRIDGE_STOP
+	var lead: Dictionary = sim.trains[0]
+	_expect(absf(lead["dist"] - stop) < 0.01 and lead["waiting"], "first train waits before the raised bridge")
+	_expect(sim.trains.size() >= 2, "more trains have left the depot")
+	for i in range(1, sim.trains.size()):
+		_expect(sim.trains[i - 1]["dist"] - sim.trains[i]["dist"] >= RushSim.FOLLOW_GAP - 0.01, "train %d queues behind the one ahead" % i)
+	sim.time = 95.0
+	for frame in 30:
+		sim.step(DT)
+	_expect(sim.trains[0]["dist"] > stop + 0.3 and not sim.trains[0]["waiting"], "train moves on once the bridge is down")
+
+
+func _test_express() -> void:
+	var level := _bridge_level({"express_chance": 0.6, "trains_total": 20, "spawn_interval": 3.0})
+	level.edges[0]["bridge"] = null
+	var sim := RushSim.new(level)
+	var express_seen := 0
+	var predicted: bool = sim.queue_express[0]
+	var prediction_ok := true
+	var doubled := true
+	while sim.state == "playing" and sim.time < 200.0:
+		sim.autopilot()
+		for event: Dictionary in sim.step(DT):
+			if event["type"] == "spawn":
+				prediction_ok = prediction_ok and event["express"] == predicted
+				predicted = sim.queue_express[0]
+				if event["express"]:
+					express_seen += 1
+			if event["type"] == "delivered" and event["ok"] and event["express"]:
+				doubled = doubled and event["points"] >= RushSim.BASE_POINTS * RushSim.EXPRESS_POINTS
+	_expect(express_seen > 0 and express_seen < 20, "some but not all trains are express (%d)" % express_seen)
+	_expect(prediction_ok, "the queue preview announces express trains")
+	_expect(doubled, "express deliveries score double")
+	_expect(sim.state == "won", "express level is solvable with perfect play")
+	var solo := RushSim.new(_bridge_level({"express_chance": 0.0}))
+	solo.trains.append({"id": 1, "color": "coral", "express": true, "waiting": false, "route": [0], "route_start": [0.0], "dist": 0.0, "gone": false})
+	solo.trains.append({"id": 2, "color": "teal", "express": false, "waiting": false, "route": [0], "route_start": [0.0], "dist": -50.0, "gone": false})
+	solo.level.edges[0]["bridge"] = null
+	solo._spawn_timer = 999.0
+	solo.step(0.1)
+	_expect(absf(solo.trains[0]["dist"] - 0.1 * 1.5 * RushSim.EXPRESS_SPEED) < 0.001, "express moves 1.5x faster")
+
+
+## No locomotive ever drives into the train ahead, on any level.
+func _test_spacing_invariant() -> void:
+	for level in _levels():
+		var sim := RushSim.new(level)
+		var worst := INF
+		while sim.state == "playing" and sim.time < (60.0 if level.endless else 400.0):
+			sim.autopilot()
+			sim.step(DT)
+			for a: Dictionary in sim.trains:
+				for b: Dictionary in sim.trains:
+					if a != b and a["dist"] > b["dist"] and sim._blocks(a, b):
+						worst = minf(worst, a["dist"] - b["dist"])
+		_expect(worst >= RushSim.FOLLOW_GAP - 0.01, "%s keeps trains apart (min gap %.2f)" % [level.id, worst])
 
 
 func _test_trains_enter_stations() -> void:

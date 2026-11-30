@@ -10,12 +10,18 @@ const CARS := 2
 const FIRST_SPAWN := 3.2
 const QUEUE_SIZE := 3
 const BASE_POINTS := 100
+## Minimum distance (cells) between a train and the locomotive of the one behind.
+const FOLLOW_GAP := 1.5
+const EXPRESS_SPEED := 1.5
+const EXPRESS_POINTS := 2
 
 var level: RushLevel
 var switch_state: Dictionary = {}
-## Each train: {id, color, route: Array[int], route_start: Array[float], dist, gone}
+## Each train: {id, color, express, route: Array[int], route_start: Array[float], dist, gone, waiting}
 var trains: Array[Dictionary] = []
 var queue: Array[String] = []
+## Parallel to `queue`: whether that upcoming train is an express.
+var queue_express: Array[bool] = []
 var spawned := 0
 var delivered_ok := 0
 var delivered_bad := 0
@@ -32,16 +38,19 @@ var _spawn_period := FIRST_SPAWN
 var _next_id := 1
 var _bag: Array[String] = []
 var _rng := RandomNumberGenerator.new()
+## Separate stream so adding express trains never changes colour sequences.
+var _express_rng := RandomNumberGenerator.new()
 
 
 func _init(rush_level: RushLevel) -> void:
 	level = rush_level
 	_rng.seed = level.seed_value
+	_express_rng.seed = level.seed_value * 31 + 7
 	for node_id: String in level.nodes:
 		if level.nodes[node_id]["type"] == "switch":
 			switch_state[node_id] = int(level.nodes[node_id]["state"])
 	while queue.size() < QUEUE_SIZE:
-		queue.append(_draw_color())
+		_enqueue()
 
 
 func toggle_switch(node_id: String) -> bool:
@@ -84,13 +93,26 @@ func step(dt: float) -> Array[Dictionary]:
 		return events
 	time += dt
 	_spawn_timer -= dt
-	if _spawn_timer <= 0.0 and (level.endless or spawned < level.trains_total):
+	if _spawn_timer <= 0.0 and _depot_blocked():
+		_spawn_timer = 0.0
+	elif _spawn_timer <= 0.0 and (level.endless or spawned < level.trains_total):
 		_spawn(events)
 		var ramp := 1.0 / speed_factor() if level.endless else lerpf(1.0, 0.82, float(spawned) / float(level.trains_total))
 		_spawn_period = level.spawn_interval * ramp
 		_spawn_timer += _spawn_period
-	for train: Dictionary in trains:
-		_advance(train, level.speed * speed_factor() * dt, events)
+	# Leaders move first so followers queue behind their updated position.
+	var ordered: Array[Dictionary] = trains.duplicate()
+	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["dist"] > b["dist"])
+	for train: Dictionary in ordered:
+		var amount: float = level.speed * speed_factor() * dt * (EXPRESS_SPEED if train["express"] else 1.0)
+		var limit := INF
+		for other: Dictionary in trains:
+			if other != train and other["dist"] > train["dist"] and _blocks(other, train):
+				limit = minf(limit, float(other["dist"]) - FOLLOW_GAP)
+		var target := maxf(float(train["dist"]), minf(float(train["dist"]) + amount, limit))
+		var before: float = train["dist"]
+		_advance(train, target - before, events)
+		train["waiting"] = float(train["dist"]) - before < amount * 0.3
 		if state != "playing":
 			break
 	var alive: Array[Dictionary] = []
@@ -118,6 +140,32 @@ func car_pose(train: Dictionary, car_index: int) -> Variant:
 	if s - starts[k] >= edge["length"] - 0.02 and level.nodes[edge["to"]]["type"] == "station":
 		return null
 	return level.sample(route[k], s - starts[k])
+
+
+## A queue reaching the depot holds the next departure.
+func _depot_blocked() -> bool:
+	for train: Dictionary in trains:
+		if float(train["dist"]) < FOLLOW_GAP:
+			return true
+	return false
+
+
+## True when `leader`'s last car is on track that `follower` is about to use.
+func _blocks(leader: Dictionary, follower: Dictionary) -> bool:
+	var tail_s: float = float(leader["dist"]) - (CARS - 1) * CAR_GAP
+	var route: Array = leader["route"]
+	var starts: Array = leader["route_start"]
+	var k := route.size() - 1
+	while k > 0 and tail_s < starts[k]:
+		k -= 1
+	var tail_edge: int = route[k]
+	if (follower["route"] as Array).has(tail_edge):
+		return true
+	var current: int = follower["route"][follower["route"].size() - 1]
+	var node_id: String = level.edges[current]["to"]
+	if level.nodes[node_id]["type"] != "switch":
+		return false
+	return level.out_edges[node_id][int(switch_state[node_id])] == tail_edge
 
 
 ## Next switch this train will reach, or "" when it only has a station ahead.
@@ -156,11 +204,14 @@ func autopilot() -> void:
 
 func _spawn(events: Array[Dictionary]) -> void:
 	var color: String = queue.pop_front()
-	queue.append(_draw_color())
+	var express: bool = queue_express.pop_front()
+	_enqueue()
 	var first_edge: int = level.out_edges[level.depot_id][0]
 	trains.append({
 		"id": _next_id,
 		"color": color,
+		"express": express,
+		"waiting": false,
 		"route": [first_edge],
 		"route_start": [0.0],
 		"dist": 0.0,
@@ -168,15 +219,23 @@ func _spawn(events: Array[Dictionary]) -> void:
 	})
 	_next_id += 1
 	spawned += 1
-	events.append({"type": "spawn", "color": color})
+	events.append({"type": "spawn", "color": color, "express": express})
 
 
 func _advance(train: Dictionary, amount: float, events: Array[Dictionary]) -> void:
+	var old_dist: float = train["dist"]
 	train["dist"] += amount
 	while true:
 		var k: int = train["route"].size() - 1
-		var edge: Dictionary = level.edges[train["route"][k]]
+		var edge_index: int = train["route"][k]
+		var edge: Dictionary = level.edges[edge_index]
 		var local: float = train["dist"] - train["route_start"][k]
+		var bridge: Variant = edge.get("bridge")
+		if bridge != null and level.bridge_raised(edge_index, time):
+			var stop: float = float(bridge["s"]) - RushLevel.BRIDGE_STOP
+			if old_dist - float(train["route_start"][k]) <= stop + 0.001 and local > stop:
+				train["dist"] = float(train["route_start"][k]) + stop
+				return
 		if local < edge["length"]:
 			return
 		var node_id: String = edge["to"]
@@ -202,7 +261,7 @@ func _deliver(train: Dictionary, station_id: String, ok: bool, events: Array[Dic
 		delivered_ok += 1
 		combo += 1
 		best_combo = maxi(best_combo, combo)
-		points = BASE_POINTS * (1 + mini(combo - 1, 8) / 2)
+		points = BASE_POINTS * (1 + mini(combo - 1, 8) / 2) * (EXPRESS_POINTS if train["express"] else 1)
 		score += points
 	else:
 		delivered_bad += 1
@@ -213,12 +272,18 @@ func _deliver(train: Dictionary, station_id: String, ok: bool, events: Array[Dic
 		"station": station_id,
 		"color": train["color"],
 		"ok": ok,
+		"express": train["express"],
 		"points": points,
 		"combo": combo,
 	})
 	if hearts <= 0:
 		state = "lost"
 		events.append({"type": "lost"})
+
+
+func _enqueue() -> void:
+	queue.append(_draw_color())
+	queue_express.append(level.express_chance > 0.0 and _express_rng.randf() < level.express_chance)
 
 
 func _draw_color() -> String:
