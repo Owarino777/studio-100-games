@@ -31,6 +31,7 @@ func _run() -> void:
 	_test_spacing_invariant()
 	_test_trains_enter_stations()
 	_test_endless()
+	_test_daily()
 	_test_save()
 	for screen: Vector2i in SIZES:
 		await _test_ui(screen)
@@ -341,6 +342,21 @@ func _test_trains_enter_stations() -> void:
 	_expect(delivered_at > 0.0 and sim.delivered_ok == 1, "first parcel delivered once, not per car")
 
 
+func _test_daily() -> void:
+	var a := RushLevel.daily(LEVELS_PATH, "2026-11-30")
+	var b := RushLevel.daily(LEVELS_PATH, "2026-11-30")
+	_expect(a.is_valid() and a.endless and a.id == "daily-2026-11-30", "daily challenge builds for a date")
+	_expect(a.seed_value == b.seed_value and a.edges.size() == b.edges.size(), "same date gives the same challenge")
+	_expect(a.express_chance >= 0.25 and a.unlock_after == "rush-05", "daily has express trains and opens after level 5")
+	var variety := {}
+	for day in range(1, 29):
+		var level := RushLevel.daily(LEVELS_PATH, "2026-12-%02d" % day)
+		variety["%d-%d" % [level.seed_value, level.edges.size()]] = true
+	_expect(variety.size() >= 20, "daily challenge changes over a month (%d variants)" % variety.size())
+	var sim := _play(a, true, 120.0)
+	_expect(sim.state == "playing" and sim.delivered_ok > 25, "perfect play survives two minutes of the daily challenge")
+
+
 func _test_endless() -> void:
 	var level: RushLevel = null
 	for candidate in _levels():
@@ -411,6 +427,7 @@ func _test_ui(screen: Vector2i) -> void:
 	_expect(buttons.size() == 10, "menu grid lists ten levels at %s" % tag)
 	_expect(not (buttons[0] as Button).disabled and (buttons[1] as Button).disabled, "fresh save: only level 1 open at %s" % tag)
 	_expect(game._endless_button.disabled, "fresh save: endless locked at %s" % tag)
+	_expect(game._daily_button.disabled and game._daily_index() == game.levels.size() - 2, "fresh save: daily challenge listed but locked at %s" % tag)
 	var port_tab: Button = game._chapter_tabs["port"]
 	_expect(port_tab.disabled and port_tab.text.contains("0/15"), "fresh save: port tab shows the star goal at %s" % tag)
 	_expect(buttons.all(func(b: Node) -> bool: return b.name.begins_with("Level")), "archipel tab lists its own levels at %s" % tag)
@@ -456,8 +473,12 @@ func _test_ui(screen: Vector2i) -> void:
 	game._set_paused(false)
 	game.sim.hearts = 1
 	game.sim.state = "lost"
+	game.sim.last_mistake = {"color": "plum", "station_color": "teal"}
 	game._show_results()
 	await process_frame
+	await process_frame
+	var panel := game._results_layer.get_child(1).get_child(0) as Control
+	_expect(Rect2(Vector2.ZERO, Vector2(screen)).encloses(panel.get_global_rect()), "defeat panel with explanation fits the screen at %s" % tag)
 	_expect(game._results_layer.visible and not game._next_button.visible, "loss shows results without 'next' at %s" % tag)
 	game.show_menu()
 	await process_frame

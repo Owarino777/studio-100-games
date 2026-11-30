@@ -69,6 +69,36 @@ static func load_all(path: String) -> Array[RushLevel]:
 	return result
 
 
+## Daily challenge: an endless run on a network picked from the date, with
+## express trains. Same date gives the same run; the record is kept per date.
+static func daily(path: String, date: String) -> RushLevel:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return RushLevel.new()
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var pool: Array[Dictionary] = []
+	for entry: Variant in (parsed as Dictionary).get("levels", []):
+		var raw: Dictionary = entry
+		var switches := 0
+		for node: Variant in (raw.get("nodes", {}) as Dictionary).values():
+			if (node as Dictionary).get("type") == "switch":
+				switches += 1
+		if not raw.get("endless", false) and switches >= 3:
+			pool.append(raw)
+	if pool.is_empty():
+		return RushLevel.new()
+	var key := absi(hash(date))
+	var data: Dictionary = pool[key % pool.size()].duplicate(true)
+	data.merge({
+		"id": "daily-" + date, "title": "Défi du jour", "subtitle": date, "endless": true,
+		"speed": 1.7, "spawn_interval": 2.9, "trains_total": 200, "seed": key % 1000000 + 1,
+		"tutorial": false, "unlock_after": "rush-05", "unlock_stars": 0,
+		"express_chance": clampf(float(data.get("express_chance", 0.0)), 0.25, 0.6),
+	}, true)
+	data.erase("hint")
+	return RushLevel.from_dict(data)
+
+
 static func from_dict(data: Dictionary) -> RushLevel:
 	var level := RushLevel.new()
 	level._parse(data)

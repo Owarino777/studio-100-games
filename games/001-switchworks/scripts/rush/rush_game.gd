@@ -25,6 +25,7 @@ var _level_label: Label
 var _menu: Control
 var _level_list: GridContainer
 var _endless_button: Button
+var _daily_button: Button
 var _level_info: Label
 ## Menu tab currently shown ("archipel" or "port").
 var _chapter := "archipel"
@@ -46,6 +47,9 @@ func _ready() -> void:
 	theme = P.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	levels = RushLevel.load_all(LEVELS_PATH)
+	var daily := RushLevel.daily(LEVELS_PATH, Time.get_date_string_from_system())
+	if daily.is_valid() and not levels.is_empty():
+		levels.insert(levels.size() - 1, daily)
 	save.load_file()
 	add_child(audio)
 	audio.enabled = save.sound
@@ -386,16 +390,33 @@ func _build_menu() -> void:
 	_level_list.add_theme_constant_override("h_separation", 6)
 	_level_list.add_theme_constant_override("v_separation", 6)
 	column.add_child(_level_list)
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 6)
+	column.add_child(modes)
+	_daily_button = Button.new()
+	_daily_button.custom_minimum_size = Vector2(0, 42)
+	_daily_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_daily_button.name = "Daily"
+	_daily_button.clip_text = true
+	_daily_button.add_theme_font_size_override("font_size", 16)
+	_bind_info(_daily_button, func() -> String:
+		var index := _daily_index()
+		if index < 0 or _daily_button.disabled:
+			return "Défi du jour : gagnez la tournée 5 pour l'ouvrir."
+		return "Défi du jour : un nouveau réseau chaque jour, trains éclair compris. Record du jour : %d." % int(save.best.get(levels[index].id, 0)))
+	_daily_button.pressed.connect(func() -> void: start_level(_daily_index()))
+	modes.add_child(_daily_button)
 	_endless_button = Button.new()
 	_endless_button.custom_minimum_size = Vector2(0, 42)
+	_endless_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_endless_button.name = "Endless"
 	_endless_button.clip_text = true
-	_endless_button.add_theme_font_size_override("font_size", 17)
+	_endless_button.add_theme_font_size_override("font_size", 16)
 	_bind_info(_endless_button, func() -> String:
 		return "Service continu : les colis ne s'arrêtent jamais et accélèrent. Battez votre record !" \
 			if not _endless_button.disabled else "Service continu : gagnez la tournée 5 pour l'ouvrir.")
 	_endless_button.pressed.connect(func() -> void: start_level(levels.size() - 1))
-	column.add_child(_endless_button)
+	modes.add_child(_endless_button)
 	column.add_child(_settings_row(false))
 
 
@@ -466,13 +487,19 @@ func _refresh_level_list() -> void:
 	var endless_index := levels.size() - 1
 	var endless_open := levels[endless_index].endless and save.is_unlocked(levels, endless_index)
 	_endless_button.disabled = not endless_open
-	_endless_button.text = ("∞  Service continu · record %d" % int(save.best.get(levels[endless_index].id, 0))) if endless_open \
-		else "∞  Service continu · verrouillé"
-	if endless_open:
-		_endless_button.add_theme_stylebox_override("normal", P.button_box(P.INK))
-		_endless_button.add_theme_stylebox_override("hover", P.button_box(P.INK.lightened(0.1)))
+	_endless_button.text = ("∞ Continu · %d" % int(save.best.get(levels[endless_index].id, 0))) if endless_open else "∞ Continu"
+	var daily_index := _daily_index()
+	_daily_button.disabled = daily_index < 0 or not save.is_unlocked(levels, daily_index)
+	_daily_button.text = "Défi du jour" if daily_index < 0 or _daily_button.disabled \
+		else "Défi du jour · %d" % int(save.best.get(levels[daily_index].id, 0))
+	for pair: Array in [[_endless_button, P.INK], [_daily_button, P.mail("coral").darkened(0.1)]]:
+		var button: Button = pair[0]
+		if button.disabled:
+			continue
+		button.add_theme_stylebox_override("normal", P.button_box(pair[1]))
+		button.add_theme_stylebox_override("hover", P.button_box((pair[1] as Color).lightened(0.1)))
 		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-			_endless_button.add_theme_color_override(state, P.PAPER)
+			button.add_theme_color_override(state, P.PAPER)
 	if first_focus == null:
 		first_focus = _endless_button if endless_open else _level_list.get_child(0) as Button
 	first_focus.call_deferred("grab_focus")
@@ -502,7 +529,16 @@ func _chapter_number(index: int) -> int:
 	return index - _first_of_chapter(levels[index].chapter) + 1
 
 
+func _daily_index() -> int:
+	for i in levels.size():
+		if levels[i].id.begins_with("daily-"):
+			return i
+	return -1
+
+
 func _level_name(index: int) -> String:
+	if levels[index].id.begins_with("daily-"):
+		return "Défi du jour"
 	if levels[index].endless:
 		return "Service continu"
 	return "%s %d" % ["Port" if levels[index].chapter == "port" else "Tournée", _chapter_number(index)]
@@ -591,6 +627,9 @@ func _build_results() -> void:
 	column.add_child(_results_stars)
 	_results_detail = _center_label("", 17)
 	_results_detail.add_theme_color_override("font_color", Color(P.INK, 0.8))
+	# Wrap long lines (defeat explanation) inside the fixed-width panel.
+	_results_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_results_detail.custom_minimum_size = Vector2(250, 0)
 	column.add_child(_results_detail)
 	_next_button = _big_button("Tournée suivante", P.GOOD, func() -> void: start_level(current + 1), "Next")
 	column.add_child(_next_button)

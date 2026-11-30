@@ -77,6 +77,19 @@ func _run() -> void:
 	await _until(func() -> bool: return game.sim.trains.any(func(t: Dictionary) -> bool: return t["express"]), 60.0)
 	await _wait(6.0)
 	await _shot("13-port10-express")
+	autopilot = false
+	game.start_level(port_first)
+	await _wait(5.0)
+	await _shot("14-port1-hint")
+	game.start_level(game._daily_index())
+	autopilot = true
+	await _wait(15.0)
+	await _shot("15-daily")
+	autopilot = false
+	game.start_level(2)
+	await _until(func() -> bool: return game.mode == "results", 120.0)
+	await _wait(1.5)
+	await _shot("16-defeat-explained")
 	print("RUSH_CAPTURE done -> %s" % out_dir)
 	quit(0)
 
