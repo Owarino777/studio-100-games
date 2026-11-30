@@ -1,0 +1,153 @@
+extends SceneTree
+## Core checks for MARÉE NOIRE: weapon data, TTK table, fire clock at several
+## frame rates, reload, recoil recovery, disc spread, ADS sensitivity, rounds.
+## Usage: godot --headless --path . --script res://tests/core_runner.gd
+
+const WEAPONS := "res://data/weapons.json"
+const TARGET_HPS: Array[float] = [150.0, 290.0, 664.0]
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	var weapons := WeaponData.load_all(WEAPONS)
+	_expect(weapons.size() == 2, "two weapons load")
+	_test_validation()
+	_print_ttk(weapons)
+	for weapon in weapons:
+		_test_ttk_band(weapon)
+		_test_fire_clock(weapon)
+		_test_reload(weapon)
+		_test_recoil_recovery(weapon)
+		_test_falloff(weapon)
+	_test_semi_auto_needs_clicks(weapons[0])
+	_test_spread()
+	_test_rounds()
+	if OS.get_cmdline_user_args().has("--force-failure"):
+		_expect(false, "deliberate failure proves non-zero exit")
+	print("CORE_TESTS passed=%d failed=%d" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _test_validation() -> void:
+	var base := {"id": "x", "damage": 10, "rate": 5, "mag": 10, "reload": 1, "recoil": [[1, 0]]}
+	_expect(WeaponData.from_dict(base).errors.is_empty(), "reference weapon is valid")
+	for bad: Dictionary in [{"rate": 0}, {"mag": 0}, {"head": 9}, {"recoil": []}, {"falloff_min": 0}, {"ads_fov": 120}]:
+		var d := base.duplicate(true)
+		d.merge(bad, true)
+		_expect(not WeaponData.from_dict(d).errors.is_empty(), "rejects %s" % bad)
+
+
+func _print_ttk(weapons: Array[WeaponData]) -> void:
+	for weapon in weapons:
+		for hp in TARGET_HPS:
+			var body := WeaponData.ttk(hp, weapon.damage, weapon.rate)
+			var head := WeaponData.ttk(hp, weapon.damage * weapon.head, weapon.rate)
+			print("TTK %s hp=%d body=%d shots %.2fs head=%d shots %.2fs" % [weapon.id, hp, body.x, body.y, head.x, head.y])
+
+
+## Round 1 target: kills under ~0.9 s to the body, headshots clearly better.
+func _test_ttk_band(weapon: WeaponData) -> void:
+	var body := WeaponData.ttk(150.0, weapon.damage, weapon.rate)
+	var head := WeaponData.ttk(150.0, weapon.damage * weapon.head, weapon.rate)
+	_expect(body.y <= 0.9, "%s round-1 body TTK %.2fs <= 0.9s" % [weapon.id, body.y])
+	_expect(head.x <= body.x / 2.0, "%s headshots need at most half the shots" % weapon.id)
+
+
+func _test_fire_clock(weapon: WeaponData) -> void:
+	if not weapon.auto:
+		return
+	for fps: float in [30.0, 60.0, 144.0]:
+		var state := WeaponState.new(weapon)
+		state.ammo = 100000
+		var fired := 0
+		var steps := int(10.0 * fps)
+		for i in steps:
+			fired += state.update(1.0 / fps, true, i == 0)
+		var expected := weapon.rate * 10.0
+		_expect(absf(fired - expected) <= 1.0, "%s fires %d rounds in 10s at %d FPS (expected %d)" % [weapon.id, fired, fps, expected])
+
+
+func _test_semi_auto_needs_clicks(weapon: WeaponData) -> void:
+	var state := WeaponState.new(weapon)
+	var fired := 0
+	for i in 120:
+		fired += state.update(1.0 / 60.0, true, i == 0)
+	_expect(fired == 1, "semi-auto fires once per click (%d)" % fired)
+	var spam := WeaponState.new(weapon)
+	var clicks := 0
+	for i in 60:
+		clicks += spam.update(1.0 / 60.0, true, true)
+	# Shots at t = 0 and t = 1 s both count: rate + 1 over a closed second.
+	_expect(clicks <= ceili(weapon.rate) + 1 and clicks >= floori(weapon.rate), "semi-auto capped at %.0f/s when spamming (%d)" % [weapon.rate, clicks])
+
+
+func _test_reload(weapon: WeaponData) -> void:
+	var state := WeaponState.new(weapon)
+	state.ammo = 1
+	_expect(state.start_reload(), "%s reload starts" % weapon.id)
+	var during := state.update(weapon.reload * 0.5, true, true)
+	_expect(during == 0 and state.reloading, "%s cannot fire while reloading" % weapon.id)
+	state.update(weapon.reload, false, false)
+	_expect(not state.reloading and state.ammo == weapon.mag, "%s magazine refilled" % weapon.id)
+	_expect(state.reserve == weapon.reserve - (weapon.mag - 1), "%s reserve pays for the reload" % weapon.id)
+	var empty := WeaponState.new(weapon)
+	empty.reserve = 0
+	empty.ammo = 0
+	_expect(not empty.start_reload() and empty.update(0.1, true, true) == 0, "%s dry when no ammo left" % weapon.id)
+
+
+func _test_recoil_recovery(weapon: WeaponData) -> void:
+	var state := WeaponState.new(weapon)
+	var peak := 0.0
+	for i in 30:
+		state.update(1.0 / 60.0, true, i == 0)
+		peak = maxf(peak, state.recoil.x)
+	_expect(peak > 0.5, "%s recoil kicks up (%.2f)" % [weapon.id, peak])
+	for i in 60:
+		state.update(1.0 / 60.0, false, false)
+	_expect(state.recoil.length() < 0.01, "%s recoil returns to zero after 1s idle" % weapon.id)
+
+
+func _test_falloff(weapon: WeaponData) -> void:
+	_expect(weapon.damage_at(1.0) == weapon.damage, "%s full damage up close" % weapon.id)
+	_expect(is_equal_approx(weapon.damage_at(500.0), weapon.damage * weapon.falloff_min), "%s floor damage far away" % weapon.id)
+
+
+func _test_spread() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var inside := true
+	var centre_hits := 0
+	for i in 4000:
+		var p := WeaponState.sample_disc(rng, 2.0)
+		inside = inside and p.length() <= 2.0001
+		if p.length() < 1.0:
+			centre_hits += 1
+	_expect(inside, "spread samples stay in the disc")
+	_expect(absf(centre_hits / 4000.0 - 0.25) < 0.03, "disc sampling is uniform (%.3f in inner half radius)" % (centre_hits / 4000.0))
+	var ratio := WeaponState.ads_sensitivity_ratio(90.0, 55.0)
+	_expect(absf(ratio - tan(deg_to_rad(27.5))) < 0.0001, "ADS sensitivity follows tan(fov/2) ratio (%.3f)" % ratio)
+
+
+func _test_rounds() -> void:
+	_expect(RoundRules.drowned_health(1) == 150.0, "round 1 drowned has 150 HP")
+	var previous := 0.0
+	var rising := true
+	for r in range(1, 31):
+		rising = rising and RoundRules.drowned_health(r) > previous
+		previous = RoundRules.drowned_health(r)
+	_expect(rising, "drowned health rises every round")
+	_expect(RoundRules.drowned_speed(1, 0.0) < RoundRules.drowned_speed(12, 0.0), "drowned get faster")
+	_expect(RoundRules.drowned_speed(2, 0.0) == RoundRules.drowned_speed(2, 0.99), "no runners in early rounds")
+	_expect(RoundRules.spawn_interval(40) >= 0.6, "spawn interval has a floor")
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+	else:
+		_failed += 1
+		push_error("FAIL: " + message)
+		print("FAIL: " + message)

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "weapons": [
+    {
+      "id": "pistol",
+      "name": "Pistolet de service",
+      "damage": 40,
+      "head": 3.0,
+      "rate": 4.0,
+      "auto": false,
+      "mag": 8,
+      "reserve": 64,
+      "reload": 1.5,
+      "range": 80,
+      "falloff_start": 18,
+      "falloff_end": 40,
+      "falloff_min": 0.6,
+      "spread_hip": 0.9,
+      "spread_ads": 0.08,
+      "spread_move": 1.2,
+      "spread_per_shot": 0.5,
+      "spread_max": 3.0,
+      "recoil": [[2.2, 0.3], [2.0, -0.4], [2.4, 0.2]],
+      "recoil_recovery": 14.0,
+      "ads_fov": 70,
+      "kick": 0.06
+    },
+    {
+      "id": "rifle",
+      "name": "Fusil de bord",
+      "damage": 32,
+      "head": 2.5,
+      "rate": 9.0,
+      "auto": true,
+      "mag": 30,
+      "reserve": 150,
+      "reload": 2.2,
+      "range": 100,
+      "falloff_start": 25,
+      "falloff_end": 55,
+      "falloff_min": 0.65,
+      "spread_hip": 1.6,
+      "spread_ads": 0.15,
+      "spread_move": 2.0,
+      "spread_per_shot": 0.22,
+      "spread_max": 4.5,
+      "recoil": [[0.9, 0.1], [1.0, 0.2], [1.0, 0.35], [0.8, 0.45], [0.7, 0.2], [0.7, -0.3], [0.6, -0.5], [0.6, -0.2]],
+      "recoil_recovery": 9.0,
+      "ads_fov": 55,
+      "kick": 0.035
+    }
+  ]
+}
