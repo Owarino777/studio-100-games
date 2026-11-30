@@ -190,11 +190,11 @@ func _build_decor() -> void:
 	_waves.clear()
 	for node_id: String in level.nodes:
 		var node: Dictionary = level.nodes[node_id]
-		var radius := 0.95 if node["type"] == "station" else 0.62
 		if node["type"] == "depot":
 			continue
+		var half := level.station_half(node_id) if node["type"] == "station" else Vector2(0.62, 0.62)
 		_islands.append({"pos": node["pos"] + (Vector2(0, -0.2) if node["type"] == "station" else Vector2.ZERO),
-			"r": radius, "phase": _rng.randf() * TAU, "bushes": node["type"] == "station"})
+			"r": minf(half.x, half.y), "half": half, "phase": _rng.randf() * TAU, "bushes": node["type"] == "station"})
 	var track_points: Array[Vector2] = []
 	for edge: Dictionary in level.edges:
 		for p: Vector2 in edge["points"]:
@@ -301,26 +301,33 @@ func _draw_island(c: Control, isl: Dictionary) -> void:
 	var r: float = isl["r"] * cell
 	var phase: float = isl["phase"]
 	if _is_port():
-		_draw_quay(c, center, r, isl["bushes"], phase)
+		_draw_quay(c, center, (isl["half"] as Vector2) * cell, isl["bushes"], phase)
 		return
-	c.draw_colored_polygon(_blob(center, r * 1.32, phase), Color(P.SHALLOW, 0.32))
-	c.draw_colored_polygon(_blob(center + Vector2(0, r * 0.12), r * 1.04, phase), P.SAND_DARK)
-	_fill(c, _blob(center, r, phase), P.SAND)
-	_fill(c, _blob(center + Vector2(0, -r * 0.08), r * 0.78, phase + 1.0), P.GRASS)
-	c.draw_colored_polygon(_blob(center + Vector2(-r * 0.15, -r * 0.25), r * 0.42, phase + 2.0), Color(1, 1, 1, 0.10))
+	# Elliptic island matching the station footprint, so narrow stations keep
+	# land under the post office without touching their neighbours.
+	var half: Vector2 = isl["half"]
+	r = maxf(half.x, half.y) * cell
+	var stretch := half / maxf(half.x, half.y)
+	c.draw_colored_polygon(_stretched(_blob(center, r * 1.15, phase), center, stretch), Color(P.SHALLOW, 0.32))
+	c.draw_colored_polygon(_stretched(_blob(center + Vector2(0, r * 0.1), r * 1.0, phase), center, stretch), P.SAND_DARK)
+	_fill(c, _stretched(_blob(center, r * 0.94, phase), center, stretch), P.SAND)
+	_fill(c, _stretched(_blob(center + Vector2(0, -r * 0.08), r * 0.72, phase + 1.0), center, stretch), P.GRASS)
+	c.draw_colored_polygon(_stretched(_blob(center + Vector2(-r * 0.15, -r * 0.25), r * 0.4, phase + 2.0), center, stretch), Color(1, 1, 1, 0.10))
 	if isl["bushes"]:
+		r = minf(half.x, half.y) * cell
 		for k in 3:
 			var a := phase + k * 2.1
-			var at := center + Vector2.from_angle(a) * r * 0.72
+			var at := center + Vector2.from_angle(a) * r * 0.72 * Vector2(stretch.x / minf(stretch.x, stretch.y), 1.0)
 			c.draw_circle(at + Vector2(0, r * 0.06), r * 0.15, P.GRASS_DARK.darkened(0.2), true, -1.0, true)
 			c.draw_circle(at, r * 0.15, P.GRASS_DARK, true, -1.0, true)
 			c.draw_circle(at + Vector2(-r * 0.04, -r * 0.05), r * 0.06, Color(1, 1, 1, 0.25), true, -1.0, true)
 
 
 ## Stone quay with paving seams and bollards; stations get a container stack.
-func _draw_quay(c: Control, center: Vector2, r: float, cargo: bool, phase: float) -> void:
-	var side := Vector2(r * 2.0, r * 1.75)
-	_fill(c, P.rounded_rect(center, side * 1.25, r * 0.4), Color(P.SHALLOW, 0.22))
+func _draw_quay(c: Control, center: Vector2, half: Vector2, cargo: bool, phase: float) -> void:
+	var side := half * 2.0
+	var r := minf(half.x, half.y)
+	_fill(c, P.rounded_rect(center, side + Vector2(r * 0.3, r * 0.3), r * 0.4), Color(P.SHALLOW, 0.22))
 	_fill(c, P.rounded_rect(center + Vector2(0, r * 0.16), side, r * 0.22), P.QUAY_DARK)
 	_fill(c, P.rounded_rect(center, side, r * 0.22), P.QUAY)
 	for k in range(1, 4):
@@ -330,7 +337,8 @@ func _draw_quay(c: Control, center: Vector2, r: float, cargo: bool, phase: float
 		var at := center + corner * (side / 2.0 - Vector2(r * 0.18, r * 0.18))
 		c.draw_circle(at + Vector2(0, 1.5), r * 0.09, Color(0, 0, 0, 0.25), true, -1.0, true)
 		c.draw_circle(at, r * 0.09, P.BOLLARD, true, -1.0, true)
-	if cargo:
+	# Containers only where the quay is wide enough to hold them beside the office.
+	if cargo and half.x >= cell * 0.8:
 		var colors: Array[Color] = [Color("c4553f"), Color("2f7f8f"), Color("d29a2c")]
 		for k in 2:
 			var at := center + Vector2((-0.62 if k == 0 else 0.62) * r, r * 0.42)
@@ -440,10 +448,11 @@ func _draw_port_shore(c: Control, depot: Vector2, land: Rect2) -> void:
 	rng.seed = level.seed_value
 	var colors: Array[Color] = [Color("c4553f"), Color("2f7f8f"), Color("d29a2c"), Color("6c5bb5")]
 	for side: float in [-1.0, 1.0]:
-		var base_x := depot.x + side * cell * 3.9
+		var base_x := depot.x + side * cell * 4.1
 		for k in 3:
 			var at := Vector2(base_x + side * k * cell * 0.62, top + cell * (0.95 + 0.35 * (k % 2)))
-			if at.x < cell * 0.2 or at.x > size.x - cell * 0.2:
+			# Fully on screen and clear of the "SUIVANTS" queue / "RESTE" counter.
+			if at.x < cell * 0.35 or at.x > size.x - cell * 0.35 or absf(at.x - depot.x) < cell * 3.75:
 				continue
 			var tint: Color = colors[rng.randi_range(0, colors.size() - 1)]
 			_fill(c, P.rounded_rect(at + Vector2(2, 3), Vector2(cell * 0.55, cell * 0.36), 2.0), P.SHADOW)
@@ -537,7 +546,7 @@ func _draw_bridges(c: Control) -> void:
 				for k in 4:
 					var t := (k + 0.5) / 4.0
 					c.draw_line(a.lerp(b, t), a.lerp(b, t) - n * side * cell * 0.1, P.STEEL_LIGHT, 1.5, true)
-		var light_at := at + n * cell * 0.62
+		var light_at := to_px(bridge["light"])
 		var phase := level.bridge_phase(edge_index, now)
 		var light := P.SIGNAL_RED if raised else P.SIGNAL_GREEN
 		c.draw_circle(light_at + Vector2(1, 2), cell * 0.2, Color(0, 0, 0, 0.25), true, -1.0, true)
@@ -782,6 +791,13 @@ func _blob(center: Vector2, radius: float, phase: float) -> PackedVector2Array:
 		var wobble := 1.0 + 0.07 * sin(a * 3.0 + phase) + 0.04 * sin(a * 5.0 + phase * 1.7)
 		pts.append(center + Vector2.from_angle(a) * radius * wobble)
 	return pts
+
+
+func _stretched(points: PackedVector2Array, center: Vector2, stretch: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector2 in points:
+		out.append(center + (p - center) * stretch)
+	return out
 
 
 func _px_points(points: PackedVector2Array) -> PackedVector2Array:

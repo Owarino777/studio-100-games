@@ -10,6 +10,11 @@ const NODE_TYPES: PackedStringArray = ["depot", "switch", "station"]
 const CORNER_RADIUS := 0.5
 const CURVE_STEPS := 10
 const CHAPTERS: PackedStringArray = ["archipel", "port"]
+## Station footprint (half extents, cells) when there is room around it.
+const STATION_HALF := Vector2(0.95, 0.85)
+const STATION_MIN_HALF := 0.47
+## Water kept between a quay and any track passing by (rails are ~0.25 wide).
+const TRACK_CLEARANCE := 0.4
 ## A train stops this far (in cells) before a raised bridge.
 const BRIDGE_STOP := 0.55
 
@@ -48,6 +53,7 @@ var station_routes: Dictionary = {}
 ## station id -> {edge index: true} for every edge between the depot and the station.
 var station_edges: Dictionary = {}
 var errors := PackedStringArray()
+var _station_half_cache: Dictionary = {}
 
 
 static func load_all(path: String) -> Array[RushLevel]:
@@ -125,6 +131,46 @@ func bridge_phase(edge_index: int, at_time: float) -> float:
 	var t := fposmod(at_time + float(bridge["offset"]), float(bridge["period"]))
 	var open := float(bridge["open"])
 	return t / open if t < open else (t - open) / (float(bridge["period"]) - open)
+
+
+## Half extents of a station's island or quay, shrunk so that neighbouring
+## stations never overlap (playtest: quays drawn on top of each other).
+func station_half(station_id: String) -> Vector2:
+	if _station_half_cache.has(station_id):
+		return _station_half_cache[station_id]
+	var pos: Vector2 = nodes[station_id]["pos"]
+	var half := STATION_HALF
+	# Keep a 0.3-cell water gap with neighbouring stations...
+	for other_id: String in nodes:
+		if other_id == station_id or nodes[other_id]["type"] != "station":
+			continue
+		var delta: Vector2 = (nodes[other_id]["pos"] as Vector2) - pos
+		if absf(delta.y) < STATION_HALF.y * 2.0 + 0.3 and absf(delta.x) < STATION_HALF.x * 2.0 + 0.3:
+			if absf(delta.x) >= absf(delta.y):
+				half.x = maxf(STATION_MIN_HALF, minf(half.x, absf(delta.x) / 2.0 - 0.15))
+			else:
+				half.y = maxf(STATION_MIN_HALF, minf(half.y, absf(delta.y) / 2.0 - 0.15))
+	# ...and clear water around tracks that do not end here.
+	var center := pos + Vector2(0, -0.2)
+	for edge: Dictionary in edges:
+		if edge["to"] == station_id or not edge.has("points"):
+			continue
+		for p: Vector2 in edge["points"]:
+			var d := p - center
+			if absf(d.y) < half.y + TRACK_CLEARANCE and absf(d.x) < half.x + TRACK_CLEARANCE:
+				if absf(d.x) >= STATION_MIN_HALF + TRACK_CLEARANCE:
+					half.x = absf(d.x) - TRACK_CLEARANCE
+				else:
+					half.y = maxf(STATION_MIN_HALF, absf(d.y) - TRACK_CLEARANCE)
+	_station_half_cache[station_id] = half
+	return half
+
+
+## Footprint centre: the post office sits slightly above its node.
+func station_rect(station_id: String) -> Rect2:
+	var half := station_half(station_id)
+	var center: Vector2 = (nodes[station_id]["pos"] as Vector2) + Vector2(0, -0.2)
+	return Rect2(center - half, half * 2.0)
 
 
 func bridge_edges() -> Array[int]:
@@ -372,7 +418,28 @@ func _resolve_bridges() -> void:
 			errors.append("bridge on %s is too close to an end" % label)
 		if period < 3.0 or open < 0.8 or open > period - 1.5:
 			errors.append("bridge on %s has an unplayable cycle" % label)
-		edge["bridge"] = {"s": best_s, "pos": pos, "period": period, "open": open, "offset": float(raw.get("offset", 0.0))}
+		edge["bridge"] = {"s": best_s, "pos": pos, "period": period, "open": open, "offset": float(raw.get("offset", 0.0)),
+			"light": _bridge_light(i, best_s)}
+
+
+## Signal light beside the bridge, on the side farthest from other tracks.
+func _bridge_light(edge_index: int, s: float) -> Vector2:
+	var pose: Array = sample(edge_index, s)
+	var normal := Vector2(-(pose[1] as Vector2).y, (pose[1] as Vector2).x)
+	var best := Vector2.ZERO
+	var best_clearance := -1.0
+	for side: float in [1.0, -1.0]:
+		var candidate: Vector2 = pose[0] + normal * side * 0.62
+		var clearance := INF
+		for other in edges.size():
+			if other == edge_index:
+				continue
+			for p: Vector2 in edges[other]["points"]:
+				clearance = minf(clearance, p.distance_to(candidate))
+		if clearance > best_clearance:
+			best_clearance = clearance
+			best = candidate
+	return best
 
 
 func _round_corners(pts: PackedVector2Array) -> PackedVector2Array:

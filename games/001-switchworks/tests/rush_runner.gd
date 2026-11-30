@@ -19,6 +19,7 @@ func _run() -> void:
 	_test_levels_load()
 	_test_validation_rejects_bad_data()
 	_test_geometry_continuity()
+	_test_no_overlap()
 	_test_reaction_time()
 	_test_difficulty_curve()
 	_test_autopilot_wins_every_level()
@@ -151,6 +152,55 @@ func _test_reaction_time() -> void:
 			sim.step(DT)
 		first_spawn = sim.time
 		_expect(first_spawn >= 3.0, "%s: first train waits for the banner (%.1fs)" % [level.id, first_spawn])
+
+
+## Playtest: "les éléments ne doivent pas se chevaucher". Static layout check
+## on every level, in grid units: quays, switches, bridges, lights, tracks.
+func _test_no_overlap() -> void:
+	for level in _levels() + [RushLevel.daily(LEVELS_PATH, "2026-11-30")]:
+		var stations: Array[String] = []
+		for node_id: String in level.nodes:
+			if level.nodes[node_id]["type"] == "station":
+				stations.append(node_id)
+		var issues: Array[String] = []
+		for i in stations.size():
+			for j in range(i + 1, stations.size()):
+				if level.station_rect(stations[i]).grow(-0.01).intersects(level.station_rect(stations[j])):
+					issues.append("quays %s/%s" % [stations[i], stations[j]])
+		for station_id in stations:
+			var rect: Rect2 = level.station_rect(station_id).grow(0.3)
+			for edge: Dictionary in level.edges:
+				if edge["to"] == station_id:
+					continue
+				for p: Vector2 in edge["points"]:
+					if rect.has_point(p):
+						issues.append("track %s->%s along quay %s" % [edge["from"], edge["to"], station_id])
+						break
+		for switch_id in level.switch_ids():
+			var disc := Rect2((level.nodes[switch_id]["pos"] as Vector2) - Vector2(0.4, 0.4), Vector2(0.8, 0.8))
+			for station_id in stations:
+				if disc.intersects(level.station_rect(station_id)):
+					issues.append("switch %s on quay %s" % [switch_id, station_id])
+		for edge_index in level.bridge_edges():
+			var bridge: Dictionary = level.edges[edge_index]["bridge"]
+			var center: Vector2 = level.sample(edge_index, bridge["s"])[0]
+			# At least 0.4 cell of visible water between a bridge and a quay.
+			var span := Rect2(center - Vector2(0.5, 0.5), Vector2(1.0, 1.0)).grow(0.4)
+			var light: Vector2 = bridge["light"]
+			for station_id in stations:
+				if span.intersects(level.station_rect(station_id)) or level.station_rect(station_id).grow(0.2).has_point(light):
+					issues.append("bridge %d touches quay %s" % [edge_index, station_id])
+			for switch_id in level.switch_ids():
+				if center.distance_to(level.nodes[switch_id]["pos"]) < 1.0 or light.distance_to(level.nodes[switch_id]["pos"]) < 0.65:
+					issues.append("bridge %d too close to %s" % [edge_index, switch_id])
+			for other in level.edges.size():
+				if other == edge_index:
+					continue
+				for p: Vector2 in level.edges[other]["points"]:
+					if p.distance_to(light) < 0.4:
+						issues.append("light of bridge %d on track %d" % [edge_index, other])
+						break
+		_expect(issues.is_empty(), "%s has no overlapping elements %s" % [level.id, issues])
 
 
 func _play(level: RushLevel, perfect: bool, seconds: float) -> RushSim:
