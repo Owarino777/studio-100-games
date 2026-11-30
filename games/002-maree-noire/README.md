@@ -2,7 +2,12 @@
 
 FPS de survie par manches pour PC, solo d'abord. Godot 4.7.2 stable, Forward+, GDScript typé. Conception : [docs/GDD.md](docs/GDD.md) · marché : [docs/MARKET.md](docs/MARKET.md) · plan et idées : [docs/BACKLOG.md](docs/BACKLOG.md).
 
-**Statut (30/11/2026)** : étape 1 « ressenti du tir » jouable. Blocs et primitives procéduraux : aucun asset final, ni modèle, ni texture, ni son tiers.
+**Statut (30/11/2026)** : étape 1 « ressenti du tir » jouée par le propriétaire (manche 4 atteinte, retours positifs sur le recul et les tirs à la tête). Ajouts depuis :
+- menus titre, pause et mort avec un vrai « Rejouer » ;
+- préréglages de qualité, plafond d'images par seconde et outil de mesure ;
+- station habillée de textures et d'accessoires CC0 Poly Haven ([crédits](assets/CREDITS.md)).
+
+Direction artistique : [docs/ART_BIBLE.md](docs/ART_BIBLE.md) ; idées reprises du projet ZombieSeasons : [docs/INSPIRATION_ZOMBIESEASONS.md](docs/INSPIRATION_ZOMBIESEASONS.md).
 
 ## Jouer
 
@@ -15,6 +20,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File games/002-maree-noire/tools/
 ```
 
 Ou ouvrir le dossier dans Godot et lancer avec F5.
+
+Réglages dans les menus : qualité (Basse à Ultra), sensibilité, limite d'images par seconde (60 par défaut, pour économiser batterie et chauffe), compteur d'images (F3).
 
 Commandes : ZQSD / WASD (touches physiques, AZERTY ou QWERTY), Maj sprint, Espace saut, clic gauche tir, clic droit visée, R recharger, 1 / 2 armes, Échap pause.
 
@@ -44,24 +51,27 @@ scripts/player/ contrôleur, arme en main, effets
 scripts/enemies/ Noyés
 scripts/ui/    HUD
 scripts/audio/ banque de sons procéduraux
-tests/         core_runner.gd (43), scene_runner.gd (10)
-tools/         MareeNoire.ps1, capture.gd
+tests/         core_runner.gd (43), scene_runner.gd (16)
+tools/         MareeNoire.ps1, capture.gd, benchmark.gd
+assets/        textures et modèles CC0 + CREDITS.md
 docs/          GDD, marché, backlog, preuves
 ```
 
 ## Preuves
 
-`docs/evidence/` contient 5 captures du vrai rendu : Windows 11, Godot 4.7.2, 1600×900, carte graphique locale. On y voit la cour, l'approche des Noyés, un tir à la tête, le fusil et la vignette de dégâts.
+`docs/evidence/` contient 6 captures du vrai rendu : Windows 11, Godot 4.7.2, 1600×900, RTX 4060 Laptop. On y voit le menu titre, la cour, l'approche des Noyés, un tir à la tête, le fusil et la vignette de dégâts.
+
+Mesure de `tools/benchmark.gd` (VSync coupée, 16 Noyés à l'écran) : Basse 811 i/s, Moyenne 639, Haute 432, Ultra 374 ; 1 % des images les plus lentes sous 3,4 ms.
 
 Tests :
 - `CORE_TESTS passed=43 failed=0` : tableau des temps pour tuer, cadence à 30, 60 et 144 images par seconde, rechargement, retour du recul, dispersion uniforme, sensibilité en visée, règles de manche.
-- `SCENE_TESTS passed=10 failed=0` : navigation, dégâts tête et corps en vraie physique, élimination, attaque d'un Noyé, tir collé au mur, pause.
+- `SCENE_TESTS passed=16 failed=0` : clics réels sur Jouer et Rejouer, menu centré, aucun voile en jeu, préréglages de qualité, navigation, dégâts tête et corps, élimination, attaque d'un Noyé, tir collé au mur, pause.
 
 Les captures sont des mises en scène scriptées : les tirs y sont déclenchés par le script, pas par un joueur.
 
 ## Limites
 
 - **Pas encore joué par un humain** : le ressenti reste à valider manette en main, ou plutôt souris en main.
-- **Visuels de prototype** : primitives et éclairage d'ambiance, sans modèles ni animations de personnages.
-- **Performances non mesurées** : brouillard volumétrique, ombres de 4 lampes et réflexions d'écran actifs.
+- **Noyés et armes encore en formes simples**, qui jurent avec le décor réaliste : c'est la prochaine étape.
+- Performances mesurées seulement sur une RTX 4060 Laptop.
 - **Pas encore de points, portes, achats ni secrets** (étapes 2 à 4). Pas de manette.

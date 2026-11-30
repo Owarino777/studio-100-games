@@ -2,16 +2,19 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
-## En cours
+## En cours : passe « direction artistique » (suite)
 
-L'étape 1 « ressenti du tir » est intégrée. Prochaine étape : la faire jouer au propriétaire, régler le ressenti, puis lancer l'étape 2.
+Fait : menus et rejeu, qualité et plafond d'images, matériaux et accessoires Poly Haven, bible artistique.
 
-## À régler après la première partie humaine
+Reste, dans l'ordre :
+1. **Noyés animés** : Quaternius Universal Base Characters + Universal Animation Library 1 et 2 (CC0), retexturés « noyés ». Le site Quaternius passe par des liens de téléchargement à récupérer à la main.
+2. **Armes** : modèles CC0 d'époque (Violence « Low poly weapon models » : M1911, M1 Garand), habillés en PBR, avec des bras modélisés.
+3. **Sons** : Kenney (impacts, interface) et Freesound CC0 (océan et vent) à la place des sons synthétisés. Sonniss seulement hors du dépôt public.
+4. **HUD** refait selon la bible (santé en bas à gauche, typographie condensée).
 
-- Sensibilité de la souris (réglage dans le menu), puissance du recul, cadence du pistolet.
-- Vitesse et nombre des Noyés en manches 1 à 3 ; temps d'élan de l'attaque (0,55 s).
-- Lisibilité de nuit : exposition, brouillard, éclairage de l'arme.
-- Performances : brouillard volumétrique, 4 lampes avec ombres, réflexions d'écran. Prévoir un réglage de qualité.
+## Retours de la première partie (30/11/2026)
+
+- Recul très bien, tirs à la tête très bien ; sons « pas ouf » ; joueur bloqué pour rejouer (corrigé) ; demande de performances, d'un HUD complet, de réalisme et de cohérence.
 
 ## Étape 2 — boucle de survie
 

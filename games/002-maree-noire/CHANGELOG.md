@@ -1,5 +1,13 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-11-30 — Rejeu, performances et début de direction artistique
+
+- Menus titre, pause et mort à boutons ; « Rejouer » relance directement ; Échap ne quitte plus le jeu.
+- Préréglages Basse à Ultra, plafond d'images par seconde (60 par défaut), compteur F3, réglages sauvegardés ; mesure sur RTX 4060 Laptop.
+- Textures et accessoires CC0 Poly Haven ; flaques seulement là où l'eau s'accumule ; lampe cyan au laboratoire.
+- Corrigés : menus collés en haut à gauche, voile sombre qui couvrait le jeu, manche qui traversait la caméra, flash trop gros.
+- Bible artistique et inspiration ZombieSeasons ; 16 tests de scène.
+
 ## 2026-11-30 — Étape 1 : ressenti du tir
 
 - Concept original (station océanographique bretonne, 1974, les Noyés), repérage de marché sourcé, GDD d'une page.
