@@ -32,7 +32,8 @@ func _ready() -> void:
 	grip.rotation.x = 0.25
 	_add(pistol, Vector3(0.012, 0.012, 0.012), Vector3(0, 0.036, -0.17), metal)
 	_add(pistol, Vector3(0.07, 0.08, 0.09), Vector3(0.004, -0.1, 0.05), glove)
-	_add(pistol, Vector3(0.09, 0.09, 0.3), Vector3(0.02, -0.12, 0.24), sleeve)
+	# Sleeve kept in front of the camera near plane (it used to fill the view).
+	_add(pistol, Vector3(0.08, 0.08, 0.16), Vector3(0.02, -0.14, 0.12), sleeve)
 	_models["pistol"] = pistol
 	var rifle := Node3D.new()
 	_add(rifle, Vector3(0.06, 0.08, 0.46), Vector3(0, 0, -0.12), metal)
@@ -45,7 +46,7 @@ func _ready() -> void:
 	_add(rifle, Vector3(0.015, 0.03, 0.015), Vector3(0, 0.055, -0.04), metal)
 	_add(rifle, Vector3(0.075, 0.07, 0.09), Vector3(-0.01, -0.06, -0.3), glove)
 	_add(rifle, Vector3(0.07, 0.08, 0.09), Vector3(0.01, -0.07, 0.02), glove)
-	_add(rifle, Vector3(0.09, 0.09, 0.3), Vector3(0.03, -0.1, 0.2), sleeve)
+	_add(rifle, Vector3(0.08, 0.08, 0.16), Vector3(0.03, -0.11, 0.1), sleeve)
 	_models["rifle"] = rifle
 	for model: Node3D in _models.values():
 		model.visible = false
@@ -66,7 +67,7 @@ func _ready() -> void:
 	# Additive billboard with a radial falloff instead of an opaque disc.
 	_flash_mesh = MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.16, 0.16)
+	quad.size = Vector2(0.09, 0.09)
 	_flash_mesh.mesh = quad
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(1.0, 0.85, 0.55, 1.0))

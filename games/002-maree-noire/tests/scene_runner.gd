@@ -39,9 +39,13 @@ func _test_overlay_lets_clicks_through() -> void:
 	await process_frame
 	var play: Button = game.menu.buttons.get_child(0)
 	_expect(play.text == "Jouer", "title menu offers Jouer")
+	var centre := play.get_global_rect().get_center()
+	_expect(game.menu.size == Vector2(root.size) and absf(centre.x - root.size.x / 2.0) < root.size.x / 6.0,
+		"menu covers the screen and its buttons are centred (%s)" % centre)
 	_click(play.get_global_rect().get_center())
 	await process_frame
 	_expect(not paused and game.menu.mode == "", "clicking Jouer starts the game")
+	_expect(not game.hud.overlay.visible and not game.menu.visible, "no dark veil stays over the game once playing")
 	game.menu.show_death(3, 10, 4)
 	await process_frame
 	await process_frame

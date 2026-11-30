@@ -20,7 +20,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _wait(1.5)
-	game.hud.hide_overlay()
+	await _shot("00-title")
+	game.menu.close()
+	paused = false
 	game.start_round(1)
 	_look(Vector3(0, 0.1, 12), Vector3(2, 2.5, -10))
 	await _wait(2.5)

@@ -131,6 +131,9 @@ func _build_overlay() -> void:
 	overlay.add_theme_stylebox_override("panel", bg)
 	# The overlay must never swallow the click that starts or resumes the game.
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Hidden by default: menus live in GameMenu; a forgotten visible overlay
+	# would darken the whole game.
+	overlay.visible = false
 	add_child(overlay)
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
