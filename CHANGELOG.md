@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 2026-11-30 — Jeu 002 MARÉE NOIRE
+
+- Nouveau jeu `games/002-maree-noire` : FPS de survie par manches (PC), étape 1 « ressenti du tir » jouable, 53 vérifications, captures du vrai rendu.
+- Six skills 3D / FPS ajoutés à `.claude/skills/` ; tableau des jeux du studio dans `README.md`.
+
 ## 2026-11-30 — SWITCHWORKS Rush, défi du jour
 
 - `games/001-switchworks` : difficulté progressive testée, défaite expliquée, bulles d'aide, défi du jour (détails dans le journal du jeu).

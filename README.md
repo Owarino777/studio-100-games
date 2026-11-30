@@ -1,5 +1,14 @@
 # Studio 100 Games — Kit Codex
 
+## Jeux du studio
+
+| Jeu | Genre | Statut | Point d'entrée |
+|---|---|---|---|
+| [001 — SWITCHWORKS Rush](games/001-switchworks/docs/rush/README.md) | Aiguillage postal en temps réel, mobile (Android / Web iPhone) | En pause : 20 tournées + défi du jour, testé sur iPhone ; jugé orienté jeune public | `games/001-switchworks/tools/Rush.ps1` |
+| [002 — MARÉE NOIRE](games/002-maree-noire/README.md) | FPS de survie par manches, PC, solo d'abord | Étape 1 « ressenti du tir » jouable | `games/002-maree-noire/tools/MareeNoire.ps1` |
+
+Chaque jeu est autonome dans `games/NNN-slug/` (projet moteur, `README.md`, `CHANGELOG.md`, `docs/` avec `BACKLOG.md`, `tests/`, `tools/`). Rien n'est partagé entre jeux sans passer par `shared/`.
+
 Kit d'instructions complémentaires au catalogue `gamedev-skills/awesome-gamedev-agent-skills`, qui possède déjà son propre routeur automatique. **Ne pas créer un deuxième routeur**.
 
 ## État et organisation du monorepo
