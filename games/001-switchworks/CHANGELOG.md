@@ -1,5 +1,14 @@
 # SWITCHWORKS — Journal du jeu
 
+## 2026-11-30 — SWITCHWORKS Rush : difficulté progressive et défi du jour
+
+- Courbe de difficulté refaite après la deuxième partie (tournée 5 adoucie) et verrouillée par un test d'indice de pression.
+- Écran de défaite qui nomme l'erreur décisive ; bandeau « Parfait ! x10 ».
+- Bulles d'aide contextuelles déclarées dans les niveaux (Port 1 : pont, Port 3 : trains éclair).
+- Défi du jour : service continu quotidien déterministe, record par jour.
+- Bouées jaunes pour ne plus les confondre avec les feux des ponts ; texte de résultat renvoyé à la ligne.
+- 758 vérifications ; captures régénérées sous Windows ; backlog mis à jour avec deux mécaniques proposées (ferry, aiguillage à trois voies).
+
 ## 2026-11-30 — SWITCHWORKS Rush : première partie et chapitre 2 « Le Port »
 
 - Corrections issues de la première partie du propriétaire : file « Suivants » qui avance vers le dépôt avec un anneau de départ, au moins 1,2 s avant le premier levier (dépôts reculés, premier train à 3,2 s), ligne d'info à la place des infobulles, « Animations réduites » expliqué, survol visible.

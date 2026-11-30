@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 2026-11-30 — SWITCHWORKS Rush, défi du jour
+
+- `games/001-switchworks` : difficulté progressive testée, défaite expliquée, bulles d'aide, défi du jour (détails dans le journal du jeu).
+
 ## 2026-11-30 — SWITCHWORKS Rush, chapitre 2 et skills Claude Code
 
 - `games/001-switchworks` : corrections de la première partie, chapitre 2 « Le Port » (ponts-levis, trains éclair), backlog dans `docs/rush/BACKLOG.md`.

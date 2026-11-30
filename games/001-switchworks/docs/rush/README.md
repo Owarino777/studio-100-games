@@ -19,13 +19,17 @@ Promesse : *« Des colis de couleur partent du dépôt : basculez les leviers à
 - **Boucle de 1 à 2 minutes**, compréhension en moins de 10 secondes (tutoriel contextuel à la tournée 1).
 - **Lisibilité** : anneau de la couleur du train qui approche autour du levier concerné ; file « Suivants » qui avance vers le dépôt, le prochain colis collé au dépôt avec un anneau jusqu'au départ.
 - **Erreur pardonnable** : 3 cœurs ; une erreur casse la série.
-- **Récompense** : score avec multiplicateur de série, confettis, notes ascendantes, bandeau « Série x5 ! », 1 à 3 étoiles.
+- **Récompense** : score avec multiplicateur de série, confettis, notes ascendantes, bandeau « Série x5 ! » puis « Parfait ! x10 », 1 à 3 étoiles.
+- **Défaite qui apprend** : l'écran de fin nomme la dernière erreur (« le colis lagon est parti vers l'île corail »).
+- **Difficulté progressive** : chaque tournée est au plus 25 % plus exigeante que la précédente (indice de pression testé), et le Port repart plus doux que la fin de l'Archipel.
+- **Bulles d'aide** au premier pont (Port 1) et aux premiers trains éclair (Port 3).
 - **Chapitre 1 — Archipel** (10 tournées) : 2 → 5 couleurs, 1 → 5 leviers ; quais jumeaux (deux îles d'une même couleur) aux tournées 6, 8 et 10.
 - **Chapitre 2 — Le Port** (10 tournées, ouvert à 15 étoiles) :
   - **Pont-levis** : se lève et se baisse selon un cycle visible (feu rouge/vert, anneau de décompte, barrière rayée). Les trains attendent devant puis repartent groupés, et les décisions aux leviers suivants arrivent en rafale.
   - **Trains éclair** : 1,5 × plus rapides, 2 × plus de points, annoncés par un éclair dans la file. Ils rattrapent les trains lents et doivent attendre derrière eux.
   - Les trains ne se traversent plus : chacun s'arrête derrière celui de devant, feu arrière clignotant. Le dépôt retient le départ si sa sortie est occupée.
 - **Service continu** (ouvert après la tournée 5) : mode infini qui accélère jusqu'à +90 %, avec record.
+- **Défi du jour** (ouvert après la tournée 5) : service continu sur un réseau tiré de la date, trains éclair compris ; même partie pour tous ce jour-là, record par jour, sans serveur.
 - **Ambiance** : musique procédurale en boucle (provisoire, validée comme telle), trains qui entrent dans les bureaux de poste.
 
 Ce qui est propre au jeu : l'univers postal (îles, quais, wagons de colis kraft), l'anneau d'approche coloré, la file de colis, le codage couleur **doublé d'une forme**, les ponts-levis à cycle visible. **La différenciation commerciale n'est pas prouvée** : router des véhicules colorés par aiguillages est une convention connue du genre.
@@ -48,7 +52,7 @@ Tout est dessiné de façon procédurale dans le moteur : aucun asset image ou s
 | `scripts/rush/rush_board.gd` | Rendu en 3 couches (eau / voies en cache / acteurs), décors par chapitre, effets, toucher |
 | `scripts/rush/rush_game.gd` | Menu à onglets avec démo vivante, ligne d'info, HUD, pause, résultats, déblocages |
 | `scripts/rush/rush_audio.gd`, `rush_save.gd`, `rush_palette.gd` | Sons et musique procéduraux, sauvegarde versionnée atomique, thème |
-| `tests/rush_runner.gd` | 724 vérifications |
+| `tests/rush_runner.gd` | 758 vérifications |
 | `tools/rush_capture.gd`, `tools/rush_video.gd`, `tools/Rush.ps1` | Captures et vidéo du vrai build ; commandes Windows |
 
 Accessibilité : formes doublant les couleurs, cibles tactiles ≥ 34 px logiques, leviers aussi au clavier (touches 1 à 5, Échap/P pour la pause), option « Animations réduites » (sans tremblement, fumée, clignotement ni vibration), sons et musique séparés, pause automatique en perte de focus, aucune information portée seulement par une infobulle. Aucune conformité RGAA n'est revendiquée.
@@ -68,21 +72,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File games/001-switchworks/tools/
 
 Captures du 30/11/2026 : Godot 4.7.2 stable officiel, Windows 11, scène `res://scenes/rush.tscn`.
 
-- `evidence/captures-720x1560/` (viewport logique 360×780) et `evidence/captures-360x640/` (fenêtre 720×1280, viewport 360×640) : menu, tutoriel, livraison, tournée 5, erreur, pause, résultats, mode infini, quais jumeaux, série x5, menu du Port, file devant un pont levé, trains éclair.
+- `evidence/captures-720x1560/` (viewport logique 360×780) et `evidence/captures-360x640/` (fenêtre 720×1280, viewport 360×640) : menu, tutoriel, livraison, tournée 5, erreur, pause, résultats, mode infini, quais jumeaux, série x5, menu du Port, file devant un pont levé, trains éclair, bulle d'aide du Port 1, défi du jour, défaite expliquée.
 - `evidence/gameplay-450x800.mp4` : vidéo de la **deuxième passe** (Linux, rendu logiciel), antérieure aux corrections de la première partie et au chapitre 2.
-- `evidence/checks/rush_runner.log` : `RUSH_TESTS passed=724 failed=0`.
+- `evidence/checks/rush_runner.log` : `RUSH_TESTS passed=758 failed=0`.
 
 Ce que les tests couvrent :
-- **Données** : 12 cas invalides rejetés, raccord des voies, au moins 1,2 s entre le dépôt et le premier levier et 0,8 s entre deux leviers.
+- **Données** : 13 cas invalides rejetés, courbe de difficulté (marches de 0,85 à 1,25, reprise plus douce par chapitre), raccord des voies, au moins 1,2 s entre le dépôt et le premier levier et 0,8 s entre deux leviers.
 - **Jeu** : victoire 3 étoiles de chaque tournée en jeu parfait, durée 20-120 s, défaite si le joueur ne fait rien, déterminisme, quais jumeaux, une seule livraison par train.
 - **Chapitre 2** : arrêt au pont levé et file derrière, vitesse, points et annonce des trains éclair, aucun train qui en traverse un autre sur les 21 niveaux.
-- **Progression et sauvegarde** : mode infini, sauvegarde (défauts, corruption, falsification), déblocages par victoire et par étoiles.
-- **Interface** à 360×640, 412×915 et 768×1024 : placement, toucher, onglets, ligne d'info, pause, résultats.
+- **Progression et sauvegarde** : défi du jour (même date = même partie, variété sur un mois, survie en jeu parfait), mode infini, sauvegarde (défauts, corruption, falsification), déblocages par victoire et par étoiles.
+- **Interface** à 360×640, 412×915 et 768×1024 : placement, toucher, onglets, ligne d'info, pause, résultats, panneau de défaite qui tient dans l'écran.
 
 ## 7. Limites connues
 
 - **Pas testé sur téléphone réel** ni sur iOS ; l'export APK n'a pas encore été lancé (`adb` absent du PATH du poste).
-- Une seule partie humaine observée (avant le chapitre 2) ; l'équilibrage du Port n'a été joué que par l'autopilote, qui prouve la faisabilité, pas le confort.
+- Deux sessions humaines sur PC (souris), avant la nouvelle courbe ; le Port n'a été joué que par l'autopilote, qui prouve la faisabilité, pas le confort.
 - Les rafales après un pont sur les ports 9 et 10 sont peut-être trop serrées pour un humain.
 - Les tournées 9-10 et les ports réutilisent les réseaux des tournées précédentes avec d'autres couleurs, vitesses et ponts.
 - Performances non mesurées sur un Android d'entrée de gamme.
@@ -92,4 +96,4 @@ Ce que les tests couvrent :
 
 1. Jouer le chapitre 2 et dire si les ponts-levis et les trains éclair sont amusants, lisibles et assez différents.
 2. Brancher un téléphone Android (débogage USB) pour l'export et le premier test réel.
-3. Choisir la prochaine priorité dans [BACKLOG.md](BACKLOG.md) : défi du jour, personnalisation ou feu stop manuel.
+3. Choisir la prochaine mécanique dans [BACKLOG.md](BACKLOG.md) : ferry, aiguillage à trois voies ou personnalisation.
