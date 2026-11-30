@@ -14,3 +14,4 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | models/metal_trash_can | Poly Haven | https://polyhaven.com/a/metal_trash_can | CC0 | glTF 1K |
 | models/industrial_pipe_lamp | Poly Haven | https://polyhaven.com/a/industrial_pipe_lamp | CC0 | glTF 1K |
 | models/ammo_box | Poly Haven | https://polyhaven.com/a/ammo_box | CC0 | glTF 1K |
+| quaternius/drowned_body.scn, drowned_anims.res | Quaternius | Universal Animation Library 1 et 2 (Standard), via OpenGameArt : https://opengameart.org/content/universal-animation-library-2 et https://opengameart.org/content/universal-animation-library | CC0 | Mannequin riggé + 7 animations extraites par `tools/bake_drowned.gd` (448 Ko au lieu de 15 Mo) ; sources non versionnées dans `build/asset_sources/` |

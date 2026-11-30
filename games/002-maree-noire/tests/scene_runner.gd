@@ -130,7 +130,10 @@ func _test_head_and_body() -> void:
 	await _frames(6)
 	var pistol := game.player.weapons[0]
 	var start := drowned.health
-	_aim_at(drowned.global_position + Vector3(0, 1.66, 0.04))
+	var head: Vector3 = drowned._head_shape.global_position
+	print("TEST head hitbox height %.2f m" % (head.y - drowned.global_position.y))
+	_expect(head.y - drowned.global_position.y > 1.1 and head.y - drowned.global_position.y < 1.9, "head hitbox follows the animated (hunched) head")
+	_aim_at(head)
 	game.player._fire_one(pistol, false)
 	_expect(is_equal_approx(start - drowned.health, pistol.data.damage * pistol.data.head), "headshot deals x%.1f (%.0f)" % [pistol.data.head, start - drowned.health])
 	await _frames(2)
@@ -138,7 +141,7 @@ func _test_head_and_body() -> void:
 	var before := drowned.health
 	game.player._fire_one(pistol, false)
 	_expect(is_equal_approx(before - drowned.health, pistol.data.damage), "body shot deals base damage (%.0f)" % (before - drowned.health))
-	_aim_at(drowned.global_position + Vector3(0, 1.66, 0.04))
+	_aim_at(drowned._head_shape.global_position)
 	game.player._fire_one(pistol, false)
 	_expect(drowned.dead and game.player.kills == 1, "round-1 Drowned dies: 2 headshots + 1 body")
 	await _frames(4)
@@ -168,6 +171,11 @@ func _test_drowned_attacks() -> void:
 		waited += 1
 	_expect(game.player.health < Player.MAX_HEALTH, "a Drowned walks 5 m and hits the player (%.1fs)" % (waited / 120.0))
 	_expect(is_equal_approx(Player.MAX_HEALTH - game.player.health, Drowned.DAMAGE), "one swipe deals %d" % Drowned.DAMAGE)
+	_expect(game.hud.crosshair._damage.size() > 0, "the HUD shows where the hit came from")
+	var pistol := game.player.weapons[0]
+	pistol.ammo = 1
+	game.hud._process(0.016)
+	_expect(game.hud.prompt_label.text.begins_with("RECHARGER"), "low magazine prompts a reload")
 	drowned.take_hit(10000.0, false, Vector3.FORWARD)
 
 
