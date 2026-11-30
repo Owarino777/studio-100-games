@@ -1,0 +1,122 @@
+extends SceneTree
+## Integration checks on the real scene and physics: navigation bake, hitscan
+## head/body damage, kills, Drowned reaching and hurting the player, shots
+## from inside the player's collider, pause.
+## Usage: godot --headless --path . --script res://tests/scene_runner.gd
+
+var _passed := 0
+var _failed := 0
+var game: MareeGame
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
+	game.auto_start = false
+	root.add_child(game)
+	await _frames(10)
+	var nav := game.arena.nav_region.navigation_mesh
+	_expect(nav.get_polygon_count() > 20, "navigation mesh baked (%d polygons)" % nav.get_polygon_count())
+	await _test_head_and_body()
+	await _test_wall_from_inside()
+	await _test_drowned_attacks()
+	await _test_pause()
+	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _aim_at(point: Vector3) -> void:
+	var player := game.player
+	var from := player.global_position + Vector3(0, 1.62, 0)
+	var d := point - from
+	player._yaw = atan2(-d.x, -d.z)
+	player._pitch = atan2(d.y, Vector2(d.x, d.z).length())
+	player.aim_blend = 1.0
+	player._update_view(0.0, false, false)
+
+
+func _place_player(at: Vector3) -> void:
+	game.player.global_position = at
+	game.player.velocity = Vector3.ZERO
+
+
+func _test_head_and_body() -> void:
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(4)
+	var drowned := game.spawn_drowned(Vector3(0, 0.1, 3))
+	drowned.global_position = Vector3(0, 0.1, 3)
+	drowned.speed = 0.0
+	drowned.target = null
+	await _frames(6)
+	var pistol := game.player.weapons[0]
+	var start := drowned.health
+	_aim_at(drowned.global_position + Vector3(0, 1.66, 0.04))
+	game.player._fire_one(pistol, false)
+	_expect(is_equal_approx(start - drowned.health, pistol.data.damage * pistol.data.head), "headshot deals x%.1f (%.0f)" % [pistol.data.head, start - drowned.health])
+	await _frames(2)
+	_aim_at(drowned.global_position + Vector3(0, 0.9, 0))
+	var before := drowned.health
+	game.player._fire_one(pistol, false)
+	_expect(is_equal_approx(before - drowned.health, pistol.data.damage), "body shot deals base damage (%.0f)" % (before - drowned.health))
+	_aim_at(drowned.global_position + Vector3(0, 1.66, 0.04))
+	game.player._fire_one(pistol, false)
+	_expect(drowned.dead and game.player.kills == 1, "round-1 Drowned dies: 2 headshots + 1 body")
+	await _frames(4)
+	_expect(not game.drowned_alive.has(drowned), "dead Drowned leaves the alive list")
+
+
+func _test_wall_from_inside() -> void:
+	# North-west wall section at z = -16; stand 1 m from it, looking at it.
+	_place_player(Vector3(-8, 0.1, -14.9))
+	await _frames(4)
+	_aim_at(Vector3(-8, 1.6, -17))
+	var cam := game.player.camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(cam, cam + Vector3(0, 0, -5), 1 | 4, [game.player.get_rid()])
+	var hit := game.player.get_world_3d().direct_space_state.intersect_ray(query)
+	_expect(not hit.is_empty() and hit["collider"] is StaticBody3D, "shot from inside the player's collider hits the wall 1 m away")
+
+
+func _test_drowned_attacks() -> void:
+	_place_player(Vector3(-4, 0.1, 6))
+	game.player.health = Player.MAX_HEALTH
+	await _frames(4)
+	var drowned := game.spawn_drowned(Vector3(-4, 0.1, 1))
+	drowned.global_position = Vector3(-4, 0.1, 1)
+	var waited := 0
+	while game.player.health >= Player.MAX_HEALTH and waited < 900:
+		await physics_frame
+		waited += 1
+	_expect(game.player.health < Player.MAX_HEALTH, "a Drowned walks 5 m and hits the player (%.1fs)" % (waited / 120.0))
+	_expect(is_equal_approx(Player.MAX_HEALTH - game.player.health, Drowned.DAMAGE), "one swipe deals %d" % Drowned.DAMAGE)
+	drowned.take_hit(10000.0, false, Vector3.FORWARD)
+
+
+func _test_pause() -> void:
+	_place_player(Vector3(6, 0.1, 8))
+	var drowned := game.spawn_drowned(Vector3(6, 0.1, -4))
+	drowned.global_position = Vector3(6, 0.1, -4)
+	await _frames(30)
+	paused = true
+	var frozen := drowned.global_position
+	await _frames(30)
+	_expect(drowned.global_position.distance_to(frozen) < 0.001, "pause freezes the Drowned")
+	paused = false
+	await _frames(30)
+	_expect(drowned.global_position.distance_to(frozen) > 0.05, "they move again after pause")
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+	else:
+		_failed += 1
+		push_error("FAIL: " + message)
+		print("FAIL: " + message)

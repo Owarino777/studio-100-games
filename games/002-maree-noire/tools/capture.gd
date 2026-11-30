@@ -1,0 +1,76 @@
+extends SceneTree
+## Drives the real scene and saves rendered frames (not mock-ups).
+## Usage: godot --path . --resolution 1600x900 --script res://tools/capture.gd -- <out_dir>
+
+var out_dir := "res://artifacts/captures"
+var game: MareeGame
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out_dir = args[0]
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	FileAccess.open(out_dir.path_join(".gdignore"), FileAccess.WRITE)
+	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
+	game.auto_start = false
+	root.add_child(game)
+	call_deferred("_run")
+
+
+func _run() -> void:
+	await _wait(1.5)
+	game.hud.hide_overlay()
+	game.start_round(1)
+	_look(Vector3(0, 0.1, 12), Vector3(2, 2.5, -10))
+	await _wait(2.5)
+	await _shot("01-courtyard")
+	for p: Vector3 in [Vector3(-1.5, 0.1, 1), Vector3(1.2, 0.1, -0.5), Vector3(3.5, 0.1, 2.5), Vector3(-4, 0.1, -1)]:
+		var d := game.spawn_drowned(p)
+		d.global_position = p
+	_look(Vector3(0, 0.1, 9), Vector3(0, 1.4, 0))
+	await _wait(1.6)
+	await _shot("02-drowned-approach")
+	var target: Drowned = game.drowned_alive[0]
+	for candidate: Drowned in game.drowned_alive:
+		if candidate.global_position.distance_to(game.player.global_position) < target.global_position.distance_to(game.player.global_position):
+			target = candidate
+	game.player.aim_blend = 1.0
+	_look(game.player.global_position, target.global_position + Vector3(0, 1.66, 0))
+	game.player._fire_one(game.player.weapons[0], false)
+	await _wait(0.02)
+	await _shot("03-headshot")
+	game.player.switch_to(1)
+	await _wait(0.5)
+	game.player.aim_blend = 0.0
+	_look(game.player.global_position, Vector3(-6, 1.5, -16))
+	for i in 6:
+		game.player._fire_one(game.player.weapons[1], false)
+		await _wait(0.03)
+	await _shot("04-rifle-wall")
+	game.player.take_damage(70.0, game.player.global_position + Vector3(0, 0, -1))
+	await _wait(0.1)
+	await _shot("05-low-health")
+	print("MAREE_CAPTURE done -> %s" % out_dir)
+	quit(0)
+
+
+func _look(from: Vector3, at: Vector3) -> void:
+	var player := game.player
+	player.global_position = from
+	var d := at - (from + Vector3(0, 1.62, 0))
+	player._yaw = atan2(-d.x, -d.z)
+	player._pitch = atan2(d.y, Vector2(d.x, d.z).length())
+	player._update_view(0.0, false, false)
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _shot(shot_name: String) -> void:
+	await process_frame
+	await process_frame
+	var image := root.get_texture().get_image()
+	image.save_png(out_dir.path_join(shot_name + ".png"))
+	print("MAREE_CAPTURE %s" % shot_name)
