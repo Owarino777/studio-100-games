@@ -4,33 +4,33 @@ Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe al
 
 ## En cours
 
-Rien : le chapitre 2 « Le Port » est intégré (voir `README.md` et `CHANGELOG.md`). Prochaine priorité à choisir après la partie du propriétaire.
+Rien. Prochaine priorité à choisir après la prochaine partie du propriétaire, idéalement sur téléphone.
 
-## Backlog
+## Nouvelles mécaniques proposées
 
-### Mécaniques
-- **Feu stop manuel** : toucher un signal pour retenir un train. Ajoute une commande ; à essayer si le pont-levis plaît.
-- **Deux dépôts** : deux flux qui se croisent (chapitre 3 ?).
+- **Ferry** (chapitre 3 ?) : un bac relie deux rives ; les trains montent à bord et le joueur décide quand il part (plein = plus de points, mais les trains suivants attendent). Première commande « temporelle » au lieu d'une simple bascule.
+- **Aiguillage à trois voies** : un levier à trois positions ; plus de quais pour autant de leviers, décision plus riche.
+- **Feu stop manuel** : toucher un signal pour retenir un train.
+- **Deux dépôts** : deux flux qui se croisent.
 - **Colis multicolores** : un train à deux wagons de couleurs différentes livre deux îles.
 - **Colis fragile** : ne doit pas passer deux leviers dans la même seconde.
 
-### Rétention
-- **Défi du jour** : service continu avec une graine fixe par date, local.
+## Rétention
+
 - **Personnalisation** : locomotives et toits débloqués avec les étoiles (cosmétique uniquement).
-- **Chapitre 3** : décor Glacier.
+- **Chapitre 3** : décor Glacier ou Canal.
+- **Défi du jour** : partager son score (texte copiable), série de jours joués.
 
-### Sensations
+## Sensations
+
 - « Presque ! » quand un train passe juste avant une bascule.
-- « Parfait » après 10 livraisons d'affilée sans erreur.
-- Écran de défaite qui montre l'erreur décisive.
+- Ponts-levis : animation de levée au lieu d'un changement d'état sec ; vantaux en perspective.
 - Musique : remplacer la boucle provisoire (validée comme placeholder).
-- Plus de détails visuels (le joueur le demande) : vagues d'écume, mouettes, reflets.
-
-- Ponts-levis : art à affiner (vantaux en perspective, animation de levée au lieu d'un changement d'état sec).
-- Tutoriel contextuel au Port 1 (« le pont se lève : attendez le feu vert ») comme celui de la tournée 1.
+- Plus de détails visuels (demandé par le joueur) : écume, mouettes, reflets.
 - Vidéo de démonstration à refaire avec le chapitre 2.
 
-### À vérifier
-- Courbe de difficulté des tournées 3 à 5 (une seule partie observée, joueur distrait).
-- Rafales de trains après un pont-levis sur `port-09` / `port-10` : peut-être trop serrées pour un humain.
-- Test sur téléphone Android réel (adb absent du PATH sur le poste).
+## À vérifier
+
+- Nouvelle courbe de difficulté (tournée 5 adoucie) : à rejouer, sur téléphone de préférence.
+- Rafales après un pont sur les ports 9 et 10 : peut-être trop serrées pour un humain.
+- Ergonomie tactile réelle (taille des leviers, pouce qui masque le plateau) : brancher un Android en débogage USB ; `adb` absent du PATH.
