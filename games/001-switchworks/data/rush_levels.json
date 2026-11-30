@@ -6,7 +6,7 @@
       "title": "Le premier aiguillage",
       "subtitle": "Deux îles, un seul levier.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal"
@@ -21,7 +21,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -82,7 +82,7 @@
       "title": "Trois îles",
       "subtitle": "Un levier en cache un autre.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -98,7 +98,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -195,7 +195,7 @@
       "title": "L'éventail",
       "subtitle": "Quatre couleurs, trois leviers.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -212,7 +212,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -345,7 +345,7 @@
       "title": "Le grand détour",
       "subtitle": "Les chemins courts trompent.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -362,7 +362,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -485,7 +485,7 @@
       "title": "Heure de pointe",
       "subtitle": "Cinq quais. Aucun répit.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -503,7 +503,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -672,7 +672,7 @@
       "title": "Les jumelles",
       "subtitle": "Deux quais corail : choisissez.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -688,7 +688,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -821,7 +821,7 @@
       "title": "L'échelle",
       "subtitle": "Chaque levier mène plus haut.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -839,7 +839,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -988,7 +988,7 @@
       "title": "Double fourche",
       "subtitle": "Six quais, cinq leviers.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -1006,7 +1006,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -1211,7 +1211,7 @@
       "title": "Marée montante",
       "subtitle": "L'échelle, à contre-courant.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -1229,7 +1229,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -1378,7 +1378,7 @@
       "title": "Grand Central",
       "subtitle": "Tout l'archipel attend.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -1386,7 +1386,7 @@
         "plum",
         "sky"
       ],
-      "speed": 2.3,
+      "speed": 2.05,
       "spawn_interval": 2.2,
       "trains_total": 30,
       "seed": 1010,
@@ -1396,7 +1396,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {
@@ -1601,7 +1601,7 @@
       "title": "Service continu",
       "subtitle": "Jusqu'à la dernière erreur.",
       "cols": 9,
-      "rows": 12,
+      "rows": 14,
       "colors": [
         "coral",
         "teal",
@@ -1619,7 +1619,7 @@
           "type": "depot",
           "pos": [
             4,
-            11
+            13
           ]
         },
         "s1": {

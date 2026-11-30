@@ -169,9 +169,10 @@ func _relayout() -> void:
 		return
 	var avail := Vector2(size.x - 8.0, size.y - inset_top - inset_bottom)
 	# 0.9 extra column keeps edge islands and houses fully on screen.
-	cell = floorf(minf(avail.x / (level.cols + 0.9), avail.y / level.rows))
+	# 0.8 extra row below the depot holds the parcel queue and counter.
+	cell = floorf(minf(avail.x / (level.cols + 0.9), avail.y / (level.rows + 0.8)))
 	cell = maxf(cell, 12.0)
-	var grid := Vector2(level.cols, level.rows) * cell
+	var grid := Vector2(level.cols, level.rows + 0.8) * cell
 	origin = Vector2((size.x - grid.x) / 2.0, inset_top + (avail.y - grid.y) / 2.0).floor()
 	_static.queue_redraw()
 
@@ -495,18 +496,27 @@ func _draw_depot_front(c: Control) -> void:
 	c.draw_arc(at + Vector2(0, cell * 0.18), cell * 0.5, PI, TAU, 24, Color("d9cbb3"), cell * 0.16, true)
 	if sim == null:
 		return
-	# Upcoming parcels displayed on the depot sign.
+	# Upcoming parcels queue up towards the depot: the box touching the depot
+	# leaves next, and its ring fills until departure.
 	var font := P.font(900)
 	var fs := int(cell * 0.3)
 	var label_pos := at + Vector2(-w * 0.5 - cell * 2.6, cell * 0.25)
 	c.draw_string(font, label_pos + Vector2(0, -cell * 0.05), "SUIVANTS", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, 0.75))
-	for i in sim.queue.size():
+	for i in range(sim.queue.size() - 1, -1, -1):
 		var color: String = sim.queue[i]
-		var box_at := label_pos + Vector2(cell * 0.32 + i * cell * 0.72, cell * 0.42)
-		var sz := cell * (0.56 if i == 0 else 0.44)
+		var slot := sim.queue.size() - 1 - i
+		var box_at := label_pos + Vector2(cell * 0.3 + slot * cell * 0.62, cell * 0.42)
+		var sz := cell * (0.6 if i == 0 else 0.4)
+		if i == 0:
+			box_at.x += cell * 0.1
+			var progress := sim.spawn_progress()
+			c.draw_circle(box_at, sz * 0.78, Color(P.PAPER, 0.9), true, -1.0, true)
+			c.draw_arc(box_at, sz * 0.78, -PI / 2.0, -PI / 2.0 + TAU * progress, 32, P.mail(color).darkened(0.25), cell * 0.07, true)
 		_fill(c, P.rounded_rect(box_at + Vector2(1, 2), Vector2(sz, sz), 4.0), P.SHADOW)
-		_fill(c, P.rounded_rect(box_at, Vector2(sz, sz), 4.0), P.mail(color))
+		_fill(c, P.rounded_rect(box_at, Vector2(sz, sz), 4.0), P.mail(color) if i == 0 else Color(P.mail(color), 0.75))
 		_fill(c, P.shape_points(P.SHAPES[color], box_at, sz * 0.24), P.PAPER)
+	var chevron := at + Vector2(-w * 0.5 - cell * 0.12, cell * 0.62)
+	_fill(c, PackedVector2Array([chevron + Vector2(-cell * 0.12, -cell * 0.14), chevron, chevron + Vector2(-cell * 0.12, cell * 0.14)]), Color(P.INK, 0.6))
 	if sim.remaining_to_spawn() > 0:
 		var right := at + Vector2(w * 0.5 + cell * 0.3, cell * 0.25)
 		c.draw_string(font, right + Vector2(0, -cell * 0.05), "RESTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, 0.75))

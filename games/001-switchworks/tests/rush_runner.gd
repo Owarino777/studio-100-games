@@ -19,6 +19,7 @@ func _run() -> void:
 	_test_levels_load()
 	_test_validation_rejects_bad_data()
 	_test_geometry_continuity()
+	_test_reaction_time()
 	_test_autopilot_wins_every_level()
 	_test_idle_player_loses()
 	_test_determinism()
@@ -89,6 +90,24 @@ func _test_geometry_continuity() -> void:
 			for next: int in level.out_edges[edge["to"]]:
 				var start: Vector2 = level.edges[next]["points"][0]
 				_expect(end_point.distance_to(start) < 0.001, "%s rails connect at %s" % [level.id, edge["to"]])
+
+
+## Every decision point must leave time to react at the level's base speed.
+func _test_reaction_time() -> void:
+	for level in _levels():
+		for i in level.edges.size():
+			var edge: Dictionary = level.edges[i]
+			if level.nodes[edge["to"]]["type"] != "switch":
+				continue
+			var seconds: float = edge["length"] / level.speed
+			var floor_s := 1.2 if edge["from"] == level.depot_id else 0.8
+			_expect(seconds >= floor_s, "%s: %.2fs to reach %s (>= %.1fs)" % [level.id, seconds, edge["to"], floor_s])
+		var sim := RushSim.new(level)
+		var first_spawn := 0.0
+		while sim.spawned == 0:
+			sim.step(DT)
+		first_spawn = sim.time
+		_expect(first_spawn >= 3.0, "%s: first train waits for the banner (%.1fs)" % [level.id, first_spawn])
 
 
 func _play(level: RushLevel, perfect: bool, seconds: float) -> RushSim:
@@ -261,6 +280,11 @@ func _test_ui(screen: Vector2i) -> void:
 	_expect(sheet.get_global_rect().size.y < screen.y * 0.62, "level sheet leaves the demo visible at %s" % tag)
 	_expect(sheet.get_global_rect().position.y > 110.0, "level sheet does not cover the logo at %s" % tag)
 	_expect(Rect2(Vector2.ZERO, Vector2(screen)).encloses(sheet.get_global_rect()), "level sheet fits the screen at %s" % tag)
+	_expect(game._level_info.text.begins_with("1 · "), "info line describes the focused level at %s" % tag)
+	(buttons[1] as Button).mouse_entered.emit()
+	_expect(game._level_info.text.contains("Verrouillée"), "hovering a locked level explains why at %s" % tag)
+	var tooltips := game.find_children("*", "Control", true, false).filter(func(n: Control) -> bool: return not n.tooltip_text.is_empty())
+	_expect(tooltips.is_empty(), "no desktop-only tooltips at %s" % tag)
 	(buttons[0] as Button).pressed.emit()
 	for i in 3:
 		await process_frame
@@ -271,6 +295,8 @@ func _test_ui(screen: Vector2i) -> void:
 		var at := game.board.to_px(game.board.level.nodes[node_id]["pos"])
 		_expect(at.y - game.board.cell * 1.3 > hud_bottom - 1.0 and at.x > 0 and at.x < screen.x,
 			"%s is visible below the HUD at %s" % [node_id, tag])
+	var depot_px := game.board.to_px(game.board.level.nodes[game.board.level.depot_id]["pos"])
+	_expect(depot_px.y + game.board.cell * 1.2 <= screen.y, "parcel queue below the depot stays on screen at %s" % tag)
 	_expect(game.board.cell >= 34.0, "touch cell >= 34px (%.0f) at %s" % [game.board.cell, tag])
 	var before: int = game.sim.switch_state["s1"]
 	var tap := InputEventMouseButton.new()

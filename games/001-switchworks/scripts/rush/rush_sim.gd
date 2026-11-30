@@ -6,7 +6,8 @@ extends RefCounted
 const MAX_HEARTS := 3
 const CAR_GAP := 0.62
 const CARS := 2
-const FIRST_SPAWN := 1.6
+## Long enough for the level banner to fade and the player to read the first parcel.
+const FIRST_SPAWN := 3.2
 const QUEUE_SIZE := 3
 const BASE_POINTS := 100
 
@@ -27,6 +28,7 @@ var state := "playing"
 var toggles := 0
 
 var _spawn_timer := FIRST_SPAWN
+var _spawn_period := FIRST_SPAWN
 var _next_id := 1
 var _bag: Array[String] = []
 var _rng := RandomNumberGenerator.new()
@@ -48,6 +50,13 @@ func toggle_switch(node_id: String) -> bool:
 	switch_state[node_id] = 1 - int(switch_state[node_id])
 	toggles += 1
 	return true
+
+
+## 0 right after a departure, 1 when the next train leaves the depot.
+func spawn_progress() -> float:
+	if not level.endless and spawned >= level.trains_total:
+		return 0.0
+	return clampf(1.0 - _spawn_timer / maxf(_spawn_period, 0.01), 0.0, 1.0)
 
 
 func remaining_to_spawn() -> int:
@@ -78,7 +87,8 @@ func step(dt: float) -> Array[Dictionary]:
 	if _spawn_timer <= 0.0 and (level.endless or spawned < level.trains_total):
 		_spawn(events)
 		var ramp := 1.0 / speed_factor() if level.endless else lerpf(1.0, 0.82, float(spawned) / float(level.trains_total))
-		_spawn_timer += level.spawn_interval * ramp
+		_spawn_period = level.spawn_interval * ramp
+		_spawn_timer += _spawn_period
 	for train: Dictionary in trains:
 		_advance(train, level.speed * speed_factor() * dt, events)
 		if state != "playing":
