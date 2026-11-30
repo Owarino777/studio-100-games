@@ -62,8 +62,17 @@ func record(level_id: String, earned_stars: int, score: int) -> void:
 	best[level_id] = maxi(int(best.get(level_id, 0)), score)
 
 
+func total_stars() -> int:
+	var total := 0
+	for key: String in stars:
+		total += int(stars[key])
+	return total
+
+
 func is_unlocked(levels: Array[RushLevel], index: int) -> bool:
 	if index == 0:
 		return true
+	if levels[index].unlock_stars > 0:
+		return total_stars() >= levels[index].unlock_stars
 	var gate := levels[index].unlock_after if not levels[index].unlock_after.is_empty() else levels[index - 1].id
 	return int(stars.get(gate, 0)) > 0

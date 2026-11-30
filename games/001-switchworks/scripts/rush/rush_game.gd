@@ -26,6 +26,9 @@ var _menu: Control
 var _level_list: GridContainer
 var _endless_button: Button
 var _level_info: Label
+## Menu tab currently shown ("archipel" or "port").
+var _chapter := "archipel"
+var _chapter_tabs: Dictionary = {}
 var _toggles: Dictionary = {"sound": [], "music": [], "motion": []}
 var _pause_layer: Control
 var _results_layer: Control
@@ -135,6 +138,9 @@ func show_menu() -> void:
 	_pause_layer.visible = false
 	_results_layer.visible = false
 	_menu.visible = true
+	# Reopen on the chapter of the last level played.
+	if not levels.is_empty() and not levels[current].endless:
+		_chapter = levels[current].chapter
 	_refresh_level_list()
 	_start_demo()
 
@@ -153,7 +159,7 @@ func start_level(index: int) -> void:
 	_pause_layer.visible = false
 	_results_layer.visible = false
 	_hud.visible = true
-	_level_label.text = "Service continu" if levels[index].endless else "Tournée %d" % (index + 1)
+	_level_label.text = _level_name(index)
 	_update_hud()
 	_show_banner(levels[index].title)
 	print("RUSH_START level=%s" % levels[index].id)
@@ -187,7 +193,8 @@ func _show_results() -> void:
 		_results_detail.text = "Score  %d\nMeilleure série  x%d\nColis livrés  %d / %d" % [
 			sim.score, sim.best_combo, sim.delivered_ok, level.trains_total]
 	_results_stars.visible = not level.endless
-	_next_button.visible = won and current + 1 < levels.size()
+	_next_button.visible = won and current + 1 < levels.size() and not levels[current + 1].endless \
+		and save.is_unlocked(levels, current + 1)
 	_results_layer.visible = true
 	_results_stars.animate_to(earned, save.reduced_motion)
 	var panel := _results_layer.get_child(1) as Control
@@ -343,8 +350,24 @@ func _build_menu() -> void:
 	sheet.add_theme_stylebox_override("panel", P.panel(Color(P.PAPER, 0.97), 26, 14))
 	_menu.add_child(sheet)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 6)
 	sheet.add_child(column)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	column.add_child(tabs)
+	for chapter: String in RushLevel.CHAPTERS:
+		var tab := Button.new()
+		tab.name = "Tab_" + chapter
+		tab.custom_minimum_size = Vector2(0, 36)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.add_theme_font_size_override("font_size", 17)
+		var key := chapter
+		tab.pressed.connect(func() -> void:
+			_chapter = key
+			_refresh_level_list())
+		_bind_info(tab, func() -> String: return _chapter_info(key))
+		tabs.add_child(tab)
+		_chapter_tabs[chapter] = tab
 	# Replaces tooltips: readable on touch screens, follows hover and focus.
 	_level_info = _label("", 16, P.INK)
 	_level_info.name = "LevelInfo"
@@ -356,7 +379,7 @@ func _build_menu() -> void:
 	_level_list.add_theme_constant_override("v_separation", 6)
 	column.add_child(_level_list)
 	_endless_button = Button.new()
-	_endless_button.custom_minimum_size = Vector2(0, 46)
+	_endless_button.custom_minimum_size = Vector2(0, 42)
 	_endless_button.name = "Endless"
 	_endless_button.clip_text = true
 	_endless_button.add_theme_font_size_override("font_size", 17)
@@ -365,7 +388,7 @@ func _build_menu() -> void:
 			if not _endless_button.disabled else "Service continu : gagnez la tournée 5 pour l'ouvrir.")
 	_endless_button.pressed.connect(func() -> void: start_level(levels.size() - 1))
 	column.add_child(_endless_button)
-	column.add_child(_settings_row())
+	column.add_child(_settings_row(false))
 
 
 func _refresh_level_list() -> void:
@@ -375,17 +398,21 @@ func _refresh_level_list() -> void:
 	var first_focus: Button = null
 	for i in levels.size():
 		var level := levels[i]
-		if level.endless:
+		if level.endless or level.chapter != _chapter:
 			continue
 		var unlocked := save.is_unlocked(levels, i)
+		var number := _chapter_number(i)
 		var earned := int(save.stars.get(level.id, 0))
 		var tile := Button.new()
-		tile.custom_minimum_size = Vector2(0, 54)
+		tile.custom_minimum_size = Vector2(0, 48)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.disabled = not unlocked
 		tile.name = "Level%d" % (i + 1)
-		var info := "%d · %s : %s" % [i + 1, level.title, level.subtitle] if unlocked \
-			else "%d · Verrouillée : gagnez la tournée %d pour l'ouvrir." % [i + 1, i]
+		var info := "%d · %s : %s" % [number, level.title, level.subtitle]
+		if not unlocked:
+			info = "%d · Verrouillée : gagnez la tournée %d pour l'ouvrir." % [number, number - 1]
+			if level.unlock_stars > 0:
+				info = "%d · Verrouillée : %d étoiles nécessaires (%d/%d)." % [number, level.unlock_stars, save.total_stars(), level.unlock_stars]
 		_bind_info(tile, func() -> String: return info)
 		var idx := i
 		tile.pressed.connect(func() -> void: start_level(idx))
@@ -400,15 +427,15 @@ func _refresh_level_list() -> void:
 		column.add_theme_constant_override("separation", 0)
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.add_child(column)
-		var number := _label(str(i + 1) if unlocked else "", 22, P.PAPER if unlocked and earned == 0 else P.INK)
-		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		column.add_child(number)
+		var number_label := _label(str(number) if unlocked else "", 22, P.PAPER if unlocked and earned == 0 else P.INK)
+		number_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(number_label)
 		if not unlocked:
 			var lock := LockIcon.new()
 			lock.custom_minimum_size = Vector2(0, 24)
 			lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			column.add_child(lock)
-			number.visible = false
+			number_label.visible = false
 		var stars := StarRow.new()
 		stars.custom_minimum_size = Vector2(0, 14)
 		stars.shown = earned
@@ -418,6 +445,16 @@ func _refresh_level_list() -> void:
 		_level_list.add_child(tile)
 		if unlocked and earned == 0 and first_focus == null:
 			first_focus = tile
+	for chapter: String in _chapter_tabs:
+		var tab: Button = _chapter_tabs[chapter]
+		var first := _first_of_chapter(chapter)
+		var open := first >= 0 and save.is_unlocked(levels, first)
+		tab.disabled = not open and chapter != _chapter
+		tab.text = _chapter_title(chapter) if open else "%s · %d/%d" % [_chapter_title(chapter), save.total_stars(), levels[first].unlock_stars]
+		var active := chapter == _chapter
+		tab.add_theme_stylebox_override("normal", P.button_box(P.INK if active else P.PAPER, 16, 3))
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			tab.add_theme_color_override(state, P.PAPER if active else P.INK)
 	var endless_index := levels.size() - 1
 	var endless_open := levels[endless_index].endless and save.is_unlocked(levels, endless_index)
 	_endless_button.disabled = not endless_open
@@ -433,6 +470,36 @@ func _refresh_level_list() -> void:
 	first_focus.call_deferred("grab_focus")
 
 
+func _chapter_title(chapter: String) -> String:
+	return "Le Port" if chapter == "port" else "Archipel"
+
+
+func _chapter_info(chapter: String) -> String:
+	var first := _first_of_chapter(chapter)
+	if first < 0 or save.is_unlocked(levels, first):
+		return "%s : %s" % [_chapter_title(chapter), "ponts-levis et trains éclair." if chapter == "port" else "apprenez les aiguillages."]
+	return "%s : gagnez %d étoiles pour l'ouvrir (%d/%d)." % [_chapter_title(chapter), levels[first].unlock_stars,
+		save.total_stars(), levels[first].unlock_stars]
+
+
+func _first_of_chapter(chapter: String) -> int:
+	for i in levels.size():
+		if levels[i].chapter == chapter and not levels[i].endless:
+			return i
+	return -1
+
+
+## 1-based position of a level inside its chapter.
+func _chapter_number(index: int) -> int:
+	return index - _first_of_chapter(levels[index].chapter) + 1
+
+
+func _level_name(index: int) -> String:
+	if levels[index].endless:
+		return "Service continu"
+	return "%s %d" % ["Port" if levels[index].chapter == "port" else "Tournée", _chapter_number(index)]
+
+
 ## Shows a button's description in the menu info line on hover or focus.
 func _bind_info(button: Button, text: Callable) -> void:
 	var show := func() -> void:
@@ -442,17 +509,30 @@ func _bind_info(button: Button, text: Callable) -> void:
 	button.focus_entered.connect(show)
 
 
-func _settings_row() -> Control:
+const MOTION_HINT := "Animations réduites : sans tremblement, fumée ni vibration."
+
+
+## In the menu the info line explains each setting (no room for a hint line);
+## the pause overlay shows the hint permanently.
+func _settings_row(with_hint: bool = true) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("h_separation", 4)
-	row.add_child(_setting_toggle("sound", "Sons", save.sound))
-	row.add_child(_setting_toggle("music", "Musique", save.music))
-	row.add_child(_setting_toggle("motion", "Animations réduites", save.reduced_motion))
+	var sound := _setting_toggle("sound", "Sons", save.sound)
+	var music := _setting_toggle("music", "Musique", save.music)
+	var motion := _setting_toggle("motion", "Animations réduites", save.reduced_motion)
+	for toggle: CheckButton in [sound, music, motion]:
+		row.add_child(toggle)
+	if not with_hint:
+		_bind_info(sound, func() -> String: return "Sons : bruitages des leviers et des livraisons.")
+		_bind_info(music, func() -> String: return "Musique : boucle d'ambiance.")
+		_bind_info(motion, func() -> String: return MOTION_HINT)
 	box.add_child(row)
-	var hint := _label("Animations réduites : sans tremblement, fumée ni vibration.", 12, Color(P.INK, 0.6))
+	if not with_hint:
+		return box
+	var hint := _label(MOTION_HINT, 12, Color(P.INK, 0.6))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(hint)

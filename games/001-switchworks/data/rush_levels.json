@@ -1597,6 +1597,1768 @@
       ]
     },
     {
+      "id": "port-01",
+      "title": "Le pont-levis",
+      "subtitle": "Quand il se lève, les trains attendent.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal"
+      ],
+      "speed": 1.5,
+      "spawn_interval": 3.8,
+      "trains_total": 10,
+      "seed": 1037,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            7
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "teal"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "a",
+          "via": [
+            [
+              1,
+              7
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              1,
+              4.5
+            ],
+            "period": 6.0,
+            "open": 2.0,
+            "offset": 0.0
+          }
+        },
+        {
+          "from": "s1",
+          "to": "b",
+          "via": [
+            [
+              7,
+              7
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.0,
+      "unlock_stars": 15
+    },
+    {
+      "id": "port-02",
+      "title": "Embouteillage",
+      "subtitle": "Le pont relâche les trains en grappe.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun"
+      ],
+      "speed": 1.6,
+      "spawn_interval": 3.6,
+      "trains_total": 12,
+      "seed": 1074,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            4,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "sun"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": [],
+          "bridge": {
+            "pos": [
+              4,
+              10.8
+            ],
+            "period": 7.0,
+            "open": 2.2,
+            "offset": 1.0
+          }
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "c",
+          "via": [
+            [
+              7,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.0
+    },
+    {
+      "id": "port-03",
+      "title": "Express !",
+      "subtitle": "Les trains éclair filent et rapportent double.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum"
+      ],
+      "speed": 1.6,
+      "spawn_interval": 3.5,
+      "trains_total": 16,
+      "seed": 1111,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            6
+          ],
+          "state": 0
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            5,
+            3
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "plum"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              7,
+              6
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.3
+    },
+    {
+      "id": "port-04",
+      "title": "Le long quai",
+      "subtitle": "Un pont sur la grande ligne.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum"
+      ],
+      "speed": 1.7,
+      "spawn_interval": 3.2,
+      "trains_total": 18,
+      "seed": 1148,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            10
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            1,
+            7
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            3,
+            5
+          ],
+          "state": 0
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "plum"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            2
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            5,
+            3
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "teal"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              1,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "d",
+          "via": [
+            [
+              7,
+              10
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              7,
+              6
+            ],
+            "period": 7.0,
+            "open": 2.2,
+            "offset": 2.0
+          }
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": []
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "via": [
+            [
+              3,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "b",
+          "via": []
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              5,
+              5
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.2
+    },
+    {
+      "id": "port-05",
+      "title": "Deux ponts",
+      "subtitle": "Deux cycles, un seul rythme à trouver.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 1.8,
+      "spawn_interval": 3.0,
+      "trains_total": 20,
+      "seed": 1185,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 1
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            7
+          ],
+          "state": 0
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            7
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            5,
+            5
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "sun"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            4,
+            2
+          ],
+          "color": "sky"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            6,
+            2
+          ],
+          "color": "teal"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            8,
+            3
+          ],
+          "color": "plum"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              7
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              1,
+              4.5
+            ],
+            "period": 6.5,
+            "open": 2.0,
+            "offset": 0.0
+          }
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "via": [
+            [
+              5,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "e",
+          "via": [
+            [
+              8,
+              7
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              8,
+              5
+            ],
+            "period": 7.5,
+            "open": 2.4,
+            "offset": 3.0
+          }
+        },
+        {
+          "from": "s4",
+          "to": "c",
+          "via": [
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "d",
+          "via": [
+            [
+              6,
+              5
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.25
+    },
+    {
+      "id": "port-06",
+      "title": "Grappes jumelles",
+      "subtitle": "Deux quais corail après le pont.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun"
+      ],
+      "speed": 1.8,
+      "spawn_interval": 3.0,
+      "trains_total": 20,
+      "seed": 1222,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            6
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            6
+          ],
+          "state": 0
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            5,
+            3
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "coral"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": [],
+          "bridge": {
+            "pos": [
+              4,
+              10.8
+            ],
+            "period": 7.5,
+            "open": 2.2,
+            "offset": 0.5
+          }
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              7,
+              6
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.3
+    },
+    {
+      "id": "port-07",
+      "title": "L'échelle du port",
+      "subtitle": "Les rafales grimpent les leviers.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 1.85,
+      "spawn_interval": 2.9,
+      "trains_total": 22,
+      "seed": 1259,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 1
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            4,
+            7
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            4,
+            5
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            4,
+            3
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            2,
+            7
+          ],
+          "color": "sun"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            6,
+            5
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            2,
+            3
+          ],
+          "color": "teal"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            6,
+            1
+          ],
+          "color": "plum"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            4,
+            1
+          ],
+          "color": "sky"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": [],
+          "bridge": {
+            "pos": [
+              4,
+              10.8
+            ],
+            "period": 8.0,
+            "open": 2.4,
+            "offset": 1.5
+          }
+        },
+        {
+          "from": "s1",
+          "to": "a",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": []
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "via": []
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "via": []
+        },
+        {
+          "from": "s4",
+          "to": "d",
+          "via": [
+            [
+              6,
+              3
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "e",
+          "via": []
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.3
+    },
+    {
+      "id": "port-08",
+      "title": "Les grues",
+      "subtitle": "Six quais, deux ponts.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 1.9,
+      "spawn_interval": 2.7,
+      "trains_total": 24,
+      "seed": 1296,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            10
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            8
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            8
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            1,
+            6
+          ],
+          "state": 0
+        },
+        "s5": {
+          "type": "switch",
+          "pos": [
+            7,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            0,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            2,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            3,
+            5
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            5,
+            5
+          ],
+          "color": "plum"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            6,
+            3
+          ],
+          "color": "sky"
+        },
+        "f": {
+          "type": "station",
+          "pos": [
+            8,
+            2
+          ],
+          "color": "coral"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "via": [
+            [
+              1,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "c",
+          "via": [
+            [
+              3,
+              8
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              3,
+              6.5
+            ],
+            "period": 7.0,
+            "open": 2.2,
+            "offset": 0.0
+          }
+        },
+        {
+          "from": "s4",
+          "to": "a",
+          "via": [
+            [
+              0,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "b",
+          "via": [
+            [
+              2,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              5,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "via": [
+            [
+              7,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "e",
+          "via": [
+            [
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "f",
+          "via": [
+            [
+              8,
+              6
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              8,
+              4
+            ],
+            "period": 8.0,
+            "open": 2.4,
+            "offset": 2.5
+          }
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.3
+    },
+    {
+      "id": "port-09",
+      "title": "Heure des marées",
+      "subtitle": "Le pont du dépôt dicte le tempo.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 1.95,
+      "spawn_interval": 2.6,
+      "trains_total": 26,
+      "seed": 1333,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 1
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            7
+          ],
+          "state": 0
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            7
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            5,
+            5
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "teal"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "plum"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            4,
+            2
+          ],
+          "color": "coral"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            6,
+            2
+          ],
+          "color": "sky"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            8,
+            3
+          ],
+          "color": "sun"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": [],
+          "bridge": {
+            "pos": [
+              4,
+              10.8
+            ],
+            "period": 8.0,
+            "open": 2.2,
+            "offset": 0.0
+          }
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "via": [
+            [
+              5,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "e",
+          "via": [
+            [
+              8,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "c",
+          "via": [
+            [
+              4,
+              5
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              4,
+              3.5
+            ],
+            "period": 6.5,
+            "open": 2.0,
+            "offset": 2.0
+          }
+        },
+        {
+          "from": "s4",
+          "to": "d",
+          "via": [
+            [
+              6,
+              5
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.35
+    },
+    {
+      "id": "port-10",
+      "title": "Le grand port",
+      "subtitle": "Trois ponts, tout l'archipel attend.",
+      "cols": 9,
+      "rows": 14,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 2.0,
+      "spawn_interval": 2.5,
+      "trains_total": 28,
+      "seed": 1370,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            13
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            10
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            8
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            8
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            1,
+            6
+          ],
+          "state": 0
+        },
+        "s5": {
+          "type": "switch",
+          "pos": [
+            7,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            0,
+            2
+          ],
+          "color": "sky"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            2,
+            3
+          ],
+          "color": "sun"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            3,
+            5
+          ],
+          "color": "plum"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            5,
+            5
+          ],
+          "color": "coral"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            6,
+            3
+          ],
+          "color": "teal"
+        },
+        "f": {
+          "type": "station",
+          "pos": [
+            8,
+            2
+          ],
+          "color": "sky"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": [],
+          "bridge": {
+            "pos": [
+              4,
+              11.1
+            ],
+            "period": 8.5,
+            "open": 2.2,
+            "offset": 0.0
+          }
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "via": [
+            [
+              1,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "c",
+          "via": [
+            [
+              3,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "a",
+          "via": [
+            [
+              0,
+              6
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              0,
+              4
+            ],
+            "period": 7.0,
+            "open": 2.0,
+            "offset": 1.0
+          }
+        },
+        {
+          "from": "s4",
+          "to": "b",
+          "via": [
+            [
+              2,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              5,
+              8
+            ]
+          ],
+          "bridge": {
+            "pos": [
+              5,
+              6.5
+            ],
+            "period": 6.5,
+            "open": 2.0,
+            "offset": 3.5
+          }
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "via": [
+            [
+              7,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "e",
+          "via": [
+            [
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "f",
+          "via": [
+            [
+              8,
+              6
+            ]
+          ]
+        }
+      ],
+      "chapter": "port",
+      "express_chance": 0.35
+    },
+    {
       "id": "rush-endless",
       "title": "Service continu",
       "subtitle": "Jusqu'à la dernière erreur.",

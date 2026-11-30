@@ -45,7 +45,13 @@ func _levels() -> Array[RushLevel]:
 
 func _test_levels_load() -> void:
 	var levels := _levels()
-	_expect(levels.size() == 11, "eleven levels load (got %d)" % levels.size())
+	_expect(levels.size() == 21, "21 levels load (got %d)" % levels.size())
+	var port_levels := levels.filter(func(l: RushLevel) -> bool: return l.chapter == "port")
+	_expect(port_levels.size() == 10, "chapter 2 has ten levels")
+	_expect(port_levels[0].unlock_stars == 15, "chapter 2 opens at 15 stars")
+	var bridged := port_levels.filter(func(l: RushLevel) -> bool: return not l.bridge_edges().is_empty()).size()
+	var express := port_levels.filter(func(l: RushLevel) -> bool: return l.express_chance > 0.0).size()
+	_expect(bridged >= 7 and express >= 7, "chapter 2 uses bridges (%d) and express trains (%d)" % [bridged, express])
 	_expect(levels[levels.size() - 1].endless, "endless mode is listed last")
 	var ids := {}
 	for level in levels:
@@ -339,6 +345,12 @@ func _test_save() -> void:
 	_expect(not again.is_unlocked(levels, endless_index), "endless stays locked before level 5")
 	again.record("rush-05", 1, 10)
 	_expect(again.is_unlocked(levels, endless_index), "winning level 5 unlocks endless mode")
+	var port_first := levels.find(levels.filter(func(l: RushLevel) -> bool: return l.chapter == "port")[0])
+	_expect(not again.is_unlocked(levels, port_first), "chapter 2 locked under 15 stars")
+	for i in 5:
+		again.record("rush-%02d" % (i + 1), 3, 100)
+	_expect(again.total_stars() == 15 and again.is_unlocked(levels, port_first), "15 stars open chapter 2")
+	_expect(not again.is_unlocked(levels, port_first + 1), "port 2 still needs port 1")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("{not json")
 	file.close()
@@ -369,6 +381,9 @@ func _test_ui(screen: Vector2i) -> void:
 	_expect(buttons.size() == 10, "menu grid lists ten levels at %s" % tag)
 	_expect(not (buttons[0] as Button).disabled and (buttons[1] as Button).disabled, "fresh save: only level 1 open at %s" % tag)
 	_expect(game._endless_button.disabled, "fresh save: endless locked at %s" % tag)
+	var port_tab: Button = game._chapter_tabs["port"]
+	_expect(port_tab.disabled and port_tab.text.contains("0/15"), "fresh save: port tab shows the star goal at %s" % tag)
+	_expect(buttons.all(func(b: Node) -> bool: return b.name.begins_with("Level")), "archipel tab lists its own levels at %s" % tag)
 	for tile in buttons:
 		_expect((tile as Control).size.x >= 44.0 and (tile as Control).size.y >= 44.0, "level tile is a 44px+ touch target at %s" % tag)
 	var sheet := game._level_list.get_parent().get_parent() as Control
