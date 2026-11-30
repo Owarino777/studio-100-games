@@ -43,6 +43,8 @@ func _ready() -> void:
 	if auto_start:
 		_intermission = 2.5
 	if DisplayServer.get_name() != "headless":
+		# The world waits for the first click instead of running behind the title.
+		get_tree().paused = true
 		hud.show_overlay("MARÉE NOIRE", "Cliquez pour jouer\n\nZQSD / WASD  déplacement  ·  Maj  sprint  ·  Espace  saut\nClic gauche  tir  ·  Clic droit  visée  ·  R  recharger  ·  1 / 2  armes  ·  Échap  pause")
 	print("MAREE_READY")
 

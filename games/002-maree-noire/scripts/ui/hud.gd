@@ -119,10 +119,14 @@ func _build_overlay() -> void:
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.02, 0.03, 0.04, 0.78)
 	overlay.add_theme_stylebox_override("panel", bg)
+	# The overlay must never swallow the click that starts or resumes the game.
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(overlay)
 	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(center)
 	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 18)
 	center.add_child(column)
 	_style(overlay_title, 72, SODIUM)

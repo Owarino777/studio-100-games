@@ -20,12 +20,32 @@ func _run() -> void:
 	await _frames(10)
 	var nav := game.arena.nav_region.navigation_mesh
 	_expect(nav.get_polygon_count() > 20, "navigation mesh baked (%d polygons)" % nav.get_polygon_count())
+	await _test_overlay_lets_clicks_through()
 	await _test_head_and_body()
 	await _test_wall_from_inside()
 	await _test_drowned_attacks()
 	await _test_pause()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+## Playtest bug: the title overlay ate every click, so the game never started.
+func _test_overlay_lets_clicks_through() -> void:
+	game.hud.show_overlay("TEST", "Cliquez pour jouer")
+	var blocking: Array[String] = []
+	for node in [game.hud.overlay] + game.hud.overlay.find_children("*", "Control", true, false):
+		if (node as Control).mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			blocking.append(node.name)
+	_expect(blocking.is_empty(), "overlay controls ignore the mouse %s" % [blocking])
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(800, 450)
+	root.push_input(click)
+	await process_frame
+	_expect(not game.hud.overlay.visible, "a click on the overlay reaches the game and starts it")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	paused = false
 
 
 func _aim_at(point: Vector3) -> void:
