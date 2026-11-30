@@ -19,7 +19,9 @@ Promesse : *« Des colis de couleur partent du dépôt : basculez les leviers à
 - **Pression lisible** : anneau de la couleur du train qui approche autour du levier concerné, file « Suivants » au dépôt pour anticiper.
 - **Erreur pardonnable** : 3 cœurs ; une erreur casse la série mais ne termine pas tout de suite la partie.
 - **Récompense** : score avec multiplicateur de série, confettis, notes ascendantes (pentatonique) selon la série, 1 à 3 étoiles.
-- **Progression** : 5 tournées (2 → 5 couleurs, 1 → 4 leviers, vitesse croissante), puis **Service continu** (mode infini qui accélère jusqu'à +90 % et garde un record).
+- **Progression** : 10 tournées (2 → 5 couleurs, 1 → 5 leviers, vitesse croissante) présentées en grille, puis **Service continu** (mode infini ouvert après la tournée 5, qui accélère jusqu'à +90 % et garde un record).
+- **Quais jumeaux** (tournées 6, 8 et 10) : deux îles partagent une couleur ; le joueur choisit la route la plus commode.
+- **Ambiance** : musique procédurale en boucle (104 BPM) qui monte légèrement dans les aigus quand le mode infini accélère, bandeau « Série x5 ! » tous les 5 colis réussis, trains qui entrent dans le bureau de poste au lieu de disparaître.
 
 Conventions de genre utilisées : router des véhicules colorés par aiguillages existe déjà dans les jeux d'entraînement cérébral et de casse-tête ferroviaire. Ce qui est propre à SWITCHWORKS Rush : l'univers d'archipel postal (îles, ponts, voiliers, wagons de colis kraft), l'anneau d'approche coloré, la file de colis visible, le codage couleur **doublé d'une forme** (rond, triangle, carré, losange, étoile) et l'accélération du mode infini. **La différenciation commerciale n'est pas prouvée** : elle demande des tests joueurs.
 
@@ -31,16 +33,16 @@ Lagon profond en dégradé animé, îles en sable chaud et herbe, ponts en bois 
 
 | Fichier | Rôle |
 |---|---|
-| `data/rush_levels.json` | 6 niveaux (graphe dépôt → leviers → stations), validés au chargement |
+| `data/rush_levels.json` | 11 niveaux (graphe dépôt → leviers → stations), validés au chargement |
 | `scripts/rush/rush_level.gd` | Parsing, validation (topologie en arbre, couleurs, grille), géométrie des voies arrondies, itinéraires |
 | `scripts/rush/rush_sim.gd` | Simulation déterministe pure (trains, leviers, score, cœurs, mode infini, autopilote de démo) |
 | `scripts/rush/rush_board.gd` | Rendu en 3 couches (eau animée / voies en cache / acteurs), effets, toucher |
 | `scripts/rush/rush_game.gd` | Menu avec démo vivante, HUD, pause, résultats, déblocages, cycle de vie mobile |
-| `scripts/rush/rush_audio.gd`, `rush_save.gd`, `rush_palette.gd` | Sons procéduraux, sauvegarde versionnée atomique, thème |
-| `tests/rush_runner.gd` | 189 vérifications |
+| `scripts/rush/rush_audio.gd`, `rush_save.gd`, `rush_palette.gd` | Sons et musique procéduraux, sauvegarde versionnée atomique, thème |
+| `tests/rush_runner.gd` | 356 vérifications |
 | `tools/rush_capture.gd`, `tools/rush_video.gd`, `tools/Rush.ps1` | Captures et vidéo du vrai build ; commandes Windows |
 
-Accessibilité : formes doublant les couleurs, cibles tactiles ≥ 34 px logiques (rayon de capture 0,95 case), leviers aussi activables au clavier (touches 1 à 4, Échap/P pour la pause), option « Mouvement réduit » (pas de tremblement, de fumée ni de vibration), son désactivable, pause automatique quand l'application perd le focus. Aucune conformité RGAA n'est revendiquée.
+Accessibilité : formes doublant les couleurs, cibles tactiles ≥ 34 px logiques (rayon de capture 0,95 case), leviers aussi activables au clavier (touches 1 à 4, Échap/P pour la pause), option « Mouvement réduit » (pas de tremblement, de fumée ni de vibration), sons et musique désactivables séparément, pause automatique quand l'application perd le focus. Aucune conformité RGAA n'est revendiquée.
 
 ## 5. Commandes
 
@@ -64,17 +66,18 @@ xvfb-run -a godot --path . --fixed-fps 30 --audio-driver Dummy --write-movie rus
 
 Godot 4.7.2 stable officiel, Linux x86_64, Xvfb, OpenGL 4.5 Mesa llvmpipe (rendu logiciel), scène `res://scenes/rush.tscn`.
 
-- `evidence/captures-720x1560/` (viewport logique 360×780, format 19,5:9) et `evidence/captures-360x640/` (360×640, petit écran) : menu, tutoriel, livraison, niveau 5, erreur, pause, résultats, mode infini.
-- `evidence/gameplay-450x800.mp4` : 24 s enregistrées par le Movie Maker de Godot (le niveau 5 est joué par l'autopilote de démonstration, pas par un humain).
-- `evidence/checks/` : `RUSH_TESTS passed=189 failed=0` (code 0) ; contrôle négatif `--force-failure` → `failed=1`, code 1 ; journaux de capture et de vidéo.
+- `evidence/captures-720x1560/` (viewport logique 360×780, format 19,5:9) et `evidence/captures-360x640/` (360×640, petit écran) : menu, tutoriel, livraison, niveau 5, erreur, pause, résultats, mode infini, quais jumeaux (niveau 6), série x5 (niveau 10).
+- `evidence/gameplay-450x800.mp4` : 36 s enregistrées par le Movie Maker de Godot (les niveaux 5 et 10 sont joués par l'autopilote de démonstration, pas par un humain).
+- `evidence/checks/` : `RUSH_TESTS passed=356 failed=0` (code 0) ; contrôle négatif `--force-failure` → `failed=1`, code 1 ; journaux de capture et de vidéo.
 - Non-régression : `test_runner` 36/36, `slice_gameplay_runner` 137/137, `slice_ui_runner` 471/471, `polish_state_runner` 1758/1758, `postal_ui_runner` 1304/1304, `littoral_composition_runner` 1107/1107.
 
-Ce que les tests couvrent : validation des données (8 cas invalides rejetés), raccord des voies aux leviers, victoire 3 étoiles de chaque niveau en jeu parfait, durée de session 20-120 s, défaite si le joueur ne fait rien, déterminisme, verrouillage des leviers après la partie, aperçu de file exact, mode infini (survie 150 s, accélération), sauvegarde (défauts, record conservé, fichier corrompu ou falsifié), et UI à 360×640, 412×915, 768×1024 (placement, toucher, pause, résultats, retour menu).
+Ce que les tests couvrent : validation des données (8 cas invalides rejetés), raccord des voies aux leviers, victoire 3 étoiles de chaque niveau en jeu parfait, durée de session 20-120 s, défaite si le joueur ne fait rien, déterminisme, verrouillage des leviers après la partie, aperçu de file exact, quais jumeaux, entrée des trains en gare (une seule livraison par train), mode infini (survie 150 s, accélération, déblocage après la tournée 5), sauvegarde (défauts, record conservé, fichier corrompu ou falsifié), et UI à 360×640, 412×915, 768×1024 (placement, toucher, pause, résultats, retour menu).
 
 ## 7. Limites connues
 
 - **Non testé sur téléphone réel** ni sur iOS ; export APK **non exécuté** ici (pas de SDK Android dans ce conteneur). `Rush.ps1` n'a pas été exécuté (pas de PowerShell ici).
-- Sons synthétisés **non écoutés** (pilote audio factice) ; le mixage reste à juger à l'oreille.
+- Sons et musique synthétisés **non écoutés** (pilote audio factice) ; le mixage et la musique restent à juger à l'oreille.
+- Les tournées 9 et 10 reprennent en miroir les réseaux des tournées 7 et 8, avec d'autres couleurs et une vitesse supérieure.
 - Performances mesurées seulement en rendu logiciel ; à profiler sur un Android d'entrée de gamme.
 - L'autopilote prouve que les niveaux sont résolubles, pas qu'ils sont justes pour un humain : l'équilibrage (vitesses, intervalles) attend des tests joueurs.
 - Scores et étoiles restent locaux ; aucun classement, achat ou publicité, donc pas de validation serveur nécessaire à ce stade.
@@ -83,4 +86,4 @@ Ce que les tests couvrent : validation des données (8 cas invalides rejetés), 
 
 1. Jouer 5 minutes (PC puis téléphone) et décider si Rush devient la direction de SWITCHWORKS à la place du puzzle de rotation.
 2. Si oui : test avec 5 joueurs (compréhension sans aide, niveau abandonné, envie de rejouer).
-3. Contenu suivant : 15-20 tournées et 2-3 mécaniques nouvelles (trains express plus rapides, deux dépôts, pont-levis temporisé), choisies d'après ces tests.
+3. Contenu suivant : 2-3 mécaniques nouvelles (trains express plus rapides, deux dépôts, pont-levis temporisé), choisies d'après ces tests.

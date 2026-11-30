@@ -26,6 +26,8 @@ func _run() -> void:
 	await _wait(5.0)
 	game.start_level(4)
 	autopilot = true
+	await _wait(12.0)
+	game.start_level(9)
 	await _wait(14.0)
 	quit(0)
 

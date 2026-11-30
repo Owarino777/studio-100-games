@@ -668,6 +668,935 @@
       ]
     },
     {
+      "id": "rush-06",
+      "title": "Les jumelles",
+      "subtitle": "Deux quais corail : choisissez.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun"
+      ],
+      "speed": 1.9,
+      "spawn_interval": 2.75,
+      "trains_total": 18,
+      "seed": 606,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            6
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            6
+          ],
+          "state": 0
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            5,
+            3
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "coral"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              7,
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush-07",
+      "title": "L'échelle",
+      "subtitle": "Chaque levier mène plus haut.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 1.9,
+      "spawn_interval": 2.8,
+      "trains_total": 20,
+      "seed": 707,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 1
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            4,
+            7
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            4,
+            5
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            4,
+            3
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            2,
+            7
+          ],
+          "color": "sun"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            6,
+            5
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            2,
+            3
+          ],
+          "color": "teal"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            6,
+            1
+          ],
+          "color": "plum"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            4,
+            1
+          ],
+          "color": "sky"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "a",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": []
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "via": []
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "via": []
+        },
+        {
+          "from": "s4",
+          "to": "d",
+          "via": [
+            [
+              6,
+              3
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "e",
+          "via": []
+        }
+      ]
+    },
+    {
+      "id": "rush-08",
+      "title": "Double fourche",
+      "subtitle": "Six quais, cinq leviers.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 2.0,
+      "spawn_interval": 2.55,
+      "trains_total": 24,
+      "seed": 808,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            10
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            8
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            8
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            1,
+            6
+          ],
+          "state": 0
+        },
+        "s5": {
+          "type": "switch",
+          "pos": [
+            7,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            0,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            2,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            3,
+            5
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            5,
+            5
+          ],
+          "color": "plum"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            6,
+            3
+          ],
+          "color": "sky"
+        },
+        "f": {
+          "type": "station",
+          "pos": [
+            8,
+            2
+          ],
+          "color": "coral"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "via": [
+            [
+              1,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "c",
+          "via": [
+            [
+              3,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "a",
+          "via": [
+            [
+              0,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "b",
+          "via": [
+            [
+              2,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              5,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "via": [
+            [
+              7,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "e",
+          "via": [
+            [
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "f",
+          "via": [
+            [
+              8,
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush-09",
+      "title": "Marée montante",
+      "subtitle": "L'échelle, à contre-courant.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 2.15,
+      "spawn_interval": 2.4,
+      "trains_total": 26,
+      "seed": 909,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 1
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            4,
+            7
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            4,
+            5
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            4,
+            3
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            6,
+            7
+          ],
+          "color": "plum"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            2,
+            5
+          ],
+          "color": "sky"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            6,
+            3
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            2,
+            1
+          ],
+          "color": "coral"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            4,
+            1
+          ],
+          "color": "teal"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "a",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": []
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              2,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "via": []
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              6,
+              5
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "via": []
+        },
+        {
+          "from": "s4",
+          "to": "d",
+          "via": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "e",
+          "via": []
+        }
+      ]
+    },
+    {
+      "id": "rush-10",
+      "title": "Grand Central",
+      "subtitle": "Tout l'archipel attend.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 2.3,
+      "spawn_interval": 2.2,
+      "trains_total": 30,
+      "seed": 1010,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            10
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            6,
+            8
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            2,
+            8
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            7,
+            6
+          ],
+          "state": 0
+        },
+        "s5": {
+          "type": "switch",
+          "pos": [
+            1,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            8,
+            2
+          ],
+          "color": "sun"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            6,
+            3
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            5,
+            5
+          ],
+          "color": "sky"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            3,
+            5
+          ],
+          "color": "teal"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            2,
+            3
+          ],
+          "color": "plum"
+        },
+        "f": {
+          "type": "station",
+          "pos": [
+            0,
+            2
+          ],
+          "color": "sun"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              6,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              2,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "via": [
+            [
+              7,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "c",
+          "via": [
+            [
+              5,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "a",
+          "via": [
+            [
+              8,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "b",
+          "via": [
+            [
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              3,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "via": [
+            [
+              1,
+              8
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "e",
+          "via": [
+            [
+              2,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s5",
+          "to": "f",
+          "via": [
+            [
+              0,
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "rush-endless",
       "title": "Service continu",
       "subtitle": "Jusqu'à la dernière erreur.",
@@ -853,7 +1782,8 @@
           ]
         }
       ],
-      "endless": true
+      "endless": true,
+      "unlock_after": "rush-05"
     }
   ]
 }

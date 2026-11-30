@@ -168,7 +168,8 @@ func _relayout() -> void:
 	if level == null:
 		return
 	var avail := Vector2(size.x - 8.0, size.y - inset_top - inset_bottom)
-	cell = floorf(minf(avail.x / level.cols, avail.y / level.rows))
+	# 0.9 extra column keeps edge islands and houses fully on screen.
+	cell = floorf(minf(avail.x / (level.cols + 0.9), avail.y / level.rows))
 	cell = maxf(cell, 12.0)
 	var grid := Vector2(level.cols, level.rows) * cell
 	origin = Vector2((size.x - grid.x) / 2.0, inset_top + (avail.y - grid.y) / 2.0).floor()
@@ -371,13 +372,14 @@ func _draw_actors() -> void:
 		return
 	var c := _actors
 	_draw_switches(c)
-	for node_id: String in level.nodes:
-		if level.nodes[node_id]["type"] == "station":
-			_draw_station(c, node_id)
 	_draw_depot_back(c)
 	if sim != null:
 		for train: Dictionary in sim.trains:
 			_draw_train(c, train)
+	# Stations after trains: locomotives disappear inside the post office.
+	for node_id: String in level.nodes:
+		if level.nodes[node_id]["type"] == "station":
+			_draw_station(c, node_id)
 	_draw_depot_front(c)
 	for p: Dictionary in _particles:
 		var k: float = p["life"] / p["max"]
@@ -446,7 +448,7 @@ func _draw_switches(c: Control) -> void:
 func _draw_station(c: Control, station_id: String) -> void:
 	var node: Dictionary = level.nodes[station_id]
 	var color := P.mail(node["color"])
-	var at := to_px(node["pos"]) + Vector2(0, -cell * 0.3)
+	var at := to_px(node["pos"]) + Vector2(0, -cell * 0.2)
 	var scale := 1.0
 	var fx: Variant = _station_fx.get(station_id)
 	if fx != null and not reduced_motion:

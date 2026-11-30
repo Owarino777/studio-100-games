@@ -10,6 +10,7 @@ var path := DEFAULT_PATH
 var stars: Dictionary = {}
 var best: Dictionary = {}
 var sound := true
+var music := true
 var reduced_motion := false
 
 
@@ -34,6 +35,7 @@ func load_file() -> void:
 		best[str(key)] = maxi(0, int(data["best"][key]))
 	var settings: Dictionary = data.get("settings", {}) if data.get("settings", {}) is Dictionary else {}
 	sound = bool(settings.get("sound", true))
+	music = bool(settings.get("music", true))
 	reduced_motion = bool(settings.get("reduced_motion", false))
 
 
@@ -42,7 +44,7 @@ func save_file() -> bool:
 		"schema": SCHEMA,
 		"stars": stars,
 		"best": best,
-		"settings": {"sound": sound, "reduced_motion": reduced_motion},
+		"settings": {"sound": sound, "music": music, "reduced_motion": reduced_motion},
 	}
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
@@ -61,4 +63,7 @@ func record(level_id: String, earned_stars: int, score: int) -> void:
 
 
 func is_unlocked(levels: Array[RushLevel], index: int) -> bool:
-	return index == 0 or int(stars.get(levels[index - 1].id, 0)) > 0
+	if index == 0:
+		return true
+	var gate := levels[index].unlock_after if not levels[index].unlock_after.is_empty() else levels[index - 1].id
+	return int(stars.get(gate, 0)) > 0

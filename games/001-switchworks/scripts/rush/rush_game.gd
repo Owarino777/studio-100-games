@@ -23,7 +23,9 @@ var _progress_label: Label
 var _score_label: Label
 var _level_label: Label
 var _menu: Control
-var _level_list: VBoxContainer
+var _level_list: GridContainer
+var _endless_button: Button
+var _toggles: Dictionary = {"sound": [], "music": [], "motion": []}
 var _pause_layer: Control
 var _results_layer: Control
 var _results_title: Label
@@ -31,9 +33,8 @@ var _results_stars: StarRow
 var _results_detail: Label
 var _next_button: Button
 var _banner: Label
-var _sound_toggle: CheckButton
-var _motion_toggle: CheckButton
 var _end_timer := -1.0
+var _banner_tween: Tween
 var _safe_top := 0.0
 
 
@@ -44,6 +45,7 @@ func _ready() -> void:
 	save.load_file()
 	add_child(audio)
 	audio.enabled = save.sound
+	audio.music_enabled = save.music
 	board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	board.reduced_motion = save.reduced_motion
 	board.switch_tapped.connect(_on_switch_tapped)
@@ -86,12 +88,16 @@ func _process(delta: float) -> void:
 			"delivered":
 				if event["ok"]:
 					audio.play_good(event["combo"])
+					if event["combo"] >= 5 and event["combo"] % 5 == 0:
+						audio.play("combo")
+						_show_banner("Série x%d !" % event["combo"], 0.6)
 				else:
 					audio.play("bad")
 					_vibrate(60)
 			"won", "lost":
 				_end_timer = 1.0
 	_update_hud()
+	audio.set_music_intensity(sim.speed_factor())
 	if _end_timer > 0.0:
 		_end_timer -= delta
 		if _end_timer <= 0.0:
@@ -277,17 +283,20 @@ func _update_hud() -> void:
 	_score_label.text = str(sim.score)
 
 
-func _show_banner(text: String) -> void:
+func _show_banner(text: String, hold: float = 0.9) -> void:
 	_banner.text = text
 	_banner.reset_size()
 	_banner.position = (size - _banner.size) / 2.0
 	_banner.pivot_offset = _banner.size / 2.0
+	if _banner_tween:
+		_banner_tween.kill()
 	var tween := create_tween()
+	_banner_tween = tween
 	_banner.modulate.a = 0.0
 	_banner.scale = Vector2(0.7, 0.7)
 	tween.tween_property(_banner, "modulate:a", 1.0, 0.2)
 	tween.parallel().tween_property(_banner, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.9)
+	tween.tween_interval(hold)
 	tween.tween_property(_banner, "modulate:a", 0.0, 0.3)
 
 
@@ -338,83 +347,115 @@ func _build_menu() -> void:
 	sheet.add_child(column)
 	var header := _label("Tournées", 22, P.INK)
 	column.add_child(header)
-	_level_list = VBoxContainer.new()
-	_level_list.add_theme_constant_override("separation", 6)
+	_level_list = GridContainer.new()
+	_level_list.columns = 5
+	_level_list.add_theme_constant_override("h_separation", 6)
+	_level_list.add_theme_constant_override("v_separation", 6)
 	column.add_child(_level_list)
-	var settings := HBoxContainer.new()
-	settings.alignment = BoxContainer.ALIGNMENT_CENTER
-	settings.add_theme_constant_override("separation", 12)
-	column.add_child(settings)
-	_sound_toggle = _toggle("Son", save.sound, func(on: bool) -> void:
-		save.sound = on
-		audio.enabled = on
-		save.save_file())
-	settings.add_child(_sound_toggle)
-	_motion_toggle = _toggle("Mouvement réduit", save.reduced_motion, func(on: bool) -> void:
-		save.reduced_motion = on
-		board.reduced_motion = on
-		save.save_file())
-	settings.add_child(_motion_toggle)
+	_endless_button = Button.new()
+	_endless_button.custom_minimum_size = Vector2(0, 50)
+	_endless_button.name = "Endless"
+	_endless_button.clip_text = true
+	_endless_button.add_theme_font_size_override("font_size", 17)
+	_endless_button.tooltip_text = "Gagnez la tournée 5 pour ouvrir le mode infini."
+	_endless_button.pressed.connect(func() -> void: start_level(levels.size() - 1))
+	column.add_child(_endless_button)
+	column.add_child(_settings_row())
 
 
 func _refresh_level_list() -> void:
 	for child in _level_list.get_children():
+		_level_list.remove_child(child)
 		child.queue_free()
 	var first_focus: Button = null
 	for i in levels.size():
 		var level := levels[i]
-		var unlocked := save.is_unlocked(levels, i)
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(0, 50)
-		button.disabled = not unlocked
-		button.name = "Level%d" % (i + 1)
-		var idx := i
-		button.pressed.connect(func() -> void: start_level(idx))
-		var row := HBoxContainer.new()
-		row.set_anchors_preset(Control.PRESET_FULL_RECT)
-		row.offset_left = 12
-		row.offset_right = -12
-		row.offset_bottom = -5
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override("separation", 10)
-		button.add_child(row)
-		var badge := _label("∞" if level.endless else str(i + 1), 20, P.PAPER)
-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.custom_minimum_size = Vector2(32, 32)
-		badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var badge_style := StyleBoxFlat.new()
-		badge_style.bg_color = P.mail(level.colors[level.colors.size() - 1]) if unlocked else Color("b9b2a3")
-		badge_style.set_corner_radius_all(17)
-		badge.add_theme_stylebox_override("normal", badge_style)
-		row.add_child(badge)
-		var texts := VBoxContainer.new()
-		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		texts.alignment = BoxContainer.ALIGNMENT_CENTER
-		texts.add_theme_constant_override("separation", -2)
-		texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(texts)
-		texts.add_child(_label(level.title, 17, P.INK if unlocked else Color(P.INK, 0.45)))
-		var sub := "%d couleurs · %d colis" % [level.colors.size(), level.trains_total]
 		if level.endless:
-			sub = "Record : %d" % int(save.best.get(level.id, 0))
+			continue
+		var unlocked := save.is_unlocked(levels, i)
+		var earned := int(save.stars.get(level.id, 0))
+		var tile := Button.new()
+		tile.custom_minimum_size = Vector2(0, 62)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.disabled = not unlocked
+		tile.name = "Level%d" % (i + 1)
+		tile.tooltip_text = "%s : %s" % [level.title, level.subtitle]
+		var idx := i
+		tile.pressed.connect(func() -> void: start_level(idx))
+		var accent := P.mail(level.colors[i % level.colors.size()])
+		if unlocked and earned == 0:
+			tile.add_theme_stylebox_override("normal", P.button_box(accent))
+			tile.add_theme_stylebox_override("hover", P.button_box(accent.lightened(0.08)))
+		var column := VBoxContainer.new()
+		column.set_anchors_preset(Control.PRESET_FULL_RECT)
+		column.offset_bottom = -5
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.add_theme_constant_override("separation", 0)
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(column)
+		var number := _label(str(i + 1) if unlocked else "", 22, P.PAPER if unlocked and earned == 0 else P.INK)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(number)
 		if not unlocked:
-			sub = "Verrouillée"
-		texts.add_child(_label(sub, 12, Color(P.INK, 0.6)))
+			var lock := LockIcon.new()
+			lock.custom_minimum_size = Vector2(0, 24)
+			lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			column.add_child(lock)
+			number.visible = false
 		var stars := StarRow.new()
-		stars.custom_minimum_size = Vector2(66, 34)
-		stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		stars.shown = float(save.stars.get(level.id, 0))
-		stars.visible = not level.endless
+		stars.custom_minimum_size = Vector2(0, 14)
+		stars.shown = earned
+		stars.visible = unlocked and earned > 0
 		stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(stars)
-		_level_list.add_child(button)
-		if unlocked and int(save.stars.get(level.id, 0)) == 0 and first_focus == null:
-			first_focus = button
-	if first_focus == null and _level_list.get_child_count() > 0:
-		first_focus = _level_list.get_child(0) as Button
-	if first_focus != null:
-		first_focus.call_deferred("grab_focus")
+		column.add_child(stars)
+		_level_list.add_child(tile)
+		if unlocked and earned == 0 and first_focus == null:
+			first_focus = tile
+	var endless_index := levels.size() - 1
+	var endless_open := levels[endless_index].endless and save.is_unlocked(levels, endless_index)
+	_endless_button.disabled = not endless_open
+	_endless_button.text = ("∞  Service continu · record %d" % int(save.best.get(levels[endless_index].id, 0))) if endless_open \
+		else "∞  Service continu · verrouillé"
+	if endless_open:
+		_endless_button.add_theme_stylebox_override("normal", P.button_box(P.INK))
+		_endless_button.add_theme_stylebox_override("hover", P.button_box(P.INK.lightened(0.1)))
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			_endless_button.add_theme_color_override(state, P.PAPER)
+	if first_focus == null:
+		first_focus = _endless_button if endless_open else _level_list.get_child(0) as Button
+	first_focus.call_deferred("grab_focus")
+
+
+func _settings_row() -> Control:
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 4)
+	row.add_child(_setting_toggle("sound", "Sons", save.sound))
+	row.add_child(_setting_toggle("music", "Musique", save.music))
+	row.add_child(_setting_toggle("motion", "Mouvement réduit", save.reduced_motion))
+	return row
+
+
+func _setting_toggle(key: String, text: String, value: bool) -> CheckButton:
+	var toggle := _toggle(text, value, func(on: bool) -> void: _apply_setting(key, on))
+	(_toggles[key] as Array).append(toggle)
+	return toggle
+
+
+func _apply_setting(key: String, on: bool) -> void:
+	match key:
+		"sound":
+			save.sound = on
+			audio.enabled = on
+		"music":
+			save.music = on
+			audio.music_enabled = on
+		"motion":
+			save.reduced_motion = on
+			board.reduced_motion = on
+	for toggle: CheckButton in _toggles[key]:
+		toggle.set_pressed_no_signal(on)
+	save.save_file()
 
 
 # ---------------------------------------------------------------- overlays
@@ -426,18 +467,7 @@ func _build_pause() -> void:
 	column.add_child(_big_button("Reprendre", P.GOOD, func() -> void: _set_paused(false), "Resume"))
 	column.add_child(_big_button("Recommencer", P.PAPER, func() -> void: start_level(current)))
 	column.add_child(_big_button("Menu", P.PAPER, show_menu))
-	var toggles := VBoxContainer.new()
-	toggles.add_child(_toggle("Son", save.sound, func(on: bool) -> void:
-		save.sound = on
-		audio.enabled = on
-		_sound_toggle.set_pressed_no_signal(on)
-		save.save_file()))
-	toggles.add_child(_toggle("Mouvement réduit", save.reduced_motion, func(on: bool) -> void:
-		save.reduced_motion = on
-		board.reduced_motion = on
-		_motion_toggle.set_pressed_no_signal(on)
-		save.save_file()))
-	column.add_child(toggles)
+	column.add_child(_settings_row())
 
 
 func _build_results() -> void:
@@ -604,3 +634,10 @@ class StarRow extends Control:
 			if fill >= 1.0 or (fill > 0.0 and scale > 1.0):
 				draw_colored_polygon(pts, RushPalette.GOLD)
 				draw_colored_polygon(RushPalette.shape_points(4, center + Vector2(-r * 0.1, -r * 0.12), r * 0.35), Color(1, 1, 1, 0.45))
+
+
+class LockIcon extends Control:
+	func _draw() -> void:
+		var c := Vector2(size.x / 2.0, size.y / 2.0 + 2)
+		draw_arc(c + Vector2(0, -5), 5.5, PI, TAU, 12, Color(RushPalette.INK, 0.45), 2.5, true)
+		draw_colored_polygon(RushPalette.rounded_rect(c + Vector2(0, 1), Vector2(16, 12), 3), Color(RushPalette.INK, 0.45))

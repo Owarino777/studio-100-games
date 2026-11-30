@@ -23,6 +23,8 @@ var seed_value := 1
 var tutorial := false
 ## Endless levels never end in a win; speed ramps up until three mistakes.
 var endless := false
+## Optional id of the level whose win unlocks this one (default: previous level).
+var unlock_after := ""
 ## node id -> {type: String, pos: Vector2, color: String, state: int}
 var nodes: Dictionary = {}
 ## Each edge: {from, to, points: PackedVector2Array, cum: PackedFloat32Array, length: float}
@@ -33,6 +35,8 @@ var in_edge: Dictionary = {}
 var depot_id := ""
 ## station id -> Array of {switch: String, state: int} met on the way from the depot.
 var station_routes: Dictionary = {}
+## station id -> {edge index: true} for every edge between the depot and the station.
+var station_edges: Dictionary = {}
 var errors := PackedStringArray()
 
 
@@ -80,10 +84,18 @@ func switch_ids() -> PackedStringArray:
 
 
 func station_for_color(color: String) -> String:
+	var all := stations_for_color(color)
+	return all[0] if not all.is_empty() else ""
+
+
+## Several islands may share a colour: any of them is a correct delivery.
+func stations_for_color(color: String) -> PackedStringArray:
+	var result := PackedStringArray()
 	for node_id: String in nodes:
 		if nodes[node_id]["type"] == "station" and nodes[node_id]["color"] == color:
-			return node_id
-	return ""
+			result.append(node_id)
+	result.sort()
+	return result
 
 
 ## Position and unit direction at distance `s` along edge `edge_index`.
@@ -118,6 +130,7 @@ func _parse(data: Dictionary) -> void:
 	seed_value = int(data.get("seed", 1))
 	tutorial = bool(data.get("tutorial", false))
 	endless = bool(data.get("endless", false))
+	unlock_after = str(data.get("unlock_after", ""))
 	if id.is_empty():
 		errors.append("missing id")
 	if cols < 3 or rows < 3 or cols > 20 or rows > 30:
@@ -280,14 +293,17 @@ func _compute_routes() -> void:
 		if nodes[node_id]["type"] != "station":
 			continue
 		var route: Array[Dictionary] = []
+		var on_path := {}
 		var current: String = node_id
 		while in_edge.has(current):
 			var edge_index: int = in_edge[current]
+			on_path[edge_index] = true
 			var parent: String = edges[edge_index]["from"]
 			if nodes[parent]["type"] == "switch":
 				route.push_front({"switch": parent, "state": (out_edges[parent] as Array).find(edge_index)})
 			current = parent
 		station_routes[node_id] = route
+		station_edges[node_id] = on_path
 
 
 static func _vec(value: Variant) -> Vector2:

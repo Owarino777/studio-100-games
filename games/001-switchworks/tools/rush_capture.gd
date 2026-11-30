@@ -16,7 +16,8 @@ func _initialize() -> void:
 	game = (load("res://scenes/rush.tscn") as PackedScene).instantiate() as RushGame
 	game.save = RushSave.new("user://capture_save.json")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save.path))
-	game.save.stars = {"rush-01": 3, "rush-02": 2}
+	game.save.stars = {"rush-01": 3, "rush-02": 2, "rush-03": 3, "rush-04": 1, "rush-05": 2}
+	game.save.best = {"rush-endless": 7400}
 	root.add_child(game)
 	process_frame.connect(func() -> void:
 		if autopilot and game.mode == "play" and game.sim != null:
@@ -50,9 +51,16 @@ func _run() -> void:
 	await _until(func() -> bool: return game.mode == "results", 120.0)
 	await _wait(1.8)
 	await _shot("07-results")
-	game.start_level(5)
+	game.start_level(10)
 	await _wait(40.0)
 	await _shot("08-endless")
+	game.start_level(5)
+	await _wait(9.0)
+	await _shot("09-level6-twins")
+	game.start_level(9)
+	await _until(func() -> bool: return game.sim.combo == 5, 60.0)
+	await _wait(0.2)
+	await _shot("10-level10-combo")
 	print("RUSH_CAPTURE done -> %s" % out_dir)
 	quit(0)
 

@@ -104,6 +104,9 @@ func car_pose(train: Dictionary, car_index: int) -> Variant:
 	var k := route.size() - 1
 	while k > 0 and s < starts[k]:
 		k -= 1
+	var edge: Dictionary = level.edges[route[k]]
+	if s - starts[k] >= edge["length"] - 0.02 and level.nodes[edge["to"]]["type"] == "station":
+		return null
 	return level.sample(route[k], s - starts[k])
 
 
@@ -131,10 +134,14 @@ func autopilot() -> void:
 		if upcoming.is_empty() or claimed.has(upcoming):
 			continue
 		claimed[upcoming] = true
-		var target := level.station_for_color(train["color"])
-		for hop: Dictionary in level.station_routes[target]:
-			if hop["switch"] == upcoming:
-				switch_state[upcoming] = hop["state"]
+		var current_edge: int = train["route"][train["route"].size() - 1]
+		for target: String in level.stations_for_color(train["color"]):
+			if not level.station_edges[target].has(current_edge):
+				continue
+			for hop: Dictionary in level.station_routes[target]:
+				if hop["switch"] == upcoming:
+					switch_state[upcoming] = hop["state"]
+			break
 
 
 func _spawn(events: Array[Dictionary]) -> void:
@@ -165,8 +172,13 @@ func _advance(train: Dictionary, amount: float, events: Array[Dictionary]) -> vo
 		var node_id: String = edge["to"]
 		var node: Dictionary = level.nodes[node_id]
 		if node["type"] == "station":
-			train["gone"] = true
-			_deliver(train, node_id, node["color"] == train["color"], events)
+			# Count the delivery when the locomotive arrives; keep the train
+			# visible until its last car has entered the station.
+			if not train.get("arrived", false):
+				train["arrived"] = true
+				_deliver(train, node_id, node["color"] == train["color"], events)
+			if local >= edge["length"] + (CARS - 1) * CAR_GAP:
+				train["gone"] = true
 			return
 		var chosen: int = level.out_edges[node_id][int(switch_state[node_id])]
 		train["route"].append(chosen)

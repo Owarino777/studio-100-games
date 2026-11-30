@@ -1,5 +1,12 @@
 # SWITCHWORKS — Journal du jeu
 
+## 2026-11-30 — SWITCHWORKS Rush, deuxième passe
+
+- 10 tournées en grille (5 nouvelles, dont quais jumeaux de même couleur), mode infini débloqué après la tournée 5.
+- Musique procédurale en boucle, son de série et bandeau « Série x5 ! » ; réglages Sons / Musique / Mouvement réduit synchronisés.
+- Les trains entrent dans les bureaux de poste ; marge latérale pour les îles du bord.
+- 356 vérifications (`tests/rush_runner.gd`) ; captures et vidéo régénérées.
+
 ## 2026-11-30 — SWITCHWORKS Rush : aiguillage en temps réel
 
 - Nouvelle boucle de jeu jouable : trains de colis colorés à router par leviers en temps réel, 5 tournées + mode infini « Service continu ».

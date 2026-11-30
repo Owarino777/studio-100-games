@@ -23,6 +23,8 @@ func _run() -> void:
 	_test_idle_player_loses()
 	_test_determinism()
 	_test_toggle_rules()
+	_test_twin_stations()
+	_test_trains_enter_stations()
 	_test_endless()
 	_test_save()
 	for screen: Vector2i in SIZES:
@@ -39,7 +41,8 @@ func _levels() -> Array[RushLevel]:
 
 func _test_levels_load() -> void:
 	var levels := _levels()
-	_expect(levels.size() == 6, "six levels load (got %d)" % levels.size())
+	_expect(levels.size() == 11, "eleven levels load (got %d)" % levels.size())
+	_expect(levels[levels.size() - 1].endless, "endless mode is listed last")
 	var ids := {}
 	for level in levels:
 		_expect(level.is_valid(), "%s is valid" % level.id)
@@ -150,6 +153,44 @@ func _test_toggle_rules() -> void:
 	_expect(events[0]["color"] == first, "queue preview predicts the next train")
 
 
+func _test_twin_stations() -> void:
+	var level: RushLevel = null
+	for candidate in _levels():
+		if candidate.id == "rush-06":
+			level = candidate
+	_expect(level != null and level.stations_for_color("coral").size() == 2, "level 6 has two coral stations")
+	if level == null:
+		return
+	var sim := RushSim.new(level)
+	var oks: Array = []
+	for frame in 4000:
+		sim.switch_state["s1"] = 1
+		sim.switch_state["s3"] = 1
+		for event: Dictionary in sim.step(DT):
+			if event["type"] == "delivered" and event["ok"]:
+				oks.append(event)
+		if sim.state != "playing":
+			break
+	_expect(not oks.is_empty() and oks.all(func(e: Dictionary) -> bool: return e["color"] == "coral" and e["station"] == "d"),
+		"the second coral island also accepts coral parcels")
+
+
+func _test_trains_enter_stations() -> void:
+	var level := _levels()[0]
+	var sim := RushSim.new(level)
+	var delivered_at := -1.0
+	while sim.state == "playing" and sim.time < 30.0:
+		sim.autopilot()
+		for event: Dictionary in sim.step(DT):
+			if event["type"] == "delivered" and delivered_at < 0.0:
+				delivered_at = sim.time
+				_expect(sim.trains.size() >= 1 and sim.car_pose(sim.trains[0], 0) == null and sim.car_pose(sim.trains[0], 1) != null,
+					"on arrival the locomotive is inside and the wagon still visible")
+		if delivered_at > 0.0 and sim.time > delivered_at + 1.0:
+			break
+	_expect(delivered_at > 0.0 and sim.delivered_ok == 1, "first parcel delivered once, not per car")
+
+
 func _test_endless() -> void:
 	var level: RushLevel = null
 	for candidate in _levels():
@@ -177,9 +218,13 @@ func _test_save() -> void:
 	var again := RushSave.new(path)
 	again.load_file()
 	_expect(again.stars.get("rush-01") == 2 and again.best.get("rush-01") == 900, "best stars and score are kept")
-	_expect(again.reduced_motion, "settings persist")
+	_expect(again.reduced_motion and again.music, "settings persist")
 	var levels := _levels()
 	_expect(again.is_unlocked(levels, 1) and not again.is_unlocked(levels, 2), "next level unlocks after a win only")
+	var endless_index := levels.size() - 1
+	_expect(not again.is_unlocked(levels, endless_index), "endless stays locked before level 5")
+	again.record("rush-05", 1, 10)
+	_expect(again.is_unlocked(levels, endless_index), "winning level 5 unlocks endless mode")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("{not json")
 	file.close()
@@ -207,9 +252,13 @@ func _test_ui(screen: Vector2i) -> void:
 		await process_frame
 	var tag := "%dx%d" % [screen.x, screen.y]
 	var buttons := game._level_list.get_children()
-	_expect(buttons.size() == 6, "menu lists six levels at %s" % tag)
+	_expect(buttons.size() == 10, "menu grid lists ten levels at %s" % tag)
 	_expect(not (buttons[0] as Button).disabled and (buttons[1] as Button).disabled, "fresh save: only level 1 open at %s" % tag)
+	_expect(game._endless_button.disabled, "fresh save: endless locked at %s" % tag)
+	for tile in buttons:
+		_expect((tile as Control).size.x >= 44.0 and (tile as Control).size.y >= 44.0, "level tile is a 44px+ touch target at %s" % tag)
 	var sheet := game._level_list.get_parent().get_parent() as Control
+	_expect(sheet.get_global_rect().size.y < screen.y * 0.62, "level sheet leaves the demo visible at %s" % tag)
 	_expect(sheet.get_global_rect().position.y > 110.0, "level sheet does not cover the logo at %s" % tag)
 	_expect(Rect2(Vector2.ZERO, Vector2(screen)).encloses(sheet.get_global_rect()), "level sheet fits the screen at %s" % tag)
 	(buttons[0] as Button).pressed.emit()
