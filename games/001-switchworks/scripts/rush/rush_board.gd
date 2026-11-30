@@ -368,7 +368,7 @@ func _draw_port_islet(c: Control, center: Vector2, r: float, islet: Dictionary) 
 		0:
 			c.draw_circle(center, r * 0.9, Color(1, 1, 1, 0.08), false, 2.0, true)
 			c.draw_circle(center + Vector2(1, 2), r * 0.42, Color(0, 0, 0, 0.2), true, -1.0, true)
-			c.draw_circle(center, r * 0.42, P.SIGNAL_RED, true, -1.0, true)
+			c.draw_circle(center, r * 0.42, Color("f2b134"), true, -1.0, true)
 			c.draw_arc(center, r * 0.42, PI * 0.15, PI * 0.85, 10, P.PAPER, r * 0.18, true)
 		1:
 			_fill(c, P.rounded_rect(center + Vector2(2, 3), Vector2(r * 2.6, r * 1.0), r * 0.4), P.SHADOW)
