@@ -17,6 +17,9 @@ var overlay_text := Label.new()
 var crosshair := Crosshair.new()
 var vignette := ColorRect.new()
 var fps_label := Label.new()
+var reserve_label := Label.new()
+var prompt_label := Label.new()
+var health_bar := HealthBar.new()
 
 var _hurt := 0.0
 
@@ -62,9 +65,32 @@ void fragment() {
 	_style(weapon_label, 18, Color(FONT_COLOR, 0.75))
 	weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	bottom.add_child(weapon_label)
-	_style(ammo_label, 40, FONT_COLOR)
-	ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	bottom.add_child(ammo_label)
+	var ammo_row := HBoxContainer.new()
+	ammo_row.alignment = BoxContainer.ALIGNMENT_END
+	ammo_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(ammo_row)
+	_style(ammo_label, 48, FONT_COLOR)
+	ammo_row.add_child(ammo_label)
+	_style(reserve_label, 22, Color(FONT_COLOR, 0.6))
+	reserve_label.size_flags_vertical = Control.SIZE_SHRINK_END
+	ammo_row.add_child(reserve_label)
+	# Bottom-left: health.
+	health_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	health_bar.offset_left = 40
+	health_bar.offset_top = -74
+	health_bar.offset_right = 340
+	health_bar.offset_bottom = -30
+	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(health_bar)
+	# Contextual prompt under the crosshair (reload, empty).
+	_style(prompt_label, 18, SODIUM)
+	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	prompt_label.offset_top = 70
+	prompt_label.offset_bottom = 100
+	prompt_label.offset_left = -200
+	prompt_label.offset_right = 200
+	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(prompt_label)
 	_style(banner, 64, SODIUM)
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner.offset_top = 140
@@ -86,7 +112,10 @@ func bind(p: Player) -> void:
 	player = p
 	crosshair.player = p
 	p.shot_hit.connect(func(headshot: bool, killed: bool) -> void: crosshair.hitmarker(headshot, killed))
-	p.hurt.connect(func(amount: float, _from: Vector3) -> void: _hurt = minf(_hurt + amount / 60.0, 0.9))
+	health_bar.player = p
+	p.hurt.connect(func(amount: float, from: Vector3) -> void:
+		_hurt = minf(_hurt + amount / 60.0, 0.9)
+		crosshair.damage_from(from))
 
 
 func show_banner(text: String) -> void:
@@ -112,8 +141,19 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	var weapon := player.weapons[player.current]
-	ammo_label.text = "RECHARGE" if weapon.reloading else "%d  /  %d" % [weapon.ammo, weapon.reserve]
-	ammo_label.add_theme_color_override("font_color", Color(1, 0.4, 0.3) if weapon.ammo <= weapon.data.mag / 4 and not weapon.reloading else FONT_COLOR)
+	ammo_label.text = str(weapon.ammo)
+	reserve_label.text = "  / %d" % weapon.reserve
+	var low := weapon.ammo <= weapon.data.mag / 4
+	ammo_label.add_theme_color_override("font_color", Color(1, 0.4, 0.3) if low and not weapon.reloading else FONT_COLOR)
+	if weapon.reloading:
+		prompt_label.text = "RECHARGEMENT"
+	elif weapon.ammo == 0 and weapon.reserve == 0:
+		prompt_label.text = "PLUS DE MUNITIONS"
+	elif low:
+		prompt_label.text = "RECHARGER  [R]"
+	else:
+		prompt_label.text = ""
+	health_bar.queue_redraw()
 	weapon_label.text = weapon.data.display_name.to_upper()
 	kills_label.text = "%d Noyés · %d à la tête" % [player.kills, player.headshots]
 	if fps_label.visible:
@@ -164,6 +204,11 @@ class Crosshair extends Control:
 	var player: Player
 	var _marker := 0.0
 	var _marker_color := Color.WHITE
+	## Recent hits on the player: [world position, remaining time].
+	var _damage: Array = []
+
+	func damage_from(world_position: Vector3) -> void:
+		_damage.append([world_position, 1.2])
 
 	func hitmarker(headshot: bool, killed: bool) -> void:
 		_marker = 0.22 if killed else 0.14
@@ -171,6 +216,9 @@ class Crosshair extends Control:
 
 	func _process(delta: float) -> void:
 		_marker = maxf(_marker - delta, 0.0)
+		for entry: Array in _damage:
+			entry[1] -= delta
+		_damage = _damage.filter(func(entry: Array) -> bool: return entry[1] > 0.0)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -189,8 +237,35 @@ class Crosshair extends Control:
 				draw_line(c + d * gap, c + d * (gap + 10.0), Color(0, 0, 0, 0.5 * alpha), 4.0)
 				draw_line(c + d * gap, c + d * (gap + 10.0), col, 2.0)
 		draw_circle(c, 1.5, Color(1, 1, 1, 0.8))
+		# Where the hit came from: arc on a ring, oriented with the view.
+		for entry: Array in _damage:
+			var local: Vector3 = player.global_transform.basis.inverse() * ((entry[0] as Vector3) - player.global_position)
+			var angle := atan2(local.x, -local.z) - PI / 2.0
+			draw_arc(c, 110.0, angle - 0.35, angle + 0.35, 16, Color(1.0, 0.2, 0.15, minf(entry[1], 1.0) * 0.85), 6.0, true)
+		if weapon.reloading:
+			var progress := 1.0 - weapon.reload_left / weapon.data.reload
+			draw_arc(c, 22.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 32, Color(1.0, 0.68, 0.35, 0.9), 3.0, true)
 		if _marker > 0.0:
 			var a := minf(_marker * 8.0, 1.0)
 			var col := Color(_marker_color, a)
 			for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 				draw_line(c + d.normalized() * 8.0, c + d.normalized() * 17.0, col, 2.5)
+
+
+## Bottom-left health: label, segmented bar that turns red when low.
+class HealthBar extends Control:
+	var player: Player
+
+	func _draw() -> void:
+		if player == null:
+			return
+		var ratio := clampf(player.health / Player.MAX_HEALTH, 0.0, 1.0)
+		var font := get_theme_default_font()
+		var colour := Color(0.92, 0.9, 0.84) if ratio > 0.4 else Color(1.0, 0.3, 0.25)
+		draw_string(font, Vector2(0, 14), "SANTÉ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(colour, 0.75))
+		var bar := Rect2(0, 24, size.x, 12)
+		draw_rect(bar, Color(0, 0, 0, 0.45))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), colour)
+		for k in range(1, 4):
+			var x := bar.size.x * k / 4.0
+			draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), Color(0, 0, 0, 0.6), 2.0)
