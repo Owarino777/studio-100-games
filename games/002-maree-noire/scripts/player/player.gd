@@ -1,0 +1,244 @@
+class_name Player
+extends CharacterBody3D
+## First-person controller with hitscan weapons. Look angles stay the player's;
+## recoil is a separate offset that decays (fps-shooter skill rules).
+
+signal shot_hit(headshot: bool, killed: bool)
+signal hurt(amount: float, from: Vector3)
+signal died
+signal weapon_changed(weapon: WeaponState)
+
+const LAYER_PLAYER := 2
+const HIP_FOV_H := 90.0
+const WALK := 4.6
+const SPRINT := 7.0
+const JUMP := 4.8
+const GRAVITY := 14.0
+const MAX_HEALTH := 100.0
+const REGEN_DELAY := 4.0
+const REGEN_RATE := 40.0
+
+var sensitivity := 0.0022
+var health := MAX_HEALTH
+var alive := true
+var weapons: Array[WeaponState] = []
+var current := 0
+var aiming := false
+var aim_blend := 0.0
+var input_enabled := true
+var kills := 0
+var headshots := 0
+
+var head := Node3D.new()
+var camera := Camera3D.new()
+var viewmodel: Viewmodel
+var _yaw := 0.0
+var _pitch := 0.0
+var _since_hurt := 99.0
+var _bob := 0.0
+var _step_timer := 0.0
+var _trigger_was := false
+var _switching := 0.0
+var _rng := RandomNumberGenerator.new()
+var _audio: Array[AudioStreamPlayer] = []
+var _audio_next := 0
+var _shake := 0.0
+
+
+func _ready() -> void:
+	collision_layer = LAYER_PLAYER
+	collision_mask = 1 | 4
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	shape.shape = capsule
+	shape.position = Vector3(0, 0.9, 0)
+	add_child(shape)
+	head.position = Vector3(0, 1.62, 0)
+	add_child(head)
+	camera.near = 0.03
+	camera.far = 400.0
+	camera.current = true
+	head.add_child(camera)
+	viewmodel = Viewmodel.new()
+	camera.add_child(viewmodel)
+	for i in 6:
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		_audio.append(player)
+	for data in WeaponData.load_all("res://data/weapons.json"):
+		weapons.append(WeaponState.new(data))
+	_rng.randomize()
+	_yaw = rotation.y
+	viewmodel.show_weapon(weapons[current].data.id)
+	weapon_changed.emit(weapons[current])
+	get_viewport().size_changed.connect(_update_fov)
+	_update_fov()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not alive or not input_enabled or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		var scale := WeaponState.ads_sensitivity_ratio(HIP_FOV_H, weapons[current].data.ads_fov) if aiming else 1.0
+		scale = lerpf(1.0, scale, aim_blend)
+		_yaw -= motion.relative.x * sensitivity * scale
+		_pitch = clampf(_pitch - motion.relative.y * sensitivity * scale, deg_to_rad(-89), deg_to_rad(89))
+		viewmodel.add_sway(motion.relative)
+	if event.is_action_pressed("weapon_1"):
+		switch_to(0)
+	elif event.is_action_pressed("weapon_2"):
+		switch_to(1)
+	elif event.is_action_pressed("reload") and weapons[current].start_reload():
+		_play("reload")
+		viewmodel.play_reload(weapons[current].data.reload)
+
+
+func switch_to(index: int) -> void:
+	if index == current or index >= weapons.size() or _switching > 0.0:
+		return
+	current = index
+	_switching = 0.35
+	viewmodel.switch_to(weapons[current].data.id)
+	weapon_changed.emit(weapons[current])
+
+
+func take_damage(amount: float, from: Vector3) -> void:
+	if not alive:
+		return
+	health -= amount
+	_since_hurt = 0.0
+	_shake = 0.25
+	_play("hurt")
+	hurt.emit(amount, from)
+	if health <= 0.0:
+		health = 0.0
+		alive = false
+		died.emit()
+
+
+func _physics_process(delta: float) -> void:
+	_since_hurt += delta
+	if alive and _since_hurt > REGEN_DELAY:
+		health = minf(health + REGEN_RATE * delta, MAX_HEALTH)
+	var wish := Vector2.ZERO
+	var sprinting := false
+	if alive and input_enabled:
+		wish = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		sprinting = Input.is_action_pressed("sprint") and wish.y < 0.0 and not aiming
+		if Input.is_action_just_pressed("jump") and is_on_floor():
+			velocity.y = JUMP
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	var speed := (SPRINT if sprinting else WALK) * (0.6 if aiming else 1.0)
+	var direction := (Basis(Vector3.UP, _yaw) * Vector3(wish.x, 0, wish.y)).limit_length(1.0)
+	var accel := 12.0 if is_on_floor() else 3.0
+	velocity.x = move_toward(velocity.x, direction.x * speed, accel * speed * delta)
+	velocity.z = move_toward(velocity.z, direction.z * speed, accel * speed * delta)
+	move_and_slide()
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.5 and is_on_floor()
+	_update_weapon(delta, moving, sprinting)
+	_update_view(delta, moving, sprinting)
+
+
+func _update_weapon(delta: float, moving: bool, sprinting: bool) -> void:
+	var weapon := weapons[current]
+	var trigger := alive and input_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
+		and Input.is_action_pressed("fire") and _switching <= 0.0 and not sprinting
+	var pressed := trigger and not _trigger_was
+	_trigger_was = trigger
+	aiming = alive and input_enabled and Input.is_action_pressed("aim") and not sprinting
+	aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, delta * 6.0)
+	_switching = maxf(_switching - delta, 0.0)
+	var was_reloading := weapon.reloading
+	var empty_click := pressed and weapon.ammo == 0
+	var shots := weapon.update(delta, trigger, pressed)
+	if weapon.reloading and not was_reloading and not empty_click:
+		_play("reload")
+		viewmodel.play_reload(weapon.data.reload)
+	if empty_click and shots == 0 and not weapon.reloading:
+		_play("dry")
+	for i in shots:
+		_fire_one(weapon, moving)
+	for other in weapons:
+		if other != weapon:
+			other.update(delta, false, false)
+
+
+func _fire_one(weapon: WeaponState, moving: bool) -> void:
+	_play(weapon.data.id, _rng.randf_range(0.94, 1.06))
+	viewmodel.kick(weapon.data.kick)
+	var spread_deg := weapon.spread(aim_blend > 0.5, moving)
+	var offset := WeaponState.sample_disc(_rng, deg_to_rad(spread_deg))
+	var basis := camera.global_transform.basis
+	var dir := (-basis.z + basis.x * offset.x + basis.y * offset.y).normalized()
+	var origin := camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * weapon.data.weapon_range, 1 | 4, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var end: Vector3 = hit["position"] if not hit.is_empty() else origin + dir * weapon.data.weapon_range
+	Effects.tracer(_fx_root(), viewmodel.muzzle_position(), end)
+	if hit.is_empty():
+		return
+	var collider: Object = hit["collider"]
+	if collider is Drowned:
+		var drowned := collider as Drowned
+		var headshot: bool = int(hit["shape"]) == Drowned.HEAD_SHAPE
+		var amount := weapon.data.damage_at(origin.distance_to(end)) * (weapon.data.head if headshot else 1.0)
+		drowned.take_hit(amount, headshot, dir)
+		Effects.flesh(_fx_root(), end, hit["normal"])
+		if drowned.dead:
+			kills += 1
+			headshots += 1 if headshot else 0
+		_play("head" if headshot else "hit")
+		shot_hit.emit(headshot, drowned.dead)
+	else:
+		Effects.impact(_fx_root(), end, hit["normal"])
+
+
+## Effects live in the scene root (or the parent when loaded by a test).
+func _fx_root() -> Node:
+	var scene := get_tree().current_scene
+	return scene if scene != null else get_parent()
+
+
+func _update_view(delta: float, moving: bool, sprinting: bool) -> void:
+	var weapon := weapons[current]
+	rotation.y = _yaw
+	var recoil := weapon.recoil
+	head.rotation.x = _pitch + deg_to_rad(recoil.x)
+	head.rotation.y = deg_to_rad(recoil.y)
+	if moving:
+		_bob += delta * (11.0 if sprinting else 8.0)
+		_step_timer -= delta
+		if _step_timer <= 0.0:
+			_step_timer = 0.32 if sprinting else 0.45
+			_play("step", _rng.randf_range(0.85, 1.1))
+	var bob_amount := 0.0 if not moving else (0.012 if aim_blend > 0.5 else 0.035)
+	head.position.y = 1.62 + sin(_bob) * bob_amount
+	_shake = maxf(_shake - delta, 0.0)
+	camera.h_offset = randf_range(-1, 1) * _shake * 0.05
+	camera.v_offset = randf_range(-1, 1) * _shake * 0.05
+	var ads_v := _vertical_fov(weapon.data.ads_fov)
+	camera.fov = lerpf(_vertical_fov(HIP_FOV_H), ads_v, aim_blend) + (4.0 if sprinting else 0.0)
+	viewmodel.update_pose(delta, aim_blend, moving, sprinting, _bob)
+
+
+func _update_fov() -> void:
+	camera.fov = _vertical_fov(HIP_FOV_H)
+
+
+## Horizontal FOV setting -> Camera3D vertical FOV at the current aspect.
+func _vertical_fov(horizontal: float) -> float:
+	var size := get_viewport().get_visible_rect().size
+	var aspect := size.x / maxf(size.y, 1.0)
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(horizontal) / 2.0) / aspect))
+
+
+func _play(sound: String, pitch: float = 1.0) -> void:
+	var player := _audio[_audio_next]
+	_audio_next = (_audio_next + 1) % _audio.size()
+	player.stream = Sfx.get_stream(sound)
+	player.pitch_scale = pitch
+	player.play()
