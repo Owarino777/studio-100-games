@@ -1,5 +1,13 @@
 # SWITCHWORKS — Journal du jeu
 
+## 2026-11-30 — SWITCHWORKS Rush : première partie et chapitre 2 « Le Port »
+
+- Corrections issues de la première partie du propriétaire : file « Suivants » qui avance vers le dépôt avec un anneau de départ, au moins 1,2 s avant le premier levier (dépôts reculés, premier train à 3,2 s), ligne d'info à la place des infobulles, « Animations réduites » expliqué, survol visible.
+- Trains qui se suivent sans se traverser ; le dépôt retient un départ si sa sortie est occupée.
+- Chapitre 2 « Le Port » (ouvert à 15 étoiles) : 10 tournées avec ponts-levis à cycle visible et trains éclair (1,5 × plus rapides, points doublés) ; décor de quais, conteneurs, bouées ; onglets Archipel / Le Port.
+- 18 skills du catalogue exposés à Claude Code dans `.claude/skills/` ; plan et backlog dans `docs/rush/BACKLOG.md`.
+- 724 vérifications ; captures régénérées sous Windows.
+
 ## 2026-11-30 — SWITCHWORKS Rush, deuxième passe
 
 - 10 tournées en grille (5 nouvelles, dont quais jumeaux de même couleur), mode infini débloqué après la tournée 5.

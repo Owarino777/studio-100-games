@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 2026-11-30 — SWITCHWORKS Rush, chapitre 2 et skills Claude Code
+
+- `games/001-switchworks` : corrections de la première partie, chapitre 2 « Le Port » (ponts-levis, trains éclair), backlog dans `docs/rush/BACKLOG.md`.
+- `.claude/skills/` : 18 skills du catalogue retenus par l'audit, lisibles par Claude Code ; `.agents/skills/` inchangé pour Codex.
+
 ## 2026-11-30 — SWITCHWORKS Rush
 
 - Refonte du cœur de jeu de `games/001-switchworks` en aiguillage temps réel, avec diagnostic, preuves et limites dans `games/001-switchworks/docs/rush/README.md`.
