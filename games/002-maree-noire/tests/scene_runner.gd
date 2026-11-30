@@ -40,6 +40,15 @@ func _test_overlay_lets_clicks_through() -> void:
 	await process_frame
 	var play: Button = game.menu.buttons.get_child(0)
 	_expect(play.text == "Jouer", "title menu offers Jouer")
+	var has_credits := game.menu.buttons.get_children().any(func(b: Node) -> bool: return b is Button and (b as Button).text == "Crédits")
+	game.menu.show_credits()
+	var credits_text := game.menu.subtitle.text
+	game.menu.show_title()
+	await process_frame
+	await process_frame
+	play = game.menu.buttons.get_child(0)
+	_expect(has_credits, "title menu has a Crédits button")
+	_expect(credits_text.contains("Vincent Sevedge"), "in-game credits attribute the CC-BY gunshots")
 	var centre := play.get_global_rect().get_center()
 	_expect(game.menu.size == Vector2(root.size) and absf(centre.x - root.size.x / 2.0) < root.size.x / 6.0,
 		"menu covers the screen and its buttons are centred (%s)" % centre)

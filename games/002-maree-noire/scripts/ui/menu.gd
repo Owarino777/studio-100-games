@@ -49,7 +49,20 @@ func show_title() -> void:
 	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.\n\nZQSD / WASD · Maj sprint · Espace saut · Clic gauche tir · Clic droit visée · R recharger · 1 / 2 armes · Échap pause · F3 images/s")
 	_button("Jouer", play_pressed.emit, true)
 	_settings_buttons()
+	_button("Crédits", show_credits)
 	_button("Quitter", quit_pressed.emit)
+
+
+## Required by CC-BY assets; CC0 sources are credited out of courtesy.
+func show_credits() -> void:
+	_open("credits", "CRÉDITS", "MARÉE NOIRE — studio 100 Games
+
+Coups de feu : Vincent Sevedge (CC-BY 3.0, OpenGameArt)
+Personnages et animations : Quaternius (CC0)
+Textures et accessoires : Poly Haven (CC0)
+Voix des Noyés : OpenGameArt « Zombies sound pack » (CC0)
+Moteur : Godot Engine (MIT)")
+	_button("Retour", show_title, true)
 
 
 func show_pause() -> void:
