@@ -20,6 +20,7 @@ func _run() -> void:
 	_test_validation_rejects_bad_data()
 	_test_geometry_continuity()
 	_test_reaction_time()
+	_test_difficulty_curve()
 	_test_autopilot_wins_every_level()
 	_test_idle_player_loses()
 	_test_determinism()
@@ -105,6 +106,28 @@ func _test_geometry_continuity() -> void:
 			for next: int in level.out_edges[edge["to"]]:
 				var start: Vector2 = level.edges[next]["points"][0]
 				_expect(end_point.distance_to(start) < 0.001, "%s rails connect at %s" % [level.id, edge["to"]])
+
+
+## Rough pressure index: trains per second scaled by decisions and twists.
+func _pressure(level: RushLevel) -> float:
+	return level.speed / level.spawn_interval * (1.0 + 0.12 * level.switch_ids().size()) \
+		* (1.0 + 0.5 * level.express_chance) * (1.0 + 0.1 * level.bridge_edges().size())
+
+
+## Playtest: level 5 was a wall. Difficulty must climb in small steps and a
+## new chapter must restart gentler than the end of the previous one.
+func _test_difficulty_curve() -> void:
+	var levels := _levels()
+	var previous: RushLevel = null
+	for level in levels:
+		if level.endless:
+			continue
+		if previous != null and previous.chapter == level.chapter:
+			var ratio := _pressure(level) / _pressure(previous)
+			_expect(ratio <= 1.25 and ratio >= 0.85, "%s -> %s difficulty step x%.2f (0.85-1.25)" % [previous.id, level.id, ratio])
+		elif previous != null:
+			_expect(_pressure(level) <= _pressure(previous) * 0.8, "%s restarts gentler than %s" % [level.id, previous.id])
+		previous = level
 
 
 ## Every decision point must leave time to react at the level's base speed.
