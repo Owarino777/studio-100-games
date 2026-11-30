@@ -1,0 +1,859 @@
+{
+  "schema_version": 1,
+  "levels": [
+    {
+      "id": "rush-01",
+      "title": "Le premier aiguillage",
+      "subtitle": "Deux îles, un seul levier.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal"
+      ],
+      "speed": 1.45,
+      "spawn_interval": 4.4,
+      "trains_total": 8,
+      "seed": 101,
+      "tutorial": true,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            7
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "teal"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "a",
+          "via": [
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "b",
+          "via": [
+            [
+              7,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush-02",
+      "title": "Trois îles",
+      "subtitle": "Un levier en cache un autre.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun"
+      ],
+      "speed": 1.6,
+      "spawn_interval": 3.7,
+      "trains_total": 12,
+      "seed": 202,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            4,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "sun"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "c",
+          "via": [
+            [
+              7,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush-03",
+      "title": "L'éventail",
+      "subtitle": "Quatre couleurs, trois leviers.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum"
+      ],
+      "speed": 1.7,
+      "spawn_interval": 3.3,
+      "trains_total": 16,
+      "seed": 303,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            6
+          ],
+          "state": 0
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            6
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "coral"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "teal"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            5,
+            3
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "plum"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "d",
+          "via": [
+            [
+              7,
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush-04",
+      "title": "Le grand détour",
+      "subtitle": "Les chemins courts trompent.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum"
+      ],
+      "speed": 1.85,
+      "spawn_interval": 2.95,
+      "trains_total": 18,
+      "seed": 404,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            10
+          ],
+          "state": 0
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            1,
+            7
+          ],
+          "state": 1
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            3,
+            5
+          ],
+          "state": 0
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "plum"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            2
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            5,
+            3
+          ],
+          "color": "sun"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            7,
+            2
+          ],
+          "color": "teal"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              1,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "d",
+          "via": [
+            [
+              7,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": []
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "via": [
+            [
+              3,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "b",
+          "via": []
+        },
+        {
+          "from": "s3",
+          "to": "c",
+          "via": [
+            [
+              5,
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush-05",
+      "title": "Heure de pointe",
+      "subtitle": "Cinq quais. Aucun répit.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 2.0,
+      "spawn_interval": 2.6,
+      "trains_total": 22,
+      "seed": 505,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 1
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            7
+          ],
+          "state": 0
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            7
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            5,
+            5
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "sun"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            4,
+            2
+          ],
+          "color": "sky"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            6,
+            2
+          ],
+          "color": "teal"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            8,
+            3
+          ],
+          "color": "plum"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "via": [
+            [
+              5,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "e",
+          "via": [
+            [
+              8,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "c",
+          "via": [
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "d",
+          "via": [
+            [
+              6,
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush-endless",
+      "title": "Service continu",
+      "subtitle": "Jusqu'à la dernière erreur.",
+      "cols": 9,
+      "rows": 12,
+      "colors": [
+        "coral",
+        "teal",
+        "sun",
+        "plum",
+        "sky"
+      ],
+      "speed": 1.7,
+      "spawn_interval": 2.9,
+      "trains_total": 200,
+      "seed": 909,
+      "tutorial": false,
+      "nodes": {
+        "depot": {
+          "type": "depot",
+          "pos": [
+            4,
+            11
+          ]
+        },
+        "s1": {
+          "type": "switch",
+          "pos": [
+            4,
+            9
+          ],
+          "state": 1
+        },
+        "s2": {
+          "type": "switch",
+          "pos": [
+            2,
+            7
+          ],
+          "state": 0
+        },
+        "s3": {
+          "type": "switch",
+          "pos": [
+            6,
+            7
+          ],
+          "state": 0
+        },
+        "s4": {
+          "type": "switch",
+          "pos": [
+            5,
+            5
+          ],
+          "state": 1
+        },
+        "a": {
+          "type": "station",
+          "pos": [
+            1,
+            2
+          ],
+          "color": "sun"
+        },
+        "b": {
+          "type": "station",
+          "pos": [
+            3,
+            3
+          ],
+          "color": "coral"
+        },
+        "c": {
+          "type": "station",
+          "pos": [
+            4,
+            2
+          ],
+          "color": "sky"
+        },
+        "d": {
+          "type": "station",
+          "pos": [
+            6,
+            2
+          ],
+          "color": "teal"
+        },
+        "e": {
+          "type": "station",
+          "pos": [
+            8,
+            3
+          ],
+          "color": "plum"
+        }
+      },
+      "edges": [
+        {
+          "from": "depot",
+          "to": "s1",
+          "via": []
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "via": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s1",
+          "to": "s3",
+          "via": [
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "a",
+          "via": [
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s2",
+          "to": "b",
+          "via": [
+            [
+              3,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "via": [
+            [
+              5,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s3",
+          "to": "e",
+          "via": [
+            [
+              8,
+              7
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "c",
+          "via": [
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "from": "s4",
+          "to": "d",
+          "via": [
+            [
+              6,
+              5
+            ]
+          ]
+        }
+      ],
+      "endless": true
+    }
+  ]
+}

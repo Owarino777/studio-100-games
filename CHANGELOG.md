@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 2026-11-30 — SWITCHWORKS Rush
+
+- Refonte du cœur de jeu de `games/001-switchworks` en aiguillage temps réel, avec diagnostic, preuves et limites dans `games/001-switchworks/docs/rush/README.md`.
+
 ## 2026-11-14 — Versionnement initial et préproduction SWITCHWORKS
 
 - Premier commit local de la fondation : `9687b0e`, 296 fichiers contrôlés, historique vérifié ; destination privée préparée localement, sans publication distante.

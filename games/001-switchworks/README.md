@@ -1,5 +1,7 @@
 # SWITCHWORKS — Jeu 001
 
+**Nouveau (30/11/2026) : [SWITCHWORKS Rush](docs/rush/README.md)**, aiguillage de trains postaux en temps réel, est la scène principale (F5). Diagnostic, conception, preuves du vrai build et limites dans ce document. Commandes : `tools/Rush.ps1 -Action Run|Test|Capture|ExportAndroid`. Les tranches ci-dessous restent disponibles et testées.
+
 La [refonte UI/UX Comptoir maritime](../../docs/art/switchworks/postal-workshop-2026-11-16/README.md), issue du brief du 16 novembre, possède sa scène jouable et son banc isolé. Depuis la racine : `./games/001-switchworks/tools/PostalUi.ps1 -Action Run`. Même niveau, modèle, undo et schéma de sauvegarde ; preuves, limites et acceptation artistique finale séparées.
 
 L'[étude Céramique littorale du 16 novembre](../../docs/art/switchworks/littoral-study-2026-11-16/README.md) ajoute une composition isolée, neuf modèles éditables et leurs GLB. Lancer `./games/001-switchworks/tools/ArtStudy.ps1 -Action Run` depuis la racine du studio. Elle conserve le niveau existant et reste candidate à revue, sans refonte généralisée.

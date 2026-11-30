@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+Movie Maker mode enabled, recording movie in 450×800 @ 30 FPS...
+RUSH_READY levels=6
+RUSH_START level=rush-01
+RUSH_START level=rush-05
+--------------------------------------------------------------------------------
+Done recording movie at path: /tmp/claude-0/-home-user-studio-100-games/17164dd6-f655-58a7-bb1a-e27f9fc0d9f8/scratchpad/rush.avi
+742 frames at 30 FPS (movie length: 00:00:24:22), recorded in 00:00:24 (100% of real-time speed).
+CPU render time: 7.26 seconds (average: 9.79 ms/frame)
+GPU render time: 13.96 seconds (average: 18.82 ms/frame)
+Encoding time: 3.68 seconds (average: 4.96 ms/frame)
+--------------------------------------------------------------------------------

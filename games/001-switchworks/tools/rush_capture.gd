@@ -1,0 +1,77 @@
+extends SceneTree
+## Drives the real Rush scene and saves rendered frames (not mock-ups).
+## Usage: godot --path . --resolution 720x1560 --script res://tools/rush_capture.gd -- <out_dir>
+
+var out_dir := "res://build/captures"
+var game: RushGame
+var autopilot := false
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out_dir = args[0]
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	# Captures must not touch the player's real save.
+	game = (load("res://scenes/rush.tscn") as PackedScene).instantiate() as RushGame
+	game.save = RushSave.new("user://capture_save.json")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save.path))
+	game.save.stars = {"rush-01": 3, "rush-02": 2}
+	root.add_child(game)
+	process_frame.connect(func() -> void:
+		if autopilot and game.mode == "play" and game.sim != null:
+			game.sim.autopilot())
+	call_deferred("_run")
+
+
+func _run() -> void:
+	await _wait(2.5)
+	await _shot("01-menu")
+	game.start_level(0)
+	await _wait(3.4)
+	await _shot("02-level1-tutorial")
+	game._on_switch_tapped("s1")
+	await _until(func() -> bool: return game.sim.delivered_ok >= 1)
+	await _wait(0.12)
+	await _shot("03-level1-delivery")
+	game.start_level(4)
+	autopilot = true
+	await _wait(10.0)
+	await _shot("04-level5-rush")
+	autopilot = false
+	await _until(func() -> bool: return game.sim.delivered_bad >= 1, 20.0)
+	await _wait(0.1)
+	await _shot("05-level5-mistake")
+	game._set_paused(true)
+	await _wait(0.6)
+	await _shot("06-pause")
+	game.start_level(2)
+	autopilot = true
+	await _until(func() -> bool: return game.mode == "results", 120.0)
+	await _wait(1.8)
+	await _shot("07-results")
+	game.start_level(5)
+	await _wait(40.0)
+	await _shot("08-endless")
+	print("RUSH_CAPTURE done -> %s" % out_dir)
+	quit(0)
+
+
+func _until(condition: Callable, timeout: float = 30.0) -> void:
+	var waited := 0.0
+	while not condition.call() and waited < timeout:
+		await process_frame
+		waited += get_root().get_process_delta_time()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	var image := root.get_texture().get_image()
+	var path := out_dir.path_join(name + ".png")
+	image.save_png(path)
+	print("RUSH_CAPTURE %s %dx%d" % [path, image.get_width(), image.get_height()])

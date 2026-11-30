@@ -1,0 +1,212 @@
+class_name RushSim
+extends RefCounted
+## Deterministic real-time simulation for one Rush level. No rendering here:
+## step() advances time and returns gameplay events for the view and audio.
+
+const MAX_HEARTS := 3
+const CAR_GAP := 0.62
+const CARS := 2
+const FIRST_SPAWN := 1.6
+const QUEUE_SIZE := 3
+const BASE_POINTS := 100
+
+var level: RushLevel
+var switch_state: Dictionary = {}
+## Each train: {id, color, route: Array[int], route_start: Array[float], dist, gone}
+var trains: Array[Dictionary] = []
+var queue: Array[String] = []
+var spawned := 0
+var delivered_ok := 0
+var delivered_bad := 0
+var hearts := MAX_HEARTS
+var score := 0
+var combo := 0
+var best_combo := 0
+var time := 0.0
+var state := "playing"
+var toggles := 0
+
+var _spawn_timer := FIRST_SPAWN
+var _next_id := 1
+var _bag: Array[String] = []
+var _rng := RandomNumberGenerator.new()
+
+
+func _init(rush_level: RushLevel) -> void:
+	level = rush_level
+	_rng.seed = level.seed_value
+	for node_id: String in level.nodes:
+		if level.nodes[node_id]["type"] == "switch":
+			switch_state[node_id] = int(level.nodes[node_id]["state"])
+	while queue.size() < QUEUE_SIZE:
+		queue.append(_draw_color())
+
+
+func toggle_switch(node_id: String) -> bool:
+	if state != "playing" or not switch_state.has(node_id):
+		return false
+	switch_state[node_id] = 1 - int(switch_state[node_id])
+	toggles += 1
+	return true
+
+
+func remaining_to_spawn() -> int:
+	return -1 if level.endless else level.trains_total - spawned
+
+
+## Endless mode accelerates by up to +90 % over three minutes.
+func speed_factor() -> float:
+	return 1.0 + minf(time / 200.0, 0.9) if level.endless else 1.0
+
+
+func progress() -> float:
+	return float(delivered_ok + delivered_bad) / float(level.trains_total)
+
+
+func stars() -> int:
+	if state != "won":
+		return 0
+	return clampi(MAX_HEARTS - delivered_bad, 1, 3)
+
+
+func step(dt: float) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	if state != "playing":
+		return events
+	time += dt
+	_spawn_timer -= dt
+	if _spawn_timer <= 0.0 and (level.endless or spawned < level.trains_total):
+		_spawn(events)
+		var ramp := 1.0 / speed_factor() if level.endless else lerpf(1.0, 0.82, float(spawned) / float(level.trains_total))
+		_spawn_timer += level.spawn_interval * ramp
+	for train: Dictionary in trains:
+		_advance(train, level.speed * speed_factor() * dt, events)
+		if state != "playing":
+			break
+	var alive: Array[Dictionary] = []
+	for train: Dictionary in trains:
+		if not train["gone"]:
+			alive.append(train)
+	trains = alive
+	if state == "playing" and not level.endless and spawned >= level.trains_total and trains.is_empty():
+		state = "won"
+		events.append({"type": "won"})
+	return events
+
+
+## Position/direction of car `car_index` (0 = locomotive) or null while inside the depot.
+func car_pose(train: Dictionary, car_index: int) -> Variant:
+	var s: float = train["dist"] - car_index * CAR_GAP
+	if s < 0.0:
+		return null
+	var route: Array = train["route"]
+	var starts: Array = train["route_start"]
+	var k := route.size() - 1
+	while k > 0 and s < starts[k]:
+		k -= 1
+	return level.sample(route[k], s - starts[k])
+
+
+## Next switch this train will reach, or "" when it only has a station ahead.
+func next_switch(train: Dictionary) -> String:
+	var edge_index: int = train["route"][train["route"].size() - 1]
+	var target: String = level.edges[edge_index]["to"]
+	return target if level.nodes[target]["type"] == "switch" else ""
+
+
+func distance_to_edge_end(train: Dictionary) -> float:
+	var k: int = train["route"].size() - 1
+	return level.edges[train["route"][k]]["length"] - (train["dist"] - train["route_start"][k])
+
+
+## Perfect play used by the menu demo and tests: each switch serves the train
+## that will reach it first.
+func autopilot() -> void:
+	var claimed := {}
+	var ordered: Array[Dictionary] = trains.duplicate()
+	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return distance_to_edge_end(a) < distance_to_edge_end(b))
+	for train: Dictionary in ordered:
+		var upcoming := next_switch(train)
+		if upcoming.is_empty() or claimed.has(upcoming):
+			continue
+		claimed[upcoming] = true
+		var target := level.station_for_color(train["color"])
+		for hop: Dictionary in level.station_routes[target]:
+			if hop["switch"] == upcoming:
+				switch_state[upcoming] = hop["state"]
+
+
+func _spawn(events: Array[Dictionary]) -> void:
+	var color: String = queue.pop_front()
+	queue.append(_draw_color())
+	var first_edge: int = level.out_edges[level.depot_id][0]
+	trains.append({
+		"id": _next_id,
+		"color": color,
+		"route": [first_edge],
+		"route_start": [0.0],
+		"dist": 0.0,
+		"gone": false,
+	})
+	_next_id += 1
+	spawned += 1
+	events.append({"type": "spawn", "color": color})
+
+
+func _advance(train: Dictionary, amount: float, events: Array[Dictionary]) -> void:
+	train["dist"] += amount
+	while true:
+		var k: int = train["route"].size() - 1
+		var edge: Dictionary = level.edges[train["route"][k]]
+		var local: float = train["dist"] - train["route_start"][k]
+		if local < edge["length"]:
+			return
+		var node_id: String = edge["to"]
+		var node: Dictionary = level.nodes[node_id]
+		if node["type"] == "station":
+			train["gone"] = true
+			_deliver(train, node_id, node["color"] == train["color"], events)
+			return
+		var chosen: int = level.out_edges[node_id][int(switch_state[node_id])]
+		train["route"].append(chosen)
+		train["route_start"].append(float(train["route_start"][k]) + edge["length"])
+		events.append({"type": "pass", "switch": node_id})
+
+
+func _deliver(train: Dictionary, station_id: String, ok: bool, events: Array[Dictionary]) -> void:
+	var points := 0
+	if ok:
+		delivered_ok += 1
+		combo += 1
+		best_combo = maxi(best_combo, combo)
+		points = BASE_POINTS * (1 + mini(combo - 1, 8) / 2)
+		score += points
+	else:
+		delivered_bad += 1
+		combo = 0
+		hearts -= 1
+	events.append({
+		"type": "delivered",
+		"station": station_id,
+		"color": train["color"],
+		"ok": ok,
+		"points": points,
+		"combo": combo,
+	})
+	if hearts <= 0:
+		state = "lost"
+		events.append({"type": "lost"})
+
+
+func _draw_color() -> String:
+	if _bag.is_empty():
+		for color: String in level.colors:
+			_bag.append(color)
+			_bag.append(color)
+		for i in range(_bag.size() - 1, 0, -1):
+			var j := _rng.randi_range(0, i)
+			var tmp := _bag[i]
+			_bag[i] = _bag[j]
+			_bag[j] = tmp
+	return _bag.pop_back()

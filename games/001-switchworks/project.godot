@@ -10,11 +10,12 @@ config_version=5
 
 [application]
 
-config/name="SWITCHWORKS - Verification"
+config/name="SWITCHWORKS Rush"
 config/name.web="SWITCHWORKS - Archipel Postal Web Test"
-config/description="Mire technique du studio. Aucun gameplay implemente."
+config/description="SWITCHWORKS Rush : aiguillages en temps reel dans un archipel postal."
 config/icon="res://icons/verification.svg"
-run/main_scene="res://scenes/verification.tscn"
+run/main_scene="res://scenes/rush.tscn"
+run/main_scene.verification="res://scenes/verification.tscn"
 run/main_scene.archipel_slice="res://scenes/archipel_postal.tscn"
 run/main_scene.littoral_study="res://experiments/littoral/composition.tscn"
 run/main_scene.postal_ui="res://experiments/postal_workshop/game.tscn"

@@ -1,0 +1,261 @@
+extends SceneTree
+## Rush checks: level data validation, geometry continuity, simulation rules,
+## solvability with perfect play, determinism, save robustness and UI layout.
+## Usage: godot --headless --path . --script res://tests/rush_runner.gd
+
+const LEVELS_PATH := "res://data/rush_levels.json"
+const DT := 1.0 / 60.0
+const SIZES: Array[Vector2i] = [Vector2i(360, 640), Vector2i(412, 915), Vector2i(768, 1024)]
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_test_levels_load()
+	_test_validation_rejects_bad_data()
+	_test_geometry_continuity()
+	_test_autopilot_wins_every_level()
+	_test_idle_player_loses()
+	_test_determinism()
+	_test_toggle_rules()
+	_test_endless()
+	_test_save()
+	for screen: Vector2i in SIZES:
+		await _test_ui(screen)
+	if OS.get_cmdline_user_args().has("--force-failure"):
+		_expect(false, "deliberate failure proves non-zero exit")
+	print("RUSH_TESTS passed=%d failed=%d" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _levels() -> Array[RushLevel]:
+	return RushLevel.load_all(LEVELS_PATH)
+
+
+func _test_levels_load() -> void:
+	var levels := _levels()
+	_expect(levels.size() == 6, "six levels load (got %d)" % levels.size())
+	var ids := {}
+	for level in levels:
+		_expect(level.is_valid(), "%s is valid" % level.id)
+		_expect(not ids.has(level.id), "%s id is unique" % level.id)
+		ids[level.id] = true
+		_expect(level.switch_ids().size() >= 1, "%s has at least one switch" % level.id)
+
+
+func _test_validation_rejects_bad_data() -> void:
+	var base := {
+		"id": "t", "colors": ["coral", "teal"], "cols": 5, "rows": 5,
+		"nodes": {
+			"d": {"type": "depot", "pos": [2, 4]},
+			"s": {"type": "switch", "pos": [2, 2]},
+			"a": {"type": "station", "pos": [0, 0], "color": "coral"},
+			"b": {"type": "station", "pos": [4, 0], "color": "teal"},
+		},
+		"edges": [{"from": "d", "to": "s"}, {"from": "s", "to": "a", "via": [[0, 2]]}, {"from": "s", "to": "b", "via": [[4, 2]]}],
+	}
+	_expect(RushLevel.from_dict(base).is_valid(), "reference level is valid")
+	var cases := {
+		"no depot": func(d: Dictionary) -> void: d["nodes"].erase("d"),
+		"switch with one exit": func(d: Dictionary) -> void: d["edges"].pop_back(),
+		"unknown colour": func(d: Dictionary) -> void: d["colors"].append("mauve"),
+		"colour without station": func(d: Dictionary) -> void:
+			d["colors"].append("sun"),
+		"node outside grid": func(d: Dictionary) -> void: d["nodes"]["a"]["pos"] = [9, 0],
+		"two entries": func(d: Dictionary) -> void: d["edges"].append({"from": "s", "to": "a"}),
+		"too fast spawn": func(d: Dictionary) -> void: d["spawn_interval"] = 0.2,
+		"edge to unknown node": func(d: Dictionary) -> void: d["edges"].append({"from": "a", "to": "zz"}),
+	}
+	for label: String in cases:
+		var data: Dictionary = base.duplicate(true)
+		(cases[label] as Callable).call(data)
+		_expect(not RushLevel.from_dict(data).is_valid(), "rejects %s" % label)
+
+
+func _test_geometry_continuity() -> void:
+	for level in _levels():
+		for i in level.edges.size():
+			var edge: Dictionary = level.edges[i]
+			_expect(edge["length"] > 0.1, "%s edge %d has length" % [level.id, i])
+			var end_point: Vector2 = edge["points"][edge["points"].size() - 1]
+			for next: int in level.out_edges[edge["to"]]:
+				var start: Vector2 = level.edges[next]["points"][0]
+				_expect(end_point.distance_to(start) < 0.001, "%s rails connect at %s" % [level.id, edge["to"]])
+
+
+func _play(level: RushLevel, perfect: bool, seconds: float) -> RushSim:
+	var sim := RushSim.new(level)
+	var t := 0.0
+	while sim.state == "playing" and t < seconds:
+		if perfect:
+			sim.autopilot()
+		sim.step(DT)
+		t += DT
+	return sim
+
+
+func _test_autopilot_wins_every_level() -> void:
+	for level in _levels():
+		if level.endless:
+			continue
+		var sim := _play(level, true, 600.0)
+		_expect(sim.state == "won", "%s is solvable with perfect play" % level.id)
+		_expect(sim.delivered_ok == level.trains_total and sim.delivered_bad == 0, "%s delivers every parcel" % level.id)
+		_expect(sim.stars() == 3, "%s perfect play earns 3 stars" % level.id)
+		var duration := sim.time
+		_expect(duration > 20.0 and duration < 120.0, "%s session lasts %.0fs (20-120s target)" % [level.id, duration])
+
+
+func _test_idle_player_loses() -> void:
+	var levels := _levels()
+	var sim := _play(levels[2], false, 600.0)
+	_expect(sim.state == "lost", "doing nothing on level 3 loses")
+	_expect(sim.hearts == 0 and sim.delivered_bad == RushSim.MAX_HEARTS, "three mistakes end the run")
+
+
+func _test_determinism() -> void:
+	var level := _levels()[3]
+	var a := RushSim.new(level)
+	var b := RushSim.new(level)
+	var log_a: Array = []
+	var log_b: Array = []
+	for frame in 3000:
+		if frame % 97 == 0:
+			a.toggle_switch("s2")
+			b.toggle_switch("s2")
+		log_a.append_array(a.step(DT))
+		log_b.append_array(b.step(DT))
+	_expect(str(log_a) == str(log_b) and a.score == b.score, "same inputs give the same run")
+
+
+func _test_toggle_rules() -> void:
+	var level := _levels()[0]
+	var sim := RushSim.new(level)
+	var before: int = sim.switch_state["s1"]
+	_expect(sim.toggle_switch("s1") and sim.switch_state["s1"] == 1 - before, "toggle flips a switch")
+	_expect(not sim.toggle_switch("nope"), "unknown switch is ignored")
+	sim.state = "won"
+	_expect(not sim.toggle_switch("s1"), "switches lock after the run")
+	var queue_sim := RushSim.new(level)
+	_expect(queue_sim.queue.size() == RushSim.QUEUE_SIZE, "upcoming queue is filled")
+	var first: String = queue_sim.queue[0]
+	var events := []
+	while events.is_empty():
+		events = queue_sim.step(DT).filter(func(e: Dictionary) -> bool: return e["type"] == "spawn")
+	_expect(events[0]["color"] == first, "queue preview predicts the next train")
+
+
+func _test_endless() -> void:
+	var level: RushLevel = null
+	for candidate in _levels():
+		if candidate.endless:
+			level = candidate
+	_expect(level != null, "endless level exists")
+	if level == null:
+		return
+	var sim := _play(level, true, 150.0)
+	_expect(sim.state == "playing", "perfect play survives 150s of endless mode")
+	_expect(sim.speed_factor() > 1.5, "endless speed ramps up (x%.2f)" % sim.speed_factor())
+	_expect(sim.delivered_ok > 40, "endless keeps spawning (%d delivered)" % sim.delivered_ok)
+
+
+func _test_save() -> void:
+	var path := "user://rush_test_save.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var save := RushSave.new(path)
+	save.load_file()
+	_expect(save.stars.is_empty() and save.sound, "missing save gives defaults")
+	save.record("rush-01", 2, 900)
+	save.record("rush-01", 1, 400)
+	save.reduced_motion = true
+	_expect(save.save_file(), "save writes")
+	var again := RushSave.new(path)
+	again.load_file()
+	_expect(again.stars.get("rush-01") == 2 and again.best.get("rush-01") == 900, "best stars and score are kept")
+	_expect(again.reduced_motion, "settings persist")
+	var levels := _levels()
+	_expect(again.is_unlocked(levels, 1) and not again.is_unlocked(levels, 2), "next level unlocks after a win only")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("{not json")
+	file.close()
+	var broken := RushSave.new(path)
+	broken.load_file()
+	_expect(broken.stars.is_empty(), "corrupt save is ignored without crash")
+	var tampered := FileAccess.open(path, FileAccess.WRITE)
+	tampered.store_string(JSON.stringify({"schema": 1, "stars": {"rush-01": 99}, "best": {"rush-01": -5}}))
+	tampered.close()
+	var clamped := RushSave.new(path)
+	clamped.load_file()
+	_expect(clamped.stars["rush-01"] == 3 and clamped.best["rush-01"] == 0, "out-of-range values are clamped")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _test_ui(screen: Vector2i) -> void:
+	var viewport := SubViewport.new()
+	viewport.size = screen
+	root.add_child(viewport)
+	var game := (load("res://scenes/rush.tscn") as PackedScene).instantiate() as RushGame
+	game.save = RushSave.new("user://rush_ui_test.json")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save.path))
+	viewport.add_child(game)
+	for i in 3:
+		await process_frame
+	var tag := "%dx%d" % [screen.x, screen.y]
+	var buttons := game._level_list.get_children()
+	_expect(buttons.size() == 6, "menu lists six levels at %s" % tag)
+	_expect(not (buttons[0] as Button).disabled and (buttons[1] as Button).disabled, "fresh save: only level 1 open at %s" % tag)
+	var sheet := game._level_list.get_parent().get_parent() as Control
+	_expect(sheet.get_global_rect().position.y > 110.0, "level sheet does not cover the logo at %s" % tag)
+	_expect(Rect2(Vector2.ZERO, Vector2(screen)).encloses(sheet.get_global_rect()), "level sheet fits the screen at %s" % tag)
+	(buttons[0] as Button).pressed.emit()
+	for i in 3:
+		await process_frame
+	_expect(game.mode == "play" and game._hud.visible, "level starts from the menu at %s" % tag)
+	var hud_bottom := game._hud.get_global_rect().end.y
+	_expect(game._hud.get_global_rect().end.x <= screen.x + 0.5, "HUD fits horizontally at %s" % tag)
+	for node_id: String in game.board.level.nodes:
+		var at := game.board.to_px(game.board.level.nodes[node_id]["pos"])
+		_expect(at.y - game.board.cell * 1.3 > hud_bottom - 1.0 and at.x > 0 and at.x < screen.x,
+			"%s is visible below the HUD at %s" % [node_id, tag])
+	_expect(game.board.cell >= 34.0, "touch cell >= 34px (%.0f) at %s" % [game.board.cell, tag])
+	var before: int = game.sim.switch_state["s1"]
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	tap.position = game.board.switch_screen_position("s1") + Vector2(game.board.cell * 0.5, 0)
+	game.board._gui_input(tap)
+	_expect(game.sim.switch_state["s1"] == 1 - before, "tapping near a switch flips it at %s" % tag)
+	tap.position = Vector2(5, screen.y - 5)
+	game.board._gui_input(tap)
+	_expect(game.sim.switch_state["s1"] == 1 - before, "tapping empty water does nothing at %s" % tag)
+	game._set_paused(true)
+	var t := game.sim.time
+	for i in 5:
+		await process_frame
+	_expect(game._pause_layer.visible and game.sim.time == t, "pause freezes the simulation at %s" % tag)
+	game._set_paused(false)
+	game.sim.hearts = 1
+	game.sim.state = "lost"
+	game._show_results()
+	await process_frame
+	_expect(game._results_layer.visible and not game._next_button.visible, "loss shows results without 'next' at %s" % tag)
+	game.show_menu()
+	await process_frame
+	_expect(game._menu.visible and not game._hud.visible, "menu returns at %s" % tag)
+	viewport.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://rush_ui_test.json"))
+	await process_frame
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+	else:
+		_failed += 1
+		push_error("FAIL: " + message)
+		print("FAIL: " + message)

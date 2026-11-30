@@ -1,0 +1,296 @@
+class_name RushLevel
+extends RefCounted
+## Validated rail network for one Rush level, in grid units (1.0 = one cell).
+## The network is a tree rooted at the depot: switches have one entry and two
+## exits, stations are leaves. Edge geometry is baked into dense polylines with
+## rounded corners so the view and the simulation share exactly the same path.
+
+const COLORS: PackedStringArray = ["coral", "teal", "sun", "plum", "sky"]
+const NODE_TYPES: PackedStringArray = ["depot", "switch", "station"]
+const CORNER_RADIUS := 0.5
+const CURVE_STEPS := 10
+
+var id := ""
+var title := ""
+var subtitle := ""
+var cols := 9
+var rows := 12
+var colors := PackedStringArray()
+var speed := 1.5
+var spawn_interval := 4.0
+var trains_total := 10
+var seed_value := 1
+var tutorial := false
+## Endless levels never end in a win; speed ramps up until three mistakes.
+var endless := false
+## node id -> {type: String, pos: Vector2, color: String, state: int}
+var nodes: Dictionary = {}
+## Each edge: {from, to, points: PackedVector2Array, cum: PackedFloat32Array, length: float}
+var edges: Array[Dictionary] = []
+## node id -> Array[int] of outgoing edge indices (order defines switch states).
+var out_edges: Dictionary = {}
+var in_edge: Dictionary = {}
+var depot_id := ""
+## station id -> Array of {switch: String, state: int} met on the way from the depot.
+var station_routes: Dictionary = {}
+var errors := PackedStringArray()
+
+
+static func load_all(path: String) -> Array[RushLevel]:
+	var result: Array[RushLevel] = []
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("RushLevel: cannot open %s" % path)
+		return result
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary or int((parsed as Dictionary).get("schema_version", 0)) != 1:
+		push_error("RushLevel: unsupported level file %s" % path)
+		return result
+	for entry: Variant in (parsed as Dictionary).get("levels", []):
+		var level := RushLevel.from_dict(entry if entry is Dictionary else {})
+		if level.is_valid():
+			result.append(level)
+		else:
+			push_error("RushLevel %s invalid: %s" % [level.id, ", ".join(level.errors)])
+	return result
+
+
+static func from_dict(data: Dictionary) -> RushLevel:
+	var level := RushLevel.new()
+	level._parse(data)
+	if level.errors.is_empty():
+		level._validate_topology()
+	if level.errors.is_empty():
+		level._bake_geometry()
+		level._compute_routes()
+	return level
+
+
+func is_valid() -> bool:
+	return errors.is_empty()
+
+
+func switch_ids() -> PackedStringArray:
+	var result := PackedStringArray()
+	for node_id: String in nodes:
+		if nodes[node_id]["type"] == "switch":
+			result.append(node_id)
+	result.sort()
+	return result
+
+
+func station_for_color(color: String) -> String:
+	for node_id: String in nodes:
+		if nodes[node_id]["type"] == "station" and nodes[node_id]["color"] == color:
+			return node_id
+	return ""
+
+
+## Position and unit direction at distance `s` along edge `edge_index`.
+func sample(edge_index: int, s: float) -> Array:
+	var edge: Dictionary = edges[edge_index]
+	var points: PackedVector2Array = edge["points"]
+	var cum: PackedFloat32Array = edge["cum"]
+	s = clampf(s, 0.0, edge["length"])
+	var lo := 0
+	var hi := cum.size() - 1
+	while hi - lo > 1:
+		var mid := (lo + hi) >> 1
+		if cum[mid] <= s:
+			lo = mid
+		else:
+			hi = mid
+	var span := cum[hi] - cum[lo]
+	var t := 0.0 if span <= 0.0 else (s - cum[lo]) / span
+	var direction := (points[hi] - points[lo]).normalized()
+	return [points[lo].lerp(points[hi], t), direction]
+
+
+func _parse(data: Dictionary) -> void:
+	id = str(data.get("id", ""))
+	title = str(data.get("title", id))
+	subtitle = str(data.get("subtitle", ""))
+	cols = int(data.get("cols", 9))
+	rows = int(data.get("rows", 12))
+	speed = float(data.get("speed", 1.5))
+	spawn_interval = float(data.get("spawn_interval", 4.0))
+	trains_total = int(data.get("trains_total", 10))
+	seed_value = int(data.get("seed", 1))
+	tutorial = bool(data.get("tutorial", false))
+	endless = bool(data.get("endless", false))
+	if id.is_empty():
+		errors.append("missing id")
+	if cols < 3 or rows < 3 or cols > 20 or rows > 30:
+		errors.append("grid size out of range")
+	if speed <= 0.2 or speed > 6.0:
+		errors.append("speed out of range")
+	if spawn_interval < 1.0:
+		errors.append("spawn_interval below 1s is not playable")
+	if trains_total < 1 or trains_total > 200:
+		errors.append("trains_total out of range")
+	for color: Variant in data.get("colors", []):
+		if not COLORS.has(str(color)):
+			errors.append("unknown color %s" % color)
+		colors.append(str(color))
+	if colors.size() < 1:
+		errors.append("no colors")
+	var raw_nodes: Variant = data.get("nodes", {})
+	if not raw_nodes is Dictionary:
+		errors.append("nodes must be an object")
+		return
+	for node_id: String in raw_nodes:
+		var raw: Dictionary = raw_nodes[node_id] if raw_nodes[node_id] is Dictionary else {}
+		var kind := str(raw.get("type", ""))
+		if not NODE_TYPES.has(kind):
+			errors.append("node %s has unknown type" % node_id)
+			continue
+		var pos := _vec(raw.get("pos", null))
+		if pos.x < 0 or pos.y < 0 or pos.x >= cols or pos.y >= rows:
+			errors.append("node %s outside grid" % node_id)
+		nodes[node_id] = {
+			"type": kind,
+			"pos": pos,
+			"color": str(raw.get("color", "")),
+			"state": clampi(int(raw.get("state", 0)), 0, 1),
+		}
+		out_edges[node_id] = []
+		if kind == "depot":
+			if not depot_id.is_empty():
+				errors.append("more than one depot")
+			depot_id = node_id
+		if kind == "station" and not colors.has(nodes[node_id]["color"]):
+			errors.append("station %s color not in level colors" % node_id)
+	if depot_id.is_empty():
+		errors.append("no depot")
+	for raw_edge: Variant in data.get("edges", []):
+		var e: Dictionary = raw_edge if raw_edge is Dictionary else {}
+		var from := str(e.get("from", ""))
+		var to := str(e.get("to", ""))
+		if not nodes.has(from) or not nodes.has(to) or from == to:
+			errors.append("edge %s->%s references unknown nodes" % [from, to])
+			continue
+		var via: Array[Vector2] = []
+		for point: Variant in e.get("via", []):
+			var p := _vec(point)
+			if p.x < 0 or p.y < 0 or p.x >= cols or p.y >= rows:
+				errors.append("edge %s->%s leaves the grid" % [from, to])
+			via.append(p)
+		if in_edge.has(to):
+			errors.append("node %s has more than one entry" % to)
+		in_edge[to] = edges.size()
+		(out_edges[from] as Array).append(edges.size())
+		edges.append({"from": from, "to": to, "via": via})
+
+
+func _validate_topology() -> void:
+	for node_id: String in nodes:
+		var kind: String = nodes[node_id]["type"]
+		var outs: int = (out_edges[node_id] as Array).size()
+		var has_in := in_edge.has(node_id)
+		match kind:
+			"depot":
+				if outs != 1 or has_in:
+					errors.append("depot must have one exit and no entry")
+			"switch":
+				if outs != 2 or not has_in:
+					errors.append("switch %s needs one entry and two exits" % node_id)
+			"station":
+				if outs != 0 or not has_in:
+					errors.append("station %s needs one entry and no exit" % node_id)
+	for color: String in colors:
+		if station_for_color(color).is_empty():
+			errors.append("color %s has no station" % color)
+	if not errors.is_empty():
+		return
+	var seen := {depot_id: true}
+	var stack: Array[String] = [depot_id]
+	while not stack.is_empty():
+		var current: String = stack.pop_back()
+		for edge_index: int in out_edges[current]:
+			var next: String = edges[edge_index]["to"]
+			if seen.has(next):
+				errors.append("cycle through %s" % next)
+				return
+			seen[next] = true
+			stack.append(next)
+	if seen.size() != nodes.size():
+		errors.append("some nodes are unreachable from the depot")
+
+
+func _bake_geometry() -> void:
+	# Raw corner lists first: a switch's exits need the entry direction.
+	var raw: Array[PackedVector2Array] = []
+	for edge: Dictionary in edges:
+		var pts := PackedVector2Array([nodes[edge["from"]]["pos"]])
+		for p: Vector2 in edge["via"]:
+			pts.append(p)
+		pts.append(nodes[edge["to"]]["pos"])
+		raw.append(pts)
+	for i in edges.size():
+		var edge: Dictionary = edges[i]
+		var pts: PackedVector2Array = raw[i].duplicate()
+		var from_node: Dictionary = nodes[edge["from"]]
+		var to_node: Dictionary = nodes[edge["to"]]
+		if from_node["type"] == "switch":
+			var entry: PackedVector2Array = raw[in_edge[edge["from"]]]
+			var in_dir := (entry[entry.size() - 1] - entry[entry.size() - 2]).normalized()
+			pts.insert(0, pts[0] - in_dir * CORNER_RADIUS)
+		if to_node["type"] == "switch":
+			var last := pts.size() - 1
+			var dir := (pts[last] - pts[last - 1]).normalized()
+			pts[last] = pts[last] - dir * CORNER_RADIUS
+		var dense := _round_corners(pts)
+		var cum := PackedFloat32Array([0.0])
+		for k in range(1, dense.size()):
+			cum.append(cum[k - 1] + dense[k].distance_to(dense[k - 1]))
+		edge["points"] = dense
+		edge["cum"] = cum
+		edge["length"] = cum[cum.size() - 1]
+
+
+func _round_corners(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array([pts[0]])
+	var n := pts.size()
+	for i in range(1, n - 1):
+		var a := pts[i - 1]
+		var b := pts[i]
+		var c := pts[i + 1]
+		var d_in := (b - a).normalized()
+		var d_out := (c - b).normalized()
+		if d_in.dot(d_out) > 0.999:
+			out.append(b)
+			continue
+		var limit_in := b.distance_to(a) * (1.0 if i - 1 == 0 else 0.5)
+		var limit_out := b.distance_to(c) * (1.0 if i + 1 == n - 1 else 0.5)
+		var r := minf(CORNER_RADIUS, minf(limit_in, limit_out))
+		var p0 := b - d_in * r
+		var p2 := b + d_out * r
+		if out[out.size() - 1].distance_to(p0) > 0.001:
+			out.append(p0)
+		for step in range(1, CURVE_STEPS + 1):
+			var t := float(step) / CURVE_STEPS
+			out.append(p0.lerp(b, t).lerp(b.lerp(p2, t), t))
+	if out[out.size() - 1].distance_to(pts[n - 1]) > 0.001:
+		out.append(pts[n - 1])
+	return out
+
+
+func _compute_routes() -> void:
+	for node_id: String in nodes:
+		if nodes[node_id]["type"] != "station":
+			continue
+		var route: Array[Dictionary] = []
+		var current: String = node_id
+		while in_edge.has(current):
+			var edge_index: int = in_edge[current]
+			var parent: String = edges[edge_index]["from"]
+			if nodes[parent]["type"] == "switch":
+				route.push_front({"switch": parent, "state": (out_edges[parent] as Array).find(edge_index)})
+			current = parent
+		station_routes[node_id] = route
+
+
+static func _vec(value: Variant) -> Vector2:
+	if value is Array and (value as Array).size() == 2:
+		return Vector2(float(value[0]), float(value[1]))
+	return Vector2(-1, -1)

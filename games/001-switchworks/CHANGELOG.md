@@ -1,5 +1,14 @@
 # SWITCHWORKS — Journal du jeu
 
+## 2026-11-30 — SWITCHWORKS Rush : aiguillage en temps réel
+
+- Nouvelle boucle de jeu jouable : trains de colis colorés à router par leviers en temps réel, 5 tournées + mode infini « Service continu ».
+- Direction « Archipel en effervescence » entièrement procédurale dans le moteur (lagon animé, îles, ponts, maisons postales, trains, confettis, sons synthétisés).
+- Menu avec démo vivante, HUD, pause, résultats étoilés, déblocage progressif, sauvegarde versionnée atomique, options son et mouvement réduit.
+- `scenes/rush.tscn` devient la scène principale ; la mire reste accessible par le feature tag `verification` (presets Android APK/AAB).
+- Preset « Android Rush » et `tools/Rush.ps1` ajoutés (non exécutés dans ce conteneur).
+- `tests/rush_runner.gd` : 189 vérifications ; anciennes suites inchangées et vertes. Preuves dans `docs/rush/`.
+
 ## 2026-11-17 — Refonte native UI/UX Comptoir maritime
 
 - Brief PDF de 16 pages entièrement repris ; baseline de sept états, reproduction et contrôle A/B du bandeau sombre : infobulle du plateau corrigée à la source.
