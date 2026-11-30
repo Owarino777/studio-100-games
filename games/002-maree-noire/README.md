@@ -5,7 +5,12 @@ FPS de survie par manches pour PC, solo d'abord. Godot 4.7.2 stable, Forward+, G
 **Statut (30/11/2026)** : étape 1 « ressenti du tir » jouée par le propriétaire (manche 4 atteinte, retours positifs sur le recul et les tirs à la tête). Ajouts depuis :
 - menus titre, pause et mort avec un vrai « Rejouer » ;
 - préréglages de qualité, plafond d'images par seconde et outil de mesure ;
-- station habillée de textures et d'accessoires CC0 Poly Haven ([crédits](assets/CREDITS.md)).
+- station habillée de textures et d'accessoires CC0 Poly Haven ([crédits](assets/CREDITS.md)) ;
+- Noyés animés (Quaternius, CC0) au matériau « noyé » ;
+- HUD complet ; vrais coups de feu et voix ; écran Crédits ;
+- barricades aux brèches et filet de sécurité contre les chutes.
+
+Techniques retenues (limites, performance, poids) : [docs/TECHNIQUES.md](docs/TECHNIQUES.md).
 
 Direction artistique : [docs/ART_BIBLE.md](docs/ART_BIBLE.md) ; idées reprises du projet ZombieSeasons : [docs/INSPIRATION_ZOMBIESEASONS.md](docs/INSPIRATION_ZOMBIESEASONS.md).
 
@@ -51,8 +56,8 @@ scripts/player/ contrôleur, arme en main, effets
 scripts/enemies/ Noyés
 scripts/ui/    HUD
 scripts/audio/ banque de sons procéduraux
-tests/         core_runner.gd (43), scene_runner.gd (16)
-tools/         MareeNoire.ps1, capture.gd, benchmark.gd
+tests/         core_runner.gd (43), scene_runner.gd (27)
+tools/         MareeNoire.ps1, capture.gd, benchmark.gd, bake_drowned.gd
 assets/        textures et modèles CC0 + CREDITS.md
 docs/          GDD, marché, backlog, preuves
 ```
@@ -65,13 +70,14 @@ Mesure de `tools/benchmark.gd` (VSync coupée, 16 Noyés à l'écran) : Basse 81
 
 Tests :
 - `CORE_TESTS passed=43 failed=0` : tableau des temps pour tuer, cadence à 30, 60 et 144 images par seconde, rechargement, retour du recul, dispersion uniforme, sensibilité en visée, règles de manche.
-- `SCENE_TESTS passed=16 failed=0` : clics réels sur Jouer et Rejouer, menu centré, aucun voile en jeu, préréglages de qualité, navigation, dégâts tête et corps, élimination, attaque d'un Noyé, tir collé au mur, pause.
+- `SCENE_TESTS passed=27 failed=0` : clics réels sur Jouer et Rejouer, Crédits, menu centré, aucun voile en jeu, préréglages de qualité, limites de carte (vérifié en échec sans barricade), chute rattrapée, navigation, tête animée et dégâts, élimination, attaque d'un Noyé, indicateur de direction des coups, invite de rechargement, tir collé au mur, pause.
 
 Les captures sont des mises en scène scriptées : les tirs y sont déclenchés par le script, pas par un joueur.
 
 ## Limites
 
 - **Pas encore joué par un humain** : le ressenti reste à valider manette en main, ou plutôt souris en main.
-- **Noyés et armes encore en formes simples**, qui jurent avec le décor réaliste : c'est la prochaine étape.
+- **Armes encore en blocs** : le modèle gratuit testé a été écarté, faute de cohérence.
+- Noyés sur une base de mannequin lisse, sans vêtements modélisés.
 - Performances mesurées seulement sur une RTX 4060 Laptop.
 - **Pas encore de points, portes, achats ni secrets** (étapes 2 à 4). Pas de manette.

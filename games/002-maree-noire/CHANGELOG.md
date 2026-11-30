@@ -1,5 +1,13 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-11-30 — Limites de carte, Noyés animés, HUD et sons
+
+- Chute dans le vide corrigée : barricades visibles et collision réservée au joueur aux brèches, filet de sécurité ; test vérifié en échec sans la barricade.
+- Noyés animés : mannequin et 7 animations Quaternius (CC0) extraits en 448 Ko ; matériau « noyé » ; zone de tir à la tête qui suit l'os animé.
+- HUD : barre de santé, munitions, invites contextuelles, anneau de rechargement, direction des coups reçus.
+- Vrais coups de feu (CC-BY 3.0, crédités) et 6 voix de Noyé (CC0), 88 Ko au total ; écran Crédits.
+- Fusil CC0 testé puis écarté ; documentation des techniques retenues.
+
 ## 2026-11-30 — Rejeu, performances et début de direction artistique
 
 - Menus titre, pause et mort à boutons ; « Rejouer » relance directement ; Échap ne quitte plus le jeu.

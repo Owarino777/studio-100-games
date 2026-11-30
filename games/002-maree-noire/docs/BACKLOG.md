@@ -6,15 +6,17 @@ Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe al
 
 Fait : menus et rejeu, qualité et plafond d'images, matériaux et accessoires Poly Haven, bible artistique.
 
+Fait aussi : Noyés animés (Quaternius), HUD complet, vrais coups de feu et voix, écran Crédits, limites de carte.
+
 Reste, dans l'ordre :
-1. **Noyés animés** : Quaternius Universal Base Characters + Universal Animation Library 1 et 2 (CC0), retexturés « noyés ». Le site Quaternius passe par des liens de téléchargement à récupérer à la main.
-2. **Armes** : modèles CC0 d'époque (Violence « Low poly weapon models » : M1911, M1 Garand), habillés en PBR, avec des bras modélisés.
-3. **Sons** : Kenney (impacts, interface) et Freesound CC0 (océan et vent) à la place des sons synthétisés. Sonniss seulement hors du dépôt public.
-4. **HUD** refait selon la bible (santé en bas à gauche, typographie condensée).
+1. **Armes** : le fusil CC0 « low poly rifle and hands » a été testé puis écarté (trop grossier, incohérent). Pistes : modéliser nos propres armes et bras dans Godot (M1911, MAS 49) avec des textures PBR Poly Haven, ou le pack Violence (itch.io) si on peut le récupérer.
+2. **Sons restants** : rechargement, impacts, pas sur béton, ressac réel (Freesound CC0 « Ocean Waves and Wind »).
+3. **Personnages** : ajouter vêtements et variantes (marin, technicien) sur le mannequin.
 
 ## Retours de la première partie (30/11/2026)
 
-- Recul très bien, tirs à la tête très bien ; sons « pas ouf » ; joueur bloqué pour rejouer (corrigé) ; demande de performances, d'un HUD complet, de réalisme et de cohérence.
+- Recul très bien, tirs à la tête très bien ; sons « pas ouf » (en partie remplacés) ; joueur bloqué pour rejouer (corrigé) ; demande de performances, d'un HUD complet, de réalisme et de cohérence (en cours).
+- Deuxième partie : chute dans le vide en sortant par une brèche (corrigé, voir `TECHNIQUES.md`).
 
 ## Étape 2 — boucle de survie
 
