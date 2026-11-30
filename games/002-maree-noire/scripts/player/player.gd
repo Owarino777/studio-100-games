@@ -18,7 +18,8 @@ const MAX_HEALTH := 100.0
 const REGEN_DELAY := 4.0
 const REGEN_RATE := 40.0
 
-var sensitivity := 0.0022
+const BASE_SENSITIVITY := 0.0022
+var sensitivity := BASE_SENSITIVITY
 var health := MAX_HEALTH
 var alive := true
 var weapons: Array[WeaponState] = []

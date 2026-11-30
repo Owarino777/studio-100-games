@@ -1,0 +1,158 @@
+class_name GameMenu
+extends Control
+## Title, pause and death menus with real buttons (no "click anywhere"),
+## plus quality, sensitivity and FPS-counter settings.
+
+signal play_pressed
+signal resume_pressed
+signal restart_pressed
+signal quit_pressed
+signal settings_changed
+
+const SODIUM := Color(1.0, 0.68, 0.35)
+const PAPER := Color(0.92, 0.9, 0.84)
+
+var title := Label.new()
+var subtitle := Label.new()
+var buttons := VBoxContainer.new()
+var mode := ""
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shade := ColorRect.new()
+	shade.color = Color(0.01, 0.02, 0.03, 0.82)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 14)
+	column.custom_minimum_size = Vector2(520, 0)
+	center.add_child(column)
+	_style(title, 76, SODIUM)
+	column.add_child(title)
+	_style(subtitle, 20, Color(PAPER, 0.85))
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(subtitle)
+	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buttons.add_theme_constant_override("separation", 10)
+	column.add_child(buttons)
+
+
+func show_title() -> void:
+	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.\n\nZQSD / WASD · Maj sprint · Espace saut · Clic gauche tir · Clic droit visée · R recharger · 1 / 2 armes · Échap pause · F3 images/s")
+	_button("Jouer", play_pressed.emit, true)
+	_settings_buttons()
+	_button("Quitter", quit_pressed.emit)
+
+
+func show_pause() -> void:
+	_open("pause", "PAUSE", "")
+	_button("Reprendre", resume_pressed.emit, true)
+	_button("Recommencer", restart_pressed.emit)
+	_settings_buttons()
+	_button("Quitter", quit_pressed.emit)
+
+
+func show_death(round_number: int, kills: int, headshots: int) -> void:
+	_open("death", "ENGLOUTI", "Manche %d  ·  %d Noyés  ·  %d à la tête" % [round_number, kills, headshots])
+	_button("Rejouer", restart_pressed.emit, true)
+	_button("Quitter", quit_pressed.emit)
+
+
+func close() -> void:
+	mode = ""
+	visible = false
+
+
+func _open(new_mode: String, heading: String, text: String) -> void:
+	mode = new_mode
+	visible = true
+	title.text = heading
+	subtitle.text = text
+	subtitle.visible = not text.is_empty()
+	for child in buttons.get_children():
+		buttons.remove_child(child)
+		child.queue_free()
+
+
+func _settings_buttons() -> void:
+	var quality := _button("Qualité : %s" % GameSettings.QUALITIES[GameSettings.quality], func() -> void: pass)
+	quality.pressed.connect(func() -> void:
+		GameSettings.quality = (GameSettings.quality + 1) % GameSettings.QUALITIES.size()
+		quality.text = "Qualité : %s" % GameSettings.QUALITIES[GameSettings.quality]
+		_changed())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buttons.add_child(row)
+	var label := Label.new()
+	_style(label, 20, PAPER)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.text = "Sensibilité : %.1f" % GameSettings.sensitivity
+	for step: float in [-0.1, 0.1]:
+		var b := Button.new()
+		b.text = "−" if step < 0.0 else "+"
+		b.custom_minimum_size = Vector2(56, 48)
+		_skin(b)
+		b.pressed.connect(func() -> void:
+			GameSettings.sensitivity = clampf(snappedf(GameSettings.sensitivity + step, 0.1), 0.2, 3.0)
+			label.text = "Sensibilité : %.1f" % GameSettings.sensitivity
+			_changed())
+		row.add_child(b)
+		if step < 0.0:
+			row.add_child(label)
+	var cap := _button("Limite d'images/s : %s" % GameSettings.fps_cap_label(), func() -> void: pass)
+	cap.pressed.connect(func() -> void:
+		GameSettings.fps_cap = (GameSettings.fps_cap + 1) % GameSettings.FPS_CAPS.size()
+		cap.text = "Limite d'images/s : %s" % GameSettings.fps_cap_label()
+		_changed())
+	var fps := _button("Compteur d'images/s : %s" % ("oui" if GameSettings.show_fps else "non"), func() -> void: pass)
+	fps.pressed.connect(func() -> void:
+		GameSettings.show_fps = not GameSettings.show_fps
+		fps.text = "Compteur d'images/s : %s" % ("oui" if GameSettings.show_fps else "non")
+		_changed())
+
+
+func _changed() -> void:
+	GameSettings.save()
+	settings_changed.emit()
+
+
+func _button(text: String, action: Callable, focus: bool = false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 52)
+	_skin(b)
+	b.pressed.connect(action)
+	buttons.add_child(b)
+	if focus:
+		b.call_deferred("grab_focus")
+	return b
+
+
+func _skin(b: Button) -> void:
+	b.add_theme_font_size_override("font_size", 22)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.08, 0.1, 0.12, 0.92) if state == "normal" else Color(0.2, 0.14, 0.08, 0.95)
+		box.border_color = SODIUM if state != "normal" else Color(SODIUM, 0.35)
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(4)
+		box.set_content_margin_all(10)
+		b.add_theme_stylebox_override(state, box)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(state, PAPER if state == "font_color" else SODIUM)
+
+
+func _style(label: Label, font_size: int, color: Color) -> void:
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -29,23 +29,46 @@ func _run() -> void:
 	quit(1 if _failed > 0 else 0)
 
 
-## Playtest bug: the title overlay ate every click, so the game never started.
+## Playtests: the title ate every click, and the player got stuck after
+## dying. Real mouse clicks on the menu buttons must start and restart.
 func _test_overlay_lets_clicks_through() -> void:
-	game.hud.show_overlay("TEST", "Cliquez pour jouer")
-	var blocking: Array[String] = []
-	for node in [game.hud.overlay] + game.hud.overlay.find_children("*", "Control", true, false):
-		if (node as Control).mouse_filter != Control.MOUSE_FILTER_IGNORE:
-			blocking.append(node.name)
-	_expect(blocking.is_empty(), "overlay controls ignore the mouse %s" % [blocking])
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.position = Vector2(800, 450)
-	root.push_input(click)
+	root.size = Vector2i(1600, 900)
+	paused = true
+	game.menu.show_title()
 	await process_frame
-	_expect(not game.hud.overlay.visible, "a click on the overlay reaches the game and starts it")
+	await process_frame
+	var play: Button = game.menu.buttons.get_child(0)
+	_expect(play.text == "Jouer", "title menu offers Jouer")
+	_click(play.get_global_rect().get_center())
+	await process_frame
+	_expect(not paused and game.menu.mode == "", "clicking Jouer starts the game")
+	game.menu.show_death(3, 10, 4)
+	await process_frame
+	await process_frame
+	var replay: Button = game.menu.buttons.get_child(0)
+	var restarted := [false]
+	game.menu.restart_pressed.disconnect(game.restart)
+	game.menu.restart_pressed.connect(func() -> void: restarted[0] = true)
+	_click(replay.get_global_rect().get_center())
+	await process_frame
+	_expect(replay.text == "Rejouer" and restarted[0], "clicking Rejouer after death restarts")
+	game.menu.restart_pressed.connect(game.restart)
+	game.menu.close()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	paused = false
+	for level in GameSettings.QUALITIES.size():
+		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
+	_expect(game.arena.lamps.size() == 6, "quality presets apply to the six lamps")
+
+
+func _click(at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = at
+		click.global_position = at
+		root.push_input(click)
 
 
 func _aim_at(point: Vector3) -> void:

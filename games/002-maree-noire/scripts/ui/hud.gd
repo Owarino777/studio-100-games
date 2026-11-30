@@ -16,6 +16,7 @@ var overlay_title := Label.new()
 var overlay_text := Label.new()
 var crosshair := Crosshair.new()
 var vignette := ColorRect.new()
+var fps_label := Label.new()
 
 var _hurt := 0.0
 
@@ -72,6 +73,13 @@ void fragment() {
 	banner.modulate.a = 0.0
 	add_child(banner)
 	_build_overlay()
+	_style(fps_label, 16, Color(0.6, 1.0, 0.7))
+	fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	fps_label.offset_left = -220
+	fps_label.offset_top = 16
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	fps_label.visible = false
+	add_child(fps_label)
 
 
 func bind(p: Player) -> void:
@@ -108,6 +116,8 @@ func _process(delta: float) -> void:
 	ammo_label.add_theme_color_override("font_color", Color(1, 0.4, 0.3) if weapon.ammo <= weapon.data.mag / 4 and not weapon.reloading else FONT_COLOR)
 	weapon_label.text = weapon.data.display_name.to_upper()
 	kills_label.text = "%d Noyés · %d à la tête" % [player.kills, player.headshots]
+	if fps_label.visible:
+		fps_label.text = "%d i/s · %.1f ms" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0)]
 	_hurt = move_toward(_hurt, 0.0, delta * 0.8)
 	var mat := vignette.material as ShaderMaterial
 	mat.set_shader_parameter("strength", _hurt)

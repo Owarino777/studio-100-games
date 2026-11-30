@@ -1,0 +1,42 @@
+class_name GameSettings
+extends RefCounted
+## Player settings saved in user://settings.cfg (quality preset, sensitivity,
+## FPS counter). Values are validated and clamped on load.
+
+const PATH := "user://settings.cfg"
+const QUALITIES: PackedStringArray = ["Basse", "Moyenne", "Haute", "Ultra"]
+## Frame cap: rendering far above the screen rate only burns battery and heat.
+const FPS_CAPS: Array[int] = [60, 120, 0]
+
+static var quality := 2
+static var fps_cap := 0
+static var sensitivity := 1.0
+static var show_fps := false
+static var _loaded := false
+
+
+static func load_once(path: String = PATH) -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var cfg := ConfigFile.new()
+	if cfg.load(path) != OK:
+		return
+	quality = clampi(int(cfg.get_value("video", "quality", 2)), 0, QUALITIES.size() - 1)
+	fps_cap = clampi(int(cfg.get_value("video", "fps_cap", 0)), 0, FPS_CAPS.size() - 1)
+	sensitivity = clampf(float(cfg.get_value("controls", "sensitivity", 1.0)), 0.2, 3.0)
+	show_fps = bool(cfg.get_value("video", "show_fps", false))
+
+
+static func fps_cap_label() -> String:
+	var cap: int = FPS_CAPS[fps_cap]
+	return "illimité" if cap == 0 else str(cap)
+
+
+static func save(path: String = PATH) -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "show_fps", show_fps)
+	cfg.set_value("video", "fps_cap", fps_cap)
+	cfg.set_value("controls", "sensitivity", sensitivity)
+	cfg.save(path)

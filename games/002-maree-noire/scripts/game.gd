@@ -8,6 +8,9 @@ var hud: Hud
 var round_number := 0
 var drowned_alive: Array[Drowned] = []
 var auto_start := true
+var menu: GameMenu
+## Set by "Rejouer" so the reloaded scene starts playing without the title.
+static var skip_title := false
 
 var _to_spawn := 0
 var _spawn_timer := 0.0
@@ -21,6 +24,7 @@ func _ready() -> void:
 	# The root keeps handling input while paused; the world itself pauses.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
+	GameSettings.load_once()
 	_rng.randomize()
 	arena = StationArena.new()
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -33,6 +37,15 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
+	menu = GameMenu.new()
+	menu.visible = false
+	hud.add_child(menu)
+	menu.play_pressed.connect(_play)
+	menu.resume_pressed.connect(_play)
+	menu.restart_pressed.connect(restart)
+	menu.quit_pressed.connect(func() -> void: get_tree().quit())
+	menu.settings_changed.connect(apply_settings)
+	apply_settings()
 	_ambience.stream = Sfx.get_stream("ambience")
 	_ambience.volume_db = -16.0
 	add_child(_ambience)
@@ -42,30 +55,54 @@ func _ready() -> void:
 	add_child(_bell)
 	if auto_start:
 		_intermission = 2.5
-	if DisplayServer.get_name() != "headless":
-		# The world waits for the first click instead of running behind the title.
+	if skip_title:
+		skip_title = false
+		_play()
+	elif DisplayServer.get_name() != "headless":
+		# The world waits on the title menu instead of running behind it.
 		get_tree().paused = true
-		hud.show_overlay("MARÉE NOIRE", "Cliquez pour jouer\n\nZQSD / WASD  déplacement  ·  Maj  sprint  ·  Espace  saut\nClic gauche  tir  ·  Clic droit  visée  ·  R  recharger  ·  1 / 2  armes  ·  Échap  pause")
+		menu.show_title()
 	print("MAREE_READY")
 
 
+func apply_settings() -> void:
+	Quality.apply(GameSettings.quality, get_viewport(), arena.environment, arena.lamps)
+	player.sensitivity = Player.BASE_SENSITIVITY * GameSettings.sensitivity
+	hud.fps_label.visible = GameSettings.show_fps
+	Engine.max_fps = GameSettings.FPS_CAPS[GameSettings.fps_cap]
+
+
+func _play() -> void:
+	menu.close()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func pause_game() -> void:
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menu.show_pause()
+
+
+func restart() -> void:
+	skip_title = true
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		get_tree().paused = true
-		hud.show_overlay("PAUSE", "Cliquez pour reprendre  ·  Échap pour quitter")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pause") and get_tree().paused:
-		get_tree().quit()
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		if not player.alive:
-			get_tree().paused = false
-			get_tree().reload_current_scene()
-			return
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		get_tree().paused = false
-		hud.hide_overlay()
-		get_viewport().set_input_as_handled()
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
+		GameSettings.show_fps = not GameSettings.show_fps
+		GameSettings.save()
+		apply_settings()
+	if not event.is_action_pressed("pause") or not player.alive:
+		return
+	# Escape toggles pause; it never quits the game by surprise.
+	if menu.mode == "pause":
+		_play()
+	elif menu.mode == "":
+		pause_game()
+	get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -115,7 +152,7 @@ func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 
 func _on_player_died() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	hud.show_overlay("ENGLOUTI", "Manche %d  ·  %d Noyés  ·  %d à la tête\n\nCliquez pour recommencer" % [round_number, player.kills, player.headshots])
+	menu.show_death(round_number, player.kills, player.headshots)
 	print("MAREE_DEAD round=%d kills=%d" % [round_number, player.kills])
 
 
