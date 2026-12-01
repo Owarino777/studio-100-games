@@ -155,6 +155,7 @@ func give_weapon(id: String) -> void:
 			weapon.reserve = weapon.data.reserve
 			return
 	var state := WeaponState.new(arsenal[id])
+	viewmodel.set_upgraded(id, false)
 	if remedies.has("cafe"):
 		state.reload_scale = Economy.CAFE_RELOAD
 	var index := weapons.size()
@@ -169,6 +170,21 @@ func give_weapon(id: String) -> void:
 	viewmodel.switch_to(id)
 	inventory_changed.emit()
 	weapon_changed.emit(state)
+
+
+## Tide bench: the weapon held becomes its upgraded version, full of ammo.
+func upgrade_current() -> bool:
+	var weapon := weapons[current]
+	if weapon.data.upgraded:
+		return false
+	weapon.data = weapon.data.upgraded_copy()
+	weapon.ammo = weapon.data.mag
+	weapon.reserve = weapon.data.reserve
+	weapon.reloading = false
+	viewmodel.set_upgraded(weapon.data.id, true)
+	inventory_changed.emit()
+	weapon_changed.emit(weapon)
+	return true
 
 
 func switch_to(index: int) -> void:

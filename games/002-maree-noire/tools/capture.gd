@@ -110,6 +110,16 @@ func _run() -> void:
 	_look(Vector3(-19.2, 0.1, 12.6), Vector3(-19.2, 1.3, 15.2))
 	await _wait(0.4)
 	await _shot("17-remedy")
+	# Tide bench, then the upgraded weapon in hand.
+	var bench := game.arena.lab.bench
+	_look(bench.global_position + Vector3(-2.2, 0.1, 0.6), bench.global_position + Vector3(0, 1.1, 0))
+	await _wait(0.4)
+	await _shot("21-bench")
+	game.player.points = 5000
+	game.try_upgrade()
+	_look(Vector3(-22.0, 0.1, -4.0), Vector3(-26.0, 1.4, -12.0))
+	await _wait(1.0)
+	await _shot("22-upgraded")
 	# Lot 2: a wall rack, the sea chest mid-draw, a Drowned at a barricade.
 	_look(Vector3(7.4, 0.1, -5.2), Vector3(5.0, 1.35, -6.0))
 	await _wait(0.4)

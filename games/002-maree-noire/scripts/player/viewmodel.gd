@@ -84,6 +84,30 @@ func _ready() -> void:
 	add_child(_flash_mesh)
 
 
+## Tide bench mark: thin cyan bands of light running along the weapon,
+## added on top of its own materials.
+const UPGRADE_SHADER := """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never;
+void fragment() {
+	// Thin bands of light running along the weapon, over a faint tint.
+	float wave = smoothstep(0.96, 1.0, sin(VERTEX.z * 45.0 + TIME * 3.0));
+	ALBEDO = vec3(0.2, 0.8, 0.75) * (0.035 + wave * 0.35);
+}"""
+static var _sheen: ShaderMaterial
+
+
+func set_upgraded(id: String, on: bool) -> void:
+	if not _models.has(id):
+		return
+	if _sheen == null:
+		_sheen = ShaderMaterial.new()
+		var shader := Shader.new()
+		shader.code = UPGRADE_SHADER
+		_sheen.shader = shader
+	for mesh: MeshInstance3D in (_models[id].root as Node3D).find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = _sheen if on else null
+
+
 func show_weapon(id: String) -> void:
 	for key: String in _models:
 		(_models[key].root as Node3D).visible = key == id

@@ -36,6 +36,7 @@ func _run() -> void:
 	await _test_wall_buys()
 	await _test_sea_chest()
 	await _test_double_prime()
+	await _test_tide_bench()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -489,6 +490,25 @@ func _test_double_prime() -> void:
 	await _frames(4)
 	_expect(player.point_scale == 1 and game.hud.bonus_label.text.is_empty(), "the bonus wears off")
 	drowned.take_hit(10000.0, false, Vector3.FORWARD)
+
+
+## Tide bench: needs the power (restored earlier), upgrades once.
+func _test_tide_bench() -> void:
+	var player := game.player
+	var bench := game.arena.lab.bench
+	_place_player(bench.global_position + Vector3(-1.4, 0.1, 0))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Améliorer") or game.hud.interact_label.text.contains("amélioré"), "near the bench, the HUD offers the upgrade")
+	var weapon := player.weapons[player.current]
+	var base_damage := weapon.data.damage
+	var base_mag := weapon.data.mag
+	player.points = Economy.UPGRADE
+	_expect(game.try_upgrade() and player.points == 0, "paying %d upgrades the weapon held" % Economy.UPGRADE)
+	_expect(is_equal_approx(weapon.data.damage, base_damage * Economy.UPGRADE_DAMAGE) and weapon.data.mag > base_mag and weapon.ammo == weapon.data.mag,
+		"more damage, a bigger magazine, full ammo (%s)" % weapon.data.display_name)
+	_expect(game.hud._slot_labels[player.current].text.to_lower().contains("grande marée"), "the HUD shows the new name")
+	player.points = Economy.UPGRADE
+	_expect(not game.try_upgrade(), "a weapon is upgraded only once")
 
 
 func _frames(count: int) -> void:

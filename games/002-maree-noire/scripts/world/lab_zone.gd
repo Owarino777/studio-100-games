@@ -22,6 +22,7 @@ const M := "res://assets/polyhaven/models/%s/%s_1k.gltf"
 
 var door: PaidDoor
 var tonique: RemedyStation
+var bench: TideBench
 var breaker_lever: Node3D
 var powered := false
 var _clinic_lights: Array[OmniLight3D] = []
@@ -55,6 +56,8 @@ func set_power(on: bool) -> void:
 	for light in _emergency:
 		light.light_energy = 0.12 if on else 0.9
 	_liquid.emission_energy_multiplier = 0.45 if on else 0.12
+	if bench != null:
+		bench.set_powered(on)
 	if breaker_lever != null:
 		breaker_lever.rotation.x = -0.9 if on else 0.9
 
@@ -148,6 +151,11 @@ func _machine_room(arena: StationArena) -> void:
 	for spot: Vector3 in [Vector3(-30.9, 0, -14.9), Vector3(-30.4, 0, -15.1), Vector3(-30.7, 0, -2.0)]:
 		_model(arena, "propane_tank", spot, spot.z, false)
 	_model(arena, "metal_tool_chest", Vector3(-19.5, 0, -15.3), 0.0, true)
+	# The tide bench, against the courtyard-side wall of the machine room.
+	bench = TideBench.new()
+	bench.position = Vector3(-17.2, 0, -8.0)
+	bench.rotation.y = -PI / 2.0
+	arena.nav_region.add_child(bench)
 	# The breaker: junction box on the north wall with a big lever.
 	_model(arena, "power_box_01", BREAKER + Vector3(0, 1.2, -0.35), 0.0, false)
 	breaker_lever = Node3D.new()

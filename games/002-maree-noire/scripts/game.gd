@@ -137,6 +137,8 @@ func _interaction() -> Array:
 			return [door.prompt(player.points), try_open.bind(door)]
 	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
 		return ["[E]  Réarmer le disjoncteur", restore_power]
+	if arena.lab.bench.can_reach(at):
+		return [arena.lab.bench.prompt(player, arena.lab.powered), try_upgrade]
 	var chest := arena.sea_chest
 	if chest.can_reach(at):
 		var text := chest.prompt(player.points)
@@ -185,6 +187,22 @@ func repair_once(barricade: Barricade) -> bool:
 	if paid > 0:
 		player.points += paid
 		repair_points_round += paid
+	return true
+
+
+## Tide bench: upgrade the weapon held (power on, once per weapon).
+func try_upgrade() -> bool:
+	if not arena.lab.powered or player.weapons[player.current].data.upgraded:
+		return false
+	if player.points < Economy.UPGRADE:
+		hud.show_pickup("Pas assez de points")
+		return false
+	player.points -= Economy.UPGRADE
+	player.upgrade_current()
+	arena.lab.bench.flash()
+	_gate_sound.play()
+	hud.show_banner("Grande Marée")
+	print("MAREE_UPGRADE %s" % player.weapons[player.current].data.id)
 	return true
 
 

@@ -76,7 +76,7 @@ func _ready() -> void:
 		[Vector3(-8.0, 0, -15.3), 0.0, null],
 		[Vector3(9.0, 0, 15.3), PI, null],
 		[Vector3(16.75, 0, 6.5), PI / 2.0, quay_door],
-		[Vector3(-17.0, 0, -8.0), -PI / 2.0, lab.door],
+		[Vector3(-31.2, 0, -3.6), PI / 2.0, lab.door],
 	]
 	sea_chest.moved.connect(func(_c: SeaChest) -> void: rebake_navigation())
 	add_wall_buy("smg", "Pistolet-mitrailleur", Economy.WALL_SMG, Vector3(-19.4, 1.45, 0.22), 0.0)

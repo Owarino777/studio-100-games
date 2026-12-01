@@ -29,6 +29,8 @@ var kick := 0.05
 var pellets := 1
 var pellet_spread := 0.0
 var errors := PackedStringArray()
+## Set on the copy made by the tide bench.
+var upgraded := false
 
 
 static func load_all(path: String) -> Array[WeaponData]:
@@ -94,6 +96,20 @@ static func from_dict(d: Dictionary) -> WeaponData:
 		w.errors.append("recoil pattern required")
 	if w.ads_fov < 20.0 or w.ads_fov > 90.0:
 		w.errors.append("ads_fov out of 20-90")
+	return w
+
+
+## The tide bench's version: more damage, bigger magazine and reserve.
+func upgraded_copy() -> WeaponData:
+	var w := WeaponData.new()
+	for prop in get_property_list():
+		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			w.set(prop["name"], get(prop["name"]))
+	w.damage = damage * Economy.UPGRADE_DAMAGE
+	w.mag = ceili(mag * Economy.UPGRADE_AMMO)
+	w.reserve = ceili(reserve * Economy.UPGRADE_AMMO)
+	w.display_name = "%s « Grande Marée »" % display_name
+	w.upgraded = true
 	return w
 
 

@@ -19,6 +19,10 @@ const REPAIR_CAP := 200
 ## "Double prime" drop: every reward doubled for a while.
 const DOUBLE_CHANCE := 0.03
 const DOUBLE_TIME := 20.0
+## Tide bench upgrade of the weapon held.
+const UPGRADE := 2500
+const UPGRADE_DAMAGE := 1.7
+const UPGRADE_AMMO := 1.5
 ## The sea chest: a random weapon.
 const SEA_CHEST := 950
 ## Wall racks (ammunition at half price).
