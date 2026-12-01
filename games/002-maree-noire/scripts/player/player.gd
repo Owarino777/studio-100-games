@@ -184,7 +184,7 @@ func _update_weapon(delta: float, moving: bool, sprinting: bool) -> void:
 
 func _fire_one(weapon: WeaponState, moving: bool) -> void:
 	_play(weapon.data.id, _rng.randf_range(0.94, 1.06))
-	viewmodel.kick(weapon.data.kick)
+	viewmodel.kick(weapon.data.kick, weapon.ammo == 0)
 	var spread_deg := weapon.spread(aim_blend > 0.5, moving)
 	var offset := WeaponState.sample_disc(_rng, deg_to_rad(spread_deg))
 	var basis := camera.global_transform.basis
