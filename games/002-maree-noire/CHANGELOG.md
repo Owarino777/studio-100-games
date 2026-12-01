@@ -1,5 +1,12 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Morts en ragdoll, tenues des Noyés, changement d'arme
+
+- Mort des Noyés « figée » : cause trouvée (les animations de mort et d'impact visaient un autre squelette et ne jouaient pas) ; remplacée par une mort physique qui garde l'élan et la poussée de la balle, puis le corps s'enfonce.
+- 4 tenues de 1974 (ciré et suroît, bleu de chauffe, marinière, pull et bonnet), accrocs, algues, bottes, visage creusé ; un seul matériau partagé.
+- Changement d'arme : molette, touche rapide (A en AZERTY, Q en QWERTY), liste des armes avec leurs touches, rappel des commandes au titre et en pause.
+- Tests de scène : 35 (effondrement, ragdoll d'un seul tenant, molette, touche rapide).
+
 ## 2026-11-30 — Limites de carte, Noyés animés, HUD et sons
 
 - Chute dans le vide corrigée : barricades visibles et collision réservée au joueur aux brèches, filet de sécurité ; test vérifié en échec sans la barricade.

@@ -26,6 +26,13 @@ Sources consultées le 30/11/2026 : [Valve — Clip](https://developer.valvesoft
 - Les sources lourdes restent hors du dépôt (`imports/`, `build/asset_sources/`).
 - Budget actuel : `assets/` = 23 Mo, essentiellement les textures Poly Haven.
 
+## Personnages
+
+- **Mort physique (ragdoll)** plutôt qu'une animation unique : le corps garde son élan, reçoit la poussée de la balle sur la partie touchée et s'effondre selon le sol. 11 os physiques, créés seulement à la mort (un Noyé vivant ne coûte rien de plus), sur une couche « cadavre » qui ne touche que le décor ; puis le corps cesse de collisionner et s'enfonce avant d'être libéré.
+- **Vérifier qu'une animation s'applique vraiment** : une animation importée d'un autre squelette ne joue rien, sans erreur visible (`tools/list_anims.gd` liste ce qui est extrait ; l'avertissement « couldn't resolve track » le signale).
+- **Vêtements peints sur la pose de repos** : la position de repos de chaque sommet est stockée dans le maillage (`CUSTOM0`) ; sinon les zones (pantalon, manches) glissent quand le corps bouge ou tombe.
+- **Un seul matériau pour tous les Noyés**, tenues passées par `instance uniform` : un shader compilé une fois, pas un matériau par ennemi.
+
 ## Assets
 
 - CC0 en priorité ; CC-BY accepté avec attribution dans l'écran Crédits du jeu ; jamais de « non commercial ».

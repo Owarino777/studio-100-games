@@ -6,7 +6,8 @@ FPS de survie par manches pour PC, solo d'abord. Godot 4.7.2 stable, Forward+, G
 - menus titre, pause et mort avec un vrai « Rejouer » ;
 - préréglages de qualité, plafond d'images par seconde et outil de mesure ;
 - station habillée de textures et d'accessoires CC0 Poly Haven ([crédits](assets/CREDITS.md)) ;
-- Noyés animés (Quaternius, CC0) au matériau « noyé » ;
+- Noyés animés (Quaternius, CC0) en 4 tenues de 1974 (ciré et suroît, bleu de chauffe, marinière, pull de laine), morts en ragdoll ;
+- changement d'arme à la molette, aux touches 1 / 2 ou par la touche rapide (A en AZERTY), liste des armes à l'écran ;
 - HUD complet ; vrais coups de feu et voix ; écran Crédits ;
 - barricades aux brèches et filet de sécurité contre les chutes.
 
@@ -56,7 +57,7 @@ scripts/player/ contrôleur, arme en main, effets
 scripts/enemies/ Noyés
 scripts/ui/    HUD
 scripts/audio/ banque de sons procéduraux
-tests/         core_runner.gd (43), scene_runner.gd (27)
+tests/         core_runner.gd (43), scene_runner.gd (35)
 tools/         MareeNoire.ps1, capture.gd, benchmark.gd, bake_drowned.gd
 assets/        textures et modèles CC0 + CREDITS.md
 docs/          GDD, marché, backlog, preuves
@@ -64,13 +65,13 @@ docs/          GDD, marché, backlog, preuves
 
 ## Preuves
 
-`docs/evidence/` contient 6 captures du vrai rendu : Windows 11, Godot 4.7.2, 1600×900, RTX 4060 Laptop. On y voit le menu titre, la cour, l'approche des Noyés, un tir à la tête, le fusil et la vignette de dégâts.
+`docs/evidence/` contient 8 captures du vrai rendu : Windows 11, Godot 4.7.2, 1600×900, RTX 4060 Laptop. On y voit le menu titre, la cour, l'approche des Noyés, un tir à la tête, le fusil, la vignette de dégâts, une mort en ragdoll et les 4 tenues.
 
 Mesure de `tools/benchmark.gd` (VSync coupée, 16 Noyés à l'écran) : Basse 811 i/s, Moyenne 639, Haute 432, Ultra 374 ; 1 % des images les plus lentes sous 3,4 ms.
 
 Tests :
 - `CORE_TESTS passed=43 failed=0` : tableau des temps pour tuer, cadence à 30, 60 et 144 images par seconde, rechargement, retour du recul, dispersion uniforme, sensibilité en visée, règles de manche.
-- `SCENE_TESTS passed=27 failed=0` : clics réels sur Jouer et Rejouer, Crédits, menu centré, aucun voile en jeu, préréglages de qualité, limites de carte (vérifié en échec sans barricade), chute rattrapée, navigation, tête animée et dégâts, élimination, attaque d'un Noyé, indicateur de direction des coups, invite de rechargement, tir collé au mur, pause.
+- `SCENE_TESTS passed=35 failed=0` : clics réels sur Jouer et Rejouer, Crédits, menu centré, aucun voile en jeu, préréglages de qualité, limites de carte (vérifié en échec sans barricade), chute rattrapée, navigation, tête animée et dégâts, élimination, effondrement en ragdoll d'un seul tenant puis disparition, attaque d'un Noyé, indicateur de direction des coups, invite de rechargement, tir collé au mur, pause, molette et touche rapide, liste des armes.
 
 Les captures sont des mises en scène scriptées : les tirs y sont déclenchés par le script, pas par un joueur.
 
@@ -78,6 +79,6 @@ Les captures sont des mises en scène scriptées : les tirs y sont déclenchés 
 
 - **Pas encore joué par un humain** : le ressenti reste à valider manette en main, ou plutôt souris en main.
 - **Armes encore en blocs** : le modèle gratuit testé a été écarté, faute de cohérence.
-- Noyés sur une base de mannequin lisse, sans vêtements modélisés.
+- Noyés sur une base de mannequin : tenues peintes par le shader, sans volume de tissu ; visages encore peu marqués.
 - Performances mesurées seulement sur une RTX 4060 Laptop.
 - **Pas encore de points, portes, achats ni secrets** (étapes 2 à 4). Pas de manette.
