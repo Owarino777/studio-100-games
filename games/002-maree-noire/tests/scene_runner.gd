@@ -402,8 +402,25 @@ func _test_lab() -> void:
 	_expect(player.global_position.x > LabZone.X0 + 0.2, "the lab's outer wall holds (x = %.2f)" % player.global_position.x)
 	player.input_enabled = true
 	var map := game.arena.nav_region.get_navigation_map()
-	var path := NavigationServer3D.map_get_path(map, LabZone.TANK_SPAWN, Vector3(0, 0, 9), true)
-	_expect(path.size() > 1 and path[path.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.5, "Drowned from the burst tank can reach the courtyard")
+	var outside := Vector3(LabZone.OUTSIDE_X, 0.2, 8)
+	var path := NavigationServer3D.map_get_path(map, outside, Vector3(0, 0, 9), true)
+	_expect(path.size() > 1 and path[path.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.5, "Drowned from the cliff path reach the courtyard through the lab windows")
+	# Playtest: spawns "between two rooms". Spawns are at the edges, hidden
+	# from the player and never close, wherever the player stands.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var fair := true
+	for stand: Vector3 in [Vector3(0, 0.1, 9), Vector3(24, 0.1, -2), Vector3(-24, 0.1, 6), Vector3(-24, 0.1, -8)]:
+		_place_player(stand)
+		await _frames(2)
+		var eye := player.camera.global_position
+		for i in 12:
+			var at := game.arena.pick_spawn(eye, rng)
+			var seen := game.arena.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at + Vector3(0, 1.4, 0), 1)).is_empty()
+			if seen or Vector2(at.x - eye.x, at.z - eye.z).length() < StationArena.SPAWN_MIN_DISTANCE:
+				fair = false
+				print("TEST unfair spawn %s for player at %s" % [at, stand])
+	_expect(fair, "spawns stay hidden and at least %d m away, from four places in three zones" % StationArena.SPAWN_MIN_DISTANCE)
 
 
 ## Lot 2: wall racks sell the weapon, then its ammunition at half price;

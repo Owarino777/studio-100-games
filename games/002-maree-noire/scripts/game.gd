@@ -370,7 +370,7 @@ func _process(delta: float) -> void:
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0 and drowned_alive.size() < RoundRules.MAX_ALIVE:
 			_spawn_timer = RoundRules.spawn_interval(round_number)
-			spawn_drowned(arena.spawn_points[_rng.randi_range(0, arena.spawn_points.size() - 1)])
+			spawn_drowned(arena.pick_spawn(player.camera.global_position, _rng))
 			_to_spawn -= 1
 	elif drowned_alive.is_empty() and round_number > 0:
 		_intermission = 6.0

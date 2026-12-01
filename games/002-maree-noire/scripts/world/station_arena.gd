@@ -18,15 +18,19 @@ const CLINIC := Color(0.37, 0.82, 0.77)
 const PH := "res://assets/polyhaven/"
 
 ## Where the Drowned appear (outside the breaches) and where the player starts.
-var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -24), Vector3(-24, 0.2, -3), Vector3(14, 0.2, 24),
-	QuayZone.LADDERS[0], QuayZone.LADDERS[1], LabZone.TANK_SPAWN]
+## Where the Drowned appear: only at the edges of the map (behind the
+## courtyard walls, the quay ladders, the cliff path behind the lab), never
+## inside a room. See pick_spawn().
+var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -23), Vector3(8, 0.2, -22.5), Vector3(12.5, 0.2, 23), Vector3(2, 0.2, 23.5),
+	QuayZone.LADDERS[0], QuayZone.LADDERS[1], Vector3(LabZone.OUTSIDE_X, 0.2, -8), Vector3(LabZone.OUTSIDE_X, 0.2, 8)]
+const SPAWN_MIN_DISTANCE := 12.0
 ## Gate to zone 2 (le Quai), bought with points.
 var quay_door: PaidDoor
 ## Zone 3 (le Laboratoire): shutter, breaker, Tonique du Marin.
 var lab: LabZone
 ## Café de Quart, in front of the quay's net store.
 var cafe: RemedyStation
-## The four boarded breaches of the courtyard.
+## The boarded breaches: four in the courtyard, two lab windows.
 var barricades: Array[Barricade] = []
 ## The sea chest (random weapon), against the courtyard's north wall.
 var sea_chest: SeaChest
@@ -67,6 +71,7 @@ func _ready() -> void:
 	quay_door = QuayZone.build(self)
 	cafe = QuayZone.remedy(self)
 	lab = LabZone.build(self)
+	_build_lab_windows()
 	# Racks: rifle on the courtyard building, shotgun on the quay warehouse,
 	# submachine gun in the lab's tank room.
 	add_wall_buy("rifle", "Fusil de bord", Economy.WALL_RIFLE, Vector3(5.03, 1.45, -6.0), PI / 2.0)
@@ -347,6 +352,33 @@ func _build_barricades() -> void:
 		add_child(barricade)
 		barricade.setup(self, breach[0], breach[1], breach[2], 74 + i)
 		barricades.append(barricade)
+
+
+func _build_lab_windows() -> void:
+	for i in LabZone.WINDOWS_Z.size():
+		var barricade := Barricade.new()
+		add_child(barricade)
+		barricade.setup(self, Vector3(LabZone.X0, 0, LabZone.WINDOWS_Z[i]), Vector3.BACK, LabZone.WINDOW_WIDTH, 90 + i)
+		barricades.append(barricade)
+
+
+## A spawn point out of the player's sight and at least 12 m away, among
+## the closest ones so the pressure stays where the player is (the way
+## survival modes feed the active area through its windows).
+func pick_spawn(player_eye: Vector3, rng: RandomNumberGenerator) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var hidden: Array[Vector3] = []
+	for point in spawn_points:
+		if Vector2(point.x - player_eye.x, point.z - player_eye.z).length() < SPAWN_MIN_DISTANCE:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(player_eye, point + Vector3(0, 1.4, 0), LAYER_WORLD)
+		if space.intersect_ray(query).is_empty():
+			continue
+		hidden.append(point)
+	if hidden.is_empty():
+		hidden = spawn_points.duplicate()
+	hidden.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(player_eye) < b.distance_to(player_eye))
+	return hidden[rng.randi_range(0, mini(2, hidden.size() - 1))]
 
 
 func _build_lab() -> void:

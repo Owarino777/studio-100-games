@@ -16,8 +16,11 @@ const DOOR_Z := 8.0
 const DOOR_WIDTH := 3.0
 const DOOR_HEIGHT := 2.4
 const BREAKER := Vector3(-24.0, 0.0, -15.3)
-## The burst tank: Drowned crawl out here.
-const TANK_SPAWN := Vector3(-27.4, 0.2, 12.0)
+## Boarded windows in the lab's outer wall (one per room), facing the
+## cliff path; the Drowned come in from outside, at the edge of the map.
+const WINDOWS_Z := [-8.0, 8.0]
+const WINDOW_WIDTH := 2.4
+const OUTSIDE_X := -37.0
 const M := "res://assets/polyhaven/models/%s/%s_1k.gltf"
 
 var door: PaidDoor
@@ -67,7 +70,23 @@ func _shell(arena: StationArena) -> void:
 	var mid := (X0 + X1) / 2.0
 	for z: float in [NORTH, SOUTH]:
 		arena._box(Vector3(width, HEIGHT, 0.6), Vector3(mid, HEIGHT / 2.0, z), "lab")
-	arena._box(Vector3(0.6, HEIGHT, SOUTH - NORTH), Vector3(X0, HEIGHT / 2.0, 0), "lab")
+	# Outer wall with two window breaches, lintels above them.
+	var edges: Array[float] = [NORTH]
+	for z: float in WINDOWS_Z:
+		edges.append(z - WINDOW_WIDTH / 2.0)
+		edges.append(z + WINDOW_WIDTH / 2.0)
+	edges.append(SOUTH)
+	for k in range(0, edges.size(), 2):
+		var a: float = edges[k]
+		var b: float = edges[k + 1]
+		arena._box(Vector3(0.6, HEIGHT, b - a), Vector3(X0, HEIGHT / 2.0, (a + b) / 2.0), "lab")
+	for z: float in WINDOWS_Z:
+		arena._box(Vector3(0.6, HEIGHT - 2.4, WINDOW_WIDTH), Vector3(X0, 2.4 + (HEIGHT - 2.4) / 2.0, z), "lab")
+	# The cliff path outside: ground for the Drowned, rocks to close it off.
+	arena._box(Vector3(10.0, 0.4, SOUTH - NORTH + 8.0), Vector3(X0 - 5.0, -0.2, 0), "floor")
+	for z: float in [NORTH - 3.5, SOUTH + 3.5]:
+		arena._box(Vector3(10.0, 3.0, 1.0), Vector3(X0 - 5.0, 1.5, z), "wall")
+	arena._box(Vector3(1.0, 3.0, SOUTH - NORTH + 8.0), Vector3(X0 - 9.5, 1.5, 0), "wall")
 	arena._box(Vector3(width + 0.6, 0.3, SOUTH - NORTH + 0.6), Vector3(mid, HEIGHT + 0.15, 0), "metal")
 	# The courtyard wall is lower than the lab: close the gap under the roof.
 	arena._box(Vector3(0.6, HEIGHT - StationArena.WALL_H, SOUTH - NORTH), Vector3(-StationArena.HALF, StationArena.WALL_H + (HEIGHT - StationArena.WALL_H) / 2.0, 0), "lab")
