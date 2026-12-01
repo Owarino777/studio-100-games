@@ -18,6 +18,9 @@ func _run() -> void:
 	game.auto_start = false
 	root.add_child(game)
 	await _frames(10)
+	_expect(game.player.weapons.size() == 1 and game.player.weapons[0].data.id == "pistol", "a new game starts with the service pistol only")
+	game.player.give_weapon("rifle")
+	_expect(game.player.weapons.size() == 2 and game.player.weapons[game.player.current].data.id == "rifle", "a bought weapon goes in the free hand and is drawn")
 	var nav := game.arena.nav_region.navigation_mesh
 	_expect(nav.get_polygon_count() > 20, "navigation mesh baked (%d polygons)" % nav.get_polygon_count())
 	await _test_overlay_lets_clicks_through()
@@ -221,8 +224,8 @@ func _test_drowned_attacks() -> void:
 	_expect(game.player.health < Player.MAX_HEALTH, "a Drowned walks 5 m and hits the player (%.1fs)" % (waited / 120.0))
 	_expect(is_equal_approx(Player.MAX_HEALTH - game.player.health, Drowned.DAMAGE), "one swipe deals %d" % Drowned.DAMAGE)
 	_expect(game.hud.crosshair._damage.size() > 0, "the HUD shows where the hit came from")
-	var pistol := game.player.weapons[0]
-	pistol.ammo = 1
+	var held := game.player.weapons[game.player.current]
+	held.ammo = 1
 	game.hud._process(0.016)
 	_expect(game.hud.prompt_label.text.begins_with("RECHARGER"), "low magazine prompts a reload")
 	drowned.take_hit(10000.0, false, Vector3.FORWARD)

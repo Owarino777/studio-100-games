@@ -11,6 +11,9 @@ static var _bank: Dictionary = {}
 const FILES := {
 	"pistol": ["res://assets/sounds/gun_pistol.ogg"],
 	"rifle": ["res://assets/sounds/gun_rifle.ogg"],
+	"shotgun": ["res://assets/sounds/gun_shotgun.ogg"],
+	# The submachine gun shares the rifle recording, played higher (Player).
+	"smg": ["res://assets/sounds/gun_rifle.ogg"],
 	"groan": ["res://assets/sounds/zombie_1.ogg", "res://assets/sounds/zombie_2.ogg", "res://assets/sounds/zombie_3.ogg",
 		"res://assets/sounds/zombie_4.ogg", "res://assets/sounds/zombie_5.ogg", "res://assets/sounds/zombie_6.ogg"],
 }

@@ -42,7 +42,7 @@ func _run() -> void:
 	game.player._fire_one(game.player.weapons[0], false)
 	await _wait(0.02)
 	await _shot("03-headshot")
-	game.player.switch_to(1)
+	game.player.give_weapon("rifle")
 	await _wait(0.5)
 	game.player.aim_blend = 0.0
 	_look(game.player.global_position, Vector3(-6, 1.5, -16))

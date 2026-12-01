@@ -5,7 +5,8 @@ extends Node3D
 ## a magazine that comes out on reload, ejected brass and weapon switch.
 
 ## Hip offsets per weapon; aiming puts the sight line on the screen centre.
-const HIP := {"pistol": Vector3(0.13, -0.105, -0.32), "rifle": Vector3(0.12, -0.11, -0.3)}
+const HIP := {"pistol": Vector3(0.13, -0.105, -0.32), "rifle": Vector3(0.12, -0.11, -0.3),
+	"shotgun": Vector3(0.12, -0.11, -0.3), "smg": Vector3(0.13, -0.11, -0.3)}
 ## The weapon lives on its own render layer, lit by a small fill light so it
 ## never reads as a black blob in the night scene.
 const LAYER_VIEWMODEL := 2
@@ -27,8 +28,8 @@ var _casings: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	for id: String in ["pistol", "rifle"]:
-		var info: Dictionary = WeaponModels.pistol() if id == "pistol" else WeaponModels.rifle()
+	for id: String in HIP:
+		var info: Dictionary = WeaponModels.build(id)
 		var root: Node3D = info.root
 		root.visible = false
 		root.scale = Vector3.ONE * float(info.scale)
@@ -113,11 +114,19 @@ func play_reload(duration: float) -> void:
 	var out: Vector3 = rest + (info.mag_drop as Vector3)
 	var hands := create_tween()
 	hands.tween_interval(duration * 0.15)
-	hands.tween_property(mag, "position", out, duration * 0.15).set_ease(Tween.EASE_IN)
-	hands.tween_callback(func() -> void: mag.visible = false)
-	hands.tween_interval(duration * 0.2)
-	hands.tween_callback(func() -> void: mag.visible = true)
-	hands.tween_property(mag, "position", rest, duration * 0.25).set_ease(Tween.EASE_OUT)
+	if info.get("shell", false):
+		# Shotgun: shells pushed one after another into the loading port.
+		hands.tween_callback(func() -> void: mag.visible = true)
+		for k in 3:
+			hands.tween_callback(func() -> void: mag.position = out)
+			hands.tween_property(mag, "position", rest, duration * 0.16).set_ease(Tween.EASE_OUT)
+		hands.tween_callback(func() -> void: mag.visible = false)
+	else:
+		hands.tween_property(mag, "position", out, duration * 0.15).set_ease(Tween.EASE_IN)
+		hands.tween_callback(func() -> void: mag.visible = false)
+		hands.tween_interval(duration * 0.2)
+		hands.tween_callback(func() -> void: mag.visible = true)
+		hands.tween_property(mag, "position", rest, duration * 0.25).set_ease(Tween.EASE_OUT)
 	hands.tween_interval(duration * 0.1)
 	hands.tween_callback(func() -> void: _locked = false)
 

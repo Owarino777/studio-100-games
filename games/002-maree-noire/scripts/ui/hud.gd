@@ -165,18 +165,26 @@ func bind(p: Player) -> void:
 	crosshair.player = p
 	p.shot_hit.connect(func(headshot: bool, killed: bool) -> void: crosshair.hitmarker(headshot, killed))
 	health_bar.player = p
-	for i in p.weapons.size():
-		var slot := Label.new()
-		_style(slot, 20, FONT_COLOR)
-		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		slot.text = "%s   %d" % [p.weapons[i].data.display_name.to_upper(), i + 1]
-		weapon_slots.add_child(slot)
-		_slot_labels.append(slot)
+	_rebuild_slots()
+	p.inventory_changed.connect(_rebuild_slots)
 	# The hint stays until the player has switched once: then they know.
 	p.weapon_changed.connect(func(_w: WeaponState) -> void: switch_hint.visible = false)
 	p.hurt.connect(func(amount: float, from: Vector3) -> void:
 		_hurt = minf(_hurt + amount / 60.0, 0.9)
 		crosshair.damage_from(from))
+
+
+func _rebuild_slots() -> void:
+	for slot in _slot_labels:
+		slot.queue_free()
+	_slot_labels.clear()
+	for i in player.weapons.size():
+		var slot := Label.new()
+		_style(slot, 20, FONT_COLOR)
+		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		slot.text = "%s   %d" % [player.weapons[i].data.display_name.to_upper(), i + 1]
+		weapon_slots.add_child(slot)
+		_slot_labels.append(slot)
 
 
 func show_banner(text: String) -> void:

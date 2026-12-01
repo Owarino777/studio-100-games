@@ -6,6 +6,9 @@ extends RefCounted
 ## after the MAS 49. Each build returns its moving parts for the viewmodel:
 ## slide / bolt (cycles on each shot), magazine (reload), muzzle, ejection
 ## port, and the sight line used to aim down the sights.
+## Also a pump shotgun (French hunting gun of the period) and a submachine
+## gun after the MAT 49. `hands = false` builds the bare weapon for wall racks
+## and the sea chest.
 
 const WOOD_SHADER := """shader_type spatial;
 uniform vec3 light_wood : source_color = vec3(0.32, 0.18, 0.09);
@@ -34,8 +37,19 @@ void fragment() {
 static var _materials := {}
 
 
+static func build(id: String, hands: bool = true) -> Dictionary:
+	match id:
+		"rifle":
+			return rifle(hands)
+		"shotgun":
+			return shotgun(hands)
+		"smg":
+			return smg(hands)
+	return pistol(hands)
+
+
 ## Returns {root, cycler, cycle_travel, mag, muzzle, ejection, sight_y, eye_z}.
-static func pistol() -> Dictionary:
+static func pistol(hands: bool = true) -> Dictionary:
 	var m := _palette()
 	var root := Node3D.new()
 	# Slide: moves back on each shot, locks back when empty.
@@ -70,12 +84,13 @@ static func pistol() -> Dictionary:
 	var mag := Node3D.new()
 	grip.add_child(mag)
 	_box(mag, Vector3(0.022, 0.007, 0.034), Vector3(0, -0.103, 0.0), m.dark)
-	_hand_pistol(root, grip, m)
+	if hands:
+		_hand_pistol(root, grip, m)
 	return {"root": root, "cycler": slide, "cycle_travel": 0.028, "mag": mag, "mag_drop": Vector3(0, -0.14, 0.02),
 		"muzzle": Vector3(0, 0.033, -0.2), "ejection": Vector3(0.016, 0.042, -0.028), "sight_y": 0.0575, "eye_z": 0.38, "scale": 1.0}
 
 
-static func rifle() -> Dictionary:
+static func rifle(hands: bool = true) -> Dictionary:
 	var m := _palette()
 	var root := Node3D.new()
 	# Walnut: butt and wrist, fore-end, upper handguard.
@@ -117,9 +132,104 @@ static func rifle() -> Dictionary:
 	_box(mag, Vector3(0.026, 0.11, 0.058), Vector3(0, -0.055, 0.0), m.blued)
 	_box(mag, Vector3(0.03, 0.008, 0.064), Vector3(0, -0.112, 0.0), m.dark)
 	_box(mag, Vector3(0.012, 0.006, 0.05), Vector3(0, 0.003, 0.0), m.brass)
-	_hand_rifle(root, m)
+	if hands:
+		_hand_rifle(root, m)
 	return {"root": root, "cycler": bolt, "cycle_travel": 0.04, "mag": mag, "mag_drop": Vector3(0, -0.18, 0.03),
 		"muzzle": Vector3(0, 0.012, -0.68), "ejection": Vector3(0.02, 0.032, -0.035), "sight_y": 0.0585, "eye_z": 0.2, "scale": 0.78}
+
+
+## Pump-action hunting shotgun: walnut stock and fore-end, the fore-end
+## pumps back after each shot; reload feeds a shell into the loading port.
+static func shotgun(hands: bool = true) -> Dictionary:
+	var m := _palette()
+	var root := Node3D.new()
+	_box(root, Vector3(0.034, 0.05, 0.13), Vector3(0, -0.03, 0.08), m.wood, Vector3(0.15, 0, 0))
+	_box(root, Vector3(0.04, 0.12, 0.16), Vector3(0, -0.085, 0.2), m.wood, Vector3(0.15, 0, 0))
+	_box(root, Vector3(0.036, 0.052, 0.15), Vector3(0, 0.012, -0.035), m.blued)
+	_box(root, Vector3(0.002, 0.02, 0.05), Vector3(0.0185, 0.02, -0.03), m.bore)
+	_cyl(root, 0.0115, 0.5, Vector3(0, 0.03, -0.36), m.blued)
+	_cyl(root, 0.0095, 0.42, Vector3(0, 0.006, -0.32), m.blued)
+	_cyl(root, 0.0075, 0.004, Vector3(0, 0.03, -0.612), m.bore)
+	_sphere(root, 0.0032, Vector3(0, 0.0435, -0.598), m.brass)
+	_torus(root, 0.013, 0.017, Vector3(0, -0.02, 0.0), m.blued, Vector3(0, 0, PI / 2.0), Vector3(1, 1, 1.4))
+	_box(root, Vector3(0.006, 0.016, 0.004), Vector3(0, -0.015, 0.004), m.dark, Vector3(0.2, 0, 0))
+	var pump := Node3D.new()
+	root.add_child(pump)
+	_box(pump, Vector3(0.042, 0.036, 0.16), Vector3(0, 0.006, -0.25), m.wood)
+	for k in 5:
+		for side: float in [-1.0, 1.0]:
+			_box(pump, Vector3(0.002, 0.03, 0.006), Vector3(side * 0.0215, 0.006, -0.31 + k * 0.025), m.dark)
+	# One red shell, fed into the port on reload.
+	var shell := Node3D.new()
+	shell.position = Vector3(0, -0.012, -0.03)
+	root.add_child(shell)
+	_cyl(shell, 0.0095, 0.05, Vector3.ZERO, _shell_material())
+	_cyl(shell, 0.0098, 0.012, Vector3(0, 0, 0.028), m.brass)
+	shell.visible = false
+	if hands:
+		_box(root, Vector3(0.05, 0.07, 0.065), Vector3(0.006, -0.04, 0.06), m.glove, Vector3(0.15, 0, 0))
+		_capsule(root, 0.009, 0.045, Vector3(0.014, -0.02, 0.012), m.glove, Vector3(PI / 2.0, 0, 0))
+		_box(pump, Vector3(0.058, 0.05, 0.075), Vector3(-0.004, -0.02, -0.25), m.glove)
+		_forearm(root, Vector3(0.01, -0.07, 0.085), Vector3(0.06, -0.2, 0.3), m)
+		_forearm(root, Vector3(-0.02, -0.06, -0.24), Vector3(-0.16, -0.24, 0.05), m)
+	return {"root": root, "cycler": pump, "cycle_travel": 0.07, "mag": shell, "mag_drop": Vector3(0, -0.07, 0.02),
+		"muzzle": Vector3(0, 0.03, -0.62), "ejection": Vector3(0.022, 0.025, -0.03), "sight_y": 0.047, "eye_z": 0.38, "scale": 0.85,
+		"shell": true}
+
+
+## Submachine gun after the French MAT 49: tubular stamped receiver,
+## perforated barrel jacket, upright magazine, wire stock.
+static func smg(hands: bool = true) -> Dictionary:
+	var m := _palette()
+	var root := Node3D.new()
+	_cyl(root, 0.022, 0.3, Vector3(0, 0.022, -0.07), m.parkerized)
+	_cyl(root, 0.016, 0.13, Vector3(0, 0.022, -0.285), m.parkerized)
+	for k in 4:
+		_cyl(root, 0.0165, 0.008, Vector3(0, 0.022, -0.245 - k * 0.028), m.dark)
+	_cyl(root, 0.007, 0.03, Vector3(0, 0.022, -0.36), m.blued)
+	_cyl(root, 0.004, 0.004, Vector3(0, 0.022, -0.376), m.bore)
+	_box(root, Vector3(0.002, 0.014, 0.04), Vector3(0.0225, 0.028, -0.04), m.bore)
+	# Sights: flip rear sight, front post between two ears.
+	_box(root, Vector3(0.014, 0.014, 0.008), Vector3(0, 0.048, 0.06), m.parkerized)
+	_box(root, Vector3(0.0025, 0.016, 0.004), Vector3(0, 0.051, -0.33), m.parkerized)
+	for side: float in [-1.0, 1.0]:
+		_box(root, Vector3(0.0025, 0.018, 0.01), Vector3(side * 0.007, 0.05, -0.33), m.parkerized)
+	var grip := Node3D.new()
+	grip.position = Vector3(0, 0.0, 0.03)
+	grip.rotation.x = -0.28
+	root.add_child(grip)
+	_box(grip, Vector3(0.026, 0.09, 0.034), Vector3(0, -0.045, 0.0), m.dark)
+	_torus(root, 0.012, 0.016, Vector3(0, -0.012, -0.01), m.parkerized, Vector3(0, 0, PI / 2.0), Vector3(1, 1, 1.3))
+	_box(root, Vector3(0.006, 0.014, 0.004), Vector3(0, -0.008, -0.008), m.dark, Vector3(0.2, 0, 0))
+	# Wire stock folded out to the shoulder.
+	for side: float in [-1.0, 1.0]:
+		var rod := _cyl(root, 0.004, 0.24, Vector3(side * 0.016, -0.02, 0.18), m.blued)
+		rod.rotation.x = PI / 2.0 + 0.2
+	_box(root, Vector3(0.04, 0.075, 0.012), Vector3(0, -0.06, 0.3), m.blued)
+	var bolt := Node3D.new()
+	root.add_child(bolt)
+	_cyl(bolt, 0.0035, 0.02, Vector3(-0.03, 0.026, -0.06), m.blued, Vector3(0, 0, PI / 2.0))
+	_sphere(bolt, 0.005, Vector3(-0.04, 0.026, -0.06), m.blued)
+	var mag := Node3D.new()
+	mag.position = Vector3(0, -0.005, -0.14)
+	root.add_child(mag)
+	_box(mag, Vector3(0.024, 0.06, 0.04), Vector3(0, -0.02, 0.0), m.parkerized)
+	_box(mag, Vector3(0.018, 0.17, 0.032), Vector3(0, -0.1, 0.0), m.blued)
+	_box(mag, Vector3(0.022, 0.008, 0.036), Vector3(0, -0.186, 0.0), m.dark)
+	if hands:
+		_box(grip, Vector3(0.04, 0.07, 0.05), Vector3(0.006, -0.048, 0.008), m.glove)
+		_capsule(root, 0.0085, 0.045, Vector3(0.016, -0.004, -0.03), m.glove, Vector3(PI / 2.0, 0, 0))
+		_box(mag, Vector3(0.052, 0.06, 0.055), Vector3(-0.004, -0.05, 0.0), m.glove)
+		_forearm(root, Vector3(0.012, -0.075, 0.08), Vector3(0.06, -0.2, 0.3), m)
+		_forearm(root, Vector3(-0.02, -0.07, -0.14), Vector3(-0.15, -0.24, 0.12), m)
+	return {"root": root, "cycler": bolt, "cycle_travel": 0.03, "mag": mag, "mag_drop": Vector3(0, -0.2, 0.03),
+		"muzzle": Vector3(0, 0.022, -0.38), "ejection": Vector3(0.026, 0.03, -0.04), "sight_y": 0.0555, "eye_z": 0.36, "scale": 0.95}
+
+
+static func _shell_material() -> StandardMaterial3D:
+	if not _materials.has("shell"):
+		_materials.shell = _metal(Color(0.55, 0.08, 0.05), 0.5, 0.0, null)
+	return _materials.shell
 
 
 ## Brass case for the ejection animation.

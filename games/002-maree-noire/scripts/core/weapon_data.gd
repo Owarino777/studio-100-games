@@ -25,6 +25,9 @@ var recoil: Array[Vector2] = []
 var recoil_recovery := 10.0
 var ads_fov := 60.0
 var kick := 0.05
+## Shotguns: pellets per shot, spread as a cone (degrees) around the aim.
+var pellets := 1
+var pellet_spread := 0.0
 var errors := PackedStringArray()
 
 
@@ -73,6 +76,10 @@ static func from_dict(d: Dictionary) -> WeaponData:
 	w.recoil_recovery = float(d.get("recoil_recovery", 10.0))
 	w.ads_fov = float(d.get("ads_fov", 60.0))
 	w.kick = float(d.get("kick", 0.05))
+	w.pellets = int(d.get("pellets", 1))
+	w.pellet_spread = float(d.get("pellet_spread", 0.0))
+	if w.pellets < 1 or w.pellets > 20:
+		w.errors.append("pellets out of 1-20")
 	if w.id.is_empty():
 		w.errors.append("missing id")
 	if w.damage <= 0.0 or w.rate <= 0.0 or w.rate > 30.0:

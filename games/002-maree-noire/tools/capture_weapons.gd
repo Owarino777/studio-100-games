@@ -26,8 +26,8 @@ func _run() -> void:
 	player.global_position = Vector3(-3, 0.1, 5)
 	player._yaw = 0.3
 	player._pitch = -0.05
-	for id: int in [0, 1]:
-		player.switch_to(id)
+	for id: int in 4:
+		player.give_weapon(["pistol", "rifle", "shotgun", "smg"][id])
 		await _wait(0.8)
 		Input.action_release("aim")
 		await _wait(0.6)
@@ -37,8 +37,9 @@ func _run() -> void:
 		await _shot("w%d-ads" % id)
 		Input.action_release("aim")
 		await _wait(0.6)
-		player.viewmodel.play_reload(player.weapons[id].data.reload)
-		await _wait(player.weapons[id].data.reload * 0.42)
+		var held := player.weapons[player.current]
+		player.viewmodel.play_reload(held.data.reload)
+		await _wait(held.data.reload * 0.42)
 		await _shot("w%d-reload" % id)
 		await _wait(1.5)
 	print("MAREE_CAPTURE done -> %s" % out_dir)

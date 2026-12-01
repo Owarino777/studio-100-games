@@ -12,7 +12,7 @@ var _failed := 0
 
 func _initialize() -> void:
 	var weapons := WeaponData.load_all(WEAPONS)
-	_expect(weapons.size() == 2, "two weapons load")
+	_expect(weapons.size() == 4, "four weapons load")
 	_test_validation()
 	_print_ttk(weapons)
 	for weapon in weapons:
@@ -45,17 +45,19 @@ func _test_validation() -> void:
 func _print_ttk(weapons: Array[WeaponData]) -> void:
 	for weapon in weapons:
 		for hp in TARGET_HPS:
-			var body := WeaponData.ttk(hp, weapon.damage, weapon.rate)
-			var head := WeaponData.ttk(hp, weapon.damage * weapon.head, weapon.rate)
+			var body := WeaponData.ttk(hp, weapon.damage * weapon.pellets, weapon.rate)
+			var head := WeaponData.ttk(hp, weapon.damage * weapon.pellets * weapon.head, weapon.rate)
 			print("TTK %s hp=%d body=%d shots %.2fs head=%d shots %.2fs" % [weapon.id, hp, body.x, body.y, head.x, head.y])
 
 
 ## Round 1 target: kills under ~0.9 s to the body, headshots clearly better.
 func _test_ttk_band(weapon: WeaponData) -> void:
-	var body := WeaponData.ttk(150.0, weapon.damage, weapon.rate)
-	var head := WeaponData.ttk(150.0, weapon.damage * weapon.head, weapon.rate)
+	# A shotgun shot counts all its pellets (point blank).
+	var shot := weapon.damage * weapon.pellets
+	var body := WeaponData.ttk(150.0, shot, weapon.rate)
+	var head := WeaponData.ttk(150.0, shot * weapon.head, weapon.rate)
 	_expect(body.y <= 0.9, "%s round-1 body TTK %.2fs <= 0.9s" % [weapon.id, body.y])
-	_expect(head.x <= body.x / 2.0, "%s headshots need at most half the shots" % weapon.id)
+	_expect(head.x <= maxf(1.0, body.x / 2.0), "%s headshots need at most half the shots" % weapon.id)
 
 
 func _test_fire_clock(weapon: WeaponData) -> void:

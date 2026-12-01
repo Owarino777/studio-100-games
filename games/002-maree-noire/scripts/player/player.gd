@@ -7,6 +7,8 @@ signal shot_hit(headshot: bool, killed: bool)
 signal hurt(amount: float, from: Vector3)
 signal died
 signal weapon_changed(weapon: WeaponState)
+## The set of weapons in hand changed (bought, swapped, drawn from the chest).
+signal inventory_changed
 
 const LAYER_PLAYER := 2
 const HIP_FOV_H := 90.0
@@ -17,6 +19,9 @@ const GRAVITY := 14.0
 const MAX_HEALTH := 100.0
 const REGEN_DELAY := 4.0
 const REGEN_RATE := 40.0
+## Two weapons in hand; buying a third replaces the one held.
+const MAX_WEAPONS := 2
+const START_WEAPON := "pistol"
 
 const BASE_SENSITIVITY := 0.0022
 var sensitivity := BASE_SENSITIVITY
@@ -27,6 +32,8 @@ var max_health := MAX_HEALTH
 var remedies: Array[String] = []
 var alive := true
 var weapons: Array[WeaponState] = []
+## Every weapon of the game by id (data/weapons.json).
+var arsenal := {}
 var current := 0
 ## Weapon held before the last switch, for the quick-swap key.
 var previous := 1
@@ -77,7 +84,8 @@ func _ready() -> void:
 		add_child(player)
 		_audio.append(player)
 	for data in WeaponData.load_all("res://data/weapons.json"):
-		weapons.append(WeaponState.new(data))
+		arsenal[data.id] = data
+	weapons.append(WeaponState.new(arsenal[START_WEAPON]))
 	_rng.randomize()
 	_yaw = rotation.y
 	viewmodel.show_weapon(weapons[current].data.id)
@@ -130,8 +138,39 @@ func apply_remedy(remedy_id: String) -> void:
 				weapon.reload_scale = Economy.CAFE_RELOAD
 
 
+func owns(id: String) -> bool:
+	return weapons.any(func(w: WeaponState) -> bool: return w.data.id == id)
+
+
+## Wall racks and the sea chest: a new weapon goes in a free hand, or
+## replaces the one held; an owned weapon gets its ammunition back.
+func give_weapon(id: String) -> void:
+	if not arsenal.has(id):
+		return
+	for weapon in weapons:
+		if weapon.data.id == id:
+			weapon.ammo = weapon.data.mag
+			weapon.reserve = weapon.data.reserve
+			return
+	var state := WeaponState.new(arsenal[id])
+	if remedies.has("cafe"):
+		state.reload_scale = Economy.CAFE_RELOAD
+	var index := weapons.size()
+	if weapons.size() < MAX_WEAPONS:
+		weapons.append(state)
+	else:
+		index = current
+		weapons[current] = state
+	previous = current if current != index else previous
+	current = index
+	_switching = 0.35
+	viewmodel.switch_to(id)
+	inventory_changed.emit()
+	weapon_changed.emit(state)
+
+
 func switch_to(index: int) -> void:
-	if index == current or index >= weapons.size() or _switching > 0.0:
+	if index == current or index < 0 or index >= weapons.size() or _switching > 0.0:
 		return
 	previous = current
 	current = index
@@ -203,32 +242,55 @@ func _update_weapon(delta: float, moving: bool, sprinting: bool) -> void:
 
 
 func _fire_one(weapon: WeaponState, moving: bool) -> void:
-	_play(weapon.data.id, _rng.randf_range(0.94, 1.06))
+	var pitch := 1.12 if weapon.data.id == "smg" else 1.0
+	_play(weapon.data.id, pitch * _rng.randf_range(0.94, 1.06))
 	viewmodel.kick(weapon.data.kick, weapon.ammo == 0)
 	var spread_deg := weapon.spread(aim_blend > 0.5, moving)
 	var offset := WeaponState.sample_disc(_rng, deg_to_rad(spread_deg))
 	var basis := camera.global_transform.basis
-	var dir := (-basis.z + basis.x * offset.x + basis.y * offset.y).normalized()
+	var aim := (-basis.z + basis.x * offset.x + basis.y * offset.y).normalized()
+	# Each Drowned hit by this shot: [headshot, alive before the shot].
+	var struck := {}
+	for pellet in weapon.data.pellets:
+		var dir := aim
+		if weapon.data.pellets > 1:
+			var cone := WeaponState.sample_disc(_rng, deg_to_rad(weapon.data.pellet_spread))
+			dir = (aim + basis.x * cone.x + basis.y * cone.y).normalized()
+		_trace(weapon, dir, struck, pellet < 3)
+	# One reward, one kill count and one hit sound per Drowned per shot, so a
+	# shotgun does not farm points pellet by pellet.
+	for drowned: Drowned in struck:
+		var info: Array = struck[drowned]
+		var headshot: bool = info[0]
+		var killed: bool = info[1] and drowned.dead
+		if killed:
+			kills += 1
+			headshots += 1 if headshot else 0
+		points += Economy.reward(killed, headshot)
+		_play("head" if headshot else "hit")
+		shot_hit.emit(headshot, killed)
+
+
+func _trace(weapon: WeaponState, dir: Vector3, struck: Dictionary, tracer: bool) -> void:
 	var origin := camera.global_position
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * weapon.data.weapon_range, 1 | 4, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var end: Vector3 = hit["position"] if not hit.is_empty() else origin + dir * weapon.data.weapon_range
-	Effects.tracer(_fx_root(), viewmodel.muzzle_position(), end)
+	if tracer:
+		Effects.tracer(_fx_root(), viewmodel.muzzle_position(), end)
 	if hit.is_empty():
 		return
 	var collider: Object = hit["collider"]
 	if collider is Drowned:
 		var drowned := collider as Drowned
 		var headshot: bool = int(hit["shape"]) == Drowned.HEAD_SHAPE
+		if not struck.has(drowned):
+			struck[drowned] = [false, not drowned.dead]
+		if headshot:
+			struck[drowned][0] = true
 		var amount := weapon.data.damage_at(origin.distance_to(end)) * (weapon.data.head if headshot else 1.0)
 		drowned.take_hit(amount, headshot, dir)
 		Effects.flesh(_fx_root(), end, hit["normal"])
-		if drowned.dead:
-			kills += 1
-			headshots += 1 if headshot else 0
-		points += Economy.reward(drowned.dead, headshot)
-		_play("head" if headshot else "hit")
-		shot_hit.emit(headshot, drowned.dead)
 	else:
 		Effects.impact(_fx_root(), end, hit["normal"])
 

@@ -20,7 +20,20 @@
       "spread_move": 1.2,
       "spread_per_shot": 0.5,
       "spread_max": 3.0,
-      "recoil": [[2.2, 0.3], [2.0, -0.4], [2.4, 0.2]],
+      "recoil": [
+        [
+          2.2,
+          0.3
+        ],
+        [
+          2.0,
+          -0.4
+        ],
+        [
+          2.4,
+          0.2
+        ]
+      ],
       "recoil_recovery": 14.0,
       "ads_fov": 70,
       "kick": 0.06
@@ -44,10 +57,127 @@
       "spread_move": 2.0,
       "spread_per_shot": 0.22,
       "spread_max": 4.5,
-      "recoil": [[0.9, 0.1], [1.0, 0.2], [1.0, 0.35], [0.8, 0.45], [0.7, 0.2], [0.7, -0.3], [0.6, -0.5], [0.6, -0.2]],
+      "recoil": [
+        [
+          0.9,
+          0.1
+        ],
+        [
+          1.0,
+          0.2
+        ],
+        [
+          1.0,
+          0.35
+        ],
+        [
+          0.8,
+          0.45
+        ],
+        [
+          0.7,
+          0.2
+        ],
+        [
+          0.7,
+          -0.3
+        ],
+        [
+          0.6,
+          -0.5
+        ],
+        [
+          0.6,
+          -0.2
+        ]
+      ],
       "recoil_recovery": 9.0,
       "ads_fov": 55,
       "kick": 0.035
+    },
+    {
+      "id": "shotgun",
+      "name": "Fusil de chasse",
+      "damage": 24,
+      "pellets": 8,
+      "pellet_spread": 3.2,
+      "head": 1.6,
+      "rate": 1.4,
+      "auto": false,
+      "mag": 6,
+      "reserve": 36,
+      "reload": 2.6,
+      "range": 40,
+      "falloff_start": 6,
+      "falloff_end": 18,
+      "falloff_min": 0.3,
+      "spread_hip": 0.6,
+      "spread_ads": 0.2,
+      "spread_move": 0.8,
+      "spread_per_shot": 0.4,
+      "spread_max": 1.5,
+      "recoil": [
+        [
+          5.5,
+          0.6
+        ],
+        [
+          5.0,
+          -0.8
+        ]
+      ],
+      "recoil_recovery": 7.0,
+      "ads_fov": 70,
+      "kick": 0.11
+    },
+    {
+      "id": "smg",
+      "name": "Pistolet-mitrailleur",
+      "damage": 26,
+      "head": 2.2,
+      "rate": 11.0,
+      "auto": true,
+      "mag": 32,
+      "reserve": 192,
+      "reload": 2.0,
+      "range": 60,
+      "falloff_start": 12,
+      "falloff_end": 30,
+      "falloff_min": 0.55,
+      "spread_hip": 2.0,
+      "spread_ads": 0.35,
+      "spread_move": 2.2,
+      "spread_per_shot": 0.18,
+      "spread_max": 4.0,
+      "recoil": [
+        [
+          0.6,
+          0.2
+        ],
+        [
+          0.7,
+          -0.25
+        ],
+        [
+          0.7,
+          0.3
+        ],
+        [
+          0.6,
+          -0.2
+        ],
+        [
+          0.5,
+          0.35
+        ],
+        [
+          0.6,
+          -0.3
+        ]
+      ],
+      "recoil_recovery": 11.0,
+      "ads_fov": 62,
+      "kick": 0.028
     }
   ]
 }
