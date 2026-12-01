@@ -6,9 +6,11 @@ extends SceneTree
 ## Usage: godot --headless --path . --script res://tools/bake_drowned.gd
 
 const OUT := "res://assets/quaternius/"
+## Only animations authored on the UAL2 mannequin rig: UAL1 clips target a
+## different rig (Rig/Skeleton3D, DEF- bones) and silently did nothing.
+## Deaths are physical (ragdoll), not animated.
 const WANTED := {
 	"ual2": ["Zombie_Walk_Fwd", "Zombie_Idle", "Zombie_Scratch", "Hit_Knockback"],
-	"ual1": ["Death01", "Hit_Head", "Hit_Chest"],
 }
 
 
@@ -35,6 +37,8 @@ func _initialize() -> void:
 			body = root_node
 			player.get_parent().remove_child(player)
 			player.free()
+			for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+				mesh.mesh = _with_rest_positions(mesh.mesh)
 			_own(body, body)
 	var packed := PackedScene.new()
 	packed.pack(body)
@@ -42,6 +46,23 @@ func _initialize() -> void:
 	var b := ResourceSaver.save(library, OUT + "drowned_anims.res", ResourceSaver.FLAG_COMPRESS)
 	print("BAKE body=%s anims=%s (%d animations)" % [error_string(a), error_string(b), library.get_animation_list().size()])
 	quit(0 if a == OK and b == OK else 1)
+
+
+## Copies each vertex's bind-pose position into CUSTOM0, so the clothing
+## shader paints the body, not the animated pose (a corpse lying down kept
+## turning "all trousers" when regions used the skinned position).
+func _with_rest_positions(source: Mesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var rest := PackedFloat32Array()
+		for v: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+			rest.append_array([v.x, v.y, v.z])
+		arrays[Mesh.ARRAY_CUSTOM0] = rest
+		var flags: int = (source.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) 			| (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		out.surface_set_material(surface, source.surface_get_material(surface))
+	return out
 
 
 func _own(node: Node, owner_node: Node) -> void:
