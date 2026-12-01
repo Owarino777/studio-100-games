@@ -149,6 +149,13 @@ func _test_boundaries() -> void:
 	game.player.points = 0
 	game.repair_points_round = 0
 	_expect(game.repair_once(north) and north.planks == 1 and game.player.points == Economy.REPAIR, "holding [E] inside nails a plank back (+%d)" % Economy.REPAIR)
+	# Playtest 7: tapping [E] fast nailed planks faster than holding it.
+	var tapped := 0
+	for k in 5:
+		if game.repair_once(north):
+			tapped += 1
+	_expect(tapped == 0 and north.planks == 1, "tapping [E] cannot beat the repair pace")
+	game._repair_cooldown = 0.0
 	game.repair_points_round = Economy.REPAIR_CAP
 	_expect(game.repair_once(north) and game.player.points == Economy.REPAIR, "repairs stop paying past the round cap")
 	while north.planks < Barricade.PLANKS:
@@ -564,6 +571,12 @@ func _test_quest_full() -> void:
 	var quest := game.quest
 	var player := game.player
 	_expect(quest.notes.size() == 6, "six typed pages hidden in the station")
+	# Playtest 7: a page hung in a doorway, in mid-air. Each must touch a wall.
+	var space := game.arena.get_world_3d().direct_space_state
+	for note in quest.notes:
+		var back := -note.global_basis.z
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(note.global_position - back * 0.05, note.global_position + back * 0.3))
+		_expect(not hit.is_empty() and (hit.position - note.global_position).length() < 0.1, "page '%s' is pinned to a wall" % note.id)
 	_place_player(quest.notes[1].global_position + quest.notes[1].global_basis.z * 1.0 + Vector3(0, -1.4, 0))
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Lire"), "a page offers to be read")

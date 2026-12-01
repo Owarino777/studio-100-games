@@ -22,7 +22,9 @@ var _pickup_sound := AudioStreamPlayer.new()
 var _gate_sound := AudioStreamPlayer.new()
 var _board_sound := AudioStreamPlayer.new()
 var _chest_sound := AudioStreamPlayer.new()
-var _repair_timer := 0.0
+## Seconds before the next plank can go back on. It keeps running when [E]
+## is released, so tapping [E] is never faster than holding it (playtest 7).
+var _repair_cooldown := 0.0
 ## Points earned by repairs this round (capped by Economy.REPAIR_CAP).
 var repair_points_round := 0
 ## Seconds left of "Double prime".
@@ -208,9 +210,9 @@ func _repair_target() -> Barricade:
 
 ## One plank back on; pays until the round's repair cap.
 func repair_once(barricade: Barricade) -> bool:
-	if not barricade.repair():
+	if _repair_cooldown > 0.0 or not barricade.repair():
 		return false
-	_repair_timer = Barricade.REPAIR_TIME
+	_repair_cooldown = Barricade.REPAIR_TIME
 	_board_sound.play()
 	var paid := mini(Economy.REPAIR * player.point_scale, Economy.REPAIR_CAP - repair_points_round)
 	if paid > 0:
@@ -396,13 +398,10 @@ func _process(delta: float) -> void:
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else action[0]
 	# Holding [E] at a breach keeps nailing planks back.
+	_repair_cooldown = maxf(_repair_cooldown - delta, 0.0)
 	var breach := _repair_target()
 	if breach != null and Input.is_action_pressed("interact"):
-		_repair_timer -= delta
-		if _repair_timer <= 0.0:
-			repair_once(breach)
-	else:
-		_repair_timer = 0.0
+		repair_once(breach)
 	if _intermission > 0.0:
 		_intermission -= delta
 		if _intermission <= 0.0:
