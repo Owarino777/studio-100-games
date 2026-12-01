@@ -174,6 +174,7 @@ func _button(text: String, action: Callable, focus: bool = false) -> Button:
 
 
 func _skin(b: Button) -> void:
+	b.add_theme_font_override("font", UiTheme.TYPE)
 	b.add_theme_font_size_override("font_size", 22)
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var box := StyleBoxFlat.new()
@@ -188,6 +189,7 @@ func _skin(b: Button) -> void:
 
 
 func _style(label: Label, font_size: int, color: Color) -> void:
+	label.add_theme_font_override("font", UiTheme.STENCIL if font_size >= 60 else UiTheme.TYPE)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

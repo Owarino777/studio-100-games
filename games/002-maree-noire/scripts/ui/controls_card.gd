@@ -22,7 +22,8 @@ func _ready() -> void:
 	add_child(column)
 	var heading := Label.new()
 	heading.text = "COMMANDES"
-	heading.add_theme_font_size_override("font_size", 20)
+	heading.add_theme_font_override("font", UiTheme.STENCIL)
+	heading.add_theme_font_size_override("font_size", 22)
 	heading.add_theme_color_override("font_color", SODIUM)
 	column.add_child(heading)
 	var grid := GridContainer.new()
@@ -35,6 +36,7 @@ func _ready() -> void:
 		grid.add_child(_keycap(row[0]))
 		var action := Label.new()
 		action.text = row[1]
+		action.add_theme_font_override("font", UiTheme.TYPE)
 		action.add_theme_font_size_override("font_size", 17)
 		action.add_theme_color_override("font_color", PAPER)
 		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -58,6 +60,7 @@ func _keycap(text: String) -> PanelContainer:
 	cap.add_theme_stylebox_override("panel", box)
 	var label := Label.new()
 	label.text = text
+	label.add_theme_font_override("font", UiTheme.TYPE)
 	label.add_theme_font_size_override("font_size", 15)
 	label.add_theme_color_override("font_color", PAPER)
 	cap.add_child(label)

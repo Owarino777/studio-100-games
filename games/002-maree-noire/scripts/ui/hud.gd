@@ -50,19 +50,21 @@ void fragment() {
 	mat.shader = shader
 	vignette.material = mat
 	add_child(vignette)
+	for corner: Control.LayoutPreset in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT, Control.PRESET_TOP_LEFT]:
+		add_child(UiTheme.corner_shade(corner, Vector2(560, 260)))
 	crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(crosshair)
 	var caption := Label.new()
-	_style(caption, 14, Color(SODIUM, 0.8))
+	_style(caption, 15, Color(SODIUM, 0.75))
 	caption.text = "MANCHE"
-	caption.position = Vector2(40, 22)
+	caption.position = Vector2(42, 20)
 	add_child(caption)
-	_style(round_label, 46, SODIUM)
-	round_label.position = Vector2(36, 36)
+	_style(round_label, 70, SODIUM, true)
+	round_label.position = Vector2(38, 30)
 	add_child(round_label)
-	_style(kills_label, 18, Color(FONT_COLOR, 0.7))
-	kills_label.position = Vector2(40, 100)
+	_style(kills_label, 16, Color(FONT_COLOR, 0.65))
+	kills_label.position = Vector2(42, 112)
 	add_child(kills_label)
 	var bottom := VBoxContainer.new()
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -89,9 +91,9 @@ void fragment() {
 	ammo_row.alignment = BoxContainer.ALIGNMENT_END
 	ammo_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(ammo_row)
-	_style(ammo_label, 48, FONT_COLOR)
+	_style(ammo_label, 58, FONT_COLOR, true)
 	ammo_row.add_child(ammo_label)
-	_style(reserve_label, 22, Color(FONT_COLOR, 0.6))
+	_style(reserve_label, 22, Color(FONT_COLOR, 0.55), true)
 	reserve_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	ammo_row.add_child(reserve_label)
 	# Bottom-left: health.
@@ -102,26 +104,39 @@ void fragment() {
 	health_bar.offset_bottom = -30
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(health_bar)
-	# Points, above the health bar (bottom-left).
-	_style(points_label, 30, SODIUM)
+	# Points on a paper "bon de prime", slightly askew, above the health.
+	var ticket_caption := Label.new()
+	_style(ticket_caption, 12, Color(SODIUM, 0.7))
+	ticket_caption.text = "BON DE PRIME"
+	ticket_caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	ticket_caption.offset_left = 42
+	ticket_caption.offset_top = -150
+	ticket_caption.offset_bottom = -134
+	add_child(ticket_caption)
+	_style(points_label, 36, UiTheme.INK, true)
+	UiTheme.ticket(points_label)
+	points_label.custom_minimum_size = Vector2(120, 0)
 	points_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	points_label.offset_left = 40
-	points_label.offset_top = -124
-	points_label.offset_bottom = -84
+	points_label.offset_top = -138
+	points_label.offset_bottom = -88
+	points_label.rotation = -0.025
 	add_child(points_label)
 	# Remedies drunk, as small coloured tags above the points.
 	_style(remedies_label, 15, Color(0.6, 1.0, 0.65))
 	remedies_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	remedies_label.offset_left = 40
-	remedies_label.offset_top = -150
-	remedies_label.offset_bottom = -126
+	remedies_label.offset_top = -176
+	remedies_label.offset_bottom = -154
 	add_child(remedies_label)
 	# Running bonus ("Double prime") under the round, gold.
-	_style(bonus_label, 20, Color(1.0, 0.82, 0.3))
-	bonus_label.position = Vector2(40, 150)
+	_style(bonus_label, 20, Color(1.0, 0.82, 0.3), true)
+	bonus_label.position = Vector2(42, 160)
 	add_child(bonus_label)
 	# Door prompt, a little lower than the reload prompt.
-	_style(interact_label, 20, FONT_COLOR)
+	_style(interact_label, 19, FONT_COLOR)
+	UiTheme.plate(interact_label)
+	interact_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	interact_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	interact_label.offset_top = 104
 	interact_label.offset_bottom = 134
@@ -138,7 +153,7 @@ void fragment() {
 	prompt_label.offset_right = 200
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(prompt_label)
-	_style(banner, 64, SODIUM)
+	_style(banner, 72, SODIUM, true)
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner.offset_top = 140
 	banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -148,7 +163,7 @@ void fragment() {
 	# Held Tab shows the key card; a discreet reminder says so.
 	_style(controls_hint, 14, Color(FONT_COLOR, 0.45))
 	controls_hint.text = "Tab : commandes"
-	controls_hint.position = Vector2(40, 128)
+	controls_hint.position = Vector2(42, 136)
 	add_child(controls_hint)
 	controls_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	controls_card.offset_left = 40
@@ -239,7 +254,8 @@ func _process(delta: float) -> void:
 	health_bar.queue_redraw()
 	# Points roll up quickly instead of jumping.
 	_shown_points = int(move_toward(_shown_points, player.points, maxf(delta * 900.0, 1.0)))
-	points_label.text = "%d  pts" % _shown_points
+	points_label.text = "%d" % _shown_points
+	interact_label.visible = not interact_label.text.is_empty()
 	var names := {"tonique": "TONIQUE DU MARIN", "cafe": "CAFÉ DE QUART"}
 	var tags: PackedStringArray = []
 	for remedy in player.remedies:
@@ -282,13 +298,8 @@ func _build_overlay() -> void:
 	column.add_child(overlay_text)
 
 
-func _style(label: Label, font_size: int, color: Color) -> void:
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
-	label.add_theme_constant_override("shadow_offset_x", 2)
-	label.add_theme_constant_override("shadow_offset_y", 2)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+func _style(label: Label, font_size: int, color: Color, stencil: bool = false) -> void:
+	UiTheme.style(label, font_size, color, stencil)
 
 
 ## Crosshair whose gap follows the real spread; hitmarker on hits.
@@ -352,7 +363,7 @@ class HealthBar extends Control:
 		if player == null:
 			return
 		var ratio := clampf(player.health / player.max_health, 0.0, 1.0)
-		var font := get_theme_default_font()
+		var font: Font = UiTheme.TYPE
 		var colour := Color(0.92, 0.9, 0.84) if ratio > 0.4 else Color(1.0, 0.3, 0.25)
 		draw_string(font, Vector2(0, 14), "SANTÉ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(colour, 0.75))
 		var bar := Rect2(0, 24, size.x, 12)
