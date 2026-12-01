@@ -338,7 +338,20 @@ func _update_view(delta: float, moving: bool, sprinting: bool) -> void:
 	camera.v_offset = randf_range(-1, 1) * _shake * 0.05
 	var ads_v := _vertical_fov(weapon.data.ads_fov)
 	camera.fov = lerpf(_vertical_fov(HIP_FOV_H), ads_v, aim_blend) + (4.0 if sprinting else 0.0)
-	viewmodel.update_pose(delta, aim_blend, moving, sprinting, _bob)
+	viewmodel.update_pose(delta, aim_blend, moving, sprinting, _bob, wall_block())
+
+
+## How much a wall right ahead crowds the weapon (0 = free, 1 = against
+## it): the viewmodel tucks back instead of poking through.
+func wall_block() -> float:
+	var origin := camera.global_position
+	var forward := -camera.global_transform.basis.z
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * Viewmodel.TUCK_RANGE, 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 0.0
+	var distance := origin.distance_to(hit["position"])
+	return clampf(1.0 - (distance - 0.25) / (Viewmodel.TUCK_RANGE - 0.25), 0.0, 1.0)
 
 
 func _update_fov() -> void:

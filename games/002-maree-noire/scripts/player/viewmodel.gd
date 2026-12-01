@@ -11,6 +11,8 @@ const HIP := {"pistol": Vector3(0.13, -0.105, -0.32), "rifle": Vector3(0.12, -0.
 ## never reads as a black blob in the night scene.
 const LAYER_VIEWMODEL := 2
 const MAX_CASINGS := 10
+## Within this distance of a wall the weapon starts tucking back.
+const TUCK_RANGE := 0.95
 
 var _models: Dictionary = {}
 var _current := ""
@@ -19,6 +21,7 @@ var _kick := 0.0
 var _dip := 0.0
 ## Reload roll: the weapon turns to show the magazine well.
 var _tilt := 0.0
+var _tuck := 0.0
 var _flash: OmniLight3D
 var _flash_mesh: MeshInstance3D
 var _flash_time := 0.0
@@ -193,9 +196,10 @@ func ads_offset(id: String) -> Vector3:
 	return Vector3(0, -float(info.sight_y) * float(info.scale), -float(info.eye_z))
 
 
-func update_pose(delta: float, aim: float, moving: bool, sprinting: bool, bob: float) -> void:
+func update_pose(delta: float, aim: float, moving: bool, sprinting: bool, bob: float, block: float = 0.0) -> void:
 	if _current.is_empty():
 		return
+	_tuck = move_toward(_tuck, block, delta * 5.0)
 	_sway = _sway.lerp(Vector2.ZERO, minf(delta * 8.0, 1.0))
 	_kick = move_toward(_kick, 0.0, delta * 0.6)
 	var target: Vector3 = (HIP[_current] as Vector3).lerp(ads_offset(_current), aim)
@@ -206,8 +210,10 @@ func update_pose(delta: float, aim: float, moving: bool, sprinting: bool, bob: f
 	target.x -= _tilt * 0.03
 	if sprinting:
 		target += Vector3(-0.06, -0.04, 0.04)
+	# Against a wall: pulled in to the chest, muzzle raised.
+	target += Vector3(-0.03, -0.05, 0.2) * _tuck
 	position = position.lerp(target, minf(delta * 18.0, 1.0))
-	rotation.x = _kick * 2.5 * (1.0 - aim * 0.7) + _dip * -0.6 + _tilt * 0.25
+	rotation.x = _kick * 2.5 * (1.0 - aim * 0.7) + _dip * -0.6 + _tilt * 0.25 + _tuck * 0.75
 	rotation.z = (0.35 if sprinting else 0.0) + _sway.x * 2.0 * (1.0 - aim) + _tilt * 0.55
 	# Angled slightly towards the crosshair at the hip, straight when aiming.
 	rotation.y = lerpf(0.07, 0.0, aim)

@@ -228,6 +228,13 @@ func _test_wall_from_inside() -> void:
 	var query := PhysicsRayQueryParameters3D.create(cam, cam + Vector3(0, 0, -5), 1 | 4, [game.player.get_rid()])
 	var hit := game.player.get_world_3d().direct_space_state.intersect_ray(query)
 	_expect(not hit.is_empty() and hit["collider"] is StaticBody3D, "shot from inside the player's collider hits the wall 1 m away")
+	# Playtest: the weapon went through walls up close. It must tuck back.
+	_place_player(Vector3(-8, 0.1, -15.2))
+	game.player._yaw = 0.0
+	game.player._pitch = 0.0
+	game.player._update_view(0.0, false, false)
+	await _frames(60)
+	_expect(game.player.wall_block() > 0.5 and game.player.viewmodel._tuck > 0.5, "against a wall the weapon tucks back (%.2f)" % game.player.viewmodel._tuck)
 
 
 func _test_drowned_attacks() -> void:
