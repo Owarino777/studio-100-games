@@ -87,7 +87,8 @@ static func pistol(hands: bool = true) -> Dictionary:
 	if hands:
 		_hand_pistol(root, grip, m)
 	return {"root": root, "cycler": slide, "cycle_travel": 0.028, "mag": mag, "mag_drop": Vector3(0, -0.14, 0.02),
-		"muzzle": Vector3(0, 0.033, -0.2), "ejection": Vector3(0.016, 0.042, -0.028), "sight_y": 0.0575, "eye_z": 0.38, "scale": 1.0}
+		"muzzle": Vector3(0, 0.033, -0.2), "ejection": Vector3(0.016, 0.042, -0.028), "sight_y": 0.0575, "eye_z": 0.38, "scale": 1.0,
+		"grip": Vector3(0, -0.045, 0.03)}
 
 
 static func rifle(hands: bool = true) -> Dictionary:
@@ -135,7 +136,8 @@ static func rifle(hands: bool = true) -> Dictionary:
 	if hands:
 		_hand_rifle(root, m)
 	return {"root": root, "cycler": bolt, "cycle_travel": 0.04, "mag": mag, "mag_drop": Vector3(0, -0.18, 0.03),
-		"muzzle": Vector3(0, 0.012, -0.68), "ejection": Vector3(0.02, 0.032, -0.035), "sight_y": 0.0585, "eye_z": 0.2, "scale": 0.78}
+		"muzzle": Vector3(0, 0.012, -0.68), "ejection": Vector3(0.02, 0.032, -0.035), "sight_y": 0.0585, "eye_z": 0.2, "scale": 0.78,
+		"grip": Vector3(0, -0.04, 0.07), "support": Vector3(0, -0.045, -0.26)}
 
 
 ## Pump-action hunting shotgun: walnut stock and fore-end, the fore-end
@@ -174,7 +176,7 @@ static func shotgun(hands: bool = true) -> Dictionary:
 		_forearm(root, Vector3(-0.02, -0.06, -0.24), Vector3(-0.16, -0.24, 0.05), m)
 	return {"root": root, "cycler": pump, "cycle_travel": 0.07, "mag": shell, "mag_drop": Vector3(0, -0.07, 0.02),
 		"muzzle": Vector3(0, 0.03, -0.62), "ejection": Vector3(0.022, 0.025, -0.03), "sight_y": 0.047, "eye_z": 0.38, "scale": 0.85,
-		"shell": true}
+		"shell": true, "grip": Vector3(0, -0.04, 0.07), "support": Vector3(0, -0.02, -0.25)}
 
 
 ## Submachine gun after the French MAT 49: tubular stamped receiver,
@@ -223,7 +225,8 @@ static func smg(hands: bool = true) -> Dictionary:
 		_forearm(root, Vector3(0.012, -0.075, 0.08), Vector3(0.06, -0.2, 0.3), m)
 		_forearm(root, Vector3(-0.02, -0.07, -0.14), Vector3(-0.15, -0.24, 0.12), m)
 	return {"root": root, "cycler": bolt, "cycle_travel": 0.03, "mag": mag, "mag_drop": Vector3(0, -0.2, 0.03),
-		"muzzle": Vector3(0, 0.022, -0.38), "ejection": Vector3(0.026, 0.03, -0.04), "sight_y": 0.0555, "eye_z": 0.36, "scale": 0.95}
+		"muzzle": Vector3(0, 0.022, -0.38), "ejection": Vector3(0.026, 0.03, -0.04), "sight_y": 0.0555, "eye_z": 0.36, "scale": 0.95,
+		"grip": Vector3(0, -0.05, 0.03), "support": Vector3(0, -0.07, -0.14)}
 
 
 static func _shell_material() -> StandardMaterial3D:

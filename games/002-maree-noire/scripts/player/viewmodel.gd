@@ -28,14 +28,22 @@ var _flash_time := 0.0
 var _cycle := 0.0
 var _locked := false
 var _casings: Array[Dictionary] = []
+## Real arms (Quaternius mannequin); the weapon sits in the right palm.
+var arms: ArmsRig
 
 
 func _ready() -> void:
+	arms = ArmsRig.new()
+	add_child(arms)
+	var palm := arms.right_palm()
 	for id: String in HIP:
-		var info: Dictionary = WeaponModels.build(id)
+		var info: Dictionary = WeaponModels.build(id, false)
 		var root: Node3D = info.root
 		root.visible = false
 		root.scale = Vector3.ONE * float(info.scale)
+		# The weapon's grip sits in the right palm, the weapon pointing ahead.
+		info.mount = palm.origin - (info.grip as Vector3) * float(info.scale)
+		root.position = info.mount
 		add_child(root)
 		_set_layer(root)
 		info.mag_rest = (info.mag as Node3D).position
@@ -131,9 +139,13 @@ func show_weapon(id: String) -> void:
 	_current = id
 	_locked = false
 	_cycle = 0.0
-	var muzzle: Vector3 = _models[id].muzzle
-	_flash.position = muzzle * float(_models[id].scale)
+	var info: Dictionary = _models[id]
+	_flash.position = (info.mount as Vector3) + (info.muzzle as Vector3) * float(info.scale)
 	_flash_mesh.position = _flash.position
+	if info.has("support"):
+		arms.reach_left((info.mount as Vector3) + (info.support as Vector3) * float(info.scale))
+	else:
+		arms.reset_left()
 
 
 func switch_to(id: String) -> void:
@@ -202,7 +214,8 @@ func update_pose(delta: float, aim: float, moving: bool, sprinting: bool, bob: f
 	_tuck = move_toward(_tuck, block, delta * 5.0)
 	_sway = _sway.lerp(Vector2.ZERO, minf(delta * 8.0, 1.0))
 	_kick = move_toward(_kick, 0.0, delta * 0.6)
-	var target: Vector3 = (HIP[_current] as Vector3).lerp(ads_offset(_current), aim)
+	# Targets are for the weapon; the arms carry it, so offset by its mount.
+	var target: Vector3 = (HIP[_current] as Vector3).lerp(ads_offset(_current), aim) - (_models[_current].mount as Vector3)
 	var bob_scale := (1.0 - aim * 0.8) * (1.0 if moving else 0.0)
 	target += Vector3(sin(bob * 0.5) * 0.012, absf(sin(bob)) * -0.012, 0) * bob_scale
 	target += Vector3(-_sway.x, _sway.y, _kick) * (1.0 - aim * 0.6)
@@ -233,7 +246,7 @@ func _eject() -> void:
 	var case := WeaponModels.casing()
 	case.layers = 1 << (LAYER_VIEWMODEL - 1)
 	add_child(case)
-	case.position = (info.ejection as Vector3) * float(info.scale) + Vector3(0.01, 0, 0)
+	case.position = (info.mount as Vector3) + (info.ejection as Vector3) * float(info.scale) + Vector3(0.01, 0, 0)
 	case.rotation = Vector3(0, 0, PI / 2.0)
 	var velocity := Vector3(randf_range(0.9, 1.3), randf_range(0.7, 1.0), randf_range(0.0, 0.3))
 	_casings.append({"node": case, "velocity": velocity, "spin": Vector3(randf_range(-20, 20), randf_range(-20, 20), 15.0), "age": 0.0})
