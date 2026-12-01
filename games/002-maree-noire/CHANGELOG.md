@@ -1,5 +1,13 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Lot 2 : barricades, armes au mur, caisse de bord
+
+- Barricades : 5 planches par brèche ; les Noyés s'arrêtent dehors, les arrachent une à une (son d'éclatement) et entrent quand la brèche est nue ; [E] maintenu à l'intérieur les recloue (10 points, 200 maximum par manche).
+- Fusil de chasse à pompe (8 plombs, prime une seule fois par tir) et pistolet-mitrailleur d'après le MAT 49, modélisés avec leurs mécanismes (pompe, culasse, cartouches glissées une à une).
+- Inventaire à deux armes, départ au pistolet de service ; armes au mur : fusil dans la Cour (600), fusil de chasse sur le Quai (900), pistolet-mitrailleur au Laboratoire (1 200), munitions à moitié prix.
+- Caisse de bord (950) : couvercle qui s'ouvre, faisceau de lumière, roulette d'armes qui ralentit, 8 s pour prendre ; boîte à musique grave.
+- Tests : 80 de règles, 78 de scène. Performance inchangée (299 à 543 images/s dans la cour).
+
 ## 2026-12-01 — Plan complet et Laboratoire
 
 - Plan de bout en bout (`docs/MAP_PLAN.md`) : systèmes (courant, remèdes, armes au mur, barricades, caisse de bord, établi, pièges, marée, boss), 5 zones, quête secrète en 5 étapes, 5 lots jusqu'à l'accès anticipé Steam.

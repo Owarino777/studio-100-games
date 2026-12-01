@@ -12,8 +12,10 @@ Fait aussi (01/12) : retour au menu principal, carte des commandes (pause, écra
 
 Fait aussi (01/12, lot 1 de `MAP_PLAN.md`) : zone 3 le Laboratoire, disjoncteur (étape 1 de la quête), remèdes Tonique du Marin et Café de Quart.
 
+Fait aussi (01/12, lot 2) : barricades arrachées et réparées, fusil de chasse, pistolet-mitrailleur, inventaire à deux armes (départ au pistolet), armes au mur, caisse de bord.
+
 Reste, dans l'ordre (détail dans `MAP_PLAN.md`) :
-1. **Lot 2** : armes au mur, barricades que les Noyés arrachent et que l'on répare, troisième arme.
+1. **Lot 3** : établi de la marée (amélioration d'arme), trois radios de la quête, bonus « double prime », caisse qui change de place.
 2. **Armes, suite** : sons de rechargement synchronisés sur le chargeur, fumée à la bouche, inspection de l'arme, armoire à munitions payante à l'étape 2.
 3. **Sons restants** : rechargement, impacts, pas sur béton, ressac réel (Freesound CC0 « Ocean Waves and Wind »).
 

@@ -47,6 +47,13 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Le son part avec le tir** : vérifier qu'un enregistrement commence sur la détonation. Les fichiers d'origine avaient 232 ms (pistolet) et 347 ms (fusil) de bruit avant le coup, d'où un décalage audible.
 - **Pas de note pure aiguë** pour confirmer une touche : elle s'entend comme une cloche. Impact sourd et grave à la place, vérifié par test (fréquence de passage par zéro).
 
+## Systèmes de survie
+
+- **Barricades** : la planche n'a pas de collision ; c'est le Noyé qui s'arrête dans une zone devant la brèche (côté extérieur) et arrache une planche toutes les 1,3 s. Simple, sans recalcul de navigation, et testable.
+- **Fusil à plombs** : chaque plomb est un rayon, mais la prime, le compte d'éliminations et le son sont donnés une fois par Noyé et par tir, sinon le fusil de chasse « farme » les points.
+- **Réparations plafonnées** par manche (200 points), comme les modes du genre, pour éviter de laisser entrer un Noyé exprès.
+- **Caisse de bord** : le résultat est tiré au début (hors armes en main), la roulette n'est qu'un spectacle qui ralentit vers lui.
+
 ## Récompenses
 
 - **Munitions adaptatives** (comme les objets de Resident Evil) : la chance de boîte monte quand le joueur est à court, reste faible quand il est plein ; une boîte inutile reste au sol pour plus tard.
