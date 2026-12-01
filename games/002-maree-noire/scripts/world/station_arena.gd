@@ -28,6 +28,8 @@ var lab: LabZone
 var cafe: RemedyStation
 ## The four boarded breaches of the courtyard.
 var barricades: Array[Barricade] = []
+## The sea chest (random weapon), against the courtyard's north wall.
+var sea_chest: SeaChest
 ## Weapon racks of every zone.
 var wall_buys: Array[WallBuy] = []
 var player_start := Vector3(0, 1.0, 9)
@@ -66,6 +68,9 @@ func _ready() -> void:
 	# submachine gun in the lab's tank room.
 	add_wall_buy("rifle", "Fusil de bord", Economy.WALL_RIFLE, Vector3(5.03, 1.45, -6.0), PI / 2.0)
 	add_wall_buy("shotgun", "Fusil de chasse", Economy.WALL_SHOTGUN, Vector3(25.5, 1.45, -15.68), 0.0)
+	sea_chest = SeaChest.new()
+	sea_chest.position = Vector3(-8.0, 0, -15.3)
+	nav_region.add_child(sea_chest)
 	add_wall_buy("smg", "Pistolet-mitrailleur", Economy.WALL_SMG, Vector3(-19.4, 1.45, 0.22), 0.0)
 	nav_region.bake_navigation_mesh(false)
 

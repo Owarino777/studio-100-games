@@ -34,6 +34,7 @@ func _run() -> void:
 	await _test_quay_door()
 	await _test_lab()
 	await _test_wall_buys()
+	await _test_sea_chest()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -432,6 +433,24 @@ func _test_wall_buys() -> void:
 	game.player._fire_one(shotgun, false)
 	var paid := player.points - before
 	_expect(drowned.dead and (paid == Economy.reward(true, false) or paid == Economy.reward(true, true)), "a point-blank shotgun blast kills and pays once (+%d)" % paid)
+
+
+## The sea chest: pay, it spins, offers a weapon not in hand, gives it.
+func _test_sea_chest() -> void:
+	var chest := game.arena.sea_chest
+	var player := game.player
+	_place_player(chest.global_position + Vector3(0, 0.1, 1.6))
+	await _frames(4)
+	player.points = Economy.SEA_CHEST
+	_expect(game.hud.interact_label.text.to_lower().contains("caisse de bord"), "near the chest, the HUD shows its price")
+	_expect(game.try_chest() and player.points == 0 and chest.state == SeaChest.State.SPINNING, "paying %d opens the sea chest" % Economy.SEA_CHEST)
+	var held: Array = []
+	for weapon in player.weapons:
+		held.append(weapon.data.id)
+	await _frames(int((SeaChest.SPIN_TIME + 0.3) * 120))
+	_expect(chest.state == SeaChest.State.OFFERING and not held.has(chest.result), "it settles on a weapon not in hand (%s)" % chest.result)
+	var drawn := chest.result
+	_expect(game.try_chest() and player.owns(drawn) and chest.state == SeaChest.State.CLOSED, "[E] takes the weapon from the chest")
 
 
 func _frames(count: int) -> void:

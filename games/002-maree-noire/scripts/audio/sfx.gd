@@ -96,6 +96,16 @@ static func _build() -> void:
 			if tk >= 0.0:
 				out += (sin(TAU * 180.0 * tk) * 0.8 + rng.randf_range(-1, 1) * 0.4) * exp(-tk * 45.0)
 		return out * 0.5)
+	# Sea chest: a slow, rising and falling minor arpeggio, like a music box
+	# heard underwater (low register, soft attack, no shrill tones).
+	_bank["chest"] = _make(3.4, func(t: float) -> float:
+		var notes := [220.0, 261.6, 329.6, 392.0, 329.6, 261.6, 220.0, 196.0]
+		var step := 3.2 / notes.size()
+		var k := mini(int(t / step), notes.size() - 1)
+		var tk := t - k * step
+		var f: float = notes[k]
+		var env := minf(tk * 30.0, 1.0) * exp(-tk * 3.5)
+		return (sin(TAU * f * t) * 0.6 + sin(TAU * f * 0.5 * t) * 0.3) * env * 0.35)
 	_bank["step"] = _make(0.12, func(t: float) -> float:
 		return rng.randf_range(-1, 1) * exp(-t * 45.0) * 0.25)
 	_bank["round"] = _make(2.4, func(t: float) -> float:

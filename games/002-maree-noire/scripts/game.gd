@@ -21,6 +21,7 @@ var _bell := AudioStreamPlayer.new()
 var _pickup_sound := AudioStreamPlayer.new()
 var _gate_sound := AudioStreamPlayer.new()
 var _board_sound := AudioStreamPlayer.new()
+var _chest_sound := AudioStreamPlayer.new()
 var _repair_timer := 0.0
 ## Points earned by repairs this round (capped by Economy.REPAIR_CAP).
 var repair_points_round := 0
@@ -70,6 +71,9 @@ func _ready() -> void:
 	add_child(_gate_sound)
 	_board_sound.stream = Sfx.get_stream("board")
 	add_child(_board_sound)
+	_chest_sound.stream = Sfx.get_stream("chest")
+	_chest_sound.volume_db = -4.0
+	add_child(_chest_sound)
 	if auto_start:
 		_intermission = 2.5
 	if skip_title:
@@ -131,6 +135,11 @@ func _interaction() -> Array:
 			return [door.prompt(player.points), try_open.bind(door)]
 	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
 		return ["[E]  Réarmer le disjoncteur", restore_power]
+	var chest := arena.sea_chest
+	if chest.can_reach(at):
+		var text := chest.prompt(player.points)
+		if not text.is_empty():
+			return [text, try_chest]
 	var breach := _repair_target()
 	if breach != null:
 		return ["[E]  Réparer la barricade (maintenir)", repair_once.bind(breach)]
@@ -174,6 +183,29 @@ func repair_once(barricade: Barricade) -> bool:
 	if paid > 0:
 		player.points += paid
 		repair_points_round += paid
+	return true
+
+
+## Sea chest: pay and draw, or take the weapon on offer.
+func try_chest() -> bool:
+	var chest := arena.sea_chest
+	if chest.state == SeaChest.State.OFFERING:
+		var id := chest.take()
+		player.give_weapon(id)
+		hud.show_pickup(SeaChest._title(id).to_upper())
+		print("MAREE_CHEST took %s" % id)
+		return true
+	if chest.state != SeaChest.State.CLOSED:
+		return false
+	if player.points < Economy.SEA_CHEST:
+		hud.show_pickup("Pas assez de points")
+		return false
+	player.points -= Economy.SEA_CHEST
+	var held: Array = []
+	for weapon in player.weapons:
+		held.append(weapon.data.id)
+	chest.open(held)
+	_chest_sound.play()
 	return true
 
 
