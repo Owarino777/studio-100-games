@@ -26,6 +26,7 @@ func _run() -> void:
 	await _test_wall_from_inside()
 	await _test_drowned_attacks()
 	await _test_pause()
+	await _test_weapon_switch()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -200,6 +201,31 @@ func _test_pause() -> void:
 	paused = false
 	await _frames(30)
 	_expect(drowned.global_position.distance_to(frozen) > 0.05, "they move again after pause")
+
+
+## Playtest: "hard to know how to change weapons". Wheel, quick-swap key and
+## the HUD list (held weapon bright) must all work.
+func _test_weapon_switch() -> void:
+	var player := game.player
+	await _frames(60)
+	var start := player.current
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	player.handle_action(wheel)
+	_expect(player.current != start, "mouse wheel switches weapon")
+	game.hud._process(0.016)
+	_expect(not game.hud.switch_hint.visible, "the switch hint hides once the player has switched")
+	var slots := game.hud._slot_labels
+	_expect(slots.size() == player.weapons.size() and slots[player.current].modulate.a > 0.9 and slots[start].modulate.a < 0.5,
+		"HUD lists the weapons and highlights the held one")
+	await _frames(60)
+	var swap := InputEventKey.new()
+	swap.physical_keycode = KEY_Q
+	swap.pressed = true
+	player.handle_action(swap)
+	_expect(player.current == start, "quick-swap key returns to the previous weapon")
+	_expect(GameSettings.controls_text().contains("Molette"), "pause and title screens list the switch controls")
 
 
 func _frames(count: int) -> void:

@@ -24,6 +24,8 @@ var health := MAX_HEALTH
 var alive := true
 var weapons: Array[WeaponState] = []
 var current := 0
+## Weapon held before the last switch, for the quick-swap key.
+var previous := 1
 var aiming := false
 var aim_blend := 0.0
 var input_enabled := true
@@ -88,10 +90,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw -= motion.relative.x * sensitivity * scale
 		_pitch = clampf(_pitch - motion.relative.y * sensitivity * scale, deg_to_rad(-89), deg_to_rad(89))
 		viewmodel.add_sway(motion.relative)
+	handle_action(event)
+
+
+## Weapon keys, wheel and reload (separate from look so tests can drive it).
+func handle_action(event: InputEvent) -> void:
 	if event.is_action_pressed("weapon_1"):
 		switch_to(0)
 	elif event.is_action_pressed("weapon_2"):
 		switch_to(1)
+	elif event.is_action_pressed("weapon_next"):
+		switch_to(wrapi(current + 1, 0, weapons.size()))
+	elif event.is_action_pressed("weapon_prev"):
+		switch_to(wrapi(current - 1, 0, weapons.size()))
+	elif event.is_action_pressed("weapon_swap"):
+		switch_to(previous)
 	elif event.is_action_pressed("reload") and weapons[current].start_reload():
 		_play("reload")
 		viewmodel.play_reload(weapons[current].data.reload)
@@ -100,6 +113,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func switch_to(index: int) -> void:
 	if index == current or index >= weapons.size() or _switching > 0.0:
 		return
+	previous = current
 	current = index
 	_switching = 0.35
 	viewmodel.switch_to(weapons[current].data.id)

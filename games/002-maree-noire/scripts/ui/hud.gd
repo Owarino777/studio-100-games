@@ -8,7 +8,9 @@ const SODIUM := Color(1.0, 0.68, 0.35)
 var player: Player
 var round_label := Label.new()
 var ammo_label := Label.new()
-var weapon_label := Label.new()
+var weapon_slots := VBoxContainer.new()
+var switch_hint := Label.new()
+var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
 var overlay := PanelContainer.new()
@@ -62,9 +64,15 @@ void fragment() {
 	bottom.offset_bottom = -30
 	bottom.alignment = BoxContainer.ALIGNMENT_END
 	add_child(bottom)
-	_style(weapon_label, 18, Color(FONT_COLOR, 0.75))
-	weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	bottom.add_child(weapon_label)
+	# Weapon list with the keys that select them (CoD / R6 convention):
+	# the held weapon is bright, the other dimmed.
+	weapon_slots.alignment = BoxContainer.ALIGNMENT_END
+	weapon_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(weapon_slots)
+	_style(switch_hint, 14, Color(FONT_COLOR, 0.5))
+	switch_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	switch_hint.text = "Molette ou %s : changer d'arme" % GameSettings.key_label(KEY_Q)
+	bottom.add_child(switch_hint)
 	var ammo_row := HBoxContainer.new()
 	ammo_row.alignment = BoxContainer.ALIGNMENT_END
 	ammo_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -113,6 +121,15 @@ func bind(p: Player) -> void:
 	crosshair.player = p
 	p.shot_hit.connect(func(headshot: bool, killed: bool) -> void: crosshair.hitmarker(headshot, killed))
 	health_bar.player = p
+	for i in p.weapons.size():
+		var slot := Label.new()
+		_style(slot, 20, FONT_COLOR)
+		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		slot.text = "%s   %d" % [p.weapons[i].data.display_name.to_upper(), i + 1]
+		weapon_slots.add_child(slot)
+		_slot_labels.append(slot)
+	# The hint stays until the player has switched once: then they know.
+	p.weapon_changed.connect(func(_w: WeaponState) -> void: switch_hint.visible = false)
 	p.hurt.connect(func(amount: float, from: Vector3) -> void:
 		_hurt = minf(_hurt + amount / 60.0, 0.9)
 		crosshair.damage_from(from))
@@ -154,7 +171,8 @@ func _process(delta: float) -> void:
 	else:
 		prompt_label.text = ""
 	health_bar.queue_redraw()
-	weapon_label.text = weapon.data.display_name.to_upper()
+	for i in _slot_labels.size():
+		_slot_labels[i].modulate.a = 1.0 if i == player.current else 0.38
 	kills_label.text = "%d Noyés · %d à la tête" % [player.kills, player.headshots]
 	if fps_label.visible:
 		fps_label.text = "%d i/s · %.1f ms" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0)]

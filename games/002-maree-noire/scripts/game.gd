@@ -177,6 +177,8 @@ static func _setup_input() -> void:
 	var keys := {
 		"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
 		"jump": KEY_SPACE, "sprint": KEY_SHIFT, "reload": KEY_R, "weapon_1": KEY_1, "weapon_2": KEY_2, "pause": KEY_ESCAPE,
+		# Quick swap where CS and Valorant put it (the A key on AZERTY).
+		"weapon_swap": KEY_Q,
 	}
 	for action: String in keys:
 		if InputMap.has_action(action):
@@ -185,7 +187,8 @@ static func _setup_input() -> void:
 		var key := InputEventKey.new()
 		key.physical_keycode = keys[action]
 		InputMap.action_add_event(action, key)
-	for pair: Array in [["fire", MOUSE_BUTTON_LEFT], ["aim", MOUSE_BUTTON_RIGHT]]:
+	for pair: Array in [["fire", MOUSE_BUTTON_LEFT], ["aim", MOUSE_BUTTON_RIGHT],
+			["weapon_next", MOUSE_BUTTON_WHEEL_DOWN], ["weapon_prev", MOUSE_BUTTON_WHEEL_UP]]:
 		if InputMap.has_action(pair[0]):
 			continue
 		InputMap.add_action(pair[0])

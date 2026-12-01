@@ -46,7 +46,7 @@ func _ready() -> void:
 
 
 func show_title() -> void:
-	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.\n\nZQSD / WASD · Maj sprint · Espace saut · Clic gauche tir · Clic droit visée · R recharger · 1 / 2 armes · Échap pause · F3 images/s")
+	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.\n\n" + GameSettings.controls_text())
 	_button("Jouer", play_pressed.emit, true)
 	_settings_buttons()
 	_button("Crédits", show_credits)
@@ -66,7 +66,7 @@ Moteur : Godot Engine (MIT)")
 
 
 func show_pause() -> void:
-	_open("pause", "PAUSE", "")
+	_open("pause", "PAUSE", GameSettings.controls_text())
 	_button("Reprendre", resume_pressed.emit, true)
 	_button("Recommencer", restart_pressed.emit)
 	_settings_buttons()
