@@ -331,9 +331,81 @@ static func _metal(color: Color, roughness: float, metallic: float, wear: Textur
 
 
 static func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	return _place(parent, mesh, pos, mat, rot)
+	return _place(parent, chamfered_box(size), pos, mat, rot)
+
+
+static var _chamfer_cache := {}
+
+
+## Box with every edge bevelled (2-3 mm at real scale): flat-shaded bevels
+## catch the light like machined steel instead of the sharp "block" look.
+static func chamfered_box(size: Vector3) -> Mesh:
+	var key := "%.4f_%.4f_%.4f" % [size.x, size.y, size.z]
+	if _chamfer_cache.has(key):
+		return _chamfer_cache[key]
+	var h := size / 2.0
+	var r := minf(0.003, minf(h.x, minf(h.y, h.z)) * 0.35)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Corner points: p(c, axis) is corner c pushed in on the two other axes.
+	var pt := func(sx: float, sy: float, sz: float, axis: int) -> Vector3:
+		var v := Vector3(sx * (h.x - r), sy * (h.y - r), sz * (h.z - r))
+		v[axis] = [sx, sy, sz][axis] * h[axis]
+		return v
+	for axis in 3:
+		for sign_value: float in [-1.0, 1.0]:
+			# Main face.
+			var quad: Array[Vector3] = []
+			for a_sign: float in [-1.0, 1.0]:
+				for b_sign: float in [-1.0, 1.0]:
+					var signs := [0.0, 0.0, 0.0]
+					signs[axis] = sign_value
+					signs[(axis + 1) % 3] = a_sign
+					signs[(axis + 2) % 3] = b_sign
+					quad.append(pt.call(signs[0], signs[1], signs[2], axis))
+			_quad(st, quad[0], quad[1], quad[3], quad[2])
+	# Edge bevels: between faces of axes i and j, running along axis k.
+	for k in 3:
+		var i := (k + 1) % 3
+		var j := (k + 2) % 3
+		for si: float in [-1.0, 1.0]:
+			for sj: float in [-1.0, 1.0]:
+				var corners: Array[Vector3] = []
+				for sk: float in [-1.0, 1.0]:
+					var signs := [0.0, 0.0, 0.0]
+					signs[i] = si
+					signs[j] = sj
+					signs[k] = sk
+					corners.append(pt.call(signs[0], signs[1], signs[2], i))
+					corners.append(pt.call(signs[0], signs[1], signs[2], j))
+				_quad(st, corners[0], corners[1], corners[3], corners[2])
+	# Corner triangles.
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				_tri(st, pt.call(sx, sy, sz, 0), pt.call(sx, sy, sz, 1), pt.call(sx, sy, sz, 2))
+	st.generate_normals()
+	var mesh := st.commit()
+	_chamfer_cache[key] = mesh
+	return mesh
+
+
+static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	_tri(st, a, b, c)
+	_tri(st, a, c, d)
+
+
+## Adds a triangle facing away from the box centre (convex shape).
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var normal := (b - a).cross(c - a)
+	if normal.dot(a + b + c) < 0.0:
+		var t := b
+		b = c
+		c = t
+	# Godot's front faces wind clockwise: emit in reverse.
+	st.add_vertex(a)
+	st.add_vertex(c)
+	st.add_vertex(b)
 
 
 ## Cylinder along Z (barrels, bushings) unless rotated.

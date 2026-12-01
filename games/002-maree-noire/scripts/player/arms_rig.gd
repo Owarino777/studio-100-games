@@ -27,7 +27,7 @@ void fragment() {
 	float cuff = smoothstep(0.6, 0.61, ax) * (1.0 - glove);
 	float grain = noise(rest * 160.0) * 0.5 + noise(rest * 40.0) * 0.5;
 	// Linear colours (shader space): dark brown leather, navy wool.
-	vec3 leather = vec3(0.03, 0.017, 0.011) * (0.8 + grain * 0.4);
+	vec3 leather = vec3(0.016, 0.0095, 0.0065) * (0.8 + grain * 0.4);
 	vec3 wool = vec3(0.012, 0.016, 0.032) * (0.85 + noise(rest * 300.0) * 0.3);
 	vec3 c = mix(wool, wool * 1.25, cuff);
 	c = mix(c, leather, glove);
