@@ -173,6 +173,7 @@ func _test_ammo(weapons: Array[WeaponData]) -> void:
 ## Owner: a shrill bell on every hit. Hit sounds must stay low-pitched:
 ## zero crossings per second well below a 2 kHz tone.
 func _test_hit_sounds() -> void:
+	_expect(Sfx.get_stream("step") is AudioStreamOggVorbis, "footsteps are recordings, not the shrill synthesised step")
 	for sound: String in ["hit", "head"]:
 		var wav := Sfx.get_stream(sound) as AudioStreamWAV
 		var data := wav.data

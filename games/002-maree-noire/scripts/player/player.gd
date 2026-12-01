@@ -330,7 +330,7 @@ func _update_view(delta: float, moving: bool, sprinting: bool) -> void:
 		_step_timer -= delta
 		if _step_timer <= 0.0:
 			_step_timer = 0.32 if sprinting else 0.45
-			_play("step", _rng.randf_range(0.85, 1.1))
+			_play("step", _rng.randf_range(0.93, 1.05), -9.0)
 	var bob_amount := 0.0 if not moving else (0.012 if aim_blend > 0.5 else 0.035)
 	head.position.y = 1.62 + sin(_bob) * bob_amount
 	_shake = maxf(_shake - delta, 0.0)
@@ -352,9 +352,10 @@ func _vertical_fov(horizontal: float) -> float:
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(horizontal) / 2.0) / aspect))
 
 
-func _play(sound: String, pitch: float = 1.0) -> void:
+func _play(sound: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
 	var player := _audio[_audio_next]
 	_audio_next = (_audio_next + 1) % _audio.size()
 	player.stream = Sfx.get_stream(sound)
 	player.pitch_scale = pitch
+	player.volume_db = volume_db
 	player.play()

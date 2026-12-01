@@ -12,6 +12,9 @@ const FILES := {
 	"pistol": ["res://assets/sounds/gun_pistol.ogg"],
 	"rifle": ["res://assets/sounds/gun_rifle.ogg"],
 	"shotgun": ["res://assets/sounds/gun_shotgun.ogg"],
+	# Recorded footsteps on stone (CC0): the synthesised ones were shrill.
+	"step": ["res://assets/sounds/step_stone_l1.ogg", "res://assets/sounds/step_stone_l2.ogg", "res://assets/sounds/step_stone_l3.ogg",
+		"res://assets/sounds/step_stone_r1.ogg", "res://assets/sounds/step_stone_r2.ogg", "res://assets/sounds/step_stone_r3.ogg"],
 	# The submachine gun shares the rifle recording, played higher (Player).
 	"smg": ["res://assets/sounds/gun_rifle.ogg"],
 	"groan": ["res://assets/sounds/zombie_1.ogg", "res://assets/sounds/zombie_2.ogg", "res://assets/sounds/zombie_3.ogg",
