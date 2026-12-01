@@ -36,7 +36,9 @@ static func fps_cap_label() -> String:
 ## Label printed on the player's own keyboard for a physical key
 ## (the physical Q shows "A" on AZERTY), so hints match the keycaps.
 static func key_label(physical: Key) -> String:
-	var shown := DisplayServer.keyboard_get_label_from_physical(physical)
+	var shown := KEY_NONE
+	if DisplayServer.get_name() != "headless":
+		shown = DisplayServer.keyboard_get_label_from_physical(physical)
 	return OS.get_keycode_string(shown if shown != KEY_NONE else physical)
 
 

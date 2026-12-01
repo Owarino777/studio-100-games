@@ -156,6 +156,21 @@ func _test_head_and_body() -> void:
 	_expect(drowned.dead and game.player.kills == 1, "round-1 Drowned dies: 2 headshots + 1 body")
 	await _frames(4)
 	_expect(not game.drowned_alive.has(drowned), "dead Drowned leaves the alive list")
+	# Playtest: the canned death "looked frozen". The body must collapse
+	# physically, stay in one piece, then sink away.
+	var ground := drowned.global_position.y
+	await _frames(180)
+	var head_y := INF
+	var spread := 0.0
+	for part: PhysicalBone3D in drowned.ragdoll.get_children():
+		spread = maxf(spread, part.global_position.distance_to(drowned.global_position))
+		if part.bone_name == "Head":
+			head_y = part.global_position.y - ground
+	print("TEST ragdoll head %.2f m above ground, parts within %.2f m" % [head_y, spread])
+	_expect(drowned.ragdoll != null and head_y < 0.6, "killed Drowned collapses to the ground (head at %.2f m)" % head_y)
+	_expect(spread < 3.0, "ragdoll stays in one piece (%.2f m)" % spread)
+	await _frames(560)
+	_expect(not is_instance_valid(drowned), "the corpse sinks away and is freed")
 
 
 func _test_wall_from_inside() -> void:

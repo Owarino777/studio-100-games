@@ -53,6 +53,30 @@ func _run() -> void:
 	game.player.take_damage(70.0, game.player.global_position + Vector3(0, 0, -1))
 	await _wait(0.1)
 	await _shot("05-low-health")
+	game.player.health = Player.MAX_HEALTH
+	# Ragdoll death: a Drowned shot down mid-stride, seen 1 s later.
+	var victim := game.spawn_drowned(Vector3(2, 0.1, 3))
+	victim.global_position = Vector3(2, 0.1, 3)
+	await _wait(0.8)
+	victim.take_hit(10000.0, true, Vector3(0.3, 0, -1).normalized())
+	_look(Vector3(2.5, 0.1, 7.5), victim.global_position + Vector3(0, 0.2, 0))
+	await _wait(1.2)
+	await _shot("06-ragdoll")
+	# Outfit lineup, standing still under the lamps.
+	for d: Drowned in game.drowned_alive.duplicate():
+		d.queue_free()
+	game.drowned_alive.clear()
+	var x := -2.4
+	for outfit_name: String in Drowned.OUTFITS:
+		Drowned.force_outfit = outfit_name
+		var d := game.spawn_drowned(Vector3(x, 0.1, 2))
+		d.global_position = Vector3(x, 0.1, 2)
+		d.target = null
+		x += 1.6
+	Drowned.force_outfit = ""
+	_look(Vector3(0, 0.1, 6.2), Vector3(0, 1.1, 2))
+	await _wait(1.0)
+	await _shot("07-outfits")
 	print("MAREE_CAPTURE done -> %s" % out_dir)
 	quit(0)
 
