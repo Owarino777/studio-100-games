@@ -10,7 +10,7 @@ const OUT := "res://assets/quaternius/"
 ## different rig (Rig/Skeleton3D, DEF- bones) and silently did nothing.
 ## Deaths are physical (ragdoll), not animated.
 const WANTED := {
-	"ual2": ["Zombie_Walk_Fwd", "Zombie_Idle", "Zombie_Scratch", "Hit_Knockback"],
+	"ual2": ["Zombie_Walk_Fwd", "Zombie_Idle", "Zombie_Scratch"],
 }
 
 

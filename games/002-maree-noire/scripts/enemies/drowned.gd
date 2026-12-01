@@ -189,11 +189,12 @@ func take_hit(amount: float, headshot: bool, direction: Vector3) -> void:
 	_flash()
 	if health <= 0.0:
 		_die(headshot, direction)
-	elif headshot and _anim != null:
-		# A headshot rocks them back; body hits only flash and slow them.
-		_anim.play("Hit_Knockback", 0.05)
-		_anim.speed_scale = 1.8
-		_stagger = 0.45
+	else:
+		# Playtest: the knockback clip made them fall at every headshot.
+		# A short jolt backwards reads as a hit without knocking them down.
+		var jolt := create_tween()
+		jolt.tween_property(_visual, "rotation:x", -0.15 if headshot else -0.07, 0.06)
+		jolt.tween_property(_visual, "rotation:x", 0.0, 0.25).set_ease(Tween.EASE_OUT)
 
 
 func _physics_process(delta: float) -> void:

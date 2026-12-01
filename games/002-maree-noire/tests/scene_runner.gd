@@ -146,7 +146,10 @@ func _test_head_and_body() -> void:
 	_aim_at(head)
 	game.player._fire_one(pistol, false)
 	_expect(is_equal_approx(start - drowned.health, pistol.data.damage * pistol.data.head), "headshot deals x%.1f (%.0f)" % [pistol.data.head, start - drowned.health])
-	await _frames(2)
+	# Playtest: they fell over at every headshot. A hit only jolts them.
+	await _frames(48)
+	var after_hit: float = drowned._head_shape.global_position.y - drowned.global_position.y
+	_expect(after_hit > 1.1, "a non-lethal headshot leaves the Drowned standing (head at %.2f m)" % after_hit)
 	_aim_at(drowned.global_position + Vector3(0, 0.9, 0))
 	var before := drowned.health
 	game.player._fire_one(pistol, false)
