@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_test_ammo(weapons)
 	_test_hit_sounds()
 	_test_economy()
+	_test_economy_curve(weapons)
 	if OS.get_cmdline_user_args().has("--force-failure"):
 		_expect(false, "deliberate failure proves non-zero exit")
 	print("CORE_TESTS passed=%d failed=%d" % [_passed, _failed])
@@ -195,6 +196,32 @@ func _test_economy() -> void:
 	var two_rounds := round_one + RoundRules.drowned_count(2) * per_kill
 	_expect(Economy.DOOR_QUAY < Economy.DOOR_LAB and Economy.CAFE < Economy.TONIQUE, "prices rise as the station opens")
 	_expect(round_one < Economy.DOOR_QUAY and two_rounds >= Economy.DOOR_QUAY, "quay gate costs more than round 1 pays (%d), less than two rounds (%d)" % [round_one, two_rounds])
+
+
+## Five rounds played with the starting pistol only (the worst case):
+## every Drowned of the round killed with body shots, one in four by a
+## headshot, no misses paid, a few planks repaired. The start must never
+## block the player: rifle after round 1, the quay by round 2, the lab and a
+## remedy by round 4.
+func _test_economy_curve(weapons: Array[WeaponData]) -> void:
+	var pistol := weapons[0]
+	var total := 0
+	var totals: Array[int] = []
+	for r in range(1, 6):
+		var hits := ceili(RoundRules.drowned_health(r) / pistol.damage) - 1
+		var count := RoundRules.drowned_count(r)
+		var heads := count / 4
+		var earned := count * hits * Economy.HIT + (count - heads) * Economy.reward(true, false) + heads * Economy.reward(true, true)
+		earned += 5 * Economy.REPAIR
+		total += earned
+		totals.append(total)
+		print("ECON round %d: %d Drowned x %d hits, +%d -> %d points" % [r, count, hits + 1, earned, total])
+	_expect(totals[0] >= Economy.WALL_RIFLE, "the rifle is affordable after round 1 (%d)" % totals[0])
+	_expect(totals[1] >= Economy.WALL_RIFLE + Economy.DOOR_QUAY, "rifle and quay gate by round 2 (%d)" % totals[1])
+	_expect(totals[3] >= Economy.WALL_RIFLE + Economy.DOOR_QUAY + Economy.DOOR_LAB + Economy.CAFE, "lab and a remedy by round 4 (%d)" % totals[3])
+	var everything := Economy.WALL_RIFLE + Economy.WALL_SHOTGUN + Economy.WALL_SMG + Economy.DOOR_QUAY + Economy.DOOR_LAB \
+		+ Economy.TONIQUE + Economy.CAFE + Economy.SEA_CHEST
+	_expect(totals[2] < everything, "round 3 cannot buy everything: choices matter (%d < %d)" % [totals[2], everything])
 
 
 func _expect(condition: bool, message: String) -> void:
