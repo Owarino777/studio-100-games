@@ -61,3 +61,4 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | textures/mossy_stone_wall | Amal Kumar (Poly Haven) | https://polyhaven.com/a/mossy_stone_wall | CC0 | parois de granite mouillé de la fosse ; téléchargé le 02/12/2026 |
 | models/vintage_radio_transceiver | Mateusz Sadek (Poly Haven) | https://polyhaven.com/a/vintage_radio_transceiver | CC0 | postes radio de la quête, textures 512 px ; téléchargé le 02/12/2026 |
 | models/life_jacket | PierreB3D (Poly Haven) | https://polyhaven.com/a/life_jacket | CC0 | gilets de sauvetage de la maison de l'éclusier, textures 512 px ; téléchargé le 02/12/2026 |
+| models/trawler/trawler.glb | MARÉE NOIRE (modèle original, `tools/model_trawler.py`, Blender) | — | CC0 | chalutier latéral breton des années 60 du Quai ; 02/12/2026 |

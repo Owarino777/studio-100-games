@@ -14,6 +14,7 @@ const GATE_Z := -9.0
 const GATE_WIDTH := 3.0
 const GATE_HEIGHT := 2.95
 const M := "res://assets/polyhaven/models/%s/%s_1k.gltf"
+const TRAWLER := "res://assets/models/trawler/trawler.glb"
 ## Where the Drowned climb out of the water (top of the ladders).
 const LADDERS := [Vector3(31.2, 0.2, -11.0), Vector3(31.2, 0.2, 9.0)]
 
@@ -129,40 +130,37 @@ static func remedy(arena: StationArena) -> RemedyStation:
 static func _trawler(arena: StationArena) -> void:
 	var boat := Node3D.new()
 	boat.name = "Trawler"
-	boat.position = Vector3(EDGE + 3.2, -1.15, 2.0)
+	boat.position = Vector3(EDGE + 3.2, -1.2, 2.0)
 	arena.add_child(boat)
-	var hull := _paint(Color(0.45, 0.07, 0.05), 0.6)
-	var wale := _paint(Color(0.05, 0.05, 0.05), 0.5)
-	var white := _paint(Color(0.78, 0.76, 0.7), 0.7)
-	var deck := _paint(Color(0.25, 0.2, 0.15), 0.85)
-	_part(boat, BoxMesh.new(), Vector3(4.2, 1.6, 9.0), Vector3(0, 0, 0), hull)
-	var bow := PrismMesh.new()
-	_part(boat, bow, Vector3(4.2, 3.0, 1.6), Vector3(0, 0, -5.3), hull, Vector3(-PI / 2.0, 0, 0))
-	_part(boat, BoxMesh.new(), Vector3(4.3, 0.18, 9.0), Vector3(0, 0.75, 0), wale)
-	_part(boat, BoxMesh.new(), Vector3(4.0, 0.08, 8.8), Vector3(0, 0.8, 0), deck)
-	_part(boat, BoxMesh.new(), Vector3(2.2, 1.7, 2.2), Vector3(0, 1.65, 1.8), white)
-	_part(boat, BoxMesh.new(), Vector3(2.0, 0.35, 0.05), Vector3(0, 2.0, 0.68), _paint(Color(0.1, 0.16, 0.18), 0.1))
-	_part(boat, BoxMesh.new(), Vector3(2.5, 0.12, 2.5), Vector3(0, 2.56, 1.8), wale)
-	var mast := CylinderMesh.new()
-	mast.top_radius = 0.06
-	mast.bottom_radius = 0.09
-	_part(boat, mast, Vector3(1, 6.0, 1), Vector3(0, 3.8, -1.5), white)
-	var boom := CylinderMesh.new()
-	boom.top_radius = 0.05
-	boom.bottom_radius = 0.05
-	_part(boat, boom, Vector3(1, 4.0, 1), Vector3(0.9, 2.6, -2.8), white, Vector3(0.9, 0, 0.5))
+	# A 1960s Breton side trawler modelled for the game in Blender
+	# (tools/model_trawler.py); waterline at the model's origin.
+	var scene := load(TRAWLER) as PackedScene
+	if scene != null:
+		boat.add_child(scene.instantiate())
+	# Port of registry and number on both bows (Brest, a made-up number).
+	for side: float in [-1.0, 1.0]:
+		var number := Label3D.new()
+		number.text = "BR 7412"
+		number.font = UiTheme.STENCIL
+		number.font_size = 64
+		number.pixel_size = 0.005
+		number.modulate = Color(0.85, 0.83, 0.76)
+		number.outline_size = 0
+		number.position = Vector3(side * 1.47, 0.85, -4.0)
+		number.rotation = Vector3(0, side * PI / 2.0, 0)
+		boat.add_child(number)
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(1.0, 0.85, 0.6)
 	lamp.light_energy = 1.2
 	lamp.omni_range = 5.0
-	lamp.position = Vector3(0, 2.3, 2.95)
+	lamp.position = Vector3(0, 3.0, 3.6)
 	boat.add_child(lamp)
 	# Gentle roll and heave, driven by a looping tween (pauses with the game).
 	var tween := boat.create_tween().set_loops()
 	tween.tween_property(boat, "rotation:z", 0.035, 2.6).set_trans(Tween.TRANS_SINE)
-	tween.parallel().tween_property(boat, "position:y", -1.05, 2.6).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(boat, "position:y", -1.12, 2.6).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(boat, "rotation:z", -0.035, 2.6).set_trans(Tween.TRANS_SINE)
-	tween.parallel().tween_property(boat, "position:y", -1.2, 2.6).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(boat, "position:y", -1.26, 2.6).set_trans(Tween.TRANS_SINE)
 
 
 static func _paint(color: Color, roughness: float) -> StandardMaterial3D:
