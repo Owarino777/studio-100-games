@@ -1,0 +1,45 @@
+extends SceneTree
+## Renders the real scene from free viewpoints (map dressing checks).
+## Usage: godot --path . --resolution 1600x900 --script res://tools/capture_view.gd -- <out_dir> name:x,y,z:tx,ty,tz ...
+
+var game: MareeGame
+
+
+func _initialize() -> void:
+	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
+	game.auto_start = false
+	game.save_enabled = false
+	root.add_child(game)
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var out_dir: String = args[0]
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	FileAccess.open(out_dir.path_join(".gdignore"), FileAccess.WRITE)
+	game.menu.close()
+	paused = false
+	game.hud.visible = false
+	for k in 90:
+		await process_frame
+	var cam := Camera3D.new()
+	cam.fov = 70.0
+	cam.far = 600.0
+	root.add_child(cam)
+	cam.make_current()
+	for spec in args.slice(1):
+		var parts: PackedStringArray = spec.split(":")
+		var at := _vec(parts[1])
+		cam.global_position = at
+		cam.look_at(_vec(parts[2]), Vector3.UP)
+		for k in 30:
+			await process_frame
+		root.get_texture().get_image().save_png(out_dir.path_join(parts[0] + ".png"))
+		print("VIEW %s" % parts[0])
+	quit(0)
+
+
+func _vec(text: String) -> Vector3:
+	var n := text.split_floats(",")
+	return Vector3(n[0], n[1], n[2])

@@ -67,11 +67,13 @@ func _ready() -> void:
 	_build_cover()
 	_build_lamps()
 	_build_backdrop()
+	Coast.build(self)
 	_build_puddles()
 	quay_door = QuayZone.build(self)
 	cafe = QuayZone.remedy(self)
 	lab = LabZone.build(self)
 	_build_lab_windows()
+	Dressing.build(self)
 	# Racks: rifle on the courtyard building, shotgun on the quay warehouse,
 	# submachine gun in the lab's tank room.
 	add_wall_buy("rifle", "Fusil de bord", Economy.WALL_RIFLE, Vector3(5.03, 1.45, -6.0), PI / 2.0)
@@ -190,12 +192,16 @@ func _make_materials() -> void:
 	_mats["sea"] = sea
 	# Real PBR surfaces (Poly Haven, CC0) replace the procedural placeholders.
 	_mats["floor"] = _pbr("damaged_concrete_floor_02", 0.3, Color(0.78, 0.78, 0.78))
-	_mats["wall"] = _pbr("concrete_wall_006", 0.33, Color(0.8, 0.8, 0.8))
+	# The perimeter is the old coastal fort's granite (story: docs/STORY.md);
+	# the 1960s station buildings stay concrete.
+	_mats["wall"] = _pbr("stone_wall_04", 0.3, Color(0.62, 0.64, 0.66))
 	_mats["lab"] = _pbr("concrete_wall_006", 0.33, Color(1.0, 0.98, 0.94))
 	_mats["metal"] = _pbr("rusty_metal_02", 0.5, Color(0.85, 0.85, 0.85))
 	_mats["rust"] = _mats["metal"]
 	_mats["wood"] = _pbr("rusty_metal_02", 0.7, Color(0.55, 0.62, 0.68))
 	_mats["shutter"] = _pbr("painted_metal_shutter", 0.4, Color(1, 1, 1))
+	# Flat concrete roofs, dark with tar and rain.
+	_mats["roof"] = _pbr("damaged_concrete_floor_02", 0.35, Color(0.34, 0.34, 0.35))
 
 
 func _pbr(texture_id: String, scale: float, tint: Color) -> StandardMaterial3D:
@@ -383,7 +389,7 @@ func pick_spawn(player_eye: Vector3, rng: RandomNumberGenerator) -> Vector3:
 
 func _build_lab() -> void:
 	_box(Vector3(10, 5, 7), Vector3(0, 2.5, -6), "lab")
-	_box(Vector3(10.6, 0.4, 7.6), Vector3(0, 5.2, -6), "metal")
+	_box(Vector3(10.6, 0.4, 7.6), Vector3(0, 5.2, -6), "roof")
 	for x: float in [-3.5, -1.2, 1.2, 3.5]:
 		_box(Vector3(1.4, 1.1, 0.06), Vector3(x, 2.8, -2.47), "window", 0.0, false)
 		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 3.37, -2.45), "metal", 0.0, false)
@@ -412,7 +418,7 @@ func _build_cover() -> void:
 			_prop("concrete_road_barrier", row[0] + basis * Vector3(k * 1.1, 0, 0), row[1] + PI / 2.0)
 	for p: Vector3 in [Vector3(10.5, 0, -9), Vector3(11.3, 0, -8.2), Vector3(10.6, 0, -7.4), Vector3(-12, 0, 8)]:
 		_prop("Barrel_01", p, p.x * 1.3)
-	for p: Vector3 in [Vector3(4.6, 0, -2.0), Vector3(-5.2, 0, -2.1)]:
+	for p: Vector3 in [Vector3(4.6, 0, -2.0), Vector3(-3.4, 0, -1.9)]:
 		_prop("metal_trash_can", p, p.x)
 	for p: Vector3 in [Vector3(-7.9, 1.2, 2.8), Vector3(8.6, 1.2, -1.3)]:
 		_prop("ammo_box", p, 0.4, false)
@@ -510,13 +516,7 @@ func _build_lamps() -> void:
 
 ## Sea to the north and a lighthouse whose beam sweeps through the fog.
 func _build_backdrop() -> void:
-	var sea := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(400, 200)
-	sea.mesh = plane
-	sea.material_override = _mats["sea"]
-	sea.position = Vector3(0, -0.5, -130)
-	add_child(sea)
+	# The sea itself is built by Coast (one animated surface for the bay).
 	var tower := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 1.6

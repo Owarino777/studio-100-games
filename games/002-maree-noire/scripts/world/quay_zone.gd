@@ -73,14 +73,7 @@ static func _bounds_and_edge(arena: StationArena) -> void:
 	shape.shape = box
 	clip.add_child(shape)
 	arena.add_child(clip)
-	# The sea beyond the quay, below the edge.
-	var sea := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(160, 200)
-	sea.mesh = plane
-	sea.material_override = arena._mats["sea"]
-	sea.position = Vector3(EDGE + 80.0, -1.7, -20)
-	arena.add_child(sea)
+	# The sea beyond the quay is Coast's (one surface for the whole bay).
 
 
 ## Net store on the south side: cover in the middle of the quay, shutter

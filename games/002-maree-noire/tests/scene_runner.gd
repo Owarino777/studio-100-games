@@ -25,6 +25,7 @@ func _run() -> void:
 	var nav := game.arena.nav_region.navigation_mesh
 	_expect(nav.get_polygon_count() > 20, "navigation mesh baked (%d polygons)" % nav.get_polygon_count())
 	await _test_overlay_lets_clicks_through()
+	await _test_roof_reachable()
 	await _test_boundaries()
 	await _test_head_and_body()
 	await _test_wall_from_inside()
@@ -176,6 +177,25 @@ func _aim_at(point: Vector3) -> void:
 	player._pitch = atan2(d.y, Vector2(d.x, d.z).length())
 	player.aim_blend = 1.0
 	player._update_view(0.0, false, false)
+
+
+## Playtest 7: "trop plat". The central block's roof is reached by a stair,
+## by the player and by the Drowned (navigation path up the stair).
+func _test_roof_reachable() -> void:
+	await _frames(4)
+	var map := game.arena.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(map, Vector3(0, 0.1, 9), Vector3(0, Dressing.ROOF_Y, -6), true)
+	_expect(not path.is_empty() and path[path.size() - 1].y > Dressing.ROOF_Y - 0.5, "the Drowned can path onto the roof (%d points)" % path.size())
+	_place_player(Vector3(Dressing.STAIR_X, 0.3, Dressing.STAIR_FOOT_Z + 1.0))
+	game.player._yaw = 0.0
+	Input.action_press("move_forward")
+	for k in 360:
+		await physics_frame
+		if game.player.global_position.y > Dressing.ROOF_Y - 0.2:
+			break
+	Input.action_release("move_forward")
+	_expect(game.player.global_position.y > Dressing.ROOF_Y - 0.3, "walking forward climbs the stair to the roof (y=%.1f)" % game.player.global_position.y)
+	_place_player(Vector3(0, 0.1, 9))
 
 
 ## Playtest 7: close the game and pick the night up later; see past nights.
