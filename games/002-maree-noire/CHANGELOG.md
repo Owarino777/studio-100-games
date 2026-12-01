@@ -1,5 +1,13 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Le Quai, menus et son calé
+
+- Retour au menu principal (pause et mort) ; écran « Commandes » ; carte des touches à côté du menu pause et en maintenant Tab en jeu.
+- Coups de feu calés sur le tir (232 et 347 ms de bruit coupés au début des enregistrements) ; plus de « cloche » aiguë aux touches, remplacée par un impact sourd (test).
+- Points : 10 par touche, 70 par élimination, 110 à la tête.
+- Zone 2, le Quai : grille de fer à 750 points ([E]), chalutier amarré qui tangue, échelles d'où sortent les Noyés, caisses, fûts, pneus, lampadaires, feu rouge de port ; bord de mer crédible et collision « joueur ». 8 modèles CC0 Poly Haven, 8 Mo.
+- Plan des zones (`docs/MAP_PLAN.md`) et note Steam / Roblox (`docs/PUBLISHING.md`).
+
 ## 2026-12-01 — Munitions et armes d'époque
 
 - Les Noyés ne tombent plus à chaque tir à la tête : une courte secousse remplace l'animation de recul (test).

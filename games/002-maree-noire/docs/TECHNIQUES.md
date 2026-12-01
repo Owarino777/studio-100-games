@@ -42,6 +42,11 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Éclairage d'appoint faible** sur la couche de l'arme : trop fort, il blanchit le cuir sombre et les manches (constaté en capture).
 - **Matériaux** : acier bronzé et phosphaté, noyer au grain procédural ; aucune texture à télécharger.
 
+## Son
+
+- **Le son part avec le tir** : vérifier qu'un enregistrement commence sur la détonation. Les fichiers d'origine avaient 232 ms (pistolet) et 347 ms (fusil) de bruit avant le coup, d'où un décalage audible.
+- **Pas de note pure aiguë** pour confirmer une touche : elle s'entend comme une cloche. Impact sourd et grave à la place, vérifié par test (fréquence de passage par zéro).
+
 ## Récompenses
 
 - **Munitions adaptatives** (comme les objets de Resident Evil) : la chance de boîte monte quand le joueur est à court, reste faible quand il est plein ; une boîte inutile reste au sol pour plus tard.

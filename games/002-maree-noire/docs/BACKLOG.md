@@ -8,9 +8,12 @@ Fait : menus et rejeu, qualité et plafond d'images, matériaux et accessoires P
 
 Fait aussi : Noyés animés (Quaternius), HUD complet, vrais coups de feu et voix, écran Crédits, limites de carte, morts en ragdoll, 4 tenues d'époque, changement d'arme à la molette, munitions lâchées par les Noyés, armes d'époque modélisées avec mécanismes.
 
+Fait aussi (01/12) : retour au menu principal, carte des commandes (pause, écran Commandes, Tab en jeu), coups de feu calés sur le tir, plus de « cloche » aux touches, points, grille payante et zone 2 (le Quai). Plan des zones : `MAP_PLAN.md`.
+
 Reste, dans l'ordre :
-1. **Armes, suite** : sons de rechargement synchronisés sur le chargeur, fumée à la bouche, inspection de l'arme, armoire à munitions payante à l'étape 2.
-2. **Sons restants** : rechargement, impacts, pas sur béton, ressac réel (Freesound CC0 « Ocean Waves and Wind »).
+1. **Zone 3, le Laboratoire** et le boîtier électrique du Quai (première étape de la quête), voir `MAP_PLAN.md`.
+2. **Armes, suite** : sons de rechargement synchronisés sur le chargeur, fumée à la bouche, inspection de l'arme, armoire à munitions payante à l'étape 2.
+3. **Sons restants** : rechargement, impacts, pas sur béton, ressac réel (Freesound CC0 « Ocean Waves and Wind »).
 
 ## Retours de la première partie (30/11/2026)
 
@@ -18,6 +21,7 @@ Reste, dans l'ordre :
 - Deuxième partie : chute dans le vide en sortant par une brèche (corrigé, voir `TECHNIQUES.md`).
 - Troisième partie : Noyés appréciés ; animation de mort qui semble figée (cause trouvée : les animations de mort visaient un autre squelette ; remplacées par un ragdoll) ; apparence enrichie (tenues) ; plus aucune sortie de carte ; changement d'arme difficile à trouver (molette, touche rapide, liste à l'écran).
 - Quatrième partie : mort en ragdoll appréciée ; les Noyés tombaient à chaque tir à la tête (corrigé : simple secousse) ; tenues « parfaites » ; demandes : récupérer des munitions (fait), armes plus belles (fait).
+- Cinquième partie : retour au menu impossible (fait), touches introuvables en jeu (fait), « cloche » aiguë aux tirs (fait : c'étaient les sons de touche), décalage des coups de feu (fait : 232 et 347 ms de bruit avant la détonation), suite de la carte avec portes (zone 2 faite), question Steam / Roblox (`PUBLISHING.md`).
 - Idées notées : visages plus marqués (texture ou modèle de tête), Noyés qui rampent après une perte de jambe, son de chute du corps.
 
 ## Étape 2 — boucle de survie
