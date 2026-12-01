@@ -170,6 +170,12 @@ func _run() -> void:
 	game.pause_game()
 	await _wait(0.3)
 	await _shot("10-pause")
+	game.menu.show_options(game.menu.show_pause)
+	await _wait(0.2)
+	await _shot("10b-options")
+	game.menu.show_extras()
+	await _wait(0.2)
+	await _shot("10c-extras")
 	print("MAREE_CAPTURE done -> %s" % out_dir)
 	quit(0)
 

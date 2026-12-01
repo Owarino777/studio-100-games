@@ -56,14 +56,32 @@ func _test_overlay_lets_clicks_through() -> void:
 	await process_frame
 	var play: Button = game.menu.buttons.get_child(0)
 	_expect(play.text == "Jouer", "title menu offers Jouer")
-	var has_credits := game.menu.buttons.get_children().any(func(b: Node) -> bool: return b is Button and (b as Button).text == "Crédits")
+	var labels := func() -> PackedStringArray:
+		var out: PackedStringArray = []
+		for b: Node in game.menu.buttons.get_children():
+			if b is Button:
+				out.append((b as Button).text)
+		return out
+	var title_labels: PackedStringArray = labels.call()
+	_expect(title_labels.size() <= 5 and title_labels.has("Options") and title_labels.has("Extras"),
+		"title menu is short: Jouer, Options, Extras, Quitter (%s)" % ", ".join(title_labels))
+	game.menu.show_options(game.menu.show_title)
+	var option_labels: PackedStringArray = labels.call()
+	_expect(option_labels.has("Commandes") and option_labels.has("Retour") and option_labels.size() >= 5,
+		"Options holds the key card and the settings (%s)" % ", ".join(option_labels))
+	game.menu.show_extras()
+	var has_credits := (labels.call() as PackedStringArray).has("Crédits") and (labels.call() as PackedStringArray).has("Historique")
+	game.menu.show_pause()
+	var pause_labels: PackedStringArray = labels.call()
+	_expect(pause_labels.has("Options") and not pause_labels.has("Quitter") and pause_labels.size() <= 5,
+		"pause menu is short and reaches Options (%s)" % ", ".join(pause_labels))
 	game.menu.show_credits()
 	var credits_text := game.menu.subtitle.text
 	game.menu.show_title()
 	await process_frame
 	await process_frame
 	play = game.menu.buttons.get_child(0)
-	_expect(has_credits, "title menu has a Crédits button")
+	_expect(has_credits, "Extras holds Historique and Crédits")
 	_expect(credits_text.contains("Vincent Sevedge"), "in-game credits attribute the CC-BY gunshots")
 	var centre := play.get_global_rect().get_center()
 	_expect(game.menu.size == Vector2(root.size) and absf(centre.x - root.size.x / 2.0) < root.size.x / 6.0,
@@ -195,6 +213,14 @@ func _test_roof_reachable() -> void:
 			break
 	Input.action_release("move_forward")
 	_expect(game.player.global_position.y > Dressing.ROOF_Y - 0.3, "walking forward climbs the stair to the roof (y=%.1f)" % game.player.global_position.y)
+	# Playtest 8: the rifle on the wall below could be bought from the roof.
+	_place_player(Vector3(4.4, Dressing.ROOF_Y + 0.1, -6.0))
+	await _frames(6)
+	var from_roof := game._interaction()
+	_place_player(Vector3(4.3, 0.1, -6.0))
+	await _frames(6)
+	var below := game._interaction()
+	_expect(from_roof.is_empty() and not below.is_empty(), "the rifle is bought from the ground, not from the roof (%s)" % str(below[0] if not below.is_empty() else ""))
 	_place_player(Vector3(0, 0.1, 9))
 
 

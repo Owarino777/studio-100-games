@@ -1,7 +1,10 @@
 class_name GameMenu
 extends Control
-## Title, pause and death menus with real buttons (no "click anywhere"),
-## plus quality, sensitivity and FPS-counter settings.
+## Title, pause and death menus with real buttons (no "click anywhere").
+## Kept short, as shooters do (playtest 8: "moins chargé"): the title has
+## Continue / New game / Options / Extras / Quit; settings and the key card
+## live under Options (reached from the title or the pause), history and
+## credits under Extras.
 
 signal play_pressed
 signal resume_pressed
@@ -21,6 +24,10 @@ var subtitle := Label.new()
 var buttons := VBoxContainer.new()
 var controls_card := ControlsCard.new()
 var mode := ""
+## Off in tests and tools: the title ignores the player's saved night.
+var offer_continue := true
+## Where Options' Retour goes: the title or the pause menu.
+var _options_back: Callable
 
 
 func _ready() -> void:
@@ -62,15 +69,32 @@ func _ready() -> void:
 
 func show_title() -> void:
 	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.")
-	var saved := SaveGame.read()
+	var saved := SaveGame.read() if offer_continue else {}
 	if not saved.is_empty():
 		_button("Continuer  ·  manche %d" % int(saved.round), continue_pressed.emit, true)
 	_button("Nouvelle partie" if not saved.is_empty() else "Jouer", play_pressed.emit, saved.is_empty())
-	_button("Historique", history_pressed.emit)
+	_button("Options", show_options.bind(show_title))
+	_button("Extras", show_extras)
+	_button("Quitter", quit_pressed.emit)
+
+
+## Settings and the key card, from the title or the pause menu.
+func show_options(back: Callable = Callable()) -> void:
+	if back.is_valid():
+		_options_back = back
+	back = _options_back
+	_open("options", "OPTIONS", "")
 	_button("Commandes", show_controls)
 	_settings_buttons()
+	_button("Retour", back, true)
+
+
+## Past nights and credits.
+func show_extras() -> void:
+	_open("extras", "EXTRAS", "")
+	_button("Historique", history_pressed.emit, true)
 	_button("Crédits", show_credits)
-	_button("Quitter", quit_pressed.emit)
+	_button("Retour", show_title)
 
 
 ## Required by CC-BY assets; CC0 sources are credited out of courtesy.
@@ -87,17 +111,16 @@ Interrupteur : Antti Makkonen ; parasites radio : Fredrik Johansson (CC BY 3.0, 
 Ressac : earthcalling (domaine public, Wikimedia Commons)
 Polices : Special Elite, Astigmatic (Apache 2.0) ; Stardos Stencil, Vernon Adams (OFL)
 Moteur : Godot Engine (MIT)")
-	_button("Retour", show_title, true)
+	_button("Retour", show_extras, true)
 
 
 func show_pause() -> void:
 	_open("pause", "PAUSE", "")
 	_button("Reprendre", resume_pressed.emit, true)
 	_button("Carnet", journal_pressed.emit)
+	_button("Options", show_options.bind(show_pause))
 	_button("Recommencer", restart_pressed.emit)
-	_settings_buttons()
 	_button("Menu principal", title_pressed.emit)
-	_button("Quitter", quit_pressed.emit)
 	controls_card.visible = true
 
 
@@ -132,13 +155,13 @@ func show_history(runs: Array) -> void:
 	_open("history", "HISTORIQUE", text)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	subtitle.add_theme_font_size_override("font_size", 17)
-	_button("Retour", show_title, true)
+	_button("Retour", show_extras, true)
 
 
 func show_controls() -> void:
 	_open("controls", "COMMANDES", "")
 	controls_card.visible = true
-	_button("Retour", show_title, true)
+	_button("Retour", show_options, true)
 
 
 func show_death(round_number: int, kills: int, headshots: int) -> void:

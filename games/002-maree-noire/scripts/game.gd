@@ -82,6 +82,8 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(player)
 	menu = GameMenu.new()
+	# Tests and capture tools never see (or resume) the player's own night.
+	menu.offer_continue = save_enabled
 	menu.visible = false
 	hud.add_child(menu)
 	menu.play_pressed.connect(_play)
@@ -188,9 +190,17 @@ func try_open(door: PaidDoor) -> bool:
 	return true
 
 
+## Every interactive object stands on the ground floor. Above this height
+## (on the service stair or the roof) nothing is in reach: reach is measured
+## flat, so without it the rifle could be bought from the roof (playtest 8).
+const REACH_MAX_HEIGHT := 0.6
+
+
 ## What [E] would do here: [prompt, action], or [] when nothing is in reach.
 func _interaction() -> Array:
 	var at := player.global_position
+	if at.y > REACH_MAX_HEIGHT:
+		return []
 	var quest_action := quest.interaction(at)
 	if not quest_action.is_empty():
 		return quest_action
@@ -246,6 +256,8 @@ func restore_power() -> void:
 
 
 func _repair_target() -> Barricade:
+	if player.global_position.y > REACH_MAX_HEIGHT:
+		return null
 	for barricade in arena.barricades:
 		if barricade.can_repair_from(player.global_position):
 			return barricade
