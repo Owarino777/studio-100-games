@@ -27,8 +27,19 @@ var _repair_timer := 0.0
 var repair_points_round := 0
 ## Seconds left of "Double prime".
 var double_time := 0.0
-## Secret quest progress: 1 = power back, 2 = the lighthouse answered.
-var quest_stage := 0
+## The secret quest ("Ce que le phare appelle"), see QuestDirector.
+var quest: QuestDirector
+## Mirrors quest.stage (1 power, 2 radios, ... 7 done).
+var quest_stage: int:
+	get:
+		return quest.stage if quest != null else 0
+	set(value):
+		if quest != null:
+			quest.set_stage(value)
+## Seconds actually played (paused time excluded), for the ending.
+var play_time := 0.0
+var _final_pending := 0
+var _reading: QuestNote
 var _radio_next := 1
 var _radio_sound := AudioStreamPlayer.new()
 ## At most one full-refill crate per round.
@@ -59,6 +70,7 @@ func _ready() -> void:
 	menu.resume_pressed.connect(_play)
 	menu.restart_pressed.connect(restart)
 	menu.title_pressed.connect(return_to_title)
+	menu.journal_pressed.connect(func() -> void: menu.show_journal(quest.journal()))
 	menu.quit_pressed.connect(func() -> void: get_tree().quit())
 	menu.settings_changed.connect(apply_settings)
 	apply_settings()
@@ -82,6 +94,9 @@ func _ready() -> void:
 	add_child(_chest_sound)
 	_radio_sound.volume_db = -4.0
 	add_child(_radio_sound)
+	quest = QuestDirector.new()
+	add_child(quest)
+	quest.setup(self)
 	if auto_start:
 		_intermission = 2.5
 	if skip_title:
@@ -138,6 +153,9 @@ func try_open(door: PaidDoor) -> bool:
 ## What [E] would do here: [prompt, action], or [] when nothing is in reach.
 func _interaction() -> Array:
 	var at := player.global_position
+	var quest_action := quest.interaction(at)
+	if not quest_action.is_empty():
+		return quest_action
 	for door: PaidDoor in [arena.quay_door, arena.lab.door]:
 		if door.can_reach(at):
 			return [door.prompt(player.points), try_open.bind(door)]
@@ -303,6 +321,26 @@ func try_drink(station: RemedyStation) -> bool:
 	return true
 
 
+## Final wave of the quest: a flood of Drowned on top of the round.
+func start_final_wave(count: int) -> void:
+	_final_pending += count
+	_to_spawn += count
+	_spawn_timer = 0.5
+	_intermission = 0.0
+
+
+## The quest is over: ending screen, then keep playing or leave.
+func show_ending() -> void:
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menu.show_ending(play_time, round_number, player.kills, player.headshots)
+	print("MAREE_ENDING %.0fs round=%d" % [play_time, round_number])
+
+
+func read_note(note: QuestNote) -> void:
+	_reading = note
+
+
 func start_double_prime() -> void:
 	double_time = Economy.DOUBLE_TIME
 	player.point_scale = 2
@@ -346,6 +384,10 @@ func _process(delta: float) -> void:
 		player.global_position = arena.player_start
 		player.velocity = Vector3.ZERO
 		print("MAREE_RESCUE player returned to the courtyard")
+	play_time += delta
+	# A page closes by itself once the player walks away from it.
+	if hud.note_panel.visible and (_reading == null or not _reading.can_reach(player.global_position)):
+		hud.hide_note()
 	if double_time > 0.0:
 		double_time -= delta
 		if double_time <= 0.0:
@@ -370,7 +412,11 @@ func _process(delta: float) -> void:
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0 and drowned_alive.size() < RoundRules.MAX_ALIVE:
 			_spawn_timer = RoundRules.spawn_interval(round_number)
-			spawn_drowned(arena.pick_spawn(player.camera.global_position, _rng))
+			var spawned := spawn_drowned(arena.pick_spawn(player.camera.global_position, _rng))
+			if _final_pending > 0:
+				_final_pending -= 1
+				spawned.set_meta("final", true)
+				_spawn_timer = 0.5
 			_to_spawn -= 1
 	elif drowned_alive.is_empty() and round_number > 0:
 		_intermission = 6.0
@@ -384,8 +430,17 @@ func start_round(number: int) -> void:
 	repair_points_round = 0
 	_spawn_timer = 1.0
 	hud.round_label.text = _roman(number)
-	hud.show_banner("Manche %d" % number)
-	_bell.play()
+	if quest.is_spring_tide(number):
+		# Spring tide: the harbour bell rings three times (quest hint).
+		hud.show_banner("Grande marée · Manche %d" % number)
+		var rings := create_tween()
+		for k in 3:
+			rings.tween_callback(_bell.play)
+			rings.tween_interval(1.1)
+	else:
+		hud.show_banner("Manche %d" % number)
+		_bell.play()
+	quest.on_round(number)
 	print("MAREE_ROUND %d" % number)
 
 
@@ -404,6 +459,8 @@ func spawn_drowned(at: Vector3) -> Drowned:
 func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 	drowned_alive.erase(drowned)
 	print("MAREE_KILL head=%s" % headshot)
+	if drowned.has_meta("final"):
+		quest.on_final_kill()
 	var kind := AmmoRules.roll(_rng.randf(), _rng.randf(), AmmoRules.ammo_fraction(player.weapons), _crate_available)
 	if double_time <= 0.0 and _rng.randf() < Economy.DOUBLE_CHANCE:
 		kind = "double"

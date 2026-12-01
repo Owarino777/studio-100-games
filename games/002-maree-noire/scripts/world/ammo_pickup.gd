@@ -18,6 +18,8 @@ var _glow := OmniLight3D.new()
 func _ready() -> void:
 	if kind == "double":
 		_model = _medal()
+	elif kind == "vial":
+		_model = _vial()
 	else:
 		var scene := load(MODEL) as PackedScene
 		_model = scene.instantiate() as Node3D if scene != null else Node3D.new()
@@ -46,6 +48,27 @@ func _physics_process(delta: float) -> void:
 		flat.y *= 0.5
 		if flat.length() < RADIUS and _useful():
 			collect()
+
+
+## The marked Drowned's vial: a small glass phial glowing sea-cyan.
+func _vial() -> Node3D:
+	var holder := Node3D.new()
+	var glass := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.035
+	mesh.bottom_radius = 0.06
+	mesh.height = 0.2
+	glass.mesh = mesh
+	var liquid := StandardMaterial3D.new()
+	liquid.albedo_color = Color(0.3, 0.9, 0.85, 0.8)
+	liquid.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	liquid.emission_enabled = true
+	liquid.emission = Color(0.3, 0.95, 0.9)
+	liquid.emission_energy_multiplier = 2.0
+	glass.material_override = liquid
+	glass.position.y = 0.35
+	holder.add_child(glass)
+	return holder
 
 
 ## "Double prime": a brass medal stamped x2, standing on its edge.
@@ -81,7 +104,7 @@ func _medal() -> Node3D:
 
 ## A box stays on the ground while every pouch is full, for later.
 func _useful() -> bool:
-	if kind == "double":
+	if kind == "double" or kind == "vial":
 		return true
 	for weapon in player.weapons:
 		if weapon.reserve < weapon.data.reserve or (kind == "crate" and weapon.ammo < weapon.data.mag):
@@ -93,7 +116,7 @@ func collect() -> void:
 	if not is_instance_valid(player):
 		return
 	var total := 0
-	if kind != "double":
+	if kind != "double" and kind != "vial":
 		for weapon in player.weapons:
 			total += AmmoRules.refill(weapon, kind)
 	collected.emit(self)

@@ -8,6 +8,7 @@ signal resume_pressed
 signal restart_pressed
 signal quit_pressed
 signal title_pressed
+signal journal_pressed
 signal settings_changed
 
 const SODIUM := Color(1.0, 0.68, 0.35)
@@ -81,11 +82,32 @@ Moteur : Godot Engine (MIT)")
 func show_pause() -> void:
 	_open("pause", "PAUSE", "")
 	_button("Reprendre", resume_pressed.emit, true)
+	_button("Carnet", journal_pressed.emit)
 	_button("Recommencer", restart_pressed.emit)
 	_settings_buttons()
 	_button("Menu principal", title_pressed.emit)
 	_button("Quitter", quit_pressed.emit)
 	controls_card.visible = true
+
+
+## The pages found so far (quest hints), newest last.
+func show_journal(pages: Array) -> void:
+	var text := "Aucune page pour l'instant. Les documents de la station se lisent avec [E]."
+	if not pages.is_empty():
+		var parts: PackedStringArray = []
+		for page: Array in pages:
+			parts.append("%s\n%s" % [str(page[0]).to_upper(), page[1]])
+		text = "\n\n".join(parts)
+	_open("journal", "CARNET", text)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_button("Retour", show_pause, true)
+
+
+## End of the secret quest.
+func show_ending(seconds: float, round_number: int, kills: int, headshots: int) -> void:
+	_open("ending", "LE PHARE S'ÉTEINT", "La lentille brille, puis se tait. La mer se retire de Kerlann, pour cette nuit.\n\nTemps : %d min %02d s  ·  Manche %d  ·  %d Noyés  ·  %d à la tête" % [int(seconds) / 60, int(seconds) % 60, round_number, kills, headshots])
+	_button("Continuer la nuit", resume_pressed.emit, true)
+	_button("Menu principal", title_pressed.emit)
 
 
 func show_controls() -> void:
@@ -112,6 +134,7 @@ func _open(new_mode: String, heading: String, text: String) -> void:
 	title.text = heading
 	subtitle.text = text
 	subtitle.visible = not text.is_empty()
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls_card.visible = false
 	for child in buttons.get_children():
 		buttons.remove_child(child)

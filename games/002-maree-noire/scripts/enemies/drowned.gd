@@ -130,6 +130,9 @@ var _skeleton: Skeleton3D
 var _head_bone := -1
 var _head_shape: CollisionShape3D
 var _meshes: Array[MeshInstance3D] = []
+var _eye_mat: StandardMaterial3D
+## The quest's "marked" Drowned: red eyes, tougher.
+var marked := false
 var outfit := ""
 ## Tools and tests can force the next outfit ("" = random).
 static var force_outfit := ""
@@ -386,6 +389,22 @@ func _set_flash(value: float) -> void:
 		mesh.set_instance_shader_parameter("flash", value)
 
 
+## Secret quest: eyes like the red lighthouse, tougher, a faint red glow.
+func make_marked(health_scale: float) -> void:
+	marked = true
+	health *= health_scale
+	max_health *= health_scale
+	_visual.scale *= 1.1
+	if _eye_mat != null:
+		_eye_mat.albedo_color = Color(1.0, 0.15, 0.08)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.15, 0.08)
+	glow.light_energy = 1.2
+	glow.omni_range = 2.5
+	glow.position = Vector3(0, 1.6, 0.3)
+	add_child(glow)
+
+
 func _held_by() -> Barricade:
 	for barricade in barricades:
 		if barricade.blocks(global_position):
@@ -446,6 +465,7 @@ func _build_visual() -> void:
 		eyes.bone_idx = _head_bone
 		_skeleton.add_child(eyes)
 		var eye_mat := StandardMaterial3D.new()
+		_eye_mat = eye_mat
 		eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		eye_mat.albedo_color = Color(0.55, 1.0, 0.95)
 		for side: float in [-1.0, 1.0]:

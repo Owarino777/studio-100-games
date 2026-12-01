@@ -18,6 +18,10 @@ var points_label := Label.new()
 var _shown_points := 0
 var remedies_label := Label.new()
 var bonus_label := Label.new()
+## A typed page being read (quest documents).
+var note_panel := PanelContainer.new()
+var _note_title := Label.new()
+var _note_text := Label.new()
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
@@ -140,8 +144,10 @@ void fragment() {
 	interact_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	interact_label.offset_top = 104
 	interact_label.offset_bottom = 134
-	interact_label.offset_left = -400
-	interact_label.offset_right = 400
+	# Zero width, growing both ways: the plate hugs the text.
+	interact_label.offset_left = 0
+	interact_label.offset_right = 0
+	interact_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(interact_label)
 	# Contextual prompt under the crosshair (reload, empty).
@@ -170,6 +176,7 @@ void fragment() {
 	controls_card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	controls_card.visible = false
 	add_child(controls_card)
+	_build_note()
 	_build_overlay()
 	_style(fps_label, 16, Color(0.6, 1.0, 0.7))
 	fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -222,6 +229,55 @@ func show_pickup(text: String) -> void:
 	pickup_label.modulate.a = 1.0
 	tween.tween_interval(1.4)
 	tween.tween_property(pickup_label, "modulate:a", 0.0, 0.6)
+
+
+func show_note(title: String, text: String) -> void:
+	_note_title.text = title.to_upper()
+	_note_text.text = text
+	note_panel.visible = true
+
+
+func hide_note() -> void:
+	note_panel.visible = false
+
+
+func _build_note() -> void:
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = UiTheme.PAPER
+	paper.border_color = Color(0.55, 0.5, 0.42)
+	paper.set_border_width_all(1)
+	paper.set_content_margin_all(28)
+	paper.shadow_color = Color(0, 0, 0, 0.5)
+	paper.shadow_size = 10
+	note_panel.add_theme_stylebox_override("panel", paper)
+	note_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	note_panel.custom_minimum_size = Vector2(560, 0)
+	note_panel.offset_left = -280
+	note_panel.offset_right = 280
+	note_panel.offset_top = -200
+	note_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	note_panel.rotation = 0.012
+	note_panel.visible = false
+	add_child(note_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_panel.add_child(column)
+	_style(_note_title, 20, UiTheme.RED_INK)
+	_note_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	column.add_child(_note_title)
+	_style(_note_text, 18, UiTheme.INK)
+	_note_text.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	_note_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note_text.custom_minimum_size = Vector2(500, 0)
+	column.add_child(_note_text)
+	var close := Label.new()
+	_style(close, 13, Color(UiTheme.INK, 0.6))
+	close.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	close.text = "[E] ranger  ·  retrouvé dans le carnet (Échap)"
+	close.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	column.add_child(close)
 
 
 func show_overlay(title: String, text: String) -> void:

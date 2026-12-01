@@ -130,6 +130,22 @@ func _run() -> void:
 	_look(Vector3(4.0, 0.1, 4.0), Vector3(34.0, 20.0, -48.0))
 	await _wait(1.5)
 	await _shot("24-red-lighthouse")
+	# The long quest: a typed page read on screen, then the marked Drowned.
+	var note: QuestNote = game.quest.notes[1]
+	_look(note.global_position + note.global_basis.z * 1.0 + Vector3(0, -1.5, 0), note.global_position)
+	await _wait(0.3)
+	game.quest.read(note)
+	await _wait(0.3)
+	await _shot("25-note")
+	game.hud.hide_note()
+	game.quest.on_round(4)
+	var marked := game.quest.marked
+	marked.global_position = Vector3(-20.0, 0.1, 6.0)
+	marked.target = null
+	marked.speed = 0.0
+	_look(Vector3(-20.0, 0.1, 10.5), Vector3(-20.0, 1.3, 6.0))
+	await _wait(1.0)
+	await _shot("26-marked")
 	# Lot 2: a wall rack, the sea chest mid-draw, a Drowned at a barricade.
 	_look(Vector3(7.4, 0.1, -5.2), Vector3(5.0, 1.35, -6.0))
 	await _wait(0.4)

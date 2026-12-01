@@ -42,9 +42,9 @@ func setup(position_in_order: int) -> void:
 		knob.rotation.x = PI / 2.0
 		knob.position = Vector3(x, 0.1, 0.14)
 		add_child(knob)
-	# Chalk numeral on the wall above: the only clue.
+	# Chalk sign on the wall above: who listens here (see the radio log).
 	var chalk := Label3D.new()
-	chalk.text = ["I", "II", "III"][order - 1]
+	chalk.text = ["Zz", "( o )", "~ ~ ~"][order - 1]
 	chalk.font_size = 96
 	chalk.pixel_size = 0.004
 	chalk.modulate = Color(0.92, 0.92, 0.88, 0.7)

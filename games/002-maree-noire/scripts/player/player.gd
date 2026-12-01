@@ -311,6 +311,8 @@ func _trace(weapon: WeaponState, dir: Vector3, struck: Dictionary, tracer: bool)
 		Effects.flesh(_fx_root(), end, hit["normal"])
 	else:
 		Effects.impact(_fx_root(), end, hit["normal"])
+		if collider.has_method("shot"):
+			collider.call("shot")
 
 
 ## Effects live in the scene root (or the parent when loaded by a test).

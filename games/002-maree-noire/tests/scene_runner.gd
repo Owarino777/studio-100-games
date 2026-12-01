@@ -38,6 +38,7 @@ func _run() -> void:
 	await _test_double_prime()
 	await _test_tide_bench()
 	await _test_radios()
+	await _test_quest_full()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -553,6 +554,75 @@ func _test_radios() -> void:
 	for n in [1, 2, 3]:
 		game.tune_radio(by_order[n])
 	_expect(game.quest_stage == 2 and game.arena.lighthouse_beam.light_color.g < 0.3, "I, II, III in order: the lighthouse answers in red")
+
+
+## Owner: "the quest took 5 minutes". The long quest, end to end, with
+## its hints: pages and journal, the marked Drowned (only by the sea), the
+## vial (only at spring tide), three shards (shot down, the right locker,
+## where the lighthouse points), the harbour light, the final wave, the end.
+func _test_quest_full() -> void:
+	var quest := game.quest
+	var player := game.player
+	_expect(quest.notes.size() == 6, "six typed pages hidden in the station")
+	_place_player(quest.notes[1].global_position + quest.notes[1].global_basis.z * 1.0 + Vector3(0, -1.4, 0))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Lire"), "a page offers to be read")
+	quest.read(quest.notes[1])
+	_expect(game.hud.note_panel.visible and quest.journal().size() == 1, "reading shows the page and files it in the journal")
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(4)
+	_expect(not game.hud.note_panel.visible, "walking away puts the page away")
+	# The marked Drowned: killed away from the sea, it comes back.
+	quest.on_round(4)
+	var marked := quest.marked
+	_expect(is_instance_valid(marked) and marked.marked and marked.max_health > RoundRules.drowned_health(1), "after the radios, a marked Drowned walks (red eyes, tougher)")
+	marked.global_position = Vector3(0, 0.1, 4)
+	marked.take_hit(100000.0, false, Vector3.FORWARD)
+	await _frames(4)
+	_expect(quest.stage == 2 and not quest.has_vial, "killed away from the sea, it gives nothing")
+	await _frames(800)
+	quest.on_round(5)
+	marked = quest.marked
+	marked.target = null
+	marked.global_position = Vector3(24.0, 0.1, 0.0)
+	await _frames(2)
+	marked.take_hit(100000.0, false, Vector3.FORWARD)
+	await _frames(4)
+	_place_player(Vector3(24.0, 0.1, 0.6))
+	await _frames(10)
+	_expect(quest.has_vial and quest.stage == 3, "killed on the quay, it leaves a vial")
+	# The vial only takes at spring tide.
+	game.round_number = 4
+	quest.use_vial()
+	_expect(quest.stage == 3 and quest.has_vial, "at low tide the bench stays cold")
+	game.round_number = 6
+	_expect(quest.is_spring_tide(6), "every third round is a spring tide")
+	quest.use_vial()
+	_expect(quest.stage == 4 and quest.shard_nodes.size() == 2, "at spring tide the vial wakes the bench: shards appear")
+	# Shard on the net store's roof: shoot it down, pick it up.
+	var roof: QuestShard = quest.shard_nodes[0]
+	_place_player(Vector3(21.0, 0.1, 0.0))
+	await _frames(4)
+	_aim_at(roof.global_position)
+	player._fire_one(player.weapons[0], false)
+	await _frames(150)
+	_place_player(Vector3(20.5, 0.1, 7.6))
+	await _frames(4)
+	_expect(roof.can_pick(player.global_position), "the roof shard falls when shot and can be picked up")
+	quest.pick_shard(roof)
+	quest.search(1)
+	_expect(quest.shards.size() == 1, "the wrong locker is empty")
+	quest.search(quest.RIGHT_CASIER)
+	quest.pick_shard(quest.shard_nodes[1])
+	_expect(quest.stage == 5 and quest.shards.size() == 3, "the right locker and the lighthouse's spot give the last shards")
+	_expect(game.arena.lighthouse_beam.get_parent().has_meta("stopped"), "the lighthouse stops and points")
+	quest.light_beacon()
+	_expect(quest.stage == 6 and quest.final_left == QuestDirector.FINAL_WAVE, "the lens on the harbour light starts the final wave")
+	for i in QuestDirector.FINAL_WAVE:
+		quest.on_final_kill()
+	_expect(quest.stage == QuestDirector.STAGE_DONE and game.menu.mode == "ending", "surviving it ends the quest (ending screen)")
+	game.menu.close()
+	paused = false
 
 
 func _frames(count: int) -> void:

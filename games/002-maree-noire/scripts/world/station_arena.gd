@@ -125,7 +125,7 @@ func rebake_navigation() -> void:
 
 
 func _process(delta: float) -> void:
-	if lighthouse_beam != null:
+	if lighthouse_beam != null and not lighthouse_beam.get_parent().has_meta("stopped"):
 		lighthouse_beam.get_parent().rotate_y(delta * 0.6)
 
 
