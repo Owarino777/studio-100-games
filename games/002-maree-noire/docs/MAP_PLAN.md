@@ -1,34 +1,89 @@
-# MARÉE NOIRE — plan de la carte
+# MARÉE NOIRE — plan complet, de bout en bout
 
-La station de Kerlann s'ouvre zone par zone : chaque porte achetée avec des points agrandit le terrain, ajoute des chemins pour les Noyés et rapproche le joueur de la quête secrète. C'est la boucle des modes « survie par manches » : l'espace est la récompense et la décision (« j'ouvre maintenant ou je garde mes points ? »).
+Ce document décrit le jeu fini et l'ordre pour y arriver. Il reprend les **conventions** du genre « survie par manches avec carte qui s'ouvre et quête cachée » (le genre des modes zombies et de Sker Ritual) sans copier aucun jeu : lieu, histoire, ennemis, objets et noms sont propres à MARÉE NOIRE.
 
-## Zones
+## 1. La promesse
 
-| # | Zone | Accès | Ambiance | Rôle | État |
-|---|---|---|---|---|---|
-| 1 | **La Cour** | départ | béton mouillé, lampes au sodium, labo fermé | apprendre, premières manches | fait |
-| 2 | **Le Quai** | grille de fer, 750 pts | quai de pêche, chalutier amarré, feu rouge de port, échelles d'où sortent les Noyés | plus d'espace pour tourner, Noyés venus de la mer | fait |
-| 3 | **Le Laboratoire** | porte blindée depuis la Cour, 1 000 pts | intérieur clinique cyan, paillasses, cuves, salle des machines | couloirs serrés, **remettre le courant** (boîtier du Quai) | à faire |
-| 4 | **Le Bassin de marée** | depuis le Quai, 1 250 pts | bassin à écluse, passerelles, algues | **la marée** : zones inondées à marée haute, passages ouverts à marée basse | à faire |
-| 5 | **Le Phare** | chemin de digue depuis le Bassin, 1 500 pts | escalier en spirale, lanterne | final de la quête secrète | à faire |
+> Kerlann, presqu'île bretonne, novembre 1974. La station océanographique a pompé quelque chose au fond de la fosse. À chaque marée, les Noyés remontent. Tenez, ouvrez la station, rallumez-la, et découvrez ce que le phare appelle.
 
-Chaque zone doit avoir :
-- une **silhouette reconnaissable** de loin (le chalutier, le phare, la cheminée du labo) pour s'orienter ;
-- **deux sorties au moins**, pour ne jamais coincer le joueur ;
-- des **couverts** et des **voies de fuite** pour tourner autour des Noyés ;
-- un **point d'apparition « logique »** (la mer, les égouts, les cuves) ;
-- des **limites crédibles** (mer, murs, grilles) doublées d'une collision « joueur » (`TECHNIQUES.md`).
+Piliers :
+1. **Le tir d'abord** : recul, tête, sons, retour visuel (déjà validé par le propriétaire).
+2. **La station se mérite** : chaque porte, chaque remède, chaque arme coûte des points gagnés en jouant.
+3. **La marée rythme tout** : manches, zones inondées, quête.
+4. **Le secret** : une quête en étapes que l'on découvre en explorant, jamais expliquée en clair.
 
-## Règles de construction
+## 2. La boucle
 
-- Les accessoires viennent de Poly Haven (CC0), textures réduites à 512 px pour les petits objets ; les éléments uniques (bateau, grues) sont assemblés dans Godot pour ne pas alourdir le jeu.
-- Chaque zone est un fichier (`scripts/world/quay_zone.gd`, puis `lab_zone.gd`, etc.) qui se branche sur `StationArena`.
-- La navigation est recalculée à l'ouverture d'une porte (en arrière-plan).
-- Budget : moins de 10 Mo d'assets par zone ; pas plus de 3 lampes avec ombres visibles en même temps.
-- Tests par zone : porte fermée qui bloque, ouverture payante, limites qui tiennent, chemins des Noyés.
+Manche → points (touches, éliminations, barricades réparées) → dépenses (portes, armes, remèdes, caisse, établi) → manche plus dure. Entre les manches, la « marée basse » laisse 6 s pour respirer et dépenser.
 
-## Prochaines étapes
+## 3. Les systèmes
 
-1. Le Laboratoire : porte de la Cour, intérieur, boîtier électrique du Quai qui rallume la station (première étape de la quête).
-2. Armes au mur (craie sur le béton, achat avec [E]) et barricades à réparer.
-3. Le Bassin et la marée.
+| Système | Ce que c'est à Kerlann | Règles | État |
+|---|---|---|---|
+| Points | primes de la Marine | 10 / touche, 70 / élimination, 110 à la tête | fait |
+| Portes | grilles, rideaux de fer, portes étanches | prix croissant 750 → 1 500 ; [E] ; navigation recalculée | fait (Quai) |
+| Munitions | boîtes lâchées, caisse de la Marine | adaptatives au stock du joueur | fait |
+| **Le courant** | disjoncteur de la salle des machines | coupé au départ : labo dans le noir, remèdes et établi éteints ; [E] le rétablit | lot 1 |
+| **Remèdes** | flacons d'apothicaire de la station, à boire | effets permanents jusqu'à la mort, il faut le courant | lot 1 |
+| Armes au mur | râteliers peints au pochoir | arme ou munitions contre des points | lot 2 |
+| Barricades | planches que les Noyés arrachent | réparer avec [E] rapporte des points | lot 2 |
+| Caisse de bord | coffre de marin, arme au hasard | 950 pts ; peut « couler » et changer de place | lot 3 |
+| Établi de la marée | établi du labo, alimenté à marée haute | améliore l'arme en main (dégâts, chargeur, nom) | lot 3 |
+| Bonus de manche | objets lâchés rares | munitions pleines (fait), « double prime », « tout le monde à genoux » | lot 3 |
+| Pièges | vanne de vapeur, filet électrifié | payants, 30 s, il faut le courant | lot 4 |
+| La marée | haute / basse toutes les 3 manches | inonde le Bassin, ouvre la digue du phare | lot 4 |
+| Manches spéciales | « nuit de grande marée » | toutes les 5 manches : brouillard épais, Noyés rapides | lot 4 |
+| Boss | « le Gardien de la fosse » | manche 10 et final de la quête | lot 5 |
+
+### Remèdes (noms et effets originaux)
+
+| Remède | Effet | Prix | Où |
+|---|---|---|---|
+| Tonique du Marin | santé 100 → 160 | 2 500 → 1 500 au début (accessible) | salle des cuves (labo) |
+| Café de Quart | rechargement 35 % plus rapide | 2 000 → 1 000 | hangar du Quai |
+| Sel de Fosse | sprint plus long, santé qui revient plus vite | 1 500 | bassin (lot 4) |
+| Rhum de l'Écluse | une seconde chance : se relever une fois | 1 500 | phare (lot 5) |
+
+## 4. Les zones
+
+| # | Zone | Accès | Contenu | Lot |
+|---|---|---|---|---|
+| 1 | **La Cour** | départ | 4 brèches, labo central fermé, premières armes au mur | fait |
+| 2 | **Le Quai** | grille de fer, 750 | chalutier, échelles d'où sortent les Noyés, boîtier électrique, Café de Quart | fait (remède : lot 1) |
+| 3 | **Le Laboratoire** | rideau de fer depuis la Cour, 1 000 | salle des cuves (Noyés en formol, Tonique du Marin), salle des machines (disjoncteur), Noyés qui sortent des cuves brisées | fait (lot 1) |
+| 4 | **Le Bassin de marée** | porte étanche depuis le Quai, 1 250 | écluse, passerelles ; inondé à marée haute | lot 4 |
+| 5 | **La Digue et le Phare** | digue ouverte à marée basse, 1 500 | escalier, lanterne, final | lot 5 |
+
+Règles de chaque zone : silhouette repérable de loin, deux sorties au moins, couverts et boucles pour tourner autour des Noyés, apparitions logiques (mer, cuves, égouts), limites crédibles doublées d'une collision « joueur », moins de 10 Mo d'assets, au plus 3 lampes avec ombres visibles en même temps.
+
+## 5. La quête secrète « Ce que le phare appelle »
+
+Jamais expliquée ; indices dans le décor (cahiers, radio, craie) :
+1. **Rétablir le courant** (disjoncteur du labo). La radio du labo grésille. *(lot 1)*
+2. **Les trois fréquences** : trois postes radio cachés dans la Cour, le Quai et le Labo, à régler dans le bon ordre (indice : chiffres à la craie). *(lot 3)*
+3. **L'échantillon** : tuer un Noyé « marqué » (yeux rouges) au bord du bassin à marée haute ; il lâche une fiole. *(lot 4)*
+4. **L'établi** : verser la fiole dans l'établi à marée haute : la digue du phare s'ouvre. *(lot 4)*
+5. **La lanterne** : allumer le phare et survivre au Gardien de la fosse. Fin : cinématique courte, écran de fin. *(lot 5)*
+
+## 6. Direction artistique et son
+
+- Bible : `ART_BIBLE.md` (sodium chaud dehors, cyan clinique dedans, rouge de secours sans courant).
+- Accessoires Poly Haven CC0 (textures 512 px pour les petits objets) ; pièces uniques (bateau, cuves, générateur) assemblées dans Godot.
+- Son : chaque zone a son fond (ressac sur le Quai, bourdonnement électrique au labo, gouttes au bassin) ; musique de manche discrète ; aucun son aigu pur.
+
+## 7. Technique
+
+- Une zone = un fichier (`quay_zone.gd`, `lab_zone.gd`, …) branché sur `StationArena`.
+- Les effets de jeu (remèdes, courant, quête) passent par un état de partie central (`MareeGame`), testable sans rendu.
+- Tests par zone : porte fermée, ouverture payante, limites, chemins des Noyés ; par système : prix, effets, prérequis (courant).
+- Performance : plafond 60 i/s par défaut, mesure à chaque zone (`tools/benchmark.gd`).
+
+## 8. Ordre de réalisation
+
+| Lot | Contenu | Jalon |
+|---|---|---|
+| 1 | Laboratoire, courant, Tonique du Marin, Café de Quart | fait |
+| 2 | Armes au mur, barricades à réparer, troisième arme (fusil de chasse) | **prochain** — tranche verticale |
+| 3 | Caisse de bord, établi, radios (quête 2), bonus de manche | |
+| 4 | Bassin, marée, pièges, manches spéciales, quête 3 et 4 | |
+| 5 | Phare, Gardien, fin, succès Steam | accès anticipé Steam (`PUBLISHING.md`) |

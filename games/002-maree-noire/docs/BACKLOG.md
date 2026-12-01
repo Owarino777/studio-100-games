@@ -10,8 +10,10 @@ Fait aussi : Noyés animés (Quaternius), HUD complet, vrais coups de feu et voi
 
 Fait aussi (01/12) : retour au menu principal, carte des commandes (pause, écran Commandes, Tab en jeu), coups de feu calés sur le tir, plus de « cloche » aux touches, points, grille payante et zone 2 (le Quai). Plan des zones : `MAP_PLAN.md`.
 
-Reste, dans l'ordre :
-1. **Zone 3, le Laboratoire** et le boîtier électrique du Quai (première étape de la quête), voir `MAP_PLAN.md`.
+Fait aussi (01/12, lot 1 de `MAP_PLAN.md`) : zone 3 le Laboratoire, disjoncteur (étape 1 de la quête), remèdes Tonique du Marin et Café de Quart.
+
+Reste, dans l'ordre (détail dans `MAP_PLAN.md`) :
+1. **Lot 2** : armes au mur, barricades que les Noyés arrachent et que l'on répare, troisième arme.
 2. **Armes, suite** : sons de rechargement synchronisés sur le chargeur, fumée à la bouche, inspection de l'arme, armoire à munitions payante à l'étape 2.
 3. **Sons restants** : rechargement, impacts, pas sur béton, ressac réel (Freesound CC0 « Ocean Waves and Wind »).
 

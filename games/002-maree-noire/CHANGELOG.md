@@ -1,5 +1,13 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Plan complet et Laboratoire
+
+- Plan de bout en bout (`docs/MAP_PLAN.md`) : systèmes (courant, remèdes, armes au mur, barricades, caisse de bord, établi, pièges, marée, boss), 5 zones, quête secrète en 5 étapes, 5 lots jusqu'à l'accès anticipé Steam.
+- Zone 3, le Laboratoire (rideau de fer, 1 000 points) : salle des cuves avec spécimens, cuve brisée d'où sortent les Noyés, salle des machines ; éclairage de secours rouge, puis cyan quand le courant revient.
+- Disjoncteur ([E]) : étape 1 de la quête ; rallume le labo, les cuves et les remèdes.
+- Remèdes : Tonique du Marin (santé 160, 1 500 points) et Café de Quart sur le Quai (rechargement 35 % plus rapide, 1 000 points), affichés dans le HUD.
+- 10 modèles CC0 Poly Haven (8 Mo) ; scénario « laboratoire » dans `tools/benchmark.gd` (196 à 595 images/s).
+
 ## 2026-12-01 — Le Quai, menus et son calé
 
 - Retour au menu principal (pause et mort) ; écran « Commandes » ; carte des touches à côté du menu pause et en maintenant Tab en jeu.
