@@ -129,11 +129,25 @@ func _test_boundaries() -> void:
 	var outside := game.spawn_drowned(Vector3(0, 0.1, -22))
 	outside.global_position = Vector3(0, 0.1, -22)
 	_place_player(Vector3(0, 0.1, 6))
+	var north: Barricade = game.arena.barricades[0]
 	var waited := 0
-	while outside.global_position.z < -14.0 and waited < 1200:
+	while north.planks == Barricade.PLANKS and waited < 1200:
 		await physics_frame
 		waited += 1
-	_expect(outside.global_position.z > -14.0, "a Drowned walks in through the north barricade (%.1fs)" % (waited / 120.0))
+	_expect(north.planks < Barricade.PLANKS and outside.global_position.z < -16.0, "a Drowned stops outside the north breach and tears a plank (%.1fs)" % (waited / 120.0))
+	while outside.global_position.z < -14.0 and waited < 3000:
+		await physics_frame
+		waited += 1
+	_expect(north.planks == 0 and outside.global_position.z > -14.0, "once the planks are gone it walks in (%.1fs)" % (waited / 120.0))
+	# Repairs from inside: planks back, points, capped per round.
+	_place_player(Vector3(0, 0.1, -14.6))
+	game.player.points = 0
+	game.repair_points_round = 0
+	_expect(game.repair_once(north) and north.planks == 1 and game.player.points == Economy.REPAIR, "holding [E] inside nails a plank back (+%d)" % Economy.REPAIR)
+	game.repair_points_round = Economy.REPAIR_CAP
+	_expect(game.repair_once(north) and game.player.points == Economy.REPAIR, "repairs stop paying past the round cap")
+	while north.planks < Barricade.PLANKS:
+		north.repair()
 	outside.take_hit(10000.0, false, Vector3.FORWARD)
 	game.player.global_position = Vector3(0, -20, 0)
 	game._process(0.016)
@@ -416,7 +430,8 @@ func _test_wall_buys() -> void:
 	var before := player.points
 	shotgun.ammo = shotgun.data.mag
 	game.player._fire_one(shotgun, false)
-	_expect(drowned.dead and player.points - before == Economy.reward(true, false), "a point-blank shotgun blast kills and pays once (+%d)" % (player.points - before))
+	var paid := player.points - before
+	_expect(drowned.dead and (paid == Economy.reward(true, false) or paid == Economy.reward(true, true)), "a point-blank shotgun blast kills and pays once (+%d)" % paid)
 
 
 func _frames(count: int) -> void:

@@ -13,6 +13,9 @@ const TONIQUE := 1500
 const CAFE := 1000
 const TONIQUE_HEALTH := 160.0
 const CAFE_RELOAD := 0.65
+## Nailing a plank back; capped per round so it cannot be farmed.
+const REPAIR := 10
+const REPAIR_CAP := 200
 ## Wall racks (ammunition at half price).
 const WALL_RIFLE := 600
 const WALL_SHOTGUN := 900

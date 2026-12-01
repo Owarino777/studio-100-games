@@ -26,6 +26,8 @@ var quay_door: PaidDoor
 var lab: LabZone
 ## Café de Quart, in front of the quay's net store.
 var cafe: RemedyStation
+## The four boarded breaches of the courtyard.
+var barricades: Array[Barricade] = []
 ## Weapon racks of every zone.
 var wall_buys: Array[WallBuy] = []
 var player_start := Vector3(0, 1.0, 9)
@@ -303,32 +305,14 @@ func _build_walls() -> void:
 		_box(Vector3(0.9, 0.6, 0.8), p, "wall", p.x * 0.7)
 
 
-## Boarded breaches: broken metal sheets the Drowned crawl through, too high
-## and too solid for the player (who cannot climb), backed by a player clip.
+## Boarded breaches the Drowned tear open and the player repairs.
 func _build_barricades() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 74
-	for breach: Array in BREACHES:
-		var centre: Vector3 = breach[0]
-		var along: Vector3 = breach[1]
-		var width: float = breach[2]
-		var yaw := atan2(along.z, -along.x) + PI
-		var clip := StaticBody3D.new()
-		clip.collision_layer = LAYER_PLAYER_CLIP
-		clip.collision_mask = 0
-		clip.position = centre + Vector3(0, WALL_H / 2.0, 0)
-		clip.rotation.y = yaw
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(width + 0.2, WALL_H, 0.6)
-		shape.shape = box
-		clip.add_child(shape)
-		add_child(clip)
-		for side: float in [-1.0, 1.0]:
-			_box(Vector3(0.12, 1.7, 0.12), centre + along * side * (width / 2.0 - 0.1) + Vector3(0, 0.85, 0), "metal", yaw, false)
-		for k in 4:
-			var plank := _box(Vector3(width * rng.randf_range(0.75, 1.0), 0.22, 0.05), centre + Vector3(0, 0.35 + k * 0.38, 0) + along * rng.randf_range(-0.2, 0.2), "wood", yaw, false)
-			plank.rotation.z = rng.randf_range(-0.18, 0.18)
+	for i in BREACHES.size():
+		var breach: Array = BREACHES[i]
+		var barricade := Barricade.new()
+		add_child(barricade)
+		barricade.setup(self, breach[0], breach[1], breach[2], 74 + i)
+		barricades.append(barricade)
 
 
 func _build_lab() -> void:

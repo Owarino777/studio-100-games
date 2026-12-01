@@ -20,6 +20,10 @@ var _ambience := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
 var _pickup_sound := AudioStreamPlayer.new()
 var _gate_sound := AudioStreamPlayer.new()
+var _board_sound := AudioStreamPlayer.new()
+var _repair_timer := 0.0
+## Points earned by repairs this round (capped by Economy.REPAIR_CAP).
+var repair_points_round := 0
 ## At most one full-refill crate per round.
 var _crate_available := true
 
@@ -64,6 +68,8 @@ func _ready() -> void:
 	_gate_sound.stream = Sfx.get_stream("gate")
 	_gate_sound.volume_db = -2.0
 	add_child(_gate_sound)
+	_board_sound.stream = Sfx.get_stream("board")
+	add_child(_board_sound)
 	if auto_start:
 		_intermission = 2.5
 	if skip_title:
@@ -125,6 +131,9 @@ func _interaction() -> Array:
 			return [door.prompt(player.points), try_open.bind(door)]
 	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
 		return ["[E]  Réarmer le disjoncteur", restore_power]
+	var breach := _repair_target()
+	if breach != null:
+		return ["[E]  Réparer la barricade (maintenir)", repair_once.bind(breach)]
 	for rack: WallBuy in arena.wall_buys:
 		if rack.can_reach(at):
 			return [rack.prompt(player), try_buy.bind(rack)]
@@ -146,6 +155,26 @@ func restore_power() -> void:
 	_gate_sound.play()
 	hud.show_banner("Le courant revient")
 	print("MAREE_POWER on")
+
+
+func _repair_target() -> Barricade:
+	for barricade in arena.barricades:
+		if barricade.can_repair_from(player.global_position):
+			return barricade
+	return null
+
+
+## One plank back on; pays until the round's repair cap.
+func repair_once(barricade: Barricade) -> bool:
+	if not barricade.repair():
+		return false
+	_repair_timer = Barricade.REPAIR_TIME
+	_board_sound.play()
+	var paid := mini(Economy.REPAIR, Economy.REPAIR_CAP - repair_points_round)
+	if paid > 0:
+		player.points += paid
+		repair_points_round += paid
+	return true
 
 
 ## Wall rack: buy the weapon, or its ammunition at half price.
@@ -219,6 +248,14 @@ func _process(delta: float) -> void:
 		print("MAREE_RESCUE player returned to the courtyard")
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else action[0]
+	# Holding [E] at a breach keeps nailing planks back.
+	var breach := _repair_target()
+	if breach != null and Input.is_action_pressed("interact"):
+		_repair_timer -= delta
+		if _repair_timer <= 0.0:
+			repair_once(breach)
+	else:
+		_repair_timer = 0.0
 	if _intermission > 0.0:
 		_intermission -= delta
 		if _intermission <= 0.0:
@@ -239,6 +276,7 @@ func start_round(number: int) -> void:
 	round_number = number
 	_to_spawn = RoundRules.drowned_count(number)
 	_crate_available = true
+	repair_points_round = 0
 	_spawn_timer = 1.0
 	hud.round_label.text = _roman(number)
 	hud.show_banner("Manche %d" % number)
@@ -252,6 +290,7 @@ func spawn_drowned(at: Vector3) -> Drowned:
 	add_child(drowned)
 	drowned.global_position = at + Vector3(_rng.randf_range(-1.5, 1.5), 0, _rng.randf_range(-1.5, 1.5))
 	drowned.setup(RoundRules.drowned_health(max(round_number, 1)), RoundRules.drowned_speed(max(round_number, 1), _rng.randf()), player)
+	drowned.barricades = arena.barricades
 	drowned.died.connect(_on_drowned_died)
 	drowned_alive.append(drowned)
 	return drowned

@@ -117,6 +117,9 @@ var health := 150.0
 var max_health := 150.0
 var speed := 1.5
 var target: Node3D
+## Boarded breaches that hold this Drowned back until torn open.
+var barricades: Array[Barricade] = []
+var _tearing := -1.0
 var dead := false
 var ragdoll: PhysicalBoneSimulator3D
 
@@ -221,7 +224,17 @@ func _physics_process(delta: float) -> void:
 	elif distance <= ATTACK_RANGE and _cooldown <= 0.0:
 		_windup = 0.0
 		_play_swing()
+	elif _held_by() != null:
+		# At a boarded breach: stand and rip the planks off one by one.
+		var barricade := _held_by()
+		to_target = -barricade.outward
+		_tearing = maxf(_tearing, 0.0) + delta
+		if _tearing >= Barricade.TEAR_TIME:
+			_tearing = 0.0
+			barricade.tear()
+			_play_sound("tear")
 	elif is_instance_valid(target):
+		_tearing = -1.0
 		_repath -= delta
 		if _repath <= 0.0:
 			_repath = 0.3
@@ -249,7 +262,7 @@ func _physics_process(delta: float) -> void:
 func _animate(_delta: float, moving_speed: float) -> void:
 	if _anim == null:
 		return
-	if _windup >= 0.0:
+	if _windup >= 0.0 or _tearing >= 0.0:
 		_play("Zombie_Scratch")
 	elif _stagger > 0.0:
 		pass
@@ -371,6 +384,22 @@ func _flash() -> void:
 func _set_flash(value: float) -> void:
 	for mesh in _meshes:
 		mesh.set_instance_shader_parameter("flash", value)
+
+
+func _held_by() -> Barricade:
+	for barricade in barricades:
+		if barricade.blocks(global_position):
+			return barricade
+	return null
+
+
+func _play_sound(sound: String) -> void:
+	var player := AudioStreamPlayer3D.new()
+	player.stream = Sfx.get_stream(sound)
+	player.unit_size = 5.0
+	add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)
 
 
 func _play_swing() -> void:

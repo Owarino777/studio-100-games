@@ -85,6 +85,17 @@ static func _build() -> void:
 		var grind := lp_gate[0] * 3.0 * (0.6 + 0.4 * sin(TAU * 7.0 * t)) * sin(PI * clampf(t / 1.5, 0.0, 1.0))
 		var clank := sin(TAU * 140.0 * t) * exp(-t * 18.0) + sin(TAU * 120.0 * maxf(t - 1.4, 0.0)) * exp(-maxf(t - 1.4, 0.0) * 18.0) * (1.0 if t > 1.4 else 0.0)
 		return (grind + clank * 0.6) * 0.45)
+	# Plank torn off: splintering crack. Plank nailed back: two hammer knocks.
+	_bank["tear"] = _make(0.35, func(t: float) -> float:
+		var crack := rng.randf_range(-1, 1) * exp(-t * 18.0) * (0.6 + 0.4 * sin(TAU * 31.0 * t))
+		return (crack + sin(TAU * 95.0 * t) * exp(-t * 20.0) * 0.5) * 0.6)
+	_bank["board"] = _make(0.3, func(t: float) -> float:
+		var out := 0.0
+		for k in 2:
+			var tk := t - k * 0.13
+			if tk >= 0.0:
+				out += (sin(TAU * 180.0 * tk) * 0.8 + rng.randf_range(-1, 1) * 0.4) * exp(-tk * 45.0)
+		return out * 0.5)
 	_bank["step"] = _make(0.12, func(t: float) -> float:
 		return rng.randf_range(-1, 1) * exp(-t * 45.0) * 0.25)
 	_bank["round"] = _make(2.4, func(t: float) -> float:
