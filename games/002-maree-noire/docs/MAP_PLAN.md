@@ -90,5 +90,6 @@ Suite prévue (lot 5) : le Phare jouable, le Gardien de la fosse, et des variant
 | 1 | Laboratoire, courant, Tonique du Marin, Café de Quart | fait |
 | 2 | Armes au mur, barricades à réparer, fusil de chasse, pistolet-mitrailleur, caisse de bord | fait — tranche verticale |
 | 3 | Établi de la marée, radios (quête 2), double prime, caisse qui change de place | fait |
+| 3 bis | Côte autour du fort, enceinte en granite, habillage, toit accessible, sons réels, sauvegarde | fait (septième partie) |
 | 4 | Bassin, marée, pièges, manches spéciales, quête 3 et 4 | **prochain** |
 | 5 | Phare, Gardien, fin, succès Steam | accès anticipé Steam (`PUBLISHING.md`) |

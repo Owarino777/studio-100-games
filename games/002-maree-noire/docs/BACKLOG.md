@@ -2,6 +2,17 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Retours de la septième partie (01/12/2026) — traités
+
+Fait : page flottante, consigne de départ, cloches réelles, réparation au tapotement, HUD sans cases, sons réels, sauvegarde et reprise, historique, côte et relief, toit accessible, histoire écrite.
+
+Reste de cette demande (« aller encore plus loin ») :
+1. **Zone 4, le Bassin de marée** (lot 4) : écluse, passerelles en bois (`modular_wooden_pier`), niveau bas inondé à marée haute ; c'est l'agrandissement de carte promis.
+2. **Plus de hauteur partout** : chemin de ronde sur l'enceinte du fort, quai à deux niveaux, labo avec mezzanine.
+3. **Modèles réels à la place des assemblages restants** : chalutier (aucun modèle libre d'époque trouvé, à modéliser dans Blender), phare (tour, galerie, lanterne), armes sculptées.
+4. **Sons restants** : rechargements, impacts, grille, planches, caisse de bord (Commons ne propose rien de propre ; OpenGameArt refuse les téléchargements automatiques, à récupérer à la main).
+5. Pages de quête réécrites pour coller à `STORY.md` (le fort, la Fosse) et une page d'intro trouvée au départ.
+
 ## En cours : passe « direction artistique » (suite)
 
 Fait : menus et rejeu, qualité et plafond d'images, matériaux et accessoires Poly Haven, bible artistique.

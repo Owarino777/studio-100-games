@@ -88,3 +88,13 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - CC0 en priorité ; CC-BY accepté avec attribution dans l'écran Crédits du jeu ; jamais de « non commercial ».
 - Lire le fichier de licence **dans l'archive** : il peut contredire la page web, et c'est alors la licence la plus stricte qui s'applique.
 - Rejeter un asset qui casse la cohérence, même gratuit (ex. le fusil low-poly testé puis écarté).
+
+## Septième partie
+
+- **HUD lisible sans cadres** : contour fin sombre plus « ombre de contour » large et transparente autour de chaque glyphe (Label : `outline_size`, `shadow_outline_size`). Les dégradés rectangulaires des coins se voyaient comme des cases.
+- **Action maintenue** : un délai qui continue de tourner quand on relâche la touche ; sinon le tapotement contourne le rythme.
+- **Sauvegarde** : écrire dans un fichier temporaire puis renommer (jamais de fichier à moitié écrit) ; numéro de version ; tout est validé à la lecture (arme inconnue, nombres absurdes : la sauvegarde est refusée, pas de plantage). Reprise au début de la manche, comme un point de contrôle.
+- **Rochers photogrammétriques** : 15 à 45 Mo et des centaines de milliers de triangles chacun. Décimés dans Blender en ligne de commande (`tools/decimate_rocks.py`) à 20 000 triangles, textures 512 px : 0,6 Mo par pièce, silhouettes conservées. Sources hors dépôt (`build/asset_sources/`).
+- **Pièges d'import** : un .glb exporté par Blender perdait sa texture de couleur, et les JPEG ressortaient `valid=false` dans le cache d'import. Export en glTF séparé, JPEG ré-encodés par ffmpeg, puis suppression des `.import` pour forcer un import propre.
+- **Escalier praticable par les Noyés** : une seule rampe de collision inclinée (36°, sous la pente maximale de 45° du contrôleur et de la navigation) porte le joueur et le maillage de navigation ; les marches ne sont que visuelles.
+- **Sons** : Wikimedia Commons (API ouverte, licences lisibles) a de vrais enregistrements de musées techniques (« Work With Sounds », CC BY 4.0). OpenGameArt refuse les téléchargements automatiques : ne pas contourner, récupérer à la main.

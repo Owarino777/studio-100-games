@@ -1,5 +1,21 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Septième partie : corrections, sons réels, sauvegarde, côte et relief
+
+- Corrigé : la page « Journal de veille radio » flottait dans l'ouverture de la cloison du labo (test : chaque page touche un mur).
+- Corrigé : taper [E] vite reclouait les planches plus vite que maintenir [E] (délai commun, test).
+- HUD : plus de dégradés rectangulaires dans les coins ni de plaque noire sous les invites ; lisibilité par un halo doux autour de chaque lettre.
+- Début de partie guidé : ligne « Consigne » sous la manche (tenir, reclouer, gagner 750, ouvrir le Quai, le Laboratoire, réarmer le disjoncteur, puis silence sur le secret), avec distance et direction ; intro tapée à la machine au lancement de la nuit.
+- Sons réels (Wikimedia Commons, crédités en jeu) : cloche de bord d'un navire (manche, trois coups à la grande marée), corne de brume (réponse du phare et au loin de temps en temps), parasites d'une radio analogique, déclic du disjoncteur, démarrage d'un diesel des années 30 puis ronronnement de la salle des machines, ressac sur galets.
+- Sauvegarde : la nuit est enregistrée à chaque manche, à la fermeture de la fenêtre et au retour au menu ; « Continuer · manche N » au menu titre ; la mort l'efface. Écriture atomique, données validées à la lecture.
+- Historique des nuits terminées (englouti, phare éteint, abandon) avec record, au menu titre.
+- Côte de Kerlann autour du fort : falaise au sud et à l'ouest, estran au nord, récif du phare (photogrammétrie Poly Haven décimée dans Blender) ; mer animée d'un seul tenant.
+- Enceinte en granite (le fort du XIXe siècle) avec chaperons et contreforts ; tuyauteries, coffrets électriques, lampes murales, jerricans, caisses militaires ; pont roulant sur le Quai.
+- Verticalité : escalier de service en acier jusqu'au toit du bâtiment central (parapet, une seule descente) ; les Noyés y montent aussi.
+- Histoire de référence : `docs/STORY.md` (le fort, la station, la Fosse, le gendarme maritime).
+- Outils : `fetch_polyhaven.py`, `decimate_rocks.py` (Blender), `capture_view.gd`, `measure_models.gd`, `inspect_model.gd`.
+- Tests : 92 de règles, 128 de scène. Performance (RTX 4060 Laptop, 16 Noyés) : Ultra 3,7 ms par image.
+
 ## 2026-12-01 — Sixième partie : vrais bras, apparitions, HUD et quête longue
 
 - Pas enregistrés sur pierre (CC0) à la place du son synthétisé strident.
