@@ -19,9 +19,13 @@ const PH := "res://assets/polyhaven/"
 
 ## Where the Drowned appear (outside the breaches) and where the player starts.
 var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -24), Vector3(-24, 0.2, -3), Vector3(14, 0.2, 24),
-	QuayZone.LADDERS[0], QuayZone.LADDERS[1]]
+	QuayZone.LADDERS[0], QuayZone.LADDERS[1], LabZone.TANK_SPAWN]
 ## Gate to zone 2 (le Quai), bought with points.
 var quay_door: PaidDoor
+## Zone 3 (le Laboratoire): shutter, breaker, Tonique du Marin.
+var lab: LabZone
+## Café de Quart, in front of the quay's net store.
+var cafe: RemedyStation
 var player_start := Vector3(0, 1.0, 9)
 var nav_region := NavigationRegion3D.new()
 var lighthouse_beam: SpotLight3D
@@ -52,6 +56,8 @@ func _ready() -> void:
 	_build_backdrop()
 	_build_puddles()
 	quay_door = QuayZone.build(self)
+	cafe = QuayZone.remedy(self)
+	lab = LabZone.build(self)
 	nav_region.bake_navigation_mesh(false)
 
 
@@ -269,7 +275,11 @@ func _build_walls() -> void:
 	_box(Vector3(t, WALL_H, HALF - 3.5), Vector3(HALF, y, (HALF + 3.5) / 2.0), "wall")
 	# West wall (x = -HALF), breach at z = -4.5..-1.5.
 	_box(Vector3(t, WALL_H, HALF - 4.5), Vector3(-HALF, y, (-HALF - 4.5) / 2.0), "wall")
-	_box(Vector3(t, WALL_H, HALF + 1.5), Vector3(-HALF, y, (HALF - 1.5) / 2.0), "wall")
+	# West wall, south part: lab shutter at z = 6.5..9.5.
+	var lab_a := LabZone.DOOR_Z - LabZone.DOOR_WIDTH / 2.0
+	var lab_b := LabZone.DOOR_Z + LabZone.DOOR_WIDTH / 2.0
+	_box(Vector3(t, WALL_H, lab_a + 1.5), Vector3(-HALF, y, (-1.5 + lab_a) / 2.0), "wall")
+	_box(Vector3(t, WALL_H, HALF - lab_b), Vector3(-HALF, y, (lab_b + HALF) / 2.0), "wall")
 	_build_barricades()
 	# Rubble at the breaches.
 	for p: Vector3 in [Vector3(-2.2, 0.3, -16.8), Vector3(2.4, 0.25, -17.2), Vector3(16.9, 0.3, 4.4), Vector3(-16.8, 0.3, -5.3)]:

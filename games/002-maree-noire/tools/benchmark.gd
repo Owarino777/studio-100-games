@@ -1,7 +1,8 @@
 extends SceneTree
 ## Measures real frame times per quality preset on this machine: VSync off,
 ## 16 Drowned in view, 1 s warm-up then 5 s of samples per preset.
-## Usage: godot --path . --resolution 1600x900 --script res://tools/benchmark.gd
+## Usage: godot --path . --resolution 1600x900 --script res://tools/benchmark.gd [-- lab]
+## "lab": inside the powered laboratory, looking at the tanks.
 
 var game: MareeGame
 
@@ -19,12 +20,20 @@ func _run() -> void:
 	paused = false
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	game.player.global_position = Vector3(0, 0.1, 12)
-	game.player._yaw = 0.0
+	var lab := OS.get_cmdline_user_args().has("lab")
+	game.player.global_position = Vector3(-17.8, 0.1, 9.5) if lab else Vector3(0, 0.1, 12)
+	game.player._yaw = PI / 2.0 if lab else 0.0
 	game.player._pitch = deg_to_rad(-4)
+	if lab:
+		game.player.points = 5000
+		game.try_open(game.arena.lab.door)
+		game.restore_power()
 	for i in 16:
-		var d := game.spawn_drowned(Vector3(-6 + (i % 8) * 1.7, 0.1, -2 - (i / 8) * 3.0))
+		var at := Vector3(-27 + (i / 8) * 3.0, 0.1, 3 + (i % 8) * 1.3) if lab else Vector3(-6 + (i % 8) * 1.7, 0.1, -2 - (i / 8) * 3.0)
+		var d := game.spawn_drowned(at)
+		d.global_position = at
 		d.target = null
+	print("BENCH scene=%s" % ("laboratoire" if lab else "cour"))
 	print("BENCH GPU=%s" % RenderingServer.get_video_adapter_name())
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)

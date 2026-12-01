@@ -16,6 +16,7 @@ var controls_hint := Label.new()
 var interact_label := Label.new()
 var points_label := Label.new()
 var _shown_points := 0
+var remedies_label := Label.new()
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
@@ -107,6 +108,13 @@ void fragment() {
 	points_label.offset_top = -124
 	points_label.offset_bottom = -84
 	add_child(points_label)
+	# Remedies drunk, as small coloured tags above the points.
+	_style(remedies_label, 15, Color(0.6, 1.0, 0.65))
+	remedies_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	remedies_label.offset_left = 40
+	remedies_label.offset_top = -150
+	remedies_label.offset_bottom = -126
+	add_child(remedies_label)
 	# Door prompt, a little lower than the reload prompt.
 	_style(interact_label, 20, FONT_COLOR)
 	interact_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -219,6 +227,11 @@ func _process(delta: float) -> void:
 	# Points roll up quickly instead of jumping.
 	_shown_points = int(move_toward(_shown_points, player.points, maxf(delta * 900.0, 1.0)))
 	points_label.text = "%d  pts" % _shown_points
+	var names := {"tonique": "TONIQUE DU MARIN", "cafe": "CAFÉ DE QUART"}
+	var tags: PackedStringArray = []
+	for remedy in player.remedies:
+		tags.append(names.get(remedy, remedy))
+	remedies_label.text = "  ·  ".join(tags)
 	for i in _slot_labels.size():
 		_slot_labels[i].modulate.a = 1.0 if i == player.current else 0.38
 	kills_label.text = "%d Noyés · %d à la tête" % [player.kills, player.headshots]
@@ -309,7 +322,7 @@ class Crosshair extends Control:
 			var angle := atan2(local.x, -local.z) - PI / 2.0
 			draw_arc(c, 110.0, angle - 0.35, angle + 0.35, 16, Color(1.0, 0.2, 0.15, minf(entry[1], 1.0) * 0.85), 6.0, true)
 		if weapon.reloading:
-			var progress := 1.0 - weapon.reload_left / weapon.data.reload
+			var progress := 1.0 - weapon.reload_left / weapon.reload_time()
 			draw_arc(c, 22.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 32, Color(1.0, 0.68, 0.35, 0.9), 3.0, true)
 		if _marker > 0.0:
 			var a := minf(_marker * 8.0, 1.0)
@@ -325,7 +338,7 @@ class HealthBar extends Control:
 	func _draw() -> void:
 		if player == null:
 			return
-		var ratio := clampf(player.health / Player.MAX_HEALTH, 0.0, 1.0)
+		var ratio := clampf(player.health / player.max_health, 0.0, 1.0)
 		var font := get_theme_default_font()
 		var colour := Color(0.92, 0.9, 0.84) if ratio > 0.4 else Color(1.0, 0.3, 0.25)
 		draw_string(font, Vector2(0, 14), "SANTÉ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(colour, 0.75))

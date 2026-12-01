@@ -21,6 +21,10 @@ const REGEN_RATE := 40.0
 const BASE_SENSITIVITY := 0.0022
 var sensitivity := BASE_SENSITIVITY
 var health := MAX_HEALTH
+## Raised by the Tonique du Marin.
+var max_health := MAX_HEALTH
+## Remedies drunk this life (ids).
+var remedies: Array[String] = []
 var alive := true
 var weapons: Array[WeaponState] = []
 var current := 0
@@ -109,7 +113,21 @@ func handle_action(event: InputEvent) -> void:
 		switch_to(previous)
 	elif event.is_action_pressed("reload") and weapons[current].start_reload():
 		_play("reload")
-		viewmodel.play_reload(weapons[current].data.reload)
+		viewmodel.play_reload(weapons[current].reload_time())
+
+
+## Permanent effect of a remedy until death.
+func apply_remedy(remedy_id: String) -> void:
+	if remedies.has(remedy_id):
+		return
+	remedies.append(remedy_id)
+	match remedy_id:
+		"tonique":
+			max_health = Economy.TONIQUE_HEALTH
+			health = max_health
+		"cafe":
+			for weapon in weapons:
+				weapon.reload_scale = Economy.CAFE_RELOAD
 
 
 func switch_to(index: int) -> void:
@@ -139,7 +157,7 @@ func take_damage(amount: float, from: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	_since_hurt += delta
 	if alive and _since_hurt > REGEN_DELAY:
-		health = minf(health + REGEN_RATE * delta, MAX_HEALTH)
+		health = minf(health + REGEN_RATE * delta, max_health)
 	var wish := Vector2.ZERO
 	var sprinting := false
 	if alive and input_enabled:
@@ -174,7 +192,7 @@ func _update_weapon(delta: float, moving: bool, sprinting: bool) -> void:
 	var shots := weapon.update(delta, trigger, pressed)
 	if weapon.reloading and not was_reloading and not empty_click:
 		_play("reload")
-		viewmodel.play_reload(weapon.data.reload)
+		viewmodel.play_reload(weapon.reload_time())
 	if empty_click and shots == 0 and not weapon.reloading:
 		_play("dry")
 	for i in shots:

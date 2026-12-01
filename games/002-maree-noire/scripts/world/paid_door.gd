@@ -13,13 +13,18 @@ const REACH := 3.2
 var cost := 750
 var zone_name := ""
 var is_open := false
+## Roller shutters roll up; gates slide into the wall.
+var lifts := false
+var _height := 3.0
 var _visual: Node3D
 var _shape := CollisionShape3D.new()
 
 
 ## `width` along the local X axis; the node's basis orients it in the wall.
-func setup(price: int, zone: String, width: float, height: float) -> void:
+func setup(price: int, zone: String, width: float, height: float, model: String = MODEL, lift: bool = false) -> void:
 	cost = price
+	lifts = lift
+	_height = height
 	zone_name = zone
 	collision_layer = StationArena.LAYER_WORLD
 	var box := BoxShape3D.new()
@@ -27,7 +32,7 @@ func setup(price: int, zone: String, width: float, height: float) -> void:
 	_shape.shape = box
 	_shape.position = Vector3(0, height / 2.0, 0)
 	add_child(_shape)
-	var scene := load(MODEL) as PackedScene
+	var scene := load(model) as PackedScene
 	if scene == null:
 		return
 	_visual = scene.instantiate() as Node3D
@@ -58,8 +63,13 @@ func open() -> void:
 	_shape.disabled = true
 	collision_layer = 0
 	var tween := create_tween()
-	tween.tween_property(self, "position", position + global_basis.x * -3.1, 1.4) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if lifts and _visual != null:
+		# Rolls up into the lintel: rises while its height shrinks.
+		tween.tween_property(_visual, "position:y", _visual.position.y + _height * 0.88, 1.6).set_trans(Tween.TRANS_SINE)
+		tween.parallel().tween_property(_visual, "scale:y", _visual.scale.y * 0.12, 1.6).set_trans(Tween.TRANS_SINE)
+	else:
+		tween.tween_property(self, "position", position + global_basis.x * -3.1, 1.4) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	opened.emit(self)
 
 

@@ -29,6 +29,7 @@ func _run() -> void:
 	await _test_weapon_switch()
 	await _test_ammo_pickup()
 	await _test_quay_door()
+	await _test_lab()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -330,6 +331,50 @@ func _test_quay_door() -> void:
 	var map := game.arena.nav_region.get_navigation_map()
 	var path := NavigationServer3D.map_get_path(map, QuayZone.LADDERS[0], Vector3(0, 0, 9), true)
 	_expect(path.size() > 1 and path[path.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.5, "Drowned climbing out at a ladder can reach the courtyard")
+
+
+func _sprint(direction: Vector3, frames: int) -> void:
+	for i in frames:
+		game.player.velocity.x = direction.x * Player.SPRINT
+		game.player.velocity.z = direction.z * Player.SPRINT
+		game.player.move_and_slide()
+		await physics_frame
+
+
+## Zone 3 and quest step 1: shutter, breaker, remedies that need the power.
+func _test_lab() -> void:
+	var lab := game.arena.lab
+	var player := game.player
+	player.input_enabled = false
+	player.points = 0
+	_place_player(Vector3(-13.4, 0.1, LabZone.DOOR_Z))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Le Laboratoire"), "near the shutter, the HUD shows its price")
+	await _sprint(Vector3.LEFT, 120)
+	_expect(player.global_position.x > -StationArena.HALF, "the closed shutter blocks the player (x = %.2f)" % player.global_position.x)
+	player.points = Economy.DOOR_LAB
+	_expect(game.try_open(lab.door) and player.points == 0, "paying %d points opens the shutter" % Economy.DOOR_LAB)
+	await _frames(220)
+	_place_player(Vector3(-13.4, 0.1, LabZone.DOOR_Z))
+	await _sprint(Vector3.LEFT, 150)
+	_expect(player.global_position.x < -18.0, "through the shutter into the tank room (x = %.2f)" % player.global_position.x)
+	player.points = 5000
+	_expect(not game.try_drink(lab.tonique), "no remedy without the power")
+	_place_player(LabZone.BREAKER + Vector3(0, 0.1, 1.2))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("disjoncteur"), "the breaker offers to restore the power")
+	game.restore_power()
+	_expect(lab.powered and lab._clinic_lights[0].light_energy > 1.0, "the breaker brings the power back")
+	_expect(game.try_drink(lab.tonique) and is_equal_approx(player.max_health, Economy.TONIQUE_HEALTH), "Tonique du Marin raises health to %d" % Economy.TONIQUE_HEALTH)
+	_expect(game.try_drink(game.arena.cafe) and is_equal_approx(player.weapons[0].reload_time(), player.weapons[0].data.reload * Economy.CAFE_RELOAD), "Café de Quart speeds reloads up")
+	_expect(not game.try_drink(lab.tonique), "a remedy is drunk only once")
+	_place_player(Vector3(-20.0, 0.1, 5.0))
+	await _sprint(Vector3.LEFT, 200)
+	_expect(player.global_position.x > LabZone.X0 + 0.2, "the lab's outer wall holds (x = %.2f)" % player.global_position.x)
+	player.input_enabled = true
+	var map := game.arena.nav_region.get_navigation_map()
+	var path := NavigationServer3D.map_get_path(map, LabZone.TANK_SPAWN, Vector3(0, 0, 9), true)
+	_expect(path.size() > 1 and path[path.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.5, "Drowned from the burst tank can reach the courtyard")
 
 
 func _frames(count: int) -> void:

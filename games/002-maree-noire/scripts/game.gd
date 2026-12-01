@@ -117,6 +117,48 @@ func try_open(door: PaidDoor) -> bool:
 	return true
 
 
+## What [E] would do here: [prompt, action], or [] when nothing is in reach.
+func _interaction() -> Array:
+	var at := player.global_position
+	for door: PaidDoor in [arena.quay_door, arena.lab.door]:
+		if door.can_reach(at):
+			return [door.prompt(player.points), try_open.bind(door)]
+	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
+		return ["[E]  Réarmer le disjoncteur", restore_power]
+	for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
+		if station.can_reach(at):
+			var text := station.prompt(player.points, arena.lab.powered, player.remedies.has(station.id))
+			if not text.is_empty():
+				return [text, try_drink.bind(station)]
+	return []
+
+
+## Quest step 1: the breaker. Lights, tanks and remedies come back on.
+func restore_power() -> void:
+	if arena.lab.powered:
+		return
+	arena.lab.set_power(true)
+	for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
+		station.set_powered(true)
+	_gate_sound.play()
+	hud.show_banner("Le courant revient")
+	print("MAREE_POWER on")
+
+
+func try_drink(station: RemedyStation) -> bool:
+	if not arena.lab.powered or player.remedies.has(station.id):
+		return false
+	if player.points < station.cost:
+		hud.show_pickup("Pas assez de points")
+		return false
+	player.points -= station.cost
+	player.apply_remedy(station.id)
+	_pickup_sound.play()
+	hud.show_pickup(station.title.to_upper())
+	print("MAREE_REMEDY %s" % station.id)
+	return true
+
+
 ## Back to the title screen: a fresh station, the title menu on top.
 func return_to_title() -> void:
 	skip_title = false
@@ -130,9 +172,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameSettings.save()
 		apply_settings()
 	if event.is_action_pressed("interact") and not get_tree().paused and player.alive:
-		var door := arena.quay_door
-		if door != null and door.can_reach(player.global_position):
-			try_open(door)
+		var action: Array = _interaction()
+		if not action.is_empty():
+			(action[1] as Callable).call()
 			get_viewport().set_input_as_handled()
 			return
 	if not event.is_action_pressed("pause") or not player.alive:
@@ -153,8 +195,8 @@ func _process(delta: float) -> void:
 		player.global_position = arena.player_start
 		player.velocity = Vector3.ZERO
 		print("MAREE_RESCUE player returned to the courtyard")
-	var door := arena.quay_door
-	hud.interact_label.text = door.prompt(player.points) if door != null and door.can_reach(player.global_position) else ""
+	var action: Array = _interaction()
+	hud.interact_label.text = "" if action.is_empty() else action[0]
 	if _intermission > 0.0:
 		_intermission -= delta
 		if _intermission <= 0.0:

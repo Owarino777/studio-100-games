@@ -115,6 +115,16 @@ static func _props(arena: StationArena, rng: RandomNumberGenerator) -> void:
 	_model(arena, "power_box_01", Vector3(16.6, 1.3, -12.6), Basis(Vector3.UP, PI / 2.0), false)
 
 
+## Café de Quart cabinet against the net store, facing the gate.
+static func remedy(arena: StationArena) -> RemedyStation:
+	var station := RemedyStation.new()
+	station.position = Vector3(23.5, 0, 9.75)
+	station.rotation.y = PI
+	arena.nav_region.add_child(station)
+	station.setup("cafe", "Café de Quart", Economy.CAFE, Color(1.0, 0.62, 0.25))
+	return station
+
+
 ## A Breton trawler moored along the quay, rolling gently: red hull, black
 ## wale, white wheelhouse, mast and boom. Built from primitives (no download).
 static func _trawler(arena: StationArena) -> void:

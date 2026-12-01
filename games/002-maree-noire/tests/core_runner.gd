@@ -191,6 +191,7 @@ func _test_economy() -> void:
 	var per_kill := Economy.reward(true, false) + 3 * Economy.reward(false, false)
 	var round_one := RoundRules.drowned_count(1) * per_kill
 	var two_rounds := round_one + RoundRules.drowned_count(2) * per_kill
+	_expect(Economy.DOOR_QUAY < Economy.DOOR_LAB and Economy.CAFE < Economy.TONIQUE, "prices rise as the station opens")
 	_expect(round_one < Economy.DOOR_QUAY and two_rounds >= Economy.DOOR_QUAY, "quay gate costs more than round 1 pays (%d), less than two rounds (%d)" % [round_one, two_rounds])
 
 

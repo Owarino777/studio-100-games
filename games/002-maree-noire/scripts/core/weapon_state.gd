@@ -11,6 +11,8 @@ var ammo := 0
 var reserve := 0
 var reloading := false
 var reload_left := 0.0
+## Below 1 when a remedy speeds reloads up (Café de Quart).
+var reload_scale := 1.0
 ## Recoil offset in degrees (x = pitch up, y = yaw); decays to zero, never
 ## written into the player's look angles.
 var recoil := Vector2.ZERO
@@ -29,6 +31,10 @@ func _init(weapon: WeaponData) -> void:
 	reserve = weapon.reserve
 
 
+func reload_time() -> float:
+	return data.reload * reload_scale
+
+
 func can_reload() -> bool:
 	return not reloading and ammo < data.mag and reserve > 0
 
@@ -37,7 +43,7 @@ func start_reload() -> bool:
 	if not can_reload():
 		return false
 	reloading = true
-	reload_left = data.reload
+	reload_left = reload_time()
 	return true
 
 
