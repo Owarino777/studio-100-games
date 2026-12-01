@@ -46,10 +46,16 @@ static func _build() -> void:
 		var t2 := maxf(t - 0.32, 0.0)
 		var c2 := rng.randf_range(-1, 1) * exp(-t2 * 80.0) * (1.0 if t > 0.32 else 0.0)
 		return (c1 + c2) * 0.45)
-	_bank["hit"] = _make(0.07, func(t: float) -> float:
-		return sin(TAU * 2600.0 * t) * exp(-t * 60.0) * 0.35)
-	_bank["head"] = _make(0.18, func(t: float) -> float:
-		return (sin(TAU * 3400.0 * t) + 0.5 * sin(TAU * 5100.0 * t)) * exp(-t * 26.0) * 0.3)
+	# Hit confirms: dull wet impacts (low-passed noise over a low thump).
+	# No pure high tones: the owner heard them as a shrill bell on every hit.
+	var lp_hit: Array[float] = [0.0]
+	_bank["hit"] = _make(0.12, func(t: float) -> float:
+		lp_hit[0] = lerpf(lp_hit[0], rng.randf_range(-1, 1), 0.12)
+		return (lp_hit[0] * 2.2 + sin(TAU * 110.0 * t) * 0.5) * exp(-t * 38.0) * 0.4)
+	var lp_head: Array[float] = [0.0]
+	_bank["head"] = _make(0.16, func(t: float) -> float:
+		lp_head[0] = lerpf(lp_head[0], rng.randf_range(-1, 1), 0.3)
+		return (lp_head[0] * 1.6 + sin(TAU * 85.0 * t) * 0.7) * exp(-t * 28.0) * 0.5)
 	_bank["kill"] = _make(0.25, func(t: float) -> float:
 		return sin(TAU * lerpf(900.0, 500.0, t * 4.0) * t) * exp(-t * 14.0) * 0.3)
 	_bank["hurt"] = _make(0.3, func(t: float) -> float:

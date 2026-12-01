@@ -25,6 +25,7 @@ func _initialize() -> void:
 	_test_spread()
 	_test_rounds()
 	_test_ammo(weapons)
+	_test_hit_sounds()
 	if OS.get_cmdline_user_args().has("--force-failure"):
 		_expect(false, "deliberate failure proves non-zero exit")
 	print("CORE_TESTS passed=%d failed=%d" % [_passed, _failed])
@@ -163,6 +164,24 @@ func _test_ammo(weapons: Array[WeaponData]) -> void:
 	_expect(rifle.ammo == rifle.data.mag and rifle.reserve == rifle.data.reserve, "the crate refills magazine and reserve")
 	var states: Array = [WeaponState.new(weapons[0]), WeaponState.new(weapons[1])]
 	_expect(is_equal_approx(AmmoRules.ammo_fraction(states), 1.0), "fresh weapons count as full")
+
+
+## Owner: a shrill bell on every hit. Hit sounds must stay low-pitched:
+## zero crossings per second well below a 2 kHz tone.
+func _test_hit_sounds() -> void:
+	for sound: String in ["hit", "head"]:
+		var wav := Sfx.get_stream(sound) as AudioStreamWAV
+		var data := wav.data
+		var crossings := 0
+		var last := 0
+		for i in range(0, data.size() - 1, 2):
+			var v := data.decode_s16(i)
+			if (v >= 0) != (last >= 0):
+				crossings += 1
+			last = v
+		var seconds := data.size() / 2.0 / wav.mix_rate
+		var rate := crossings / 2.0 / seconds
+		_expect(rate < 1500.0, "%s sound is a dull impact, not a high tone (%.0f Hz)" % [sound, rate])
 
 
 func _expect(condition: bool, message: String) -> void:
