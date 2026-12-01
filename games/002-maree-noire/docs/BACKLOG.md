@@ -14,8 +14,14 @@ Fait aussi (01/12, lot 1 de `MAP_PLAN.md`) : zone 3 le Laboratoire, disjoncteur 
 
 Fait aussi (01/12, lot 2) : barricades arrachées et réparées, fusil de chasse, pistolet-mitrailleur, inventaire à deux armes (départ au pistolet), armes au mur, caisse de bord.
 
+Fait aussi (01/12, lot 3) : simulation de l'économie sur 5 manches (test), « double prime », caisse qui coule et remonte ailleurs, établi de la marée, radios (quête, étape 2).
+
+À valider en jeu (le propriétaire n'a pas encore joué ces lots) : départ au pistolet seul, prix, rythme des barricades (environ 6,5 s pour dégager une brèche), plafond de 200 points de réparation par manche.
+
+Limites connues : le pistolet-mitrailleur réutilise le son du fusil joué plus aigu ; les prix affichés sur les panneaux (caisse, établi, armes au mur) sont écrits à la création, à reconstruire si un prix change en cours de partie.
+
 Reste, dans l'ordre (détail dans `MAP_PLAN.md`) :
-1. **Lot 3** : établi de la marée (amélioration d'arme), trois radios de la quête, bonus « double prime », caisse qui change de place.
+1. **Lot 4** : le Bassin de marée, la marée (haute / basse), pièges, manches de grande marée, quête étapes 3 et 4.
 2. **Armes, suite** : sons de rechargement synchronisés sur le chargeur, fumée à la bouche, inspection de l'arme, armoire à munitions payante à l'étape 2.
 3. **Sons restants** : rechargement, impacts, pas sur béton, ressac réel (Freesound CC0 « Ocean Waves and Wind »).
 

@@ -27,9 +27,9 @@ Manche → points (touches, éliminations, barricades réparées) → dépenses 
 | **Remèdes** | flacons d'apothicaire de la station, à boire | effets permanents jusqu'à la mort, il faut le courant | lot 1 |
 | Armes au mur | râteliers peints | arme, ou munitions à moitié prix | fait |
 | Barricades | planches que les Noyés arrachent | réparer avec [E] (maintenir) : 10 pts, 200 max par manche | fait |
-| Caisse de bord | coffre de marin, arme au hasard | 950 pts ; faisceau de lumière, roulette, 8 s pour prendre | fait (déplacement : lot 3) |
-| Établi de la marée | établi du labo, alimenté à marée haute | améliore l'arme en main (dégâts, chargeur, nom) | lot 3 |
-| Bonus de manche | objets lâchés rares | munitions pleines (fait), « double prime », « tout le monde à genoux » | lot 3 |
+| Caisse de bord | coffre de marin, arme au hasard | 950 pts ; faisceau de lumière, roulette, 8 s pour prendre ; coule après 4 tirages et remonte dans une zone ouverte | fait |
+| Établi de la marée | établi de la salle des machines, il faut le courant | 2 500 pts : dégâts ×1,7, chargeur et réserve ×1,5, nom « Grande Marée » (marée haute : lot 4) | fait |
+| Bonus de manche | objets lâchés rares | munitions pleines et « double prime » (fait) ; « tout le monde à genoux » (lot 4) | en partie |
 | Pièges | vanne de vapeur, filet électrifié | payants, 30 s, il faut le courant | lot 4 |
 | La marée | haute / basse toutes les 3 manches | inonde le Bassin, ouvre la digue du phare | lot 4 |
 | Manches spéciales | « nuit de grande marée » | toutes les 5 manches : brouillard épais, Noyés rapides | lot 4 |
@@ -59,8 +59,8 @@ Règles de chaque zone : silhouette repérable de loin, deux sorties au moins, c
 ## 5. La quête secrète « Ce que le phare appelle »
 
 Jamais expliquée ; indices dans le décor (cahiers, radio, craie) :
-1. **Rétablir le courant** (disjoncteur du labo). La radio du labo grésille. *(lot 1)*
-2. **Les trois fréquences** : trois postes radio cachés dans la Cour, le Quai et le Labo, à régler dans le bon ordre (indice : chiffres à la craie). *(lot 3)*
+1. **Rétablir le courant** (disjoncteur du labo). *(fait)*
+2. **Les trois fréquences** : trois postes radio dans la Cour, le Quai et le Labo, à allumer dans l'ordre des chiffres à la craie ; le phare répond en rouge. *(fait)*
 3. **L'échantillon** : tuer un Noyé « marqué » (yeux rouges) au bord du bassin à marée haute ; il lâche une fiole. *(lot 4)*
 4. **L'établi** : verser la fiole dans l'établi à marée haute : la digue du phare s'ouvre. *(lot 4)*
 5. **La lanterne** : allumer le phare et survivre au Gardien de la fosse. Fin : cinématique courte, écran de fin. *(lot 5)*
@@ -84,6 +84,6 @@ Jamais expliquée ; indices dans le décor (cahiers, radio, craie) :
 |---|---|---|
 | 1 | Laboratoire, courant, Tonique du Marin, Café de Quart | fait |
 | 2 | Armes au mur, barricades à réparer, fusil de chasse, pistolet-mitrailleur, caisse de bord | fait — tranche verticale |
-| 3 | Établi de la marée, radios (quête 2), bonus de manche, caisse qui change de place | **prochain** |
-| 4 | Bassin, marée, pièges, manches spéciales, quête 3 et 4 | |
+| 3 | Établi de la marée, radios (quête 2), double prime, caisse qui change de place | fait |
+| 4 | Bassin, marée, pièges, manches spéciales, quête 3 et 4 | **prochain** |
 | 5 | Phare, Gardien, fin, succès Steam | accès anticipé Steam (`PUBLISHING.md`) |

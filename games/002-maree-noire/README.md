@@ -11,6 +11,8 @@ FPS de survie par manches pour PC, solo d'abord. Godot 4.7.2 stable, Forward+, G
 - zone 3, **le Laboratoire** : cuves avec spécimens, cuve brisée d'où sortent les Noyés, salle des machines et disjoncteur qui rallume la station ; remèdes (Tonique du Marin, Café de Quart) qui demandent le courant ;
 - **barricades** que les Noyés arrachent planche par planche et que l'on recloue ([E] maintenu) ;
 - 4 armes d'époque (pistolet, fusil, fusil de chasse à plombs, pistolet-mitrailleur), deux en main ; départ au pistolet, armes au mur et **caisse de bord** (arme au hasard dans un faisceau de lumière) ;
+- **établi de la marée** (arme « Grande Marée »), bonus **double prime**, caisse de bord qui coule et change de place ;
+- quête secrète : courant, puis trois postes radio à allumer dans l'ordre (indices à la craie) ;
 - retour au menu principal, carte des commandes en pause et en maintenant Tab ;
 - munitions lâchées par les Noyés, plus fréquentes quand le joueur est à court ; caisse rare qui remplit tout ;
 - pistolet et fusil d'époque modélisés (culasse qui recule et reste ouverte à vide, chargeur qui sort, douilles, visée sur les vrais organes de visée) ;
@@ -64,7 +66,7 @@ scripts/player/ contrôleur, arme en main, effets
 scripts/enemies/ Noyés
 scripts/ui/    HUD
 scripts/audio/ banque de sons procéduraux
-tests/         core_runner.gd (80), scene_runner.gd (78)
+tests/         core_runner.gd (84), scene_runner.gd (92)
 tools/         MareeNoire.ps1, capture.gd, capture_weapons.gd, benchmark.gd, bake_drowned.gd, list_anims.gd
 assets/        textures et modèles CC0 + CREDITS.md
 docs/          GDD, marché, backlog, preuves
@@ -72,13 +74,13 @@ docs/          GDD, marché, backlog, preuves
 
 ## Preuves
 
-`docs/evidence/` contient 14 captures du vrai rendu : Windows 11, Godot 4.7.2, 1600×900, RTX 4060 Laptop. On y voit le menu titre, la cour, l'approche des Noyés, un tir à la tête, le fusil, la vignette de dégâts, une mort en ragdoll, les 4 tenues les armes (hanche, rechargement, visée), le Quai, le Laboratoire (sans et avec courant), les armes au mur, la caisse de bord, une barricade attaquée, les nouvelles armes, la pause et la carte des commandes.
+`docs/evidence/` contient 15 captures du vrai rendu : Windows 11, Godot 4.7.2, 1600×900, RTX 4060 Laptop. On y voit le menu titre, la cour, l'approche des Noyés, un tir à la tête, le fusil, la vignette de dégâts, une mort en ragdoll, les 4 tenues les armes (hanche, rechargement, visée), le Quai, le Laboratoire (sans et avec courant), les armes au mur, la caisse de bord, une barricade attaquée, les nouvelles armes, l'établi, une arme « Grande Marée », un poste radio et le phare rouge, la pause et la carte des commandes.
 
 Mesure de `tools/benchmark.gd` (VSync coupée, 16 Noyés à l'écran) : Basse 811 i/s, Moyenne 639, Haute 432, Ultra 374 ; 1 % des images les plus lentes sous 3,4 ms.
 
 Tests :
-- `CORE_TESTS passed=80 failed=0` : tableau des temps pour tuer, cadence à 30, 60 et 144 images par seconde, rechargement, retour du recul, dispersion uniforme, sensibilité en visée, règles de manche.
-- `SCENE_TESTS passed=78 failed=0` : départ au pistolet, barricade arrachée puis franchie, réparation payée et plafonnée, armes au mur (prix, remplacement de l'arme tenue, munitions à moitié prix), tir de fusil de chasse payé une seule fois, caisse de bord de bout en bout, rideau du Laboratoire (fermé, ouvert contre 1 000 points), disjoncteur, remèdes refusés sans courant puis effets réels (santé 160, rechargement plus rapide), murs du labo, chemin des Noyés depuis la cuve brisée, grille du Quai (prix affiché, fermée qui bloque, ouverte contre 750 points), bord de mer qui retient, chemin des Noyés depuis les échelles, bouton Menu principal, carte des commandes sur Tab, ramassage de munitions (et boîte laissée si le joueur est plein), Noyé qui reste debout après un tir à la tête, clics réels sur Jouer et Rejouer, Crédits, menu centré, aucun voile en jeu, préréglages de qualité, limites de carte (vérifié en échec sans barricade), chute rattrapée, navigation, tête animée et dégâts, élimination, effondrement en ragdoll d'un seul tenant puis disparition, attaque d'un Noyé, indicateur de direction des coups, invite de rechargement, tir collé au mur, pause, molette et touche rapide, liste des armes.
+- `CORE_TESTS passed=84 failed=0` : tableau des temps pour tuer, cadence à 30, 60 et 144 images par seconde, rechargement, retour du recul, dispersion uniforme, sensibilité en visée, règles de manche.
+- `SCENE_TESTS passed=92 failed=0` : double prime, caisse qui coule et remonte en zone ouverte, établi (prix, effets, une seule fois), radios (erreur qui remet à zéro, bon ordre qui fait répondre le phare), départ au pistolet, barricade arrachée puis franchie, réparation payée et plafonnée, armes au mur (prix, remplacement de l'arme tenue, munitions à moitié prix), tir de fusil de chasse payé une seule fois, caisse de bord de bout en bout, rideau du Laboratoire (fermé, ouvert contre 1 000 points), disjoncteur, remèdes refusés sans courant puis effets réels (santé 160, rechargement plus rapide), murs du labo, chemin des Noyés depuis la cuve brisée, grille du Quai (prix affiché, fermée qui bloque, ouverte contre 750 points), bord de mer qui retient, chemin des Noyés depuis les échelles, bouton Menu principal, carte des commandes sur Tab, ramassage de munitions (et boîte laissée si le joueur est plein), Noyé qui reste debout après un tir à la tête, clics réels sur Jouer et Rejouer, Crédits, menu centré, aucun voile en jeu, préréglages de qualité, limites de carte (vérifié en échec sans barricade), chute rattrapée, navigation, tête animée et dégâts, élimination, effondrement en ragdoll d'un seul tenant puis disparition, attaque d'un Noyé, indicateur de direction des coups, invite de rechargement, tir collé au mur, pause, molette et touche rapide, liste des armes.
 
 Les captures sont des mises en scène scriptées : les tirs y sont déclenchés par le script, pas par un joueur.
 

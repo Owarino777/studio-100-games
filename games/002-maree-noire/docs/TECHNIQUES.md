@@ -54,6 +54,15 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Réparations plafonnées** par manche (200 points), comme les modes du genre, pour éviter de laisser entrer un Noyé exprès.
 - **Caisse de bord** : le résultat est tiré au début (hors armes en main), la roulette n'est qu'un spectacle qui ralentit vers lui.
 
+## Équilibrage
+
+- **Simuler avant de jouer** : `tests/core_runner.gd` calcule 5 manches au seul pistolet (pire cas). Résultat : 690 points après la manche 1, 1 810 après la 2, 5 540 après la 4. Le départ ne bloque jamais (fusil, Quai, labo et un remède à temps) et la manche 3 ne permet pas de tout acheter : il faut choisir.
+
+## Rendu
+
+- **Marquer un objet sans le délaver** : une surcouche de matériau (« material overlay ») additive a teinté toute l'arme améliorée en turquoise, même sans brouillard. Une petite lumière qui n'éclaire que la couche de l'arme et deux filets lumineux donnent l'effet sans toucher aux matériaux.
+- **Mesures de performance** : une fenêtre en arrière-plan ou un écran verrouillé brident Windows (60 i/s pile, ou une image toutes les quelques secondes) ; refaire la mesure fenêtre au premier plan.
+
 ## Récompenses
 
 - **Munitions adaptatives** (comme les objets de Resident Evil) : la chance de boîte monte quand le joueur est à court, reste faible quand il est plein ; une boîte inutile reste au sol pour plus tard.

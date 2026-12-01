@@ -1,5 +1,14 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Lot 3 : établi, quête des radios, double prime
+
+- Simulation de l'économie sur 5 manches au seul pistolet (test) : 690 points après la manche 1, 5 540 après la 4 ; départ jamais bloquant, choix nécessaires.
+- Double prime : médaille dorée « x2 » (3 % par élimination), primes doublées 20 s, compte à rebours doré.
+- Caisse de bord : coule après 4 tirages et remonte dans une zone déjà ouverte (Cour, Quai, labo).
+- Établi de la marée (salle des machines, il faut le courant, 2 500 points) : arme « Grande Marée », dégâts ×1,7, chargeur et réserve ×1,5, filets lumineux cyan.
+- Quête secrète, étape 2 : trois postes radio avec un chiffre à la craie ; dans le bon ordre, le phare répond en rouge ; une erreur grésille et remet à zéro.
+- Tests : 84 de règles, 92 de scène.
+
 ## 2026-12-01 — Lot 2 : barricades, armes au mur, caisse de bord
 
 - Barricades : 5 planches par brèche ; les Noyés s'arrêtent dehors, les arrachent une à une (son d'éclatement) et entrent quand la brèche est nue ; [E] maintenu à l'intérieur les recloue (10 points, 200 maximum par manche).
