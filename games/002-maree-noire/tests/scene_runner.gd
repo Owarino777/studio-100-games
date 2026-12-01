@@ -33,6 +33,7 @@ func _run() -> void:
 	await _test_ammo_pickup()
 	await _test_quay_door()
 	await _test_lab()
+	await _test_wall_buys()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -378,6 +379,44 @@ func _test_lab() -> void:
 	var map := game.arena.nav_region.get_navigation_map()
 	var path := NavigationServer3D.map_get_path(map, LabZone.TANK_SPAWN, Vector3(0, 0, 9), true)
 	_expect(path.size() > 1 and path[path.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.5, "Drowned from the burst tank can reach the courtyard")
+
+
+## Lot 2: wall racks sell the weapon, then its ammunition at half price;
+## with two weapons in hand a purchase replaces the one held.
+func _test_wall_buys() -> void:
+	var player := game.player
+	var shotgun_rack: WallBuy = null
+	for rack in game.arena.wall_buys:
+		if rack.weapon_id == "shotgun":
+			shotgun_rack = rack
+	_expect(game.arena.wall_buys.size() == 3 and shotgun_rack != null, "three weapon racks in the station")
+	_place_player(shotgun_rack.global_position + Vector3(0, -1.35, 1.2))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Fusil de chasse"), "near a rack, the HUD shows the weapon and price")
+	player.points = 0
+	_expect(not game.try_buy(shotgun_rack), "no weapon without the points")
+	player.points = Economy.WALL_SHOTGUN
+	var held_before := player.weapons[player.current].data.id
+	_expect(game.try_buy(shotgun_rack) and player.owns("shotgun") and not player.owns(held_before) and player.weapons.size() == 2,
+		"with two weapons, the shotgun replaces the one held (%s)" % held_before)
+	var shotgun := player.weapons[player.current]
+	shotgun.reserve = 0
+	player.points = Economy.WALL_SHOTGUN
+	_expect(game.try_buy(shotgun_rack) and shotgun.reserve == shotgun.data.reserve and player.points == Economy.WALL_SHOTGUN - shotgun_rack.ammo_cost(),
+		"buying it again refills ammunition at half price")
+	# Point blank, one shotgun blast kills a round-1 Drowned and pays once.
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(4)
+	var drowned := game.spawn_drowned(Vector3(0, 0.1, 7.2))
+	drowned.global_position = Vector3(0, 0.1, 7.2)
+	drowned.speed = 0.0
+	drowned.target = null
+	await _frames(6)
+	_aim_at(drowned.global_position + Vector3(0, 0.9, 0))
+	var before := player.points
+	shotgun.ammo = shotgun.data.mag
+	game.player._fire_one(shotgun, false)
+	_expect(drowned.dead and player.points - before == Economy.reward(true, false), "a point-blank shotgun blast kills and pays once (+%d)" % (player.points - before))
 
 
 func _frames(count: int) -> void:

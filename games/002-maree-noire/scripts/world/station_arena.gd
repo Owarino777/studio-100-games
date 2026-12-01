@@ -26,6 +26,8 @@ var quay_door: PaidDoor
 var lab: LabZone
 ## Café de Quart, in front of the quay's net store.
 var cafe: RemedyStation
+## Weapon racks of every zone.
+var wall_buys: Array[WallBuy] = []
 var player_start := Vector3(0, 1.0, 9)
 var nav_region := NavigationRegion3D.new()
 var lighthouse_beam: SpotLight3D
@@ -58,7 +60,22 @@ func _ready() -> void:
 	quay_door = QuayZone.build(self)
 	cafe = QuayZone.remedy(self)
 	lab = LabZone.build(self)
+	# Racks: rifle on the courtyard building, shotgun on the quay warehouse,
+	# submachine gun in the lab's tank room.
+	add_wall_buy("rifle", "Fusil de bord", Economy.WALL_RIFLE, Vector3(5.03, 1.45, -6.0), PI / 2.0)
+	add_wall_buy("shotgun", "Fusil de chasse", Economy.WALL_SHOTGUN, Vector3(25.5, 1.45, -15.68), 0.0)
+	add_wall_buy("smg", "Pistolet-mitrailleur", Economy.WALL_SMG, Vector3(-19.4, 1.45, 0.22), 0.0)
 	nav_region.bake_navigation_mesh(false)
+
+
+func add_wall_buy(id: String, title: String, price: int, at: Vector3, yaw: float) -> WallBuy:
+	var rack := WallBuy.new()
+	rack.position = at
+	rack.rotation.y = yaw
+	add_child(rack)
+	rack.setup(id, title, price)
+	wall_buys.append(rack)
+	return rack
 
 
 ## After a door opens: rebake in the background so the Drowned use it too.

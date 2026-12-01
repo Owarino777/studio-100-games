@@ -13,6 +13,10 @@ const TONIQUE := 1500
 const CAFE := 1000
 const TONIQUE_HEALTH := 160.0
 const CAFE_RELOAD := 0.65
+## Wall racks (ammunition at half price).
+const WALL_RIFLE := 600
+const WALL_SHOTGUN := 900
+const WALL_SMG := 1200
 
 
 static func reward(killed: bool, headshot: bool) -> int:

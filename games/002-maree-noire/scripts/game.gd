@@ -125,6 +125,9 @@ func _interaction() -> Array:
 			return [door.prompt(player.points), try_open.bind(door)]
 	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
 		return ["[E]  Réarmer le disjoncteur", restore_power]
+	for rack: WallBuy in arena.wall_buys:
+		if rack.can_reach(at):
+			return [rack.prompt(player), try_buy.bind(rack)]
 	for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
 		if station.can_reach(at):
 			var text := station.prompt(player.points, arena.lab.powered, player.remedies.has(station.id))
@@ -143,6 +146,25 @@ func restore_power() -> void:
 	_gate_sound.play()
 	hud.show_banner("Le courant revient")
 	print("MAREE_POWER on")
+
+
+## Wall rack: buy the weapon, or its ammunition at half price.
+func try_buy(rack: WallBuy) -> bool:
+	var owned := player.owns(rack.weapon_id)
+	if owned:
+		for weapon in player.weapons:
+			if weapon.data.id == rack.weapon_id and weapon.reserve >= weapon.data.reserve and weapon.ammo >= weapon.data.mag:
+				return false
+	var price := rack.price_for(player)
+	if player.points < price:
+		hud.show_pickup("Pas assez de points")
+		return false
+	player.points -= price
+	player.give_weapon(rack.weapon_id)
+	_pickup_sound.play()
+	hud.show_pickup(("MUNITIONS : " if owned else "") + rack.title.to_upper())
+	print("MAREE_BUY %s %s" % [rack.weapon_id, "ammo" if owned else "weapon"])
+	return true
 
 
 func try_drink(station: RemedyStation) -> bool:
