@@ -19,6 +19,7 @@ var _rng := RandomNumberGenerator.new()
 var _ambience := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
 var _pickup_sound := AudioStreamPlayer.new()
+var _gate_sound := AudioStreamPlayer.new()
 ## At most one full-refill crate per round.
 var _crate_available := true
 
@@ -60,6 +61,9 @@ func _ready() -> void:
 	_pickup_sound.stream = Sfx.get_stream("pickup")
 	_pickup_sound.volume_db = -4.0
 	add_child(_pickup_sound)
+	_gate_sound.stream = Sfx.get_stream("gate")
+	_gate_sound.volume_db = -2.0
+	add_child(_gate_sound)
 	if auto_start:
 		_intermission = 2.5
 	if skip_title:
@@ -97,6 +101,22 @@ func restart() -> void:
 	get_tree().reload_current_scene()
 
 
+## Buys a door with points: opens it, rebakes navigation, announces the zone.
+func try_open(door: PaidDoor) -> bool:
+	if door.is_open:
+		return false
+	if player.points < door.cost:
+		hud.show_pickup("Pas assez de points")
+		return false
+	player.points -= door.cost
+	door.open()
+	arena.rebake_navigation()
+	_gate_sound.play()
+	hud.show_banner(door.zone_name)
+	print("MAREE_DOOR %s opened" % door.zone_name)
+	return true
+
+
 ## Back to the title screen: a fresh station, the title menu on top.
 func return_to_title() -> void:
 	skip_title = false
@@ -109,6 +129,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameSettings.show_fps = not GameSettings.show_fps
 		GameSettings.save()
 		apply_settings()
+	if event.is_action_pressed("interact") and not get_tree().paused and player.alive:
+		var door := arena.quay_door
+		if door != null and door.can_reach(player.global_position):
+			try_open(door)
+			get_viewport().set_input_as_handled()
+			return
 	if not event.is_action_pressed("pause") or not player.alive:
 		return
 	# Escape toggles pause; it never quits the game by surprise.
@@ -127,6 +153,8 @@ func _process(delta: float) -> void:
 		player.global_position = arena.player_start
 		player.velocity = Vector3.ZERO
 		print("MAREE_RESCUE player returned to the courtyard")
+	var door := arena.quay_door
+	hud.interact_label.text = door.prompt(player.points) if door != null and door.can_reach(player.global_position) else ""
 	if _intermission > 0.0:
 		_intermission -= delta
 		if _intermission <= 0.0:
@@ -213,6 +241,7 @@ static func _setup_input() -> void:
 		# Quick swap where CS and Valorant put it (the A key on AZERTY).
 		"weapon_swap": KEY_Q,
 		"controls": KEY_TAB,
+		"interact": KEY_E,
 	}
 	for action: String in keys:
 		if InputMap.has_action(action):

@@ -18,7 +18,10 @@ const CLINIC := Color(0.37, 0.82, 0.77)
 const PH := "res://assets/polyhaven/"
 
 ## Where the Drowned appear (outside the breaches) and where the player starts.
-var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -24), Vector3(24, 0.2, 2), Vector3(-24, 0.2, -3), Vector3(14, 0.2, 24)]
+var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -24), Vector3(-24, 0.2, -3), Vector3(14, 0.2, 24),
+	QuayZone.LADDERS[0], QuayZone.LADDERS[1]]
+## Gate to zone 2 (le Quai), bought with points.
+var quay_door: PaidDoor
 var player_start := Vector3(0, 1.0, 9)
 var nav_region := NavigationRegion3D.new()
 var lighthouse_beam: SpotLight3D
@@ -48,7 +51,13 @@ func _ready() -> void:
 	_build_lamps()
 	_build_backdrop()
 	_build_puddles()
+	quay_door = QuayZone.build(self)
 	nav_region.bake_navigation_mesh(false)
+
+
+## After a door opens: rebake in the background so the Drowned use it too.
+func rebake_navigation() -> void:
+	nav_region.bake_navigation_mesh(true)
 
 
 func _process(delta: float) -> void:
@@ -252,8 +261,11 @@ func _build_walls() -> void:
 	# South wall (z = +HALF), breach at x = 11..14.
 	_box(Vector3(HALF + 11.0, WALL_H, t), Vector3((-HALF + 11.0) / 2.0, y, HALF), "wall")
 	_box(Vector3(2.0, WALL_H, t), Vector3(15.0, y, HALF), "wall")
-	# East wall (x = +HALF), breach at z = 0.5..3.5.
-	_box(Vector3(t, WALL_H, HALF + 0.5), Vector3(HALF, y, (-HALF + 0.5) / 2.0), "wall")
+	# East wall (x = +HALF): quay gate at z = -10.5..-7.5, breach at z = 0.5..3.5.
+	var gate_a := QuayZone.GATE_Z - QuayZone.GATE_WIDTH / 2.0
+	var gate_b := QuayZone.GATE_Z + QuayZone.GATE_WIDTH / 2.0
+	_box(Vector3(t, WALL_H, gate_a + HALF), Vector3(HALF, y, (-HALF + gate_a) / 2.0), "wall")
+	_box(Vector3(t, WALL_H, 0.5 - gate_b), Vector3(HALF, y, (gate_b + 0.5) / 2.0), "wall")
 	_box(Vector3(t, WALL_H, HALF - 3.5), Vector3(HALF, y, (HALF + 3.5) / 2.0), "wall")
 	# West wall (x = -HALF), breach at z = -4.5..-1.5.
 	_box(Vector3(t, WALL_H, HALF - 4.5), Vector3(-HALF, y, (-HALF - 4.5) / 2.0), "wall")

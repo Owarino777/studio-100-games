@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_test_rounds()
 	_test_ammo(weapons)
 	_test_hit_sounds()
+	_test_economy()
 	if OS.get_cmdline_user_args().has("--force-failure"):
 		_expect(false, "deliberate failure proves non-zero exit")
 	print("CORE_TESTS passed=%d failed=%d" % [_passed, _failed])
@@ -182,6 +183,15 @@ func _test_hit_sounds() -> void:
 		var seconds := data.size() / 2.0 / wav.mix_rate
 		var rate := crossings / 2.0 / seconds
 		_expect(rate < 1500.0, "%s sound is a dull impact, not a high tone (%.0f Hz)" % [sound, rate])
+
+
+## The first door should open early in round 2, not in round 1.
+func _test_economy() -> void:
+	_expect(Economy.reward(false, false) == 10 and Economy.reward(true, true) > Economy.reward(true, false), "hits pay, headshot kills pay more")
+	var per_kill := Economy.reward(true, false) + 3 * Economy.reward(false, false)
+	var round_one := RoundRules.drowned_count(1) * per_kill
+	var two_rounds := round_one + RoundRules.drowned_count(2) * per_kill
+	_expect(round_one < Economy.DOOR_QUAY and two_rounds >= Economy.DOOR_QUAY, "quay gate costs more than round 1 pays (%d), less than two rounds (%d)" % [round_one, two_rounds])
 
 
 func _expect(condition: bool, message: String) -> void:

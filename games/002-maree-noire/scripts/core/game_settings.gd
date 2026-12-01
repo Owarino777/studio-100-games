@@ -44,11 +44,12 @@ static func key_label(physical: Key) -> String:
 
 ## Every control as [keys, action], labelled for the player's keyboard.
 static func controls() -> Array:
+	var use := key_label(KEY_E)
 	var move := "%s %s %s %s" % [key_label(KEY_W), key_label(KEY_A), key_label(KEY_S), key_label(KEY_D)]
 	return [
 		[move, "Se déplacer"], ["Maj", "Sprinter"], ["Espace", "Sauter"],
 		["Clic gauche", "Tirer"], ["Clic droit", "Viser"], ["R", "Recharger"],
-		["Molette · 1 · 2", "Changer d'arme"], [key_label(KEY_Q), "Arme précédente"],
+		[use, "Ouvrir une porte"], ["Molette · 1 · 2", "Changer d'arme"], [key_label(KEY_Q), "Arme précédente"],
 		["Tab (maintenir)", "Voir les commandes"], ["Échap", "Pause"], ["F3", "Images par seconde"],
 	]
 

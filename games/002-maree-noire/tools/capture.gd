@@ -77,6 +77,23 @@ func _run() -> void:
 	_look(Vector3(0, 0.1, 6.2), Vector3(0, 1.1, 2))
 	await _wait(1.0)
 	await _shot("07-outfits")
+	# Zone 2: the quay gate with its price, then the quay itself.
+	for d: Drowned in game.drowned_alive.duplicate():
+		d.queue_free()
+	game.drowned_alive.clear()
+	game.player.points = 420
+	_look(Vector3(13.2, 0.1, QuayZone.GATE_Z + 0.4), Vector3(16, 1.4, QuayZone.GATE_Z))
+	await _wait(0.4)
+	await _shot("11-quay-gate")
+	game.player.points = 2000
+	game.try_open(game.arena.quay_door)
+	await _wait(2.0)
+	_look(Vector3(17.5, 0.1, -9.5), Vector3(30, 1.2, 1.0))
+	await _wait(0.4)
+	await _shot("12-quay")
+	_look(Vector3(22.0, 0.1, 7.5), Vector3(32, 0.2, -10.0))
+	await _wait(0.4)
+	await _shot("13-quay-edge")
 	game.menu.close()
 	Input.action_press("controls")
 	await _wait(0.2)

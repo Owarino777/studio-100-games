@@ -13,6 +13,9 @@ var switch_hint := Label.new()
 var pickup_label := Label.new()
 var controls_card := ControlsCard.new()
 var controls_hint := Label.new()
+var interact_label := Label.new()
+var points_label := Label.new()
+var _shown_points := 0
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
@@ -97,6 +100,22 @@ void fragment() {
 	health_bar.offset_bottom = -30
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(health_bar)
+	# Points, above the health bar (bottom-left).
+	_style(points_label, 30, SODIUM)
+	points_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	points_label.offset_left = 40
+	points_label.offset_top = -124
+	points_label.offset_bottom = -84
+	add_child(points_label)
+	# Door prompt, a little lower than the reload prompt.
+	_style(interact_label, 20, FONT_COLOR)
+	interact_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	interact_label.offset_top = 104
+	interact_label.offset_bottom = 134
+	interact_label.offset_left = -400
+	interact_label.offset_right = 400
+	interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(interact_label)
 	# Contextual prompt under the crosshair (reload, empty).
 	_style(prompt_label, 18, SODIUM)
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -197,6 +216,9 @@ func _process(delta: float) -> void:
 	else:
 		prompt_label.text = ""
 	health_bar.queue_redraw()
+	# Points roll up quickly instead of jumping.
+	_shown_points = int(move_toward(_shown_points, player.points, maxf(delta * 900.0, 1.0)))
+	points_label.text = "%d  pts" % _shown_points
 	for i in _slot_labels.size():
 		_slot_labels[i].modulate.a = 1.0 if i == player.current else 0.38
 	kills_label.text = "%d Noyés · %d à la tête" % [player.kills, player.headshots]

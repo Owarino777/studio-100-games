@@ -28,6 +28,7 @@ func _run() -> void:
 	await _test_pause()
 	await _test_weapon_switch()
 	await _test_ammo_pickup()
+	await _test_quay_door()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -92,7 +93,7 @@ func _test_overlay_lets_clicks_through() -> void:
 	paused = false
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
-	_expect(game.arena.lamps.size() == 6, "quality presets apply to the six lamps")
+	_expect(game.arena.lamps.size() == 9, "quality presets apply to all nine lamps (courtyard and quay)")
 
 
 func _click(at: Vector2) -> void:
@@ -288,6 +289,47 @@ func _test_ammo_pickup() -> void:
 	await _frames(10)
 	_expect(is_instance_valid(spare), "a full player leaves the box for later")
 	spare.queue_free()
+
+
+## Zone 2: the quay gate is solid until bought, opens for its price, and the
+## quay's sea edge holds the player like the breaches do.
+func _test_quay_door() -> void:
+	var door := game.arena.quay_door
+	var player := game.player
+	_place_player(Vector3(13.5, 0.1, QuayZone.GATE_Z))
+	player.points = 0
+	await _frames(4)
+	_expect(door.can_reach(player.global_position) and game.hud.interact_label.text.contains("Le Quai"), "near the gate, the HUD shows its price")
+	_expect(not game.try_open(door) and not door.is_open, "without enough points the gate stays shut")
+	player._yaw = -PI / 2.0
+	player.input_enabled = false
+	for i in 120:
+		player.velocity.x = Player.SPRINT
+		player.velocity.z = 0.0
+		player.move_and_slide()
+		await physics_frame
+	_expect(player.global_position.x < StationArena.HALF, "the closed gate blocks the player (x = %.2f)" % player.global_position.x)
+	player.points = Economy.DOOR_QUAY + 40
+	_expect(game.try_open(door) and door.is_open and player.points == 40, "paying %d points opens the gate" % Economy.DOOR_QUAY)
+	await _frames(200)
+	_place_player(Vector3(13.5, 0.1, QuayZone.GATE_Z))
+	for i in 150:
+		player.velocity.x = Player.SPRINT
+		player.velocity.z = 0.0
+		player.move_and_slide()
+		await physics_frame
+	_expect(player.global_position.x > 18.0, "through the open gate onto the quay (x = %.2f)" % player.global_position.x)
+	_place_player(Vector3(29.0, 0.1, -4.0))
+	for i in 180:
+		player.velocity.x = Player.SPRINT
+		player.velocity.z = 0.0
+		player.move_and_slide()
+		await physics_frame
+	_expect(player.global_position.x < QuayZone.EDGE + 0.5 and player.global_position.y > -0.5, "the sea edge holds the player (x = %.2f)" % player.global_position.x)
+	player.input_enabled = true
+	var map := game.arena.nav_region.get_navigation_map()
+	var path := NavigationServer3D.map_get_path(map, QuayZone.LADDERS[0], Vector3(0, 0, 9), true)
+	_expect(path.size() > 1 and path[path.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.5, "Drowned climbing out at a ladder can reach the courtyard")
 
 
 func _frames(count: int) -> void:

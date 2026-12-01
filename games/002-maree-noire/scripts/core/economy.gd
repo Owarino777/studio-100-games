@@ -1,0 +1,15 @@
+class_name Economy
+extends RefCounted
+## Points earned in combat and prices in the station. Tuned so the first
+## door opens early in round 2 (round 1 pays about 600 points).
+
+const HIT := 10
+const KILL := 60
+const HEAD_KILL := 100
+const DOOR_QUAY := 750
+
+
+static func reward(killed: bool, headshot: bool) -> int:
+	if not killed:
+		return HIT
+	return HIT + (HEAD_KILL if headshot else KILL)

@@ -30,6 +30,8 @@ var aiming := false
 var aim_blend := 0.0
 var input_enabled := true
 var kills := 0
+## Earned by hits and kills, spent on doors (Economy).
+var points := 0
 var headshots := 0
 
 var head := Node3D.new()
@@ -206,6 +208,7 @@ func _fire_one(weapon: WeaponState, moving: bool) -> void:
 		if drowned.dead:
 			kills += 1
 			headshots += 1 if headshot else 0
+		points += Economy.reward(drowned.dead, headshot)
 		_play("head" if headshot else "hit")
 		shot_hit.emit(headshot, drowned.dead)
 	else:

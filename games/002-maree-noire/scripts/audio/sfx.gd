@@ -75,6 +75,13 @@ static func _build() -> void:
 			if tk >= 0.0:
 				out += sin(TAU * (1800.0 + k * 500.0) * tk) * exp(-tk * 70.0) + rng.randf_range(-1, 1) * 0.3 * exp(-tk * 120.0)
 		return out * 0.3)
+	# Iron gate sliding open: low grinding rumble with a clank at each end.
+	var lp_gate: Array[float] = [0.0]
+	_bank["gate"] = _make(1.6, func(t: float) -> float:
+		lp_gate[0] = lerpf(lp_gate[0], rng.randf_range(-1, 1), 0.05)
+		var grind := lp_gate[0] * 3.0 * (0.6 + 0.4 * sin(TAU * 7.0 * t)) * sin(PI * clampf(t / 1.5, 0.0, 1.0))
+		var clank := sin(TAU * 140.0 * t) * exp(-t * 18.0) + sin(TAU * 120.0 * maxf(t - 1.4, 0.0)) * exp(-maxf(t - 1.4, 0.0) * 18.0) * (1.0 if t > 1.4 else 0.0)
+		return (grind + clank * 0.6) * 0.45)
 	_bank["step"] = _make(0.12, func(t: float) -> float:
 		return rng.randf_range(-1, 1) * exp(-t * 45.0) * 0.25)
 	_bank["round"] = _make(2.4, func(t: float) -> float:
