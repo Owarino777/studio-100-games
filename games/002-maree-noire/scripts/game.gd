@@ -22,6 +22,7 @@ var _intermission := 0.0
 var _rng := RandomNumberGenerator.new()
 var _ambience := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
+var _spring_bell := AudioStreamPlayer.new()
 var _pickup_sound := AudioStreamPlayer.new()
 var _gate_sound := AudioStreamPlayer.new()
 var _board_sound := AudioStreamPlayer.new()
@@ -84,12 +85,15 @@ func _ready() -> void:
 	menu.settings_changed.connect(apply_settings)
 	apply_settings()
 	_ambience.stream = Sfx.get_stream("ambience")
-	_ambience.volume_db = -16.0
+	_ambience.volume_db = -14.0
 	add_child(_ambience)
 	_ambience.play()
 	_bell.stream = Sfx.get_stream("round")
-	_bell.volume_db = -6.0
+	_bell.volume_db = -4.0
 	add_child(_bell)
+	_spring_bell.stream = Sfx.get_stream("spring_tide")
+	_spring_bell.volume_db = -4.0
+	add_child(_spring_bell)
 	_pickup_sound.stream = Sfx.get_stream("pickup")
 	_pickup_sound.volume_db = -4.0
 	add_child(_pickup_sound)
@@ -486,10 +490,7 @@ func start_round(number: int) -> void:
 	if quest.is_spring_tide(number):
 		# Spring tide: the harbour bell rings three times (quest hint).
 		hud.show_banner("Grande marée · Manche %d" % number)
-		var rings := create_tween()
-		for k in 3:
-			rings.tween_callback(_bell.play)
-			rings.tween_interval(1.1)
+		_spring_bell.play()
 	else:
 		hud.show_banner("Manche %d" % number)
 		_bell.play()

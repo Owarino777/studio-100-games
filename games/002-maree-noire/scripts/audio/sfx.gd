@@ -17,6 +17,12 @@ const FILES := {
 		"res://assets/sounds/step_stone_r1.ogg", "res://assets/sounds/step_stone_r2.ogg", "res://assets/sounds/step_stone_r3.ogg"],
 	# The submachine gun shares the rifle recording, played higher (Player).
 	"smg": ["res://assets/sounds/gun_rifle.ogg"],
+	# Playtest 7: the synthesised "bell" was a foghorn drone. Real strikes of a
+	# bronze bell (Commons, CC0): one for a round, three for the spring tide.
+	"round": ["res://assets/sounds/bell_harbour_1.ogg"],
+	"spring_tide": ["res://assets/sounds/bell_harbour_3.ogg"],
+	# Real surf on a pebble beach (Commons, public domain), looped.
+	"ambience": ["res://assets/sounds/surf_pebbles.ogg"],
 	"groan": ["res://assets/sounds/zombie_1.ogg", "res://assets/sounds/zombie_2.ogg", "res://assets/sounds/zombie_3.ogg",
 		"res://assets/sounds/zombie_4.ogg", "res://assets/sounds/zombie_5.ogg", "res://assets/sounds/zombie_6.ogg"],
 }
@@ -25,7 +31,10 @@ const FILES := {
 static func get_stream(sound: String) -> AudioStream:
 	if FILES.has(sound):
 		var variants: Array = FILES[sound]
-		return load(variants[randi() % variants.size()])
+		var stream: AudioStream = load(variants[randi() % variants.size()])
+		if sound == "ambience" and stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = true
+		return stream
 	if _bank.is_empty():
 		_build()
 	return _bank.get(sound)
