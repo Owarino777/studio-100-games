@@ -22,7 +22,7 @@ const BEACON := Vector3(31.4, 0.0, -15.2)
 const BEAM_SPOT := Vector3(-11.5, 0.2, 12.5)
 const NOTES := [
 	["mecanicien", "Rapport du chef mécanicien", "12 novembre 1974. La tempête a fait sauter le disjoncteur général. Tant qu'il n'est pas réarmé, la station reste aveugle et sourde. La salle des machines est derrière les cuves.\n— R. Le Goff", Vector3(-5.03, 1.5, -5.0), -PI / 2.0],
-	["radio", "Journal de veille radio", "Les trois postes ne s'accordent que dans l'ordre où l'on écoute les Noyés : d'abord ceux qui dorment, puis ceux qui veillent sur la cour, enfin ceux que la mer rend.\nLe phare ne répond qu'à qui sait écouter.", Vector3(-26.0, 1.5, 0.22), 0.0],
+	["radio", "Journal de veille radio", "Les trois postes ne s'accordent que dans l'ordre où l'on écoute les Noyés : d'abord ceux qui dorment, puis ceux qui veillent sur la cour, enfin ceux que la mer rend.\nLe phare ne répond qu'à qui sait écouter.", Vector3(-29.5, 1.5, 0.22), 0.0],
 	["gardien", "Carnet du gardien de phare", "Certains ont les yeux du phare. S'il en tombe un loin de l'eau, il revient à la marée suivante.\nIl faut le rendre à la mer. Sur le quai, et nulle part ailleurs.", Vector3(21.0, 1.5, 9.98), PI],
 	["docteur", "Notes du Dr Kerhervé", "L'échantillon reste inerte à marée basse. Quand la cloche du port sonne trois fois, l'établi s'éveille : c'est là, et seulement là, qu'il faut l'y déposer.", Vector3(-20.0, 1.5, -0.22), PI],
 	["lettre", "Lettre déchirée", "…la lentille a éclaté en trois. Un éclat est resté là-haut, sur le toit des filets. Un autre dort dans le casier qui compte les cuves encore debout. Le dernier, le phare le montrera du doigt quand il aura retrouvé sa voix…", Vector3(-10.0, 1.5, 15.68), PI],
