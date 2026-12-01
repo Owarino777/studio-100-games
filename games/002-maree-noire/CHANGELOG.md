@@ -1,5 +1,12 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Munitions et armes d'époque
+
+- Les Noyés ne tombent plus à chaque tir à la tête : une courte secousse remplace l'animation de recul (test).
+- Munitions : boîtes lâchées par les Noyés, plus fréquentes quand le joueur est à court, caisse rare qui remplit tout (une par manche), confirmation à l'écran et son ; 7 tests de règles, 3 de scène.
+- Armes refaites à l'échelle réelle : pistolet de service inspiré du M1911, fusil inspiré du MAS 49 ; acier, noyer, gants et manches de caban ; culasse qui recule et reste ouverte à vide, chargeur qui sort au rechargement, douilles, visée sur les organes de visée.
+- `tools/capture_weapons.gd` : captures de réglage des armes.
+
 ## 2026-12-01 — Morts en ragdoll, tenues des Noyés, changement d'arme
 
 - Mort des Noyés « figée » : cause trouvée (les animations de mort et d'impact visaient un autre squelette et ne jouaient pas) ; remplacée par une mort physique qui garde l'élan et la poussée de la balle, puis le corps s'enfonce.

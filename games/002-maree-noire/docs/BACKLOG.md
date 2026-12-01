@@ -6,10 +6,10 @@ Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe al
 
 Fait : menus et rejeu, qualité et plafond d'images, matériaux et accessoires Poly Haven, bible artistique.
 
-Fait aussi : Noyés animés (Quaternius), HUD complet, vrais coups de feu et voix, écran Crédits, limites de carte, morts en ragdoll, 4 tenues d'époque, changement d'arme à la molette.
+Fait aussi : Noyés animés (Quaternius), HUD complet, vrais coups de feu et voix, écran Crédits, limites de carte, morts en ragdoll, 4 tenues d'époque, changement d'arme à la molette, munitions lâchées par les Noyés, armes d'époque modélisées avec mécanismes.
 
 Reste, dans l'ordre :
-1. **Armes** : le fusil CC0 « low poly rifle and hands » a été testé puis écarté (trop grossier, incohérent). Pistes : modéliser nos propres armes et bras dans Godot (M1911, MAS 49) avec des textures PBR Poly Haven, ou le pack Violence (itch.io) si on peut le récupérer.
+1. **Armes, suite** : sons de rechargement synchronisés sur le chargeur, fumée à la bouche, inspection de l'arme, armoire à munitions payante à l'étape 2.
 2. **Sons restants** : rechargement, impacts, pas sur béton, ressac réel (Freesound CC0 « Ocean Waves and Wind »).
 
 ## Retours de la première partie (30/11/2026)
@@ -17,6 +17,7 @@ Reste, dans l'ordre :
 - Recul très bien, tirs à la tête très bien ; sons « pas ouf » (en partie remplacés) ; joueur bloqué pour rejouer (corrigé) ; demande de performances, d'un HUD complet, de réalisme et de cohérence (en cours).
 - Deuxième partie : chute dans le vide en sortant par une brèche (corrigé, voir `TECHNIQUES.md`).
 - Troisième partie : Noyés appréciés ; animation de mort qui semble figée (cause trouvée : les animations de mort visaient un autre squelette ; remplacées par un ragdoll) ; apparence enrichie (tenues) ; plus aucune sortie de carte ; changement d'arme difficile à trouver (molette, touche rapide, liste à l'écran).
+- Quatrième partie : mort en ragdoll appréciée ; les Noyés tombaient à chaque tir à la tête (corrigé : simple secousse) ; tenues « parfaites » ; demandes : récupérer des munitions (fait), armes plus belles (fait).
 - Idées notées : visages plus marqués (texture ou modèle de tête), Noyés qui rampent après une perte de jambe, son de chute du corps.
 
 ## Étape 2 — boucle de survie

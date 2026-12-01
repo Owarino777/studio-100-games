@@ -33,6 +33,19 @@ Sources consultées le 30/11/2026 : [Valve — Clip](https://developer.valvesoft
 - **Vêtements peints sur la pose de repos** : la position de repos de chaque sommet est stockée dans le maillage (`CUSTOM0`) ; sinon les zones (pantalon, manches) glissent quand le corps bouge ou tombe.
 - **Un seul matériau pour tous les Noyés**, tenues passées par `instance uniform` : un shader compilé une fois, pas un matériau par ennemi.
 
+## Armes à la première personne
+
+Références : les vues à la première personne appréciées des jeux de tir récents (mécanismes visibles, rechargement lisible, visée sur les vrais organes de visée).
+
+- **Échelle réelle**, origine à la détente ; la visée place la ligne de mire au centre de l'écran (`ads_offset`), sans réglage à l'œil.
+- **Mécanismes** : culasse ou verrou qui recule à chaque tir et reste ouvert quand le chargeur est vide ; chargeur qui sort et revient ; arme qui pivote pour montrer le puits ; douilles éjectées (10 au plus, sans physique).
+- **Éclairage d'appoint faible** sur la couche de l'arme : trop fort, il blanchit le cuir sombre et les manches (constaté en capture).
+- **Matériaux** : acier bronzé et phosphaté, noyer au grain procédural ; aucune texture à télécharger.
+
+## Récompenses
+
+- **Munitions adaptatives** (comme les objets de Resident Evil) : la chance de boîte monte quand le joueur est à court, reste faible quand il est plein ; une boîte inutile reste au sol pour plus tard.
+
 ## Assets
 
 - CC0 en priorité ; CC-BY accepté avec attribution dans l'écran Crédits du jeu ; jamais de « non commercial ».
