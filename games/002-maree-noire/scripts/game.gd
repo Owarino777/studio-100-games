@@ -24,6 +24,7 @@ var _ambience := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
 var _spring_bell := AudioStreamPlayer.new()
 var _sluice_sound := AudioStreamPlayer3D.new()
+var _wave_sound := AudioStreamPlayer.new()
 var _flush_hurt := 0.0
 ## The lighthouse's foghorn, far out in the fog, now and then.
 var _foghorn := AudioStreamPlayer3D.new()
@@ -64,6 +65,10 @@ var _radio_sound := AudioStreamPlayer.new()
 var repaired_once := false
 ## At most one full-refill crate per round.
 var _crate_available := true
+## One "Lame de fond" per round at most.
+var _wave_available := true
+## This round is a fog night (every fifth).
+var fog_night := false
 
 
 func _ready() -> void:
@@ -117,6 +122,9 @@ func _ready() -> void:
 	_sluice_sound.max_distance = 60.0
 	_sluice_sound.position = Vector3(BasinZone.SEA_GATE_X, -1.0, (BasinZone.CHANNEL_S + BasinZone.CHANNEL_N) / 2.0)
 	add_child(_sluice_sound)
+	_wave_sound.stream = Sfx.get_stream("sluice")
+	_wave_sound.volume_db = -3.0
+	add_child(_wave_sound)
 	_spring_bell.stream = Sfx.get_stream("spring_tide")
 	_spring_bell.volume_db = -4.0
 	add_child(_spring_bell)
@@ -449,6 +457,16 @@ func read_note(note: QuestNote) -> void:
 	_reading = note
 
 
+## "Lame de fond": a wave sweeps every Drowned standing; a flat bounty.
+func sweep_wave() -> void:
+	for drowned: Drowned in drowned_alive.duplicate():
+		drowned.take_hit(1000000.0, false, Vector3.LEFT)
+	player.points += Economy.WAVE_BOUNTY
+	_wave_sound.play()
+	hud.show_banner("Lame de fond")
+	print("MAREE_WAVE")
+
+
 func start_double_prime() -> void:
 	double_time = Economy.DOUBLE_TIME
 	player.point_scale = 2
@@ -510,7 +528,7 @@ func _process(delta: float) -> void:
 	play_time += delta
 	_foghorn_timer -= delta
 	if _foghorn_timer <= 0.0:
-		_foghorn_timer = _rng.randf_range(70.0, 130.0)
+		_foghorn_timer = _rng.randf_range(18.0, 30.0) if fog_night else _rng.randf_range(70.0, 130.0)
 		_foghorn.play()
 	# A page closes by itself once the player walks away from it.
 	if hud.note_panel.visible and (_reading == null or not _reading.can_reach(player.global_position)):
@@ -547,6 +565,9 @@ func _process(delta: float) -> void:
 	elif drowned_alive.is_empty() and round_number > 0:
 		_intermission = 6.0
 		arena.basin.set_tide(false)
+		if fog_night:
+			fog_night = false
+			arena.set_fog_night(false)
 		hud.show_banner("Marée basse")
 
 
@@ -672,12 +693,20 @@ func start_round(number: int) -> void:
 	round_number = number
 	_to_spawn = RoundRules.drowned_count(number)
 	_crate_available = true
+	_wave_available = true
 	repair_points_round = 0
 	_spawn_timer = 1.0
 	hud.round_label.text = _roman(number)
 	# Spring tide floods the basin's pit for the whole round.
 	arena.basin.set_tide(quest.is_spring_tide(number))
-	if quest.is_spring_tide(number):
+	fog_night = RoundRules.is_fog_night(number)
+	arena.set_fog_night(fog_night)
+	if fog_night:
+		# Fog night: the foghorn sounds all night long.
+		_foghorn_timer = 4.0
+		hud.show_banner("Nuit de brume · Manche %d" % number)
+		_bell.play()
+	elif quest.is_spring_tide(number):
 		# Spring tide: the harbour bell rings three times (quest hint).
 		hud.show_banner("Grande marée · Manche %d" % number)
 		_spring_bell.play()
@@ -694,7 +723,8 @@ func spawn_drowned(at: Vector3) -> Drowned:
 	drowned.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(drowned)
 	drowned.global_position = at + Vector3(_rng.randf_range(-1.5, 1.5), 0, _rng.randf_range(-1.5, 1.5))
-	drowned.setup(RoundRules.drowned_health(max(round_number, 1)), RoundRules.drowned_speed(max(round_number, 1), _rng.randf()), player)
+	var speed := RoundRules.drowned_speed(max(round_number, 1), _rng.randf()) * (RoundRules.FOG_SPEED if fog_night else 1.0)
+	drowned.setup(RoundRules.drowned_health(max(round_number, 1)), speed, player)
 	drowned.barricades = arena.barricades
 	drowned.died.connect(_on_drowned_died)
 	drowned_alive.append(drowned)
@@ -709,6 +739,13 @@ func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 	var kind := AmmoRules.roll(_rng.randf(), _rng.randf(), AmmoRules.ammo_fraction(player.weapons), _crate_available)
 	if double_time <= 0.0 and _rng.randf() < Economy.DOUBLE_CHANCE:
 		kind = "double"
+	elif round_number >= 2 and _wave_available and _rng.randf() < Economy.WAVE_CHANCE:
+		kind = "wave"
+		_wave_available = false
+	# The last Drowned of a fog night leaves a full crate behind.
+	if fog_night and _to_spawn == 0 and drowned_alive.is_empty():
+		_crate_available = true
+		kind = "crate"
 	if not kind.is_empty():
 		drop_ammo(kind, drowned.global_position)
 
@@ -727,6 +764,9 @@ func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
 		_pickup_sound.play()
 		if p.kind == "double":
 			start_double_prime()
+			return
+		if p.kind == "wave":
+			sweep_wave()
 			return
 		hud.show_pickup("CAISSE DE LA MARINE · MUNITIONS PLEINES" if p.kind == "crate" else "+ MUNITIONS"))
 	return pickup

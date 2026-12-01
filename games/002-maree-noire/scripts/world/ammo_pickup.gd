@@ -18,6 +18,8 @@ var _glow := OmniLight3D.new()
 func _ready() -> void:
 	if kind == "double":
 		_model = _medal()
+	elif kind == "wave":
+		_model = _float()
 	elif kind == "vial":
 		_model = _vial()
 	else:
@@ -27,6 +29,8 @@ func _ready() -> void:
 	add_child(_model)
 	# Amber for a box, sea-cyan for the rare full crate: readable at a glance.
 	_glow.light_color = Color(0.4, 0.95, 0.9) if kind == "crate" else (Color(1.0, 0.82, 0.3) if kind == "double" else Color(1.0, 0.7, 0.35))
+	if kind == "wave":
+		_glow.light_color = Color(0.35, 0.6, 1.0)
 	_glow.light_energy = 1.6 if kind == "crate" else 0.9
 	_glow.omni_range = 2.5
 	_glow.position = Vector3(0, 0.5, 0)
@@ -102,9 +106,43 @@ func _medal() -> Node3D:
 	return holder
 
 
+## "Lame de fond": a blue glass fishing float in its rope net.
+func _float() -> Node3D:
+	var holder := Node3D.new()
+	var ball := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.2
+	sphere.height = 0.4
+	ball.mesh = sphere
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.2, 0.45, 0.85, 0.6)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.05
+	glass.emission_enabled = true
+	glass.emission = Color(0.15, 0.35, 0.9)
+	glass.emission_energy_multiplier = 0.8
+	ball.material_override = glass
+	ball.position.y = 0.45
+	holder.add_child(ball)
+	var rope := StandardMaterial3D.new()
+	rope.albedo_color = Color(0.4, 0.3, 0.18)
+	rope.roughness = 0.9
+	for k in 3:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.195
+		torus.outer_radius = 0.215
+		ring.mesh = torus
+		ring.material_override = rope
+		ring.position.y = 0.45
+		ring.rotation = Vector3(PI / 2.0, k * PI / 3.0, 0)
+		holder.add_child(ring)
+	return holder
+
+
 ## A box stays on the ground while every pouch is full, for later.
 func _useful() -> bool:
-	if kind == "double" or kind == "vial":
+	if kind == "double" or kind == "vial" or kind == "wave":
 		return true
 	for weapon in player.weapons:
 		if weapon.reserve < weapon.data.reserve or (kind == "crate" and weapon.ammo < weapon.data.mag):
@@ -116,7 +154,7 @@ func collect() -> void:
 	if not is_instance_valid(player):
 		return
 	var total := 0
-	if kind != "double" and kind != "vial":
+	if kind != "double" and kind != "vial" and kind != "wave":
 		for weapon in player.weapons:
 			total += AmmoRules.refill(weapon, kind)
 	collected.emit(self)

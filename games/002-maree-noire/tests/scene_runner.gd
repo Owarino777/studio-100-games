@@ -36,6 +36,7 @@ func _run() -> void:
 	await _test_quay_door()
 	await _test_lab()
 	await _test_basin()
+	await _test_fog_night_and_wave()
 	await _test_wall_buys()
 	await _test_sea_chest()
 	await _test_double_prime()
@@ -534,6 +535,31 @@ func _test_basin() -> void:
 	var saved := game.snapshot()
 	_expect((saved.doors as Array).has("basin_court"), "the save remembers the basin's door")
 	_place_player(Vector3(0, 0.1, 9))
+	await _frames(30)
+
+
+## Every fifth round a fog night (faster Drowned, full crate at the end);
+## the "Lame de fond" float sweeps every Drowned standing.
+func _test_fog_night_and_wave() -> void:
+	var player := game.player
+	_place_player(Vector3(0, 0.1, 9))
+	var round_before := game.round_number
+	game.start_round(5)
+	_expect(game.fog_night, "round 5 is a fog night")
+	var fast := game.spawn_drowned(Vector3(0, 0.2, -23))
+	var other := game.spawn_drowned(Vector3(8, 0.2, -22.5))
+	_expect(fast.speed > RoundRules.drowned_speed(5, 1.0) * 1.2, "fog night: the Drowned walk faster (%.2f m/s)" % fast.speed)
+	var points := player.points
+	game._to_spawn = 0
+	game.sweep_wave()
+	await _frames(5)
+	_expect(fast.dead and other.dead and player.points == points + Economy.WAVE_BOUNTY, "Lame de fond: every Drowned swept away, %d points" % Economy.WAVE_BOUNTY)
+	var pickup := game.drop_ammo("wave", Vector3(2, 0, 9))
+	_expect(pickup != null and pickup._useful(), "the glass float can always be picked up")
+	pickup.queue_free()
+	game.fog_night = false
+	game.arena.set_fog_night(false)
+	game.round_number = round_before
 	await _frames(30)
 
 

@@ -30,6 +30,10 @@ const REPAIR_CAP := 200
 ## "Double prime" drop: every reward doubled for a while.
 const DOUBLE_CHANCE := 0.03
 const DOUBLE_TIME := 20.0
+## "Lame de fond" drop (a Breton glass fishing float): every Drowned standing
+## is swept away, and a flat bounty. Rare, from round 2.
+const WAVE_CHANCE := 0.018
+const WAVE_BOUNTY := 400
 ## Tide bench upgrade of the weapon held.
 const UPGRADE := 2500
 const UPGRADE_DAMAGE := 1.7

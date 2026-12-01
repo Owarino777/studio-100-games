@@ -53,6 +53,8 @@ var environment: Environment
 var lamps: Array[OmniLight3D] = []
 
 var _mats: Dictionary = {}
+var _puddle_albedo: Texture2D
+var _puddle_orm: Texture2D
 
 
 func _ready() -> void:
@@ -132,6 +134,14 @@ func lighthouse_red() -> void:
 
 
 ## After a door opens: rebake in the background so the Drowned use it too.
+## Fog night: the sea fog thickens (both the volumetric and the cheap fog,
+## whichever the quality preset uses), then clears.
+func set_fog_night(on: bool) -> void:
+	var tween := create_tween().set_parallel()
+	tween.tween_property(environment, "volumetric_fog_density", 0.07 if on else 0.026, 6.0)
+	tween.tween_property(environment, "fog_density", 0.075 if on else 0.03, 6.0)
+
+
 func rebake_navigation() -> void:
 	nav_region.bake_navigation_mesh(true)
 
@@ -516,18 +526,23 @@ func _build_puddles() -> void:
 			var mask := smoothstep(0.35, 0.55, noise.get_noise_2d(x, y) * 0.5 + 0.5 + edge * 0.45 - 0.25) * smoothstep(0.0, 0.3, edge)
 			image.set_pixel(x, y, Color(0.02, 0.025, 0.03, mask * 0.55))
 			orm.set_pixel(x, y, Color(1.0, 0.04, 0.0, mask))
-	var albedo := ImageTexture.create_from_image(image)
-	var orm_texture := ImageTexture.create_from_image(orm)
+	_puddle_albedo = ImageTexture.create_from_image(image)
+	_puddle_orm = ImageTexture.create_from_image(orm)
 	var spots: Array[Vector3] = [Vector3(-14.5, 0, -14), Vector3(14, 0, -12), Vector3(-10, 0, -11), Vector3(10, 0, -11),
 		Vector3(-12, 0, 5.5), Vector3(12.5, 0, 6), Vector3(0, 0, -1.2), Vector3(-3, 0, 12), Vector3(8, 0, 12), Vector3(14.5, 0, 14)]
 	for i in spots.size():
-		var decal := Decal.new()
-		decal.texture_albedo = albedo
-		decal.texture_orm = orm_texture
-		decal.size = Vector3(4.5 + (i % 3), 0.6, 3.5 + (i % 2) * 1.5)
-		decal.position = spots[i]
-		decal.rotation.y = i * 1.3
-		add_child(decal)
+		add_puddle(spots[i], Vector2(4.5 + (i % 3), 3.5 + (i % 2) * 1.5), i * 1.3)
+
+
+## A wet patch (decal) on whatever ground lies at `at`.
+func add_puddle(at: Vector3, size: Vector2, yaw: float) -> void:
+	var decal := Decal.new()
+	decal.texture_albedo = _puddle_albedo
+	decal.texture_orm = _puddle_orm
+	decal.size = Vector3(size.x, 0.6, size.y)
+	decal.position = at
+	decal.rotation.y = yaw
+	add_child(decal)
 
 
 func _build_lamps() -> void:

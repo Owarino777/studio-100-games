@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_test_economy()
 	_test_economy_curve(weapons)
 	_test_objectives()
+	_expect(RoundRules.is_fog_night(5) and RoundRules.is_fog_night(10) and not RoundRules.is_fog_night(3) and not RoundRules.is_fog_night(0), "a fog night every fifth round")
 	if OS.get_cmdline_user_args().has("--force-failure"):
 		_expect(false, "deliberate failure proves non-zero exit")
 	print("CORE_TESTS passed=%d failed=%d" % [_passed, _failed])

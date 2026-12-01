@@ -3,6 +3,14 @@ extends RefCounted
 ## Difficulty per round (own curve, tuned for solo play).
 
 const MAX_ALIVE := 24
+## Every fifth round is a fog night: thick sea fog, faster Drowned, the
+## foghorn all night, and a full crate on the last of them.
+const FOG_EVERY := 5
+const FOG_SPEED := 1.25
+
+
+static func is_fog_night(round_number: int) -> bool:
+	return round_number > 0 and round_number % FOG_EVERY == 0
 
 
 static func drowned_health(round_number: int) -> float:
