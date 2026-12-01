@@ -46,6 +46,7 @@ func _ready() -> void:
 	menu.play_pressed.connect(_play)
 	menu.resume_pressed.connect(_play)
 	menu.restart_pressed.connect(restart)
+	menu.title_pressed.connect(return_to_title)
 	menu.quit_pressed.connect(func() -> void: get_tree().quit())
 	menu.settings_changed.connect(apply_settings)
 	apply_settings()
@@ -92,6 +93,13 @@ func pause_game() -> void:
 
 func restart() -> void:
 	skip_title = true
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+## Back to the title screen: a fresh station, the title menu on top.
+func return_to_title() -> void:
+	skip_title = false
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
@@ -204,6 +212,7 @@ static func _setup_input() -> void:
 		"jump": KEY_SPACE, "sprint": KEY_SHIFT, "reload": KEY_R, "weapon_1": KEY_1, "weapon_2": KEY_2, "pause": KEY_ESCAPE,
 		# Quick swap where CS and Valorant put it (the A key on AZERTY).
 		"weapon_swap": KEY_Q,
+		"controls": KEY_TAB,
 	}
 	for action: String in keys:
 		if InputMap.has_action(action):

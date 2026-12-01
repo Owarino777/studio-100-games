@@ -69,6 +69,24 @@ func _test_overlay_lets_clicks_through() -> void:
 	await process_frame
 	_expect(replay.text == "Rejouer" and restarted[0], "clicking Rejouer after death restarts")
 	game.menu.restart_pressed.connect(game.restart)
+	# Owner: "il faut pouvoir revenir au menu accueil" and see the keys.
+	game.menu.show_pause()
+	await process_frame
+	await process_frame
+	var to_title: Button = null
+	for b: Node in game.menu.buttons.get_children():
+		if b is Button and (b as Button).text == "Menu principal":
+			to_title = b
+	var went := [false]
+	game.menu.title_pressed.disconnect(game.return_to_title)
+	game.menu.title_pressed.connect(func() -> void: went[0] = true)
+	if to_title != null:
+		_click(to_title.get_global_rect().get_center())
+	await process_frame
+	_expect(went[0], "pause menu has a working Menu principal button")
+	game.menu.title_pressed.connect(game.return_to_title)
+	_expect(game.menu.controls_card.visible and game.menu.controls_card.get_global_rect().intersects(game.menu.buttons.get_global_rect()) == false,
+		"pause shows the key card beside the buttons, not over them")
 	game.menu.close()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	paused = false
@@ -245,6 +263,12 @@ func _test_weapon_switch() -> void:
 	player.handle_action(swap)
 	_expect(player.current == start, "quick-swap key returns to the previous weapon")
 	_expect(GameSettings.controls_text().contains("Molette"), "pause and title screens list the switch controls")
+	Input.action_press("controls")
+	game.hud._process(0.016)
+	_expect(game.hud.controls_card.visible, "holding Tab in game shows the key card")
+	Input.action_release("controls")
+	game.hud._process(0.016)
+	_expect(not game.hud.controls_card.visible, "releasing Tab hides it")
 
 
 func _test_ammo_pickup() -> void:

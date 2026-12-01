@@ -42,10 +42,23 @@ static func key_label(physical: Key) -> String:
 	return OS.get_keycode_string(shown if shown != KEY_NONE else physical)
 
 
-## One-line controls reminder for the title and pause screens.
+## Every control as [keys, action], labelled for the player's keyboard.
+static func controls() -> Array:
+	var move := "%s %s %s %s" % [key_label(KEY_W), key_label(KEY_A), key_label(KEY_S), key_label(KEY_D)]
+	return [
+		[move, "Se déplacer"], ["Maj", "Sprinter"], ["Espace", "Sauter"],
+		["Clic gauche", "Tirer"], ["Clic droit", "Viser"], ["R", "Recharger"],
+		["Molette · 1 · 2", "Changer d'arme"], [key_label(KEY_Q), "Arme précédente"],
+		["Tab (maintenir)", "Voir les commandes"], ["Échap", "Pause"], ["F3", "Images par seconde"],
+	]
+
+
+## The same list on one line, for logs and tests.
 static func controls_text() -> String:
-	var move := "%s%s%s%s" % [key_label(KEY_W), key_label(KEY_A), key_label(KEY_S), key_label(KEY_D)]
-	return "%s déplacement · Maj sprint · Espace saut · Clic gauche tir · Clic droit visée · R recharger\nMolette, 1 / 2 ou %s changer d'arme · Échap pause · F3 images/s" % [move, key_label(KEY_Q)]
+	var parts: PackedStringArray = []
+	for row: Array in controls():
+		parts.append("%s : %s" % row)
+	return " · ".join(parts)
 
 
 static func save(path: String = PATH) -> void:

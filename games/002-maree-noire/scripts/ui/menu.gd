@@ -7,6 +7,7 @@ signal play_pressed
 signal resume_pressed
 signal restart_pressed
 signal quit_pressed
+signal title_pressed
 signal settings_changed
 
 const SODIUM := Color(1.0, 0.68, 0.35)
@@ -15,6 +16,7 @@ const PAPER := Color(0.92, 0.9, 0.84)
 var title := Label.new()
 var subtitle := Label.new()
 var buttons := VBoxContainer.new()
+var controls_card := ControlsCard.new()
 var mode := ""
 
 
@@ -42,12 +44,23 @@ func _ready() -> void:
 	column.add_child(subtitle)
 	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	buttons.add_theme_constant_override("separation", 10)
-	column.add_child(buttons)
+	buttons.custom_minimum_size = Vector2(520, 0)
+	# Buttons on the left, key card on the right (pause, Commandes screen).
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 28)
+	column.add_child(row)
+	row.add_child(buttons)
+	controls_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	controls_card.visible = false
+	row.add_child(controls_card)
 
 
 func show_title() -> void:
-	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.\n\n" + GameSettings.controls_text())
+	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.")
 	_button("Jouer", play_pressed.emit, true)
+	_button("Commandes", show_controls)
 	_settings_buttons()
 	_button("Crédits", show_credits)
 	_button("Quitter", quit_pressed.emit)
@@ -66,16 +79,25 @@ Moteur : Godot Engine (MIT)")
 
 
 func show_pause() -> void:
-	_open("pause", "PAUSE", GameSettings.controls_text())
+	_open("pause", "PAUSE", "")
 	_button("Reprendre", resume_pressed.emit, true)
 	_button("Recommencer", restart_pressed.emit)
 	_settings_buttons()
+	_button("Menu principal", title_pressed.emit)
 	_button("Quitter", quit_pressed.emit)
+	controls_card.visible = true
+
+
+func show_controls() -> void:
+	_open("controls", "COMMANDES", "")
+	controls_card.visible = true
+	_button("Retour", show_title, true)
 
 
 func show_death(round_number: int, kills: int, headshots: int) -> void:
 	_open("death", "ENGLOUTI", "Manche %d  ·  %d Noyés  ·  %d à la tête" % [round_number, kills, headshots])
 	_button("Rejouer", restart_pressed.emit, true)
+	_button("Menu principal", title_pressed.emit)
 	_button("Quitter", quit_pressed.emit)
 
 
@@ -90,6 +112,7 @@ func _open(new_mode: String, heading: String, text: String) -> void:
 	title.text = heading
 	subtitle.text = text
 	subtitle.visible = not text.is_empty()
+	controls_card.visible = false
 	for child in buttons.get_children():
 		buttons.remove_child(child)
 		child.queue_free()

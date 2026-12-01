@@ -11,6 +11,8 @@ var ammo_label := Label.new()
 var weapon_slots := VBoxContainer.new()
 var switch_hint := Label.new()
 var pickup_label := Label.new()
+var controls_card := ControlsCard.new()
+var controls_hint := Label.new()
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
@@ -111,6 +113,16 @@ void fragment() {
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.modulate.a = 0.0
 	add_child(banner)
+	# Held Tab shows the key card; a discreet reminder says so.
+	_style(controls_hint, 14, Color(FONT_COLOR, 0.45))
+	controls_hint.text = "Tab : commandes"
+	controls_hint.position = Vector2(40, 128)
+	add_child(controls_hint)
+	controls_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	controls_card.offset_left = 40
+	controls_card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	controls_card.visible = false
+	add_child(controls_card)
 	_build_overlay()
 	_style(fps_label, 16, Color(0.6, 1.0, 0.7))
 	fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -170,6 +182,7 @@ func hide_overlay() -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	controls_card.visible = InputMap.has_action("controls") and Input.is_action_pressed("controls") and not get_tree().paused
 	var weapon := player.weapons[player.current]
 	ammo_label.text = str(weapon.ammo)
 	reserve_label.text = "  / %d" % weapon.reserve
