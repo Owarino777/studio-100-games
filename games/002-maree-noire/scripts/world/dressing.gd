@@ -16,6 +16,7 @@ static func build(arena: StationArena) -> void:
 	_machinery(arena)
 	_crane(arena)
 	_roof_stair(arena)
+	_rampart(arena)
 
 
 ## Capstones on every full-height granite wall, and buttresses along the
@@ -128,6 +129,66 @@ static func _roof_stair(arena: StationArena) -> void:
 	_model(arena, "old_military_crate", Vector3(2.5, ROOF_Y, -7.8), Basis(Vector3.UP, 0.2), true)
 	_model(arena, "metal_jerrycan", Vector3(-3.6, ROOF_Y, -9.2), Basis(Vector3.UP, 1.1), false)
 	arena._box(Vector3(1.2, 0.9, 1.2), Vector3(1.5, ROOF_Y + 0.45, -4.0), "metal")
+
+
+## Wall walk (chemin de ronde) along the inside of the courtyard's south
+## wall: a timber deck on posts at 3.3 m, so the player can look over the
+## fort's wall at the Drowned coming up from the south, with one stair
+## down (they can climb it too). Stops short of the south breach.
+const RAMPART_Y := 3.3
+const RAMPART_Z0 := 14.0
+const RAMPART_Z1 := 15.7
+const RAMPART_X0 := -15.7
+const RAMPART_X1 := 10.0
+const RAMPART_STAIR_FOOT_X := -4.6
+const RAMPART_STAIR_TOP_X := -12.1
+const RAMPART_STAIR_Z := 13.2
+
+
+static func _rampart(arena: StationArena) -> void:
+	var length := RAMPART_X1 - RAMPART_X0
+	var mid_x := (RAMPART_X0 + RAMPART_X1) / 2.0
+	var depth := RAMPART_Z1 - RAMPART_Z0
+	var mid_z := (RAMPART_Z0 + RAMPART_Z1) / 2.0
+	arena._box(Vector3(length, 0.25, depth), Vector3(mid_x, RAMPART_Y - 0.125, mid_z), "planks")
+	# Landing where the stair arrives.
+	var landing_x0 := RAMPART_STAIR_TOP_X - 1.6
+	arena._box(Vector3(1.6, 0.25, RAMPART_Z0 - (RAMPART_STAIR_Z - 0.7)), Vector3(landing_x0 + 0.8, RAMPART_Y - 0.125, (RAMPART_Z0 + RAMPART_STAIR_Z - 0.7) / 2.0), "planks")
+	# Posts and braces under the deck, a hand rail on the courtyard side.
+	var x := RAMPART_X0 + 0.4
+	while x < RAMPART_X1:
+		if x < landing_x0 - 0.3 or x > RAMPART_STAIR_TOP_X + 0.3:
+			arena._box(Vector3(0.22, RAMPART_Y - 0.25, 0.22), Vector3(x, (RAMPART_Y - 0.25) / 2.0, RAMPART_Z0 + 0.15), "planks")
+			var brace := arena._box(Vector3(0.1, 1.4, 0.1), Vector3(x, RAMPART_Y - 0.75, RAMPART_Z0 + 0.6), "planks", 0.0, false)
+			brace.rotation.x = 0.75
+		x += 3.2
+	arena._box(Vector3(length, 0.07, 0.07), Vector3(mid_x, RAMPART_Y + 1.0, RAMPART_Z0 + 0.04), "planks", 0.0, false)
+	x = RAMPART_X0 + 0.8
+	while x < RAMPART_X1:
+		if x < landing_x0 or x > RAMPART_STAIR_TOP_X:
+			arena._box(Vector3(0.08, 1.0, 0.08), Vector3(x, RAMPART_Y + 0.5, RAMPART_Z0 + 0.04), "planks", 0.0, false)
+		x += 1.6
+	# The stair, rising west along the wall walk.
+	var run := RAMPART_STAIR_FOOT_X - RAMPART_STAIR_TOP_X
+	var angle := atan2(RAMPART_Y, run)
+	var ramp := StaticBody3D.new()
+	ramp.collision_layer = StationArena.LAYER_WORLD
+	var mid := Vector3((RAMPART_STAIR_FOOT_X + RAMPART_STAIR_TOP_X) / 2.0, RAMPART_Y / 2.0, RAMPART_STAIR_Z)
+	ramp.position = mid - Vector3(sin(angle), cos(angle), 0) * 0.12
+	ramp.rotation.z = -angle
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(Vector2(run, RAMPART_Y).length(), 0.24, 1.4)
+	shape.shape = box
+	ramp.add_child(shape)
+	arena.nav_region.add_child(ramp)
+	var steps := int(round(RAMPART_Y / 0.2))
+	for k in steps:
+		var t := (k + 0.5) / steps
+		arena._box(Vector3(run / steps + 0.04, 0.06, 1.3), Vector3(RAMPART_STAIR_FOOT_X - run * t, RAMPART_Y * t - 0.03, RAMPART_STAIR_Z), "planks", 0.0, false)
+	for side: float in [-0.7, 0.7]:
+		var stringer := arena._box(Vector3(Vector2(run, RAMPART_Y).length(), 0.28, 0.08), mid + Vector3(0, -0.1, side), "planks", 0.0, false)
+		stringer.rotation.z = -angle
 
 
 static func _model(arena: StationArena, id: String, pos: Vector3, basis: Basis, collide: bool) -> Node3D:

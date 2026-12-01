@@ -215,6 +215,19 @@ func _test_roof_reachable() -> void:
 			break
 	Input.action_release("move_forward")
 	_expect(game.player.global_position.y > Dressing.ROOF_Y - 0.3, "walking forward climbs the stair to the roof (y=%.1f)" % game.player.global_position.y)
+	# The wall walk: the Drowned path onto it, the player climbs its stair.
+	var walk := Vector3(0.0, Dressing.RAMPART_Y, (Dressing.RAMPART_Z0 + Dressing.RAMPART_Z1) / 2.0)
+	var to_walk := NavigationServer3D.map_get_path(map, Vector3(0, 0.1, 9), walk, true)
+	_expect(not to_walk.is_empty() and to_walk[to_walk.size() - 1].distance_to(walk) < 1.0, "the Drowned can path onto the wall walk")
+	_place_player(Vector3(Dressing.RAMPART_STAIR_FOOT_X + 1.0, 0.2, Dressing.RAMPART_STAIR_Z))
+	game.player._yaw = PI / 2.0
+	Input.action_press("move_forward")
+	for k in 400:
+		await physics_frame
+		if game.player.global_position.y > Dressing.RAMPART_Y - 0.2:
+			break
+	Input.action_release("move_forward")
+	_expect(game.player.global_position.y > Dressing.RAMPART_Y - 0.3, "the stair climbs to the wall walk (y=%.1f)" % game.player.global_position.y)
 	# Playtest 8: the rifle on the wall below could be bought from the roof.
 	_place_player(Vector3(4.4, Dressing.ROOF_Y + 0.1, -6.0))
 	await _frames(6)
