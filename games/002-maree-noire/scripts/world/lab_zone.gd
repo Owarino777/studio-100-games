@@ -16,6 +16,7 @@ const DOOR_Z := 8.0
 const DOOR_WIDTH := 3.0
 const DOOR_HEIGHT := 2.4
 const BREAKER := Vector3(-24.0, 0.0, -15.3)
+const GENERATOR := Vector3(-27.0, 1.0, -9.0)
 ## Boarded windows in the lab's outer wall (one per room), facing the
 ## cliff path; the Drowned come in from outside, at the edge of the map.
 const WINDOWS_Z := [-8.0, 8.0]
@@ -31,6 +32,8 @@ var powered := false
 var _clinic_lights: Array[OmniLight3D] = []
 var _emergency: Array[OmniLight3D] = []
 var _liquid := StandardMaterial3D.new()
+## The diesel's hum, heard in the machine room once the power is back.
+var _hum: AudioStreamPlayer3D
 
 
 static func build(arena: StationArena) -> LabZone:
@@ -61,6 +64,11 @@ func set_power(on: bool) -> void:
 	_liquid.emission_energy_multiplier = 0.45 if on else 0.12
 	if bench != null:
 		bench.set_powered(on)
+	if _hum != null:
+		if on and not _hum.playing:
+			_hum.play()
+		elif not on:
+			_hum.stop()
 	if breaker_lever != null:
 		breaker_lever.rotation.x = -0.9 if on else 0.9
 
@@ -157,6 +165,13 @@ func _tank_room(arena: StationArena) -> void:
 
 
 func _machine_room(arena: StationArena) -> void:
+	_hum = AudioStreamPlayer3D.new()
+	_hum.stream = Sfx.get_stream("engine_room")
+	_hum.position = GENERATOR
+	_hum.unit_size = 4.0
+	_hum.max_distance = 26.0
+	_hum.volume_db = -6.0
+	arena.add_child(_hum)
 	# Diesel generator with its flywheel and exhaust to the roof.
 	arena._box(Vector3(3.2, 1.8, 1.6), Vector3(-27.0, 0.9, -9.0), "metal")
 	var wheel := _cylinder_mesh(arena, 0.8, 0.35, Vector3(-25.2, 1.0, -9.0), arena._mats["metal"])

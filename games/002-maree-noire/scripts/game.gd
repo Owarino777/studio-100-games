@@ -23,6 +23,9 @@ var _rng := RandomNumberGenerator.new()
 var _ambience := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
 var _spring_bell := AudioStreamPlayer.new()
+## The lighthouse's foghorn, far out in the fog, now and then.
+var _foghorn := AudioStreamPlayer3D.new()
+var _foghorn_timer := 40.0
 var _pickup_sound := AudioStreamPlayer.new()
 var _gate_sound := AudioStreamPlayer.new()
 var _board_sound := AudioStreamPlayer.new()
@@ -88,6 +91,11 @@ func _ready() -> void:
 	_ambience.volume_db = -14.0
 	add_child(_ambience)
 	_ambience.play()
+	_foghorn.stream = Sfx.get_stream("foghorn")
+	_foghorn.unit_size = 60.0
+	_foghorn.max_db = -2.0
+	_foghorn.position = Vector3(40, 12, -40)
+	add_child(_foghorn)
 	_bell.stream = Sfx.get_stream("round")
 	_bell.volume_db = -4.0
 	add_child(_bell)
@@ -211,7 +219,15 @@ func restore_power() -> void:
 	quest_stage = maxi(quest_stage, 1)
 	for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
 		station.set_powered(true)
-	_gate_sound.play()
+	# A click of the breaker, then the old diesel coughs into life.
+	_play_radio("switch")
+	var engine := AudioStreamPlayer3D.new()
+	engine.stream = Sfx.get_stream("generator")
+	engine.unit_size = 8.0
+	engine.position = LabZone.GENERATOR
+	add_child(engine)
+	engine.play(0.0)
+	engine.finished.connect(engine.queue_free)
 	hud.show_banner("Le courant revient")
 	print("MAREE_POWER on")
 
@@ -403,6 +419,10 @@ func _process(delta: float) -> void:
 		player.velocity = Vector3.ZERO
 		print("MAREE_RESCUE player returned to the courtyard")
 	play_time += delta
+	_foghorn_timer -= delta
+	if _foghorn_timer <= 0.0:
+		_foghorn_timer = _rng.randf_range(70.0, 130.0)
+		_foghorn.play()
 	# A page closes by itself once the player walks away from it.
 	if hud.note_panel.visible and (_reading == null or not _reading.can_reach(player.global_position)):
 		hud.hide_note()

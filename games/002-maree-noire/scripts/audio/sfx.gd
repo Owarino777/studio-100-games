@@ -17,10 +17,20 @@ const FILES := {
 		"res://assets/sounds/step_stone_r1.ogg", "res://assets/sounds/step_stone_r2.ogg", "res://assets/sounds/step_stone_r3.ogg"],
 	# The submachine gun shares the rifle recording, played higher (Player).
 	"smg": ["res://assets/sounds/gun_rifle.ogg"],
-	# Playtest 7: the synthesised "bell" was a foghorn drone. Real strikes of a
-	# bronze bell (Commons, CC0): one for a round, three for the spring tide.
-	"round": ["res://assets/sounds/bell_harbour_1.ogg"],
-	"spring_tide": ["res://assets/sounds/bell_harbour_3.ogg"],
+	# Playtest 7: the synthesised "bell" was a foghorn drone. A real ship's
+	# bell (icebreaker Kuna, Work With Sounds, CC BY 4.0): one strike for a
+	# round, three for the spring tide.
+	"round": ["res://assets/sounds/bell_ship_1.ogg"],
+	"spring_tide": ["res://assets/sounds/bell_ship_3.ogg"],
+	# The lighthouse answers with a real foghorn; the radios hiss with real
+	# analogue static; the breaker clicks and a 1930s diesel starts up; the
+	# machine room hums (Work With Sounds / Commons, CC BY, see CREDITS).
+	"answer": ["res://assets/sounds/foghorn.ogg"],
+	"foghorn": ["res://assets/sounds/foghorn.ogg"],
+	"static": ["res://assets/sounds/radio_static.ogg"],
+	"switch": ["res://assets/sounds/switch_click.ogg"],
+	"generator": ["res://assets/sounds/generator_start.ogg"],
+	"engine_room": ["res://assets/sounds/engine_room_loop.ogg"],
 	# Real surf on a pebble beach (Commons, public domain), looped.
 	"ambience": ["res://assets/sounds/surf_pebbles.ogg"],
 	"groan": ["res://assets/sounds/zombie_1.ogg", "res://assets/sounds/zombie_2.ogg", "res://assets/sounds/zombie_3.ogg",
@@ -32,7 +42,7 @@ static func get_stream(sound: String) -> AudioStream:
 	if FILES.has(sound):
 		var variants: Array = FILES[sound]
 		var stream: AudioStream = load(variants[randi() % variants.size()])
-		if sound == "ambience" and stream is AudioStreamOggVorbis:
+		if sound in ["ambience", "engine_room"] and stream is AudioStreamOggVorbis:
 			(stream as AudioStreamOggVorbis).loop = true
 		return stream
 	if _bank.is_empty():
