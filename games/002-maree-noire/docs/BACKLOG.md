@@ -2,6 +2,15 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Retours de la huitième partie (01/12/2026) — traités
+
+Fait : menus regroupés (Options, Extras), rien d'utilisable depuis le toit ou l'escalier, page du mécanicien déplacée, rechargement porté par la main, audit d'époque de tous les modèles (10 remplacés ou retirés), tests isolés de la sauvegarde du joueur.
+
+Reste :
+1. Les postes radio, l'établi et la caisse de bord sont encore des assemblages de blocs : remplacer par `vintage_radio_transceiver` (Poly Haven, CC0) et des modèles d'atelier.
+2. Animations capturées (Noyés, bras) : Mixamo exige un compte Adobe et ses fichiers ne peuvent pas aller dans un dépôt public ; sources libres à évaluer : Quaternius (déjà utilisé, CC0), Sketchfab CC0/CC-BY (compte et jeton API du propriétaire).
+3. Bassin de marée (lot 4) : plan vu de dessus (boucles, goulots, repères, hauteurs, deux sorties), greybox jouée, puis habillage.
+
 ## Retours de la septième partie (01/12/2026) — traités
 
 Fait : page flottante, consigne de départ, cloches réelles, réparation au tapotement, HUD sans cases, sons réels, sauvegarde et reprise, historique, côte et relief, toit accessible, histoire écrite.

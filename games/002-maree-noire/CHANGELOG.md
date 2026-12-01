@@ -1,5 +1,14 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Huitième partie : menus, rechargement, décor d'époque
+
+- Menus plus courts, comme dans les jeux de tir : titre = Continuer / Nouvelle partie / Options / Extras / Quitter ; réglages et commandes dans Options (depuis le titre ou la pause), Historique et Crédits dans Extras ; la pause n'a plus de bouton Quitter.
+- Corrigé : on pouvait acheter le fusil du mur depuis le toit, et lire la page du mécanicien depuis l'escalier (portée mesurée à plat). Rien n'est utilisable au-dessus du rez-de-chaussée ; la page du mécanicien est sur la façade de la cour, à côté du rideau (test).
+- Rechargement à la main : la main gauche saisit le chargeur, l'ancien tombe hors champ, la main va chercher un chargeur neuf à la ceinture et l'enfonce ; fusil de chasse : trois cartouches portées une à une jusqu'à la fenêtre de chargement. Plus rien ne revient « en flottant ».
+- Décor vérifié objet par objet pour 1974 : fûts plastique bleus et fûts à pictogrammes modernes remplacés par des fûts en acier peint ; réverbères à LED par des lanternes de quai sur potence ; échelles de bois par des échelles en fer scellées dans le quai ; coffrets électriques gris modernes retirés ; disjoncteur en tableau d'ardoise à fusibles porcelaine ; casiers métalliques modernes remplacés par des classeurs en bois ; bouteilles de gaz sans logo ; compresseur de démarrage et bidons d'huile en salle des machines. Les tuyauteries posées au hasard sont retirées (les tuyaux ne restent qu'en salle des machines, là où quelque chose circule).
+- Les tests ne lisent plus la sauvegarde du joueur (ils avaient repris une vraie partie en manche 4 ; la sauvegarde n'a pas été modifiée).
+- Tests : 92 de règles, 132 de scène.
+
 ## 2026-12-01 — Septième partie : corrections, sons réels, sauvegarde, côte et relief
 
 - Corrigé : la page « Journal de veille radio » flottait dans l'ouverture de la cloison du labo (test : chaque page touche un mur).

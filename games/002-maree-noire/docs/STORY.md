@@ -30,4 +30,5 @@ Rallumer la station, accorder les radios, rendre à la mer le Noyé aux yeux du 
 - **Époque** : rien d'après 1974 à l'écran (pas de plastique moderne visible au premier plan, pas d'électronique numérique). Typographie : machine à écrire et pochoir.
 - **Sons** : vrais enregistrements d'objets d'époque quand c'est possible (cloche de bord, corne de brume, diesel des années 30, interrupteur rotatif, radio analogique, ressac sur galets) ; aucun son aigu pur.
 - **Matériaux** : granite pour le fort, béton pour la station, acier rouillé pour les machines, bois pour les planches.
+- **Objets** : chaque modèle est vérifié avant d'être posé (pas de plastique moulé, de pictogramme de danger moderne, de LED, de coffret électrique gris, de mobilier d'après 1974). Chaque objet a une raison d'être là : un tuyau relie deux machines, une lampe éclaire une porte, une caisse est rangée près de ce qu'elle contient.
 - **Noms** : bretons et sobres (Kerlann, Le Goff, Kerhervé). Pas de nom de marque.
