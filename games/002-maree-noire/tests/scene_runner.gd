@@ -763,7 +763,7 @@ func _test_radios() -> void:
 func _test_quest_full() -> void:
 	var quest := game.quest
 	var player := game.player
-	_expect(quest.notes.size() == 6, "six typed pages hidden in the station")
+	_expect(quest.notes.size() == 7, "seven typed pages hidden in the station")
 	# Playtest 7: a page hung in a doorway, in mid-air. Each must touch a wall.
 	var space := game.arena.get_world_3d().direct_space_state
 	for note in quest.notes:
