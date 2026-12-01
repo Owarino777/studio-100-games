@@ -133,6 +133,12 @@ var _meshes: Array[MeshInstance3D] = []
 var _eye_mat: StandardMaterial3D
 ## The quest's "marked" Drowned: red eyes, tougher.
 var marked := false
+## The Guardian of the Fosse (boss): bigger, tougher, hits harder and further.
+var guardian := false
+var _hit_scale := 1.0
+var _reach_scale := 1.0
+var _head_mount: BoneAttachment3D
+var _body_shape: CollisionShape3D
 var outfit := ""
 ## Tools and tests can force the next outfit ("" = random).
 static var force_outfit := ""
@@ -158,6 +164,7 @@ func _ready() -> void:
 	body_shape.shape = capsule
 	body_shape.position = Vector3(0, 0.58, 0)
 	add_child(body_shape)
+	_body_shape = body_shape
 	var head_shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = 0.19
@@ -222,9 +229,9 @@ func _physics_process(delta: float) -> void:
 		if _windup >= WINDUP:
 			_windup = -1.0
 			_cooldown = ATTACK_COOLDOWN
-			if distance <= HIT_RANGE and target.has_method("take_damage"):
-				target.take_damage(DAMAGE, global_position)
-	elif distance <= ATTACK_RANGE and _cooldown <= 0.0:
+			if distance <= HIT_RANGE * _reach_scale and target.has_method("take_damage"):
+				target.take_damage(DAMAGE * _hit_scale, global_position)
+	elif distance <= ATTACK_RANGE * _reach_scale and _cooldown <= 0.0:
 		_windup = 0.0
 		_play_swing()
 	elif _held_by() != null:
@@ -390,6 +397,90 @@ func _set_flash(value: float) -> void:
 
 
 ## Secret quest: eyes like the red lighthouse, tougher, a faint red glow.
+## The Guardian of the Fosse: the station's hard-hat diver, who went down
+## into the Fosse and came back up. Half as tall again, many times tougher,
+## a heavy blow with a long reach, a brass helmet with a glowing port.
+func make_guardian(health_scale: float) -> void:
+	guardian = true
+	health *= health_scale
+	max_health *= health_scale
+	_hit_scale = 1.9
+	_reach_scale = 1.45
+	var size := 1.55
+	_visual.scale = Vector3.ONE * size
+	var capsule := _body_shape.shape as CapsuleShape3D
+	capsule.radius = 0.32 * size
+	capsule.height = 1.15 * size
+	_body_shape.position = Vector3(0, 0.58 * size, 0)
+	(_head_shape.shape as SphereShape3D).radius = 0.19 * size
+	_head_shape.position = Vector3(0, 1.66 * size, 0.04 * size)
+	_agent.radius = 0.5
+	# Rubberised canvas diving dress, wet, heavy boots.
+	for mesh in _meshes:
+		mesh.set_instance_shader_parameter("top_col", Color(0.22, 0.19, 0.14))
+		mesh.set_instance_shader_parameter("bottom_col", Color(0.2, 0.17, 0.13))
+		mesh.set_instance_shader_parameter("coat_bottom", 0.0)
+		mesh.set_instance_shader_parameter("sleeve_end", 0.66)
+		mesh.set_instance_shader_parameter("boot_top", 0.3)
+		mesh.set_instance_shader_parameter("stripes", 0.0)
+		mesh.set_instance_shader_parameter("gloss", 0.6)
+	if _eye_mat != null:
+		_eye_mat.albedo_color = Color(0.3, 1.0, 0.7)
+	if _head_mount != null:
+		for child in _head_mount.get_children():
+			if child is MeshInstance3D and not (child as MeshInstance3D).mesh is SphereMesh:
+				child.queue_free()
+		_diving_helmet(_head_mount)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.3, 1.0, 0.7)
+	glow.light_energy = 1.6
+	glow.omni_range = 4.0
+	glow.position = Vector3(0, 1.7 * size, 0.4)
+	add_child(glow)
+	_groan.pitch_scale = 0.6
+	_groan.unit_size = 8.0
+
+
+func _diving_helmet(head: BoneAttachment3D) -> void:
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.55, 0.4, 0.18)
+	brass.metallic = 0.9
+	brass.roughness = 0.45
+	var port := StandardMaterial3D.new()
+	port.albedo_color = Color(0.05, 0.2, 0.15)
+	port.emission_enabled = true
+	port.emission = Color(0.3, 1.0, 0.7)
+	port.emission_energy_multiplier = 2.0
+	var dome := SphereMesh.new()
+	dome.radius = 0.17
+	dome.height = 0.34
+	_part_on(head, dome, brass, Vector3(0, 0.08, 0.01), Vector3.ONE)
+	var collar := CylinderMesh.new()
+	collar.top_radius = 0.15
+	collar.bottom_radius = 0.22
+	collar.height = 0.1
+	_part_on(head, collar, brass, Vector3(0, -0.07, 0.0), Vector3.ONE)
+	var front := CylinderMesh.new()
+	front.top_radius = 0.075
+	front.bottom_radius = 0.075
+	front.height = 0.05
+	var face := _part_on(head, front, port, Vector3(0, 0.08, 0.17), Vector3.ONE)
+	face.rotation.x = PI / 2.0
+	for side: float in [-1.0, 1.0]:
+		var round_port := _part_on(head, front, port, Vector3(side * 0.16, 0.09, 0.02), Vector3(0.6, 1.0, 0.6))
+		round_port.rotation.z = PI / 2.0
+
+
+func _part_on(parent: Node3D, mesh: PrimitiveMesh, mat: Material, pos: Vector3, scale_vec: Vector3) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = mat
+	part.position = pos
+	part.scale = scale_vec
+	parent.add_child(part)
+	return part
+
+
 func make_marked(health_scale: float) -> void:
 	marked = true
 	health *= health_scale
@@ -464,6 +555,7 @@ func _build_visual() -> void:
 		var eyes := BoneAttachment3D.new()
 		eyes.bone_idx = _head_bone
 		_skeleton.add_child(eyes)
+		_head_mount = eyes
 		var eye_mat := StandardMaterial3D.new()
 		_eye_mat = eye_mat
 		eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

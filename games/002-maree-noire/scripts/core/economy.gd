@@ -34,6 +34,8 @@ const DOUBLE_TIME := 20.0
 ## is swept away, and a flat bounty. Rare, from round 2.
 const WAVE_CHANCE := 0.018
 const WAVE_BOUNTY := 400
+## Bounty for the Guardian of the Fosse (boss), on top of the kill reward.
+const GUARDIAN_BOUNTY := 1000
 ## Tide bench upgrade of the weapon held.
 const UPGRADE := 2500
 const UPGRADE_DAMAGE := 1.7

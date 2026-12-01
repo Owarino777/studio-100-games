@@ -570,6 +570,14 @@ func _test_fog_night_and_wave() -> void:
 	var pickup := game.drop_ammo("wave", Vector3(2, 0, 9))
 	_expect(pickup != null and pickup._useful(), "the glass float can always be picked up")
 	pickup.queue_free()
+	# The Guardian of the Fosse: big, tough, a bounty when he falls.
+	var guardian := game.spawn_guardian(Vector3(0, 0.2, -23))
+	await _frames(3)
+	_expect(guardian.guardian and guardian.max_health >= RoundRules.drowned_health(5) * 10.0, "the Guardian is many times tougher (%d)" % guardian.max_health)
+	var bounty := player.points
+	guardian.take_hit(guardian.max_health + 1.0, false, Vector3.FORWARD)
+	await _frames(3)
+	_expect(player.points >= bounty + Economy.GUARDIAN_BOUNTY, "the Guardian pays a bounty when he falls")
 	game.fog_night = false
 	game.arena.set_fog_night(false)
 	game.round_number = round_before

@@ -69,6 +69,8 @@ var _crate_available := true
 var _wave_available := true
 ## This round is a fog night (every fifth).
 var fog_night := false
+## The Guardian of the Fosse is due this round (every tenth).
+var _guardian_pending := false
 
 
 func _ready() -> void:
@@ -557,6 +559,9 @@ func _process(delta: float) -> void:
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0 and drowned_alive.size() < RoundRules.MAX_ALIVE:
 			_spawn_timer = RoundRules.spawn_interval(round_number)
+			if _guardian_pending:
+				_guardian_pending = false
+				spawn_guardian(arena.pick_spawn(player.camera.global_position, _rng))
 			var spawned := spawn_drowned(arena.pick_spawn(player.camera.global_position, _rng))
 			if _final_pending > 0:
 				_final_pending -= 1
@@ -700,6 +705,7 @@ func start_round(number: int) -> void:
 	hud.round_label.text = _roman(number)
 	# Spring tide floods the basin's pit for the whole round.
 	arena.basin.set_tide(quest.is_spring_tide(number))
+	_guardian_pending = RoundRules.is_guardian_round(number)
 	fog_night = RoundRules.is_fog_night(number)
 	arena.set_fog_night(fog_night)
 	if fog_night:
@@ -732,9 +738,27 @@ func spawn_drowned(at: Vector3) -> Drowned:
 	return drowned
 
 
+## The boss: one big Drowned, announced by the foghorn.
+func spawn_guardian(at: Vector3) -> Drowned:
+	var guardian := spawn_drowned(at)
+	guardian.make_guardian(RoundRules.GUARDIAN_HEALTH)
+	guardian.speed = RoundRules.GUARDIAN_SPEED
+	_foghorn.play()
+	hud.show_banner("Le Gardien de la Fosse")
+	print("MAREE_GUARDIAN up")
+	return guardian
+
+
 func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 	drowned_alive.erase(drowned)
 	print("MAREE_KILL head=%s" % headshot)
+	if drowned.guardian:
+		player.points += Economy.GUARDIAN_BOUNTY * player.point_scale
+		hud.show_banner("Le Gardien retourne à la Fosse")
+		_crate_available = true
+		drop_ammo("crate", drowned.global_position)
+		print("MAREE_GUARDIAN down")
+		return
 	if drowned.has_meta("final"):
 		quest.on_final_kill()
 	var kind := AmmoRules.roll(_rng.randf(), _rng.randf(), AmmoRules.ammo_fraction(player.weapons), _crate_available)

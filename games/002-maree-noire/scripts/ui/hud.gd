@@ -170,7 +170,9 @@ void fragment() {
 	add_child(prompt_label)
 	_style(banner, 72, SODIUM, true)
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	banner.offset_top = 140
+	# Below the round, the consigne and the bonus line (a long banner such
+	# as "Le Gardien de la Fosse" ran over the consigne).
+	banner.offset_top = 250
 	banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.modulate.a = 0.0

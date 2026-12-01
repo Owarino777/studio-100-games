@@ -9,6 +9,16 @@ const FOG_EVERY := 5
 const FOG_SPEED := 1.25
 
 
+## Every tenth round the Guardian of the Fosse comes up with the Drowned.
+const GUARDIAN_EVERY := 10
+const GUARDIAN_HEALTH := 14.0
+const GUARDIAN_SPEED := 1.7
+
+
+static func is_guardian_round(round_number: int) -> bool:
+	return round_number > 0 and round_number % GUARDIAN_EVERY == 0
+
+
 static func is_fog_night(round_number: int) -> bool:
 	return round_number > 0 and round_number % FOG_EVERY == 0
 
