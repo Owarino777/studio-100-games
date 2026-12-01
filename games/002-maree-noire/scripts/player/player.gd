@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## First-person controller with hitscan weapons. Look angles stay the player's;
 ## recoil is a separate offset that decays (fps-shooter skill rules).
 
+## The Rhum de l'Écluse saved the player from a killing blow.
+signal second_chance
 signal shot_hit(headshot: bool, killed: bool)
 signal hurt(amount: float, from: Vector3)
 signal died
@@ -34,6 +36,8 @@ var speed_scale := 1.0
 var regen_delay := REGEN_DELAY
 var regen_rate := REGEN_RATE
 var sprint_speed := SPRINT
+## Seconds of grace after the Rhum de l'Écluse got the player back up.
+var _spared := 0.0
 ## Remedies drunk this life (ids).
 var remedies: Array[String] = []
 var alive := true
@@ -208,13 +212,20 @@ func switch_to(index: int) -> void:
 
 
 func take_damage(amount: float, from: Vector3) -> void:
-	if not alive:
+	if not alive or _spared > 0.0:
 		return
 	health -= amount
 	_since_hurt = 0.0
 	_shake = 0.25
 	_play("hurt")
 	hurt.emit(amount, from)
+	if health <= 0.0 and remedies.has("rhum"):
+		# Rhum de l'Écluse: back on your feet once, then it must be bought again.
+		remedies.erase("rhum")
+		health = max_health * 0.6
+		_spared = 2.5
+		second_chance.emit()
+		return
 	if health <= 0.0:
 		health = 0.0
 		alive = false
@@ -223,6 +234,7 @@ func take_damage(amount: float, from: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	_since_hurt += delta
+	_spared = maxf(_spared - delta, 0.0)
 	if alive and _since_hurt > regen_delay:
 		health = minf(health + regen_rate * delta, max_health)
 	var wish := Vector2.ZERO

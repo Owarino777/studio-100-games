@@ -59,6 +59,11 @@ func _test_objectives() -> void:
 	state.points = 1300
 	_expect(Objectives.current(state).target == "basin", "power back: the tide basin is next")
 	state.basin_open = true
+	state.dike_open = false
+	state.dike_cost = 1500
+	state.points = 200
+	_expect(String(Objectives.current(state).text).contains("Digue"), "then the dike to the lighthouse")
+	state.dike_open = true
 	_expect(Objectives.current(state).is_empty(), "then silence: the secret is never spelt out")
 	_expect(Objectives.bearing(Vector3.FORWARD, Vector3.RIGHT) == "à droite" and Objectives.bearing(Vector3.FORWARD, Vector3.BACK) == "derrière", "bearing in words")
 

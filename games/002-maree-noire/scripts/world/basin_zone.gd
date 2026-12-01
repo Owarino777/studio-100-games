@@ -205,12 +205,17 @@ func _lock(arena: StationArena) -> void:
 func _bounds(arena: StationArena) -> void:
 	var h := StationArena.WALL_H
 	arena._box(Vector3(0.6, h, SOUTH - NORTH), Vector3(X0, h / 2.0, (SOUTH + NORTH) / 2.0), "wall")
-	arena._box(Vector3(X1 - X0 + 0.6, 1.4, 0.8), Vector3((X0 + X1) / 2.0, 0.7, NORTH - 0.2), "wall")
+	# Sea wall, with the gap for the dike's gate (DikeZone).
+	var gap_a := DikeZone.GATE_X - DikeZone.GATE_WIDTH / 2.0
+	var gap_b := DikeZone.GATE_X + DikeZone.GATE_WIDTH / 2.0
+	arena._box(Vector3(gap_a - X0 + 0.3, 1.4, 0.8), Vector3((X0 - 0.3 + gap_a) / 2.0, 0.7, NORTH - 0.2), "wall")
+	arena._box(Vector3(X1 + 0.3 - gap_b, 1.4, 0.8), Vector3((gap_b + X1 + 0.3) / 2.0, 0.7, NORTH - 0.2), "wall")
 	for span: Vector2 in [Vector2(SOUTH, CHANNEL_S), Vector2(CHANNEL_N, NORTH)]:
 		arena._box(Vector3(0.6, 1.1, absf(span.y - span.x)), Vector3(X1 + 0.1, 0.55, (span.x + span.y) / 2.0), "wall")
 	# The quay's warehouse wall ends at its sea edge: close the corner.
 	arena._box(Vector3(X1 - QuayZone.EDGE + 0.4, h, 0.6), Vector3((QuayZone.EDGE + X1 + 0.4) / 2.0, h / 2.0, SOUTH), "wall")
-	_clip(arena, Vector3(X1 - X0, 4.0, 0.3), Vector3((X0 + X1) / 2.0, 2.0, NORTH - 0.1))
+	_clip(arena, Vector3(gap_a - X0, 4.0, 0.3), Vector3((X0 + gap_a) / 2.0, 2.0, NORTH - 0.1))
+	_clip(arena, Vector3(X1 - gap_b, 4.0, 0.3), Vector3((gap_b + X1) / 2.0, 2.0, NORTH - 0.1))
 	_clip(arena, Vector3(0.3, 4.0, SOUTH - NORTH), Vector3(X1 + 0.2, 2.0, (SOUTH + NORTH) / 2.0))
 
 

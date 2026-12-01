@@ -23,7 +23,7 @@ const PH := "res://assets/polyhaven/"
 ## inside a room. See pick_spawn().
 var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -23), Vector3(8, 0.2, -22.5), Vector3(12.5, 0.2, 23), Vector3(2, 0.2, 23.5),
 	QuayZone.LADDERS[0], QuayZone.LADDERS[1], Vector3(LabZone.OUTSIDE_X, 0.2, -8), Vector3(LabZone.OUTSIDE_X, 0.2, 8),
-	BasinZone.SPAWNS[0], BasinZone.SPAWNS[1], BasinZone.SPAWNS[2]]
+	BasinZone.SPAWNS[0], BasinZone.SPAWNS[1], BasinZone.SPAWNS[2], DikeZone.SPAWNS[0], DikeZone.SPAWNS[1]]
 const SPAWN_MIN_DISTANCE := 12.0
 ## Gate to zone 2 (le Quai), bought with points.
 var quay_door: PaidDoor
@@ -31,6 +31,8 @@ var quay_door: PaidDoor
 var lab: LabZone
 ## Zone 4 (le Bassin de marée): two watertight doors, Sel de Fosse, sluice.
 var basin: BasinZone
+## Zone 5 (la Digue et le Phare): gate, rock terrace, Rhum de l'Écluse.
+var dike: DikeZone
 ## Every paid door by id (saved and restored by these ids).
 var doors: Dictionary = {}
 ## Every remedy cabinet (they all need the power).
@@ -82,8 +84,9 @@ func _ready() -> void:
 	cafe = QuayZone.remedy(self)
 	lab = LabZone.build(self)
 	basin = BasinZone.build(self)
-	doors = {"quay": quay_door, "lab": lab.door, "basin_quay": basin.quay_door, "basin_court": basin.court_door}
-	remedies = [lab.tonique, cafe, basin.sel]
+	dike = DikeZone.build(self)
+	doors = {"quay": quay_door, "lab": lab.door, "basin_quay": basin.quay_door, "basin_court": basin.court_door, "dike": dike.gate}
+	remedies = [lab.tonique, cafe, basin.sel, dike.rhum]
 	_build_lab_windows()
 	Dressing.build(self)
 	# Racks: rifle on the courtyard building, shotgun on the quay warehouse,
@@ -413,8 +416,8 @@ func pick_spawn(player_eye: Vector3, rng: RandomNumberGenerator) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var hidden: Array[Vector3] = []
 	for point in spawn_points:
-		# The basin's own entries feed it only once it is open.
-		if BasinZone.SPAWNS.has(point) and not basin.is_open():
+		# A closed zone's own entries feed nothing.
+		if not spawn_open(point):
 			continue
 		if Vector2(point.x - player_eye.x, point.z - player_eye.z).length() < SPAWN_MIN_DISTANCE:
 			continue
@@ -424,10 +427,19 @@ func pick_spawn(player_eye: Vector3, rng: RandomNumberGenerator) -> Vector3:
 		hidden.append(point)
 	if hidden.is_empty():
 		for point in spawn_points:
-			if not BasinZone.SPAWNS.has(point) or basin.is_open():
+			if spawn_open(point):
 				hidden.append(point)
 	hidden.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(player_eye) < b.distance_to(player_eye))
 	return hidden[rng.randi_range(0, mini(2, hidden.size() - 1))]
+
+
+## The basin's and the dike's entries are live only once their zone is open.
+func spawn_open(point: Vector3) -> bool:
+	if BasinZone.SPAWNS.has(point):
+		return basin.is_open()
+	if DikeZone.SPAWNS.has(point):
+		return dike.is_open()
+	return true
 
 
 func _build_lab() -> void:

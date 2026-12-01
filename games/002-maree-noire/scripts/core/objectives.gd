@@ -31,6 +31,11 @@ static func current(state: Dictionary) -> Dictionary:
 		if int(state.points) < cost:
 			return {"text": "Gagnez %d points pour la porte étanche du Bassin  (%d / %d)" % [cost, int(state.points), cost], "target": ""}
 		return {"text": "Ouvrez une porte étanche du Bassin de marée  [E]", "target": "basin"}
+	if state.has("dike_open") and not bool(state.dike_open):
+		var cost := int(state.dike_cost)
+		if int(state.points) < cost:
+			return {"text": "Gagnez %d points pour la grille de la Digue  (%d / %d)" % [cost, int(state.points), cost], "target": ""}
+		return {"text": "Ouvrez la grille de la Digue, au fond du Bassin  [E]", "target": "dike"}
 	return {}
 
 

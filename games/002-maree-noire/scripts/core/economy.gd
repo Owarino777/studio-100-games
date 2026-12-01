@@ -10,6 +10,9 @@ const DOOR_QUAY := 750
 const DOOR_LAB := 1000
 ## Either watertight door of the tide basin (quay side or courtyard side).
 const DOOR_BASIN := 1250
+## The dike's iron gate (zone 5) and the Rhum de l'Écluse (second chance).
+const DOOR_DIKE := 1500
+const RHUM := 1500
 ## Sel de Fosse (basin): health returns sooner and faster, faster sprint.
 const SEL := 1500
 const SEL_REGEN_DELAY := 2.0

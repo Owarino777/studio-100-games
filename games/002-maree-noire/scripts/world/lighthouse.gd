@@ -12,6 +12,9 @@ const AT := Vector3(34.0, 0.0, -48.0)
 const BASE_Y := -0.6
 const SHAFT_H := 20.0
 ## Centre of the lantern room (plinth top + shaft + gallery + half the glazing).
+## The keeper's house, north-west of the tower on the rock terrace.
+const HOUSE := Vector3(-7.0, 0.0, -4.1)
+const HOUSE_SIZE := Vector3(4.0, 3.0, 3.0)
 const LAMP_Y := BASE_Y + 2.4 + SHAFT_H + 2.4
 
 
@@ -99,19 +102,20 @@ static func build(arena: StationArena) -> void:
 	arena.add_child(ball)
 	_cyl(arena, 0.03, 0.03, 1.4, AT + Vector3(0, top + 6.4, 0), dark, 6)
 	# The keeper's house at the foot, on the station side.
-	var house := AT + Vector3(-5.5, 0, 2.5)
-	_box(arena, Vector3(5.0, 3.0, 3.6), house + Vector3(0, BASE_Y + 1.5, 0), granite)
+	var house := AT + HOUSE
+	_box(arena, HOUSE_SIZE, house + Vector3(0, HOUSE_SIZE.y / 2.0, 0), granite)
 	var roof := MeshInstance3D.new()
 	var prism := PrismMesh.new()
-	prism.size = Vector3(3.9, 1.5, 5.3)
+	prism.size = Vector3(HOUSE_SIZE.z + 0.3, 1.4, HOUSE_SIZE.x + 0.3)
 	roof.mesh = prism
 	roof.material_override = paint
-	roof.position = house + Vector3(0, BASE_Y + 3.75, 0)
+	roof.position = house + Vector3(0, HOUSE_SIZE.y + 0.7, 0)
 	roof.rotation.y = PI / 2.0
 	arena.add_child(roof)
-	_box(arena, Vector3(0.6, 1.0, 0.6), house + Vector3(1.6, BASE_Y + 4.4, 0.8), granite)
-	for x: float in [-1.4, 1.4]:
-		_box(arena, Vector3(0.7, 0.9, 0.08), house + Vector3(x, BASE_Y + 1.8, 1.82), paint)
+	_box(arena, Vector3(0.5, 1.0, 0.5), house + Vector3(1.3, HOUSE_SIZE.y + 1.2, -0.6), granite)
+	# Door and windows on the south front, towards the causeway.
+	_box(arena, Vector3(0.9, 2.0, 0.08), house + Vector3(-0.4, 1.0, HOUSE_SIZE.z / 2.0 + 0.02), paint)
+	_box(arena, Vector3(0.7, 0.8, 0.08), house + Vector3(1.2, 1.7, HOUSE_SIZE.z / 2.0 + 0.02), paint)
 
 
 static func _cyl(arena: StationArena, top: float, bottom: float, height: float, at: Vector3, mat: Material, segments: int) -> void:

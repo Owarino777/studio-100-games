@@ -36,6 +36,7 @@ func _run() -> void:
 	await _test_quay_door()
 	await _test_lab()
 	await _test_basin()
+	await _test_dike()
 	await _test_fog_night_and_wave()
 	await _test_wall_buys()
 	await _test_sea_chest()
@@ -126,7 +127,7 @@ func _test_overlay_lets_clicks_through() -> void:
 	paused = false
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
-	_expect(game.arena.lamps.size() == 14, "quality presets apply to all fourteen lamps (courtyard, quay, basin)")
+	_expect(game.arena.lamps.size() == 15, "quality presets apply to all fifteen lamps (courtyard, quay, basin, lighthouse)")
 
 
 func _click(at: Vector2) -> void:
@@ -547,6 +548,39 @@ func _test_basin() -> void:
 	_expect(game.try_drink(basin.sel) and player.regen_delay < Player.REGEN_DELAY and player.sprint_speed > Player.SPRINT, "Sel de Fosse: health back sooner, faster sprint")
 	var saved := game.snapshot()
 	_expect((saved.doors as Array).has("basin_court"), "the save remembers the basin's door")
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(30)
+
+
+## Zone 5: the dike's gate, the terrace loop round the lighthouse, the
+## Rhum de l'Écluse that gets the player back up once.
+func _test_dike() -> void:
+	var dike := game.arena.dike
+	var player := game.player
+	var rng := RandomNumberGenerator.new()
+	var picked := false
+	for k in 40:
+		picked = picked or DikeZone.SPAWNS.has(game.arena.pick_spawn(Vector3(30, 1.6, -38), rng))
+	_expect(not picked, "closed dike: no Drowned come up from the lighthouse rocks")
+	_place_player(Vector3(DikeZone.GATE_X, 0.1, -38.5))
+	player.points = Economy.DOOR_DIKE
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("La Digue"), "the dike's gate shows its price")
+	_expect(game.try_open(dike.gate) and dike.is_open(), "the gate opens the way to the lighthouse")
+	await _frames(200)
+	var map := game.arena.nav_region.get_navigation_map()
+	for target: Vector3 in [Vector3(34.0, 0.0, -53.0), Vector3(39.0, 0.0, -48.0), Vector3(34.0, 0.0, -43.3)]:
+		var path := NavigationServer3D.map_get_path(map, Vector3(0, 0, 9), target, true)
+		_expect(path.size() > 1 and path[path.size() - 1].distance_to(target) < 1.0, "Drowned path round the lighthouse to %s" % str(target))
+	_place_player(DikeZone.RHUM_AT + Vector3(0, 0.1, 1.3))
+	player.points = Economy.RHUM
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Rhum"), "the Rhum de l'Écluse is sold on the keeper's porch")
+	_expect(game.try_drink(dike.rhum), "the rum is drunk")
+	player.take_damage(player.health + 50.0, player.global_position + Vector3.FORWARD)
+	_expect(player.alive and player.health > 0.0 and not player.remedies.has("rhum"), "a killing blow: the rum gets the player back up, once")
+	await _frames(200)
+	player.health = player.max_health
 	_place_player(Vector3(0, 0.1, 9))
 	await _frames(30)
 

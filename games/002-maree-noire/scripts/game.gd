@@ -86,6 +86,10 @@ func _ready() -> void:
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(player)
 	player.global_position = arena.player_start
+	player.second_chance.connect(func() -> void:
+		hud.show_banner("Le rhum vous relève")
+		_foghorn.play()
+		print("MAREE_RHUM"))
 	player.died.connect(_on_player_died)
 	hud = Hud.new()
 	add_child(hud)
@@ -584,7 +588,8 @@ func objective_state() -> Dictionary:
 	return {"kills": player.kills, "repaired": repaired_once, "damaged": damaged, "points": player.points,
 		"quay_open": arena.quay_door.is_open, "quay_cost": arena.quay_door.cost,
 		"lab_open": arena.lab.door.is_open, "lab_cost": arena.lab.door.cost, "powered": arena.lab.powered,
-		"basin_open": arena.basin.is_open(), "basin_cost": Economy.DOOR_BASIN}
+		"basin_open": arena.basin.is_open(), "basin_cost": Economy.DOOR_BASIN,
+		"dike_open": arena.dike.is_open(), "dike_cost": Economy.DOOR_DIKE}
 
 
 func _update_objective() -> void:
@@ -608,6 +613,8 @@ func _objective_place(id: String) -> Vector3:
 			return arena.quay_door.global_position
 		"lab":
 			return arena.lab.door.global_position
+		"dike":
+			return arena.dike.gate.global_position
 		"basin":
 			return arena.basin.quay_door.global_position if arena.quay_door.is_open else arena.basin.court_door.global_position
 		"breaker":

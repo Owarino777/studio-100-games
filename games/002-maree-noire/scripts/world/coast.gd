@@ -12,9 +12,9 @@ const ROCKS := "res://assets/polyhaven/rocks/%s/%s.gltf"
 const PIECES := [
 	# North: the foreshore the Drowned walk up from, then the sea.
 	["coast_rocks_01", Vector3(-6.0, -1.2, -52.0), 0.3, 1.0],
-	["coast_line_01", Vector3(38.0, -1.0, -46.0), 2.2, 1.0],
+	["coast_line_01", Vector3(47.0, -1.3, -47.0), 2.2, 1.0],
 	# The lighthouse stands on its own reef.
-	["coast_rocks_03", Vector3(34.0, -1.0, -50.0), 0.9, 1.0],
+	["coast_rocks_03", Vector3(35.0, -2.0, -59.0), 0.9, 1.1],
 	# South: the cliff the station is built against.
 	["coastal_cliff_01", Vector3(0.0, -0.5, 34.0), PI, 2.0],
 	# West: the cliff path behind the lab ends against rock.
