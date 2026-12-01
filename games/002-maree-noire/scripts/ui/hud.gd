@@ -18,6 +18,9 @@ var points_label := Label.new()
 var _shown_points := 0
 var remedies_label := Label.new()
 var bonus_label := Label.new()
+## The "consigne": what to do next, under the round (Objectives).
+var objective_label := Label.new()
+var _objective_caption := Label.new()
 ## A typed page being read (quest documents).
 var note_panel := PanelContainer.new()
 var _note_title := Label.new()
@@ -25,6 +28,8 @@ var _note_text := Label.new()
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
+## Opening lines (who, where, why), typed in the lower third once.
+var intro_label := Label.new()
 var overlay := PanelContainer.new()
 var overlay_title := Label.new()
 var overlay_text := Label.new()
@@ -131,9 +136,16 @@ void fragment() {
 	remedies_label.offset_top = -176
 	remedies_label.offset_bottom = -154
 	add_child(remedies_label)
-	# Running bonus ("Double prime") under the round, gold.
+	_style(_objective_caption, 12, Color(SODIUM, 0.7))
+	_objective_caption.text = "CONSIGNE"
+	_objective_caption.position = Vector2(42, 172)
+	add_child(_objective_caption)
+	_style(objective_label, 17, FONT_COLOR)
+	objective_label.position = Vector2(42, 188)
+	add_child(objective_label)
+	# Running bonus ("Double prime") under the consigne, gold.
 	_style(bonus_label, 20, Color(1.0, 0.82, 0.3), true)
-	bonus_label.position = Vector2(42, 160)
+	bonus_label.position = Vector2(42, 224)
 	add_child(bonus_label)
 	# Door prompt, a little lower than the reload prompt.
 	_style(interact_label, 19, FONT_COLOR)
@@ -163,6 +175,16 @@ void fragment() {
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.modulate.a = 0.0
 	add_child(banner)
+	_style(intro_label, 20, FONT_COLOR)
+	UiTheme.halo(intro_label, 1.6)
+	intro_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	intro_label.offset_top = 150
+	intro_label.offset_left = -460
+	intro_label.offset_right = 460
+	intro_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	intro_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro_label.visible_ratio = 0.0
+	add_child(intro_label)
 	# Held Tab shows the key card; a discreet reminder says so.
 	_style(controls_hint, 14, Color(FONT_COLOR, 0.45))
 	controls_hint.text = "Tab : commandes"
@@ -209,6 +231,26 @@ func _rebuild_slots() -> void:
 		slot.text = "%s   %d" % [player.weapons[i].data.display_name.to_upper(), i + 1]
 		weapon_slots.add_child(slot)
 		_slot_labels.append(slot)
+
+
+## Typewriter intro: types out, stays, fades.
+func show_intro(text: String) -> void:
+	intro_label.text = text
+	intro_label.visible_ratio = 0.0
+	intro_label.modulate.a = 1.0
+	var tween := create_tween()
+	tween.tween_property(intro_label, "visible_ratio", 1.0, text.length() * 0.028)
+	tween.tween_interval(4.5)
+	tween.tween_property(intro_label, "modulate:a", 0.0, 1.5)
+
+
+func set_objective(text: String) -> void:
+	if text != objective_label.text and not text.is_empty() and not objective_label.text.begins_with(text.get_slice("  ·", 0)):
+		# A new order: it flashes in sodium, then settles.
+		objective_label.modulate = Color(1.6, 1.1, 0.7)
+		create_tween().tween_property(objective_label, "modulate", Color.WHITE, 1.2)
+	objective_label.text = text
+	_objective_caption.visible = not text.is_empty()
 
 
 func show_banner(text: String) -> void:

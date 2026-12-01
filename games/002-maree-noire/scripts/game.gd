@@ -9,6 +9,10 @@ var round_number := 0
 var drowned_alive: Array[Drowned] = []
 var auto_start := true
 var menu: GameMenu
+## Who the player is and why they are here (story: docs/STORY.md).
+const INTRO := "Kerlann, 14 novembre 1974, 23 h 10.
+Gendarmerie maritime : la station ne répond plus depuis la tempête du 12.
+La mer monte. Quelque chose monte avec elle."
 ## Set by "Rejouer" so the reloaded scene starts playing without the title.
 static var skip_title := false
 
@@ -25,6 +29,7 @@ var _chest_sound := AudioStreamPlayer.new()
 ## Seconds before the next plank can go back on. It keeps running when [E]
 ## is released, so tapping [E] is never faster than holding it (playtest 7).
 var _repair_cooldown := 0.0
+var _intro_shown := false
 ## Points earned by repairs this round (capped by Economy.REPAIR_CAP).
 var repair_points_round := 0
 ## Seconds left of "Double prime".
@@ -44,6 +49,8 @@ var _final_pending := 0
 var _reading: QuestNote
 var _radio_next := 1
 var _radio_sound := AudioStreamPlayer.new()
+## A plank has been nailed back at least once (the consigne moves on).
+var repaired_once := false
 ## At most one full-refill crate per round.
 var _crate_available := true
 
@@ -119,6 +126,10 @@ func apply_settings() -> void:
 
 
 func _play() -> void:
+	# The intro types out once, when the night actually starts (not under the title).
+	if round_number == 0 and auto_start and not _intro_shown:
+		_intro_shown = true
+		hud.show_intro(INTRO)
 	menu.close()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -213,6 +224,7 @@ func repair_once(barricade: Barricade) -> bool:
 	if _repair_cooldown > 0.0 or not barricade.repair():
 		return false
 	_repair_cooldown = Barricade.REPAIR_TIME
+	repaired_once = true
 	_board_sound.play()
 	var paid := mini(Economy.REPAIR * player.point_scale, Economy.REPAIR_CAP - repair_points_round)
 	if paid > 0:
@@ -397,6 +409,7 @@ func _process(delta: float) -> void:
 	hud.bonus_label.text = "DOUBLE PRIME  %d" % ceili(double_time) if double_time > 0.0 else ""
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else action[0]
+	_update_objective()
 	# Holding [E] at a breach keeps nailing planks back.
 	_repair_cooldown = maxf(_repair_cooldown - delta, 0.0)
 	var breach := _repair_target()
@@ -420,6 +433,47 @@ func _process(delta: float) -> void:
 	elif drowned_alive.is_empty() and round_number > 0:
 		_intermission = 6.0
 		hud.show_banner("Marée basse")
+
+
+func objective_state() -> Dictionary:
+	var damaged := false
+	for barricade in arena.barricades:
+		damaged = damaged or barricade.planks < Barricade.PLANKS
+	return {"kills": player.kills, "repaired": repaired_once, "damaged": damaged, "points": player.points,
+		"quay_open": arena.quay_door.is_open, "quay_cost": arena.quay_door.cost,
+		"lab_open": arena.lab.door.is_open, "lab_cost": arena.lab.door.cost, "powered": arena.lab.powered}
+
+
+func _update_objective() -> void:
+	var goal := Objectives.current(objective_state())
+	if goal.is_empty():
+		hud.set_objective("")
+		return
+	var text: String = goal.text
+	var target := _objective_place(goal.target)
+	if target != Vector3.INF:
+		var to := target - player.global_position
+		var metres := Vector2(to.x, to.z).length()
+		if metres > 3.0:
+			text += "  ·  %d m %s" % [roundi(metres), Objectives.bearing(-player.camera.global_basis.z, to)]
+	hud.set_objective(text)
+
+
+func _objective_place(id: String) -> Vector3:
+	match id:
+		"quay":
+			return arena.quay_door.global_position
+		"lab":
+			return arena.lab.door.global_position
+		"breaker":
+			return LabZone.BREAKER
+		"breach":
+			var best := Vector3.INF
+			for barricade in arena.barricades:
+				if barricade.planks < Barricade.PLANKS and (best == Vector3.INF or barricade.centre.distance_to(player.global_position) < best.distance_to(player.global_position)):
+					best = barricade.centre
+			return best
+	return Vector3.INF
 
 
 func start_round(number: int) -> void:

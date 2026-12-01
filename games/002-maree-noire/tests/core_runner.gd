@@ -28,10 +28,32 @@ func _initialize() -> void:
 	_test_hit_sounds()
 	_test_economy()
 	_test_economy_curve(weapons)
+	_test_objectives()
 	if OS.get_cmdline_user_args().has("--force-failure"):
 		_expect(false, "deliberate failure proves non-zero exit")
 	print("CORE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+## Playtest 7: the start did not say what to do first.
+func _test_objectives() -> void:
+	var state := {"kills": 0, "repaired": false, "damaged": false, "points": 0, "quay_open": false,
+		"quay_cost": 750, "lab_open": false, "lab_cost": 1000, "powered": false}
+	_expect(String(Objectives.current(state).text).contains("tête"), "first order: hold the courtyard")
+	state.kills = 3
+	state.damaged = true
+	_expect(Objectives.current(state).target == "breach", "a torn barricade asks to be mended")
+	state.repaired = true
+	state.points = 300
+	_expect(String(Objectives.current(state).text).contains("300 / 750"), "then earn the quay gate, with progress")
+	state.points = 800
+	_expect(Objectives.current(state).target == "quay", "enough points: go to the gate")
+	state.quay_open = true
+	state.lab_open = true
+	_expect(Objectives.current(state).target == "breaker", "lab open: bring the power back")
+	state.powered = true
+	_expect(Objectives.current(state).is_empty(), "then silence: the secret is never spelt out")
+	_expect(Objectives.bearing(Vector3.FORWARD, Vector3.RIGHT) == "à droite" and Objectives.bearing(Vector3.FORWARD, Vector3.BACK) == "derrière", "bearing in words")
 
 
 func _test_validation() -> void:
