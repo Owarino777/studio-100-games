@@ -18,6 +18,9 @@ var _intermission := 0.0
 var _rng := RandomNumberGenerator.new()
 var _ambience := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
+var _pickup_sound := AudioStreamPlayer.new()
+## At most one full-refill crate per round.
+var _crate_available := true
 
 
 func _ready() -> void:
@@ -53,6 +56,9 @@ func _ready() -> void:
 	_bell.stream = Sfx.get_stream("round")
 	_bell.volume_db = -6.0
 	add_child(_bell)
+	_pickup_sound.stream = Sfx.get_stream("pickup")
+	_pickup_sound.volume_db = -4.0
+	add_child(_pickup_sound)
 	if auto_start:
 		_intermission = 2.5
 	if skip_title:
@@ -132,6 +138,7 @@ func _process(delta: float) -> void:
 func start_round(number: int) -> void:
 	round_number = number
 	_to_spawn = RoundRules.drowned_count(number)
+	_crate_available = true
 	_spawn_timer = 1.0
 	hud.round_label.text = _roman(number)
 	hud.show_banner("Manche %d" % number)
@@ -153,6 +160,24 @@ func spawn_drowned(at: Vector3) -> Drowned:
 func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 	drowned_alive.erase(drowned)
 	print("MAREE_KILL head=%s" % headshot)
+	var kind := AmmoRules.roll(_rng.randf(), _rng.randf(), AmmoRules.ammo_fraction(player.weapons), _crate_available)
+	if not kind.is_empty():
+		drop_ammo(kind, drowned.global_position)
+
+
+func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
+	if kind == "crate":
+		_crate_available = false
+	var pickup := AmmoPickup.new()
+	pickup.kind = kind
+	pickup.player = player
+	pickup.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(pickup)
+	pickup.global_position = Vector3(at.x, maxf(at.y, 0.0), at.z)
+	pickup.collected.connect(func(p: AmmoPickup) -> void:
+		_pickup_sound.play()
+		hud.show_pickup("CAISSE DE LA MARINE · MUNITIONS PLEINES" if p.kind == "crate" else "+ MUNITIONS"))
+	return pickup
 
 
 func _on_player_died() -> void:

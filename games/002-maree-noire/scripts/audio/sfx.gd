@@ -61,6 +61,14 @@ static func _build() -> void:
 		return voice * env * 0.5)
 	_bank["swing"] = _make(0.3, func(t: float) -> float:
 		return rng.randf_range(-1, 1) * sin(PI * clampf(t / 0.3, 0.0, 1.0)) * 0.35)
+	# Ammo pickup: three quick metallic clicks rising in pitch.
+	_bank["pickup"] = _make(0.32, func(t: float) -> float:
+		var out := 0.0
+		for k in 3:
+			var tk := t - k * 0.08
+			if tk >= 0.0:
+				out += sin(TAU * (1800.0 + k * 500.0) * tk) * exp(-tk * 70.0) + rng.randf_range(-1, 1) * 0.3 * exp(-tk * 120.0)
+		return out * 0.3)
 	_bank["step"] = _make(0.12, func(t: float) -> float:
 		return rng.randf_range(-1, 1) * exp(-t * 45.0) * 0.25)
 	_bank["round"] = _make(2.4, func(t: float) -> float:

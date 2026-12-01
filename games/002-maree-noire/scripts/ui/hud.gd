@@ -10,6 +10,7 @@ var round_label := Label.new()
 var ammo_label := Label.new()
 var weapon_slots := VBoxContainer.new()
 var switch_hint := Label.new()
+var pickup_label := Label.new()
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
@@ -68,6 +69,10 @@ void fragment() {
 	# the held weapon is bright, the other dimmed.
 	weapon_slots.alignment = BoxContainer.ALIGNMENT_END
 	weapon_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style(pickup_label, 18, Color(1.0, 0.8, 0.45))
+	pickup_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pickup_label.modulate.a = 0.0
+	bottom.add_child(pickup_label)
 	bottom.add_child(weapon_slots)
 	_style(switch_hint, 14, Color(FONT_COLOR, 0.5))
 	switch_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -142,6 +147,14 @@ func show_banner(text: String) -> void:
 	tween.tween_property(banner, "modulate:a", 1.0, 0.6)
 	tween.tween_interval(1.8)
 	tween.tween_property(banner, "modulate:a", 0.0, 1.0)
+
+
+func show_pickup(text: String) -> void:
+	pickup_label.text = text
+	var tween := create_tween()
+	pickup_label.modulate.a = 1.0
+	tween.tween_interval(1.4)
+	tween.tween_property(pickup_label, "modulate:a", 0.0, 0.6)
 
 
 func show_overlay(title: String, text: String) -> void:

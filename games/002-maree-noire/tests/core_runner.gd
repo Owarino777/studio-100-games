@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_test_semi_auto_needs_clicks(weapons[0])
 	_test_spread()
 	_test_rounds()
+	_test_ammo(weapons)
 	if OS.get_cmdline_user_args().has("--force-failure"):
 		_expect(false, "deliberate failure proves non-zero exit")
 	print("CORE_TESTS passed=%d failed=%d" % [_passed, _failed])
@@ -142,6 +143,26 @@ func _test_rounds() -> void:
 	_expect(RoundRules.drowned_speed(1, 0.0) < RoundRules.drowned_speed(12, 0.0), "drowned get faster")
 	_expect(RoundRules.drowned_speed(2, 0.0) == RoundRules.drowned_speed(2, 0.99), "no runners in early rounds")
 	_expect(RoundRules.spawn_interval(40) >= 0.6, "spawn interval has a floor")
+
+
+## Owner: "make a way to get ammo back". Drops must help an empty player
+## more than a full one, and never overfill the pouches.
+func _test_ammo(weapons: Array[WeaponData]) -> void:
+	_expect(AmmoRules.drop_chance(0.0) > 0.5 and AmmoRules.drop_chance(1.0) < 0.1, "empty pouches make drops likely, full ones rare")
+	_expect(AmmoRules.drop_chance(0.2) > AmmoRules.drop_chance(0.6), "drop chance rises as ammo runs out")
+	_expect(AmmoRules.roll(0.99, 0.0, 1.0, true) == "crate" and AmmoRules.roll(0.99, 0.0, 1.0, false) == "", "crate only while available this round")
+	var rifle := WeaponState.new(weapons[1])
+	rifle.reserve = 0
+	var added := AmmoRules.refill(rifle, "box")
+	_expect(added == rifle.data.mag and rifle.reserve == rifle.data.mag, "a box adds one magazine (%d)" % added)
+	rifle.reserve = rifle.data.reserve - 5
+	_expect(AmmoRules.refill(rifle, "box") == 5 and rifle.reserve == rifle.data.reserve, "a box never overfills the reserve")
+	rifle.ammo = 0
+	rifle.reserve = 0
+	AmmoRules.refill(rifle, "crate")
+	_expect(rifle.ammo == rifle.data.mag and rifle.reserve == rifle.data.reserve, "the crate refills magazine and reserve")
+	var states: Array = [WeaponState.new(weapons[0]), WeaponState.new(weapons[1])]
+	_expect(is_equal_approx(AmmoRules.ammo_fraction(states), 1.0), "fresh weapons count as full")
 
 
 func _expect(condition: bool, message: String) -> void:

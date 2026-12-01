@@ -27,6 +27,7 @@ func _run() -> void:
 	await _test_drowned_attacks()
 	await _test_pause()
 	await _test_weapon_switch()
+	await _test_ammo_pickup()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -244,6 +245,25 @@ func _test_weapon_switch() -> void:
 	player.handle_action(swap)
 	_expect(player.current == start, "quick-swap key returns to the previous weapon")
 	_expect(GameSettings.controls_text().contains("Molette"), "pause and title screens list the switch controls")
+
+
+func _test_ammo_pickup() -> void:
+	var rifle := game.player.weapons[1]
+	rifle.reserve = 0
+	_place_player(Vector3(0, 0.1, 8))
+	var pickup := game.drop_ammo("box", Vector3(0, 0, 5))
+	await _frames(10)
+	_expect(is_instance_valid(pickup) and rifle.reserve == 0, "an ammo box waits on the ground")
+	_place_player(Vector3(0, 0.1, 5.3))
+	await _frames(10)
+	_expect(not is_instance_valid(pickup) and rifle.reserve == rifle.data.mag, "walking over it adds a magazine (%d)" % rifle.reserve)
+	_expect(game.hud.pickup_label.text.contains("MUNITIONS"), "the HUD confirms the pickup")
+	for weapon in game.player.weapons:
+		weapon.reserve = weapon.data.reserve
+	var spare := game.drop_ammo("box", Vector3(0, 0, 5))
+	await _frames(10)
+	_expect(is_instance_valid(spare), "a full player leaves the box for later")
+	spare.queue_free()
 
 
 func _frames(count: int) -> void:
