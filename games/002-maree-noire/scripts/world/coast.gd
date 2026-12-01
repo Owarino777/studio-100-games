@@ -98,12 +98,21 @@ void fragment() {
 	mat.shader = shader
 	mat.set_shader_parameter("ripples", normal)
 	arena._mats["sea"] = mat
-	var sea := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(420, 300)
-	plane.subdivide_width = 84
-	plane.subdivide_depth = 60
-	sea.mesh = plane
-	sea.material_override = mat
-	sea.position = Vector3(40, -1.2, -120)
-	arena.add_child(sea)
+	# The bay spans x -170..250, z -270..30; it is cut around the tide
+	# basin's pit and lock (dry at low tide, below sea level behind the
+	# outer gates). The swell is computed in world space: seams match.
+	var bay := Rect2(-170, -270, 420, 300)
+	var hole := Rect2(BasinZone.PIT_X0, BasinZone.PIT_N, BasinZone.SEA_GATE_X - BasinZone.PIT_X0, BasinZone.PIT_S - BasinZone.PIT_N)
+	for part: Rect2 in [Rect2(bay.position.x, bay.position.y, bay.size.x, hole.position.y - bay.position.y),
+			Rect2(bay.position.x, hole.end.y, bay.size.x, bay.end.y - hole.end.y),
+			Rect2(bay.position.x, hole.position.y, hole.position.x - bay.position.x, hole.size.y),
+			Rect2(hole.end.x, hole.position.y, bay.end.x - hole.end.x, hole.size.y)]:
+		var sea := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = part.size
+		plane.subdivide_width = maxi(int(part.size.x / 5.0), 1)
+		plane.subdivide_depth = maxi(int(part.size.y / 5.0), 1)
+		sea.mesh = plane
+		sea.material_override = mat
+		sea.position = Vector3(part.get_center().x, -1.2, part.get_center().y)
+		arena.add_child(sea)

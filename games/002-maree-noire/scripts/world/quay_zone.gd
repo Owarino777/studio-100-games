@@ -43,8 +43,12 @@ static func build(arena: StationArena) -> PaidDoor:
 static func _bounds_and_edge(arena: StationArena) -> void:
 	var length := EDGE - X0
 	var mid := (X0 + EDGE) / 2.0
-	for z: float in [NORTH, SOUTH]:
-		arena._box(Vector3(length, StationArena.WALL_H, 0.6), Vector3(mid, StationArena.WALL_H / 2.0, z), "wall")
+	arena._box(Vector3(length, StationArena.WALL_H, 0.6), Vector3(mid, StationArena.WALL_H / 2.0, SOUTH), "wall")
+	# North wall, with the tide basin's watertight door.
+	var door_a := BasinZone.QUAY_DOOR_X - BasinZone.DOOR_WIDTH / 2.0
+	var door_b := BasinZone.QUAY_DOOR_X + BasinZone.DOOR_WIDTH / 2.0
+	arena._box(Vector3(door_a - X0, StationArena.WALL_H, 0.6), Vector3((X0 + door_a) / 2.0, StationArena.WALL_H / 2.0, NORTH), "wall")
+	arena._box(Vector3(EDGE - door_b, StationArena.WALL_H, 0.6), Vector3((door_b + EDGE) / 2.0, StationArena.WALL_H / 2.0, NORTH), "wall")
 	arena._box(Vector3(0.8, 3.0, SOUTH - NORTH), Vector3(EDGE + 0.4, -1.5, 0), "wall")
 	arena._box(Vector3(0.7, 0.14, SOUTH - NORTH), Vector3(EDGE + 0.2, 0.07, 0), "lab", 0.0, false)
 	var z := NORTH + 2.0
@@ -97,9 +101,9 @@ static func _props(arena: StationArena, rng: RandomNumberGenerator) -> void:
 		var hang := Basis(Vector3.UP, PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0)
 		_model(arena, "old_tyre", Vector3(EDGE + 0.85, -0.45, z), hang, false)
 	# Fish crates and drums by the warehouse, leaving lanes to walk.
-	for spot: Vector3 in [Vector3(19.0, 0, -14.6), Vector3(20.3, 0, -14.6), Vector3(19.6, 0.53, -14.6), Vector3(27.5, 0, -14.5), Vector3(28.8, 0, -14.3)]:
+	for spot: Vector3 in [Vector3(29.4, 0, -12.6), Vector3(29.4, 0, -11.3), Vector3(29.4, 0.53, -12.0), Vector3(27.5, 0, -14.5), Vector3(28.8, 0, -14.3)]:
 		_model(arena, "wooden_crate_02", spot, Basis(Vector3.UP, rng.randf_range(-0.1, 0.1)), spot.y < 0.1)
-	for spot: Vector3 in [Vector3(22.6, 0, -14.8), Vector3(23.3, 0, -14.6), Vector3(18.0, 0, 2.5), Vector3(29.6, 0, 5.2)]:
+	for spot: Vector3 in [Vector3(17.4, 0, -14.8), Vector3(17.5, 0, -13.9), Vector3(18.0, 0, 2.5), Vector3(29.6, 0, 5.2)]:
 		_model(arena, "barrel_03", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
 	# More stacks across the quay: cover and lanes, not an empty slab.
 	for spot: Vector3 in [Vector3(21.5, 0, -4.0), Vector3(22.8, 0, -4.2), Vector3(22.1, 0.53, -4.1), Vector3(27.8, 0, 3.0), Vector3(27.8, 0, 4.3), Vector3(19.0, 0, 8.5), Vector3(19.0, 0.53, 8.5)]:

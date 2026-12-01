@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_ammo_pickup()
 	await _test_quay_door()
 	await _test_lab()
+	await _test_basin()
 	await _test_wall_buys()
 	await _test_sea_chest()
 	await _test_double_prime()
@@ -124,7 +125,7 @@ func _test_overlay_lets_clicks_through() -> void:
 	paused = false
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
-	_expect(game.arena.lamps.size() == 9, "quality presets apply to all nine lamps (courtyard and quay)")
+	_expect(game.arena.lamps.size() == 14, "quality presets apply to all fourteen lamps (courtyard, quay, basin)")
 
 
 func _click(at: Vector2) -> void:
@@ -450,6 +451,90 @@ func _test_quay_door() -> void:
 	var map := game.arena.nav_region.get_navigation_map()
 	var path := NavigationServer3D.map_get_path(map, QuayZone.LADDERS[0], Vector3(0, 0, 9), true)
 	_expect(path.size() > 1 and path[path.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.5, "Drowned climbing out at a ladder can reach the courtyard")
+
+
+## Zone 4 (docs/BASSIN_PLAN.md): doors, loops and levels, spawns that wait
+## for the doors, the tide in the pit, the sluice trap, the Sel de Fosse.
+func _test_basin() -> void:
+	var basin := game.arena.basin
+	var player := game.player
+	var rng := RandomNumberGenerator.new()
+	var picked_inside := false
+	for k in 40:
+		picked_inside = picked_inside or BasinZone.SPAWNS.has(game.arena.pick_spawn(Vector3(24, 1.6, -10), rng))
+	_expect(not basin.is_open() and not picked_inside, "closed basin: no Drowned come in through it")
+	_place_player(Vector3(BasinZone.COURT_DOOR_X, 0.1, -14.5))
+	player.points = Economy.DOOR_BASIN
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Le Bassin"), "the courtyard's watertight door shows its price")
+	_expect(game.try_open(basin.court_door) and basin.is_open() and player.points == 0, "one watertight door opens the basin")
+	await _frames(200)
+	var map := game.arena.nav_region.get_navigation_map()
+	var floor_spot := Vector3(25.0, BasinZone.FLOOR_Y, -30.5)
+	for target: Vector3 in [floor_spot, Vector3(33.5, BasinZone.ROOF_TOP, -37.5), Vector3(14.0, 0.0, -38.0), Vector3(33.0, 0.0, -24.0)]:
+		var path := NavigationServer3D.map_get_path(map, Vector3(0, 0, 9), target, true)
+		_expect(path.size() > 1 and path[path.size() - 1].distance_to(target) < 1.0, "Drowned path from the courtyard to %s" % str(target))
+	var from_channel := NavigationServer3D.map_get_path(map, BasinZone.SPAWNS[0], Vector3(0, 0, 9), true)
+	_expect(from_channel.size() > 1 and from_channel[from_channel.size() - 1].distance_to(Vector3(0, 0, 9)) < 1.0, "Drowned climbing over the lock gate reach the courtyard")
+	picked_inside = false
+	for k in 40:
+		picked_inside = picked_inside or BasinZone.SPAWNS.has(game.arena.pick_spawn(Vector3(33.5, 1.6, -37.5), rng))
+	_expect(picked_inside, "open basin: its own entries feed it")
+	# The player walks down the slipway into the pit and climbs out by the stair.
+	basin.set_tide(false)
+	basin.water_y = BasinZone.WATER_LOW
+	_place_player(Vector3(21.6, 0.2, -21.6))
+	player._yaw = 0.0
+	player._pitch = 0.0
+	Input.action_press("move_forward")
+	await _frames(150)
+	Input.action_release("move_forward")
+	_expect(player.global_position.y < BasinZone.FLOOR_Y + 0.4, "down the slipway to the floor of the pit (y=%.1f)" % player.global_position.y)
+	_place_player(Vector3(26.5, BasinZone.FLOOR_Y + 0.2, -32.3))
+	player._yaw = PI / 2.0
+	Input.action_press("move_forward")
+	for k in 360:
+		await physics_frame
+		if player.global_position.x < BasinZone.PIT_X0 - 0.5:
+			break
+	Input.action_release("move_forward")
+	_expect(player.global_position.y > -0.2, "up the stone stair back to the quay (y=%.1f)" % player.global_position.y)
+	# Spring tide: the pit floods and the player wades at half speed.
+	basin.set_tide(true)
+	basin.water_y = BasinZone.WATER_HIGH
+	_place_player(Vector3(25.0, BasinZone.FLOOR_Y + 0.1, -24.0))
+	await _frames(4)
+	_expect(player.speed_scale < 0.6, "in the flooded pit the player wades (x%.2f)" % player.speed_scale)
+	basin.set_tide(false)
+	basin.water_y = BasinZone.WATER_LOW
+	_place_player(Vector3(14.0, 0.1, -30.0))
+	await _frames(4)
+	_expect(player.speed_scale == 1.0, "on the quays, full speed")
+	# The sluice: needs the power, costs points, drowns what is in the pit.
+	game.arena.lab.set_power(true)
+	for station: RemedyStation in game.arena.remedies:
+		station.set_powered(true)
+	_place_player(Vector3(BasinZone.SLUICE.x, 0.1, BasinZone.SLUICE.z + 1.0))
+	player.points = Economy.SLUICE
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("vanne"), "the sluice wheel offers the trap (%s)" % game.hud.interact_label.text)
+	var victim := game.spawn_drowned(floor_spot)
+	victim.global_position = floor_spot + Vector3(0, 0.2, 0)
+	await _frames(10)
+	_expect(game.try_flush() and player.points == 0, "the flushing sluice is bought")
+	await _frames(240)
+	_expect(not is_instance_valid(victim) or victim.dead, "the torrent drowns a Drowned in the pit")
+	_expect(not game.try_flush(), "the sluice needs time to fill again")
+	# Sel de Fosse in the lock-keeper's house.
+	_place_player(BasinZone.SEL_AT + Vector3(-1.2, 0.1, 0))
+	player.points = Economy.SEL
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Sel de Fosse"), "the Sel de Fosse is sold in the lock-keeper's house")
+	_expect(game.try_drink(basin.sel) and player.regen_delay < Player.REGEN_DELAY and player.sprint_speed > Player.SPRINT, "Sel de Fosse: health back sooner, faster sprint")
+	var saved := game.snapshot()
+	_expect((saved.doors as Array).has("basin_court"), "the save remembers the basin's door")
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(30)
 
 
 func _sprint(direction: Vector3, frames: int) -> void:

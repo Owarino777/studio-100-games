@@ -28,6 +28,12 @@ var sensitivity := BASE_SENSITIVITY
 var health := MAX_HEALTH
 ## Raised by the Tonique du Marin.
 var max_health := MAX_HEALTH
+## Wading in the basin's water slows the player (0.5); 1 elsewhere.
+var speed_scale := 1.0
+## Sel de Fosse changes these (health back sooner and faster, faster sprint).
+var regen_delay := REGEN_DELAY
+var regen_rate := REGEN_RATE
+var sprint_speed := SPRINT
 ## Remedies drunk this life (ids).
 var remedies: Array[String] = []
 var alive := true
@@ -138,6 +144,10 @@ func apply_remedy(remedy_id: String) -> void:
 		"cafe":
 			for weapon in weapons:
 				weapon.reload_scale = Economy.CAFE_RELOAD
+		"sel":
+			regen_delay = Economy.SEL_REGEN_DELAY
+			regen_rate = Economy.SEL_REGEN_RATE
+			sprint_speed = Economy.SEL_SPRINT
 
 
 func owns(id: String) -> bool:
@@ -213,8 +223,8 @@ func take_damage(amount: float, from: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	_since_hurt += delta
-	if alive and _since_hurt > REGEN_DELAY:
-		health = minf(health + REGEN_RATE * delta, max_health)
+	if alive and _since_hurt > regen_delay:
+		health = minf(health + regen_rate * delta, max_health)
 	var wish := Vector2.ZERO
 	var sprinting := false
 	if alive and input_enabled:
@@ -224,7 +234,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	var speed := (SPRINT if sprinting else WALK) * (0.6 if aiming else 1.0)
+	var speed := (sprint_speed if sprinting else WALK) * (0.6 if aiming else 1.0) * speed_scale
 	var direction := (Basis(Vector3.UP, _yaw) * Vector3(wish.x, 0, wish.y)).limit_length(1.0)
 	var accel := 12.0 if is_on_floor() else 3.0
 	velocity.x = move_toward(velocity.x, direction.x * speed, accel * speed * delta)

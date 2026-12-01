@@ -7,7 +7,7 @@ extends RefCounted
 ## Pure function of a state snapshot, so it is tested without a scene.
 
 ## State keys: kills, repaired, damaged, points, quay_open, quay_cost,
-## lab_open, lab_cost, powered. Returns {text, target} where target is the
+## lab_open, lab_cost, powered, basin_open, basin_cost. Returns {text, target} where target is the
 ## id of a place in the world ("" when none), or {} once nothing is left.
 static func current(state: Dictionary) -> Dictionary:
 	if int(state.kills) == 0:
@@ -26,6 +26,11 @@ static func current(state: Dictionary) -> Dictionary:
 		return {"text": "Ouvrez le rideau de fer du Laboratoire  [E]", "target": "lab"}
 	if not bool(state.powered):
 		return {"text": "Réarmez le disjoncteur de la salle des machines", "target": "breaker"}
+	if state.has("basin_open") and not bool(state.basin_open):
+		var cost := int(state.basin_cost)
+		if int(state.points) < cost:
+			return {"text": "Gagnez %d points pour la porte étanche du Bassin  (%d / %d)" % [cost, int(state.points), cost], "target": ""}
+		return {"text": "Ouvrez une porte étanche du Bassin de marée  [E]", "target": "basin"}
 	return {}
 
 

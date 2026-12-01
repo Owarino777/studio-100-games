@@ -23,6 +23,8 @@ var _rng := RandomNumberGenerator.new()
 var _ambience := AudioStreamPlayer.new()
 var _bell := AudioStreamPlayer.new()
 var _spring_bell := AudioStreamPlayer.new()
+var _sluice_sound := AudioStreamPlayer3D.new()
+var _flush_hurt := 0.0
 ## The lighthouse's foghorn, far out in the fog, now and then.
 var _foghorn := AudioStreamPlayer3D.new()
 var _foghorn_timer := 40.0
@@ -110,6 +112,11 @@ func _ready() -> void:
 	_bell.stream = Sfx.get_stream("round")
 	_bell.volume_db = -4.0
 	add_child(_bell)
+	_sluice_sound.stream = Sfx.get_stream("sluice")
+	_sluice_sound.unit_size = 10.0
+	_sluice_sound.max_distance = 60.0
+	_sluice_sound.position = Vector3(BasinZone.SEA_GATE_X, -1.0, (BasinZone.CHANNEL_S + BasinZone.CHANNEL_N) / 2.0)
+	add_child(_sluice_sound)
 	_spring_bell.stream = Sfx.get_stream("spring_tide")
 	_spring_bell.volume_db = -4.0
 	add_child(_spring_bell)
@@ -204,7 +211,7 @@ func _interaction() -> Array:
 	var quest_action := quest.interaction(at)
 	if not quest_action.is_empty():
 		return quest_action
-	for door: PaidDoor in [arena.quay_door, arena.lab.door]:
+	for door: PaidDoor in arena.doors.values():
 		if door.can_reach(at):
 			return [door.prompt(player.points), try_open.bind(door)]
 	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
@@ -213,6 +220,8 @@ func _interaction() -> Array:
 		if radio.can_reach(at) and not radio.tuned and quest_stage < 2:
 			# Deliberately vague: the order is the secret.
 			return ["Poste radio  ·  muet" if not arena.lab.powered else "[E]  Tourner le bouton", tune_radio.bind(radio)]
+	if arena.basin.is_open() and Vector2(at.x - BasinZone.SLUICE.x, at.z - BasinZone.SLUICE.z).length() < 1.8:
+		return [_sluice_prompt(), try_flush]
 	if arena.lab.bench.can_reach(at):
 		return [arena.lab.bench.prompt(player, arena.lab.powered), try_upgrade]
 	var chest := arena.sea_chest
@@ -226,12 +235,50 @@ func _interaction() -> Array:
 	for rack: WallBuy in arena.wall_buys:
 		if rack.can_reach(at):
 			return [rack.prompt(player), try_buy.bind(rack)]
-	for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
+	for station: RemedyStation in arena.remedies:
 		if station.can_reach(at):
 			var text := station.prompt(player.points, arena.lab.powered, player.remedies.has(station.id))
 			if not text.is_empty():
 				return [text, try_drink.bind(station)]
 	return []
+
+
+## The basin's water: the player wades (the Drowned do not), and the
+## flushing sluice drowns whatever stands in the pit, the player included.
+func _update_basin(delta: float) -> void:
+	var basin := arena.basin
+	player.speed_scale = 0.5 if basin.depth_at(player.global_position) > 0.35 else 1.0
+	if basin.flushing <= 0.0:
+		return
+	for drowned: Drowned in drowned_alive.duplicate():
+		if basin.depth_at(drowned.global_position) > 0.3:
+			drowned.take_hit(100000.0, false, Vector3.LEFT)
+	_flush_hurt -= delta
+	if _flush_hurt <= 0.0 and basin.depth_at(player.global_position) > 0.3:
+		_flush_hurt = 0.5
+		player.take_damage(Economy.SLUICE_PLAYER_DAMAGE, player.global_position + Vector3.RIGHT)
+
+
+func _sluice_prompt() -> String:
+	var basin := arena.basin
+	if not arena.lab.powered:
+		return "Vanne de chasse  ·  il faut le courant"
+	if basin.flushing > 0.0 or basin.flush_ready_in > 0.0:
+		return "Vanne de chasse  ·  le bassin se remplit (%d s)" % ceili(basin.flush_ready_in)
+	if player.points < Economy.SLUICE:
+		return "Vanne de chasse  ·  %d points (il vous en manque %d)" % [Economy.SLUICE, Economy.SLUICE - player.points]
+	return "[E]  Ouvrir la vanne de chasse  ·  %d points" % Economy.SLUICE
+
+
+## Trap: the sea through the pit for a few seconds.
+func try_flush() -> bool:
+	if not arena.lab.powered or player.points < Economy.SLUICE or not arena.basin.flush():
+		return false
+	player.points -= Economy.SLUICE
+	_sluice_sound.play()
+	hud.show_pickup("VANNE DE CHASSE")
+	print("MAREE_SLUICE")
+	return true
 
 
 ## Quest step 1: the breaker. Lights, tanks and remedies come back on.
@@ -240,7 +287,7 @@ func restore_power() -> void:
 		return
 	arena.lab.set_power(true)
 	quest_stage = maxi(quest_stage, 1)
-	for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
+	for station: RemedyStation in arena.remedies:
 		station.set_powered(true)
 	# A click of the breaker, then the old diesel coughs into life.
 	_play_radio("switch")
@@ -473,6 +520,7 @@ func _process(delta: float) -> void:
 		if double_time <= 0.0:
 			player.point_scale = 1
 	hud.bonus_label.text = "DOUBLE PRIME  %d" % ceili(double_time) if double_time > 0.0 else ""
+	_update_basin(delta)
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else action[0]
 	_update_objective()
@@ -498,6 +546,7 @@ func _process(delta: float) -> void:
 			_to_spawn -= 1
 	elif drowned_alive.is_empty() and round_number > 0:
 		_intermission = 6.0
+		arena.basin.set_tide(false)
 		hud.show_banner("Marée basse")
 
 
@@ -507,7 +556,8 @@ func objective_state() -> Dictionary:
 		damaged = damaged or barricade.planks < Barricade.PLANKS
 	return {"kills": player.kills, "repaired": repaired_once, "damaged": damaged, "points": player.points,
 		"quay_open": arena.quay_door.is_open, "quay_cost": arena.quay_door.cost,
-		"lab_open": arena.lab.door.is_open, "lab_cost": arena.lab.door.cost, "powered": arena.lab.powered}
+		"lab_open": arena.lab.door.is_open, "lab_cost": arena.lab.door.cost, "powered": arena.lab.powered,
+		"basin_open": arena.basin.is_open(), "basin_cost": Economy.DOOR_BASIN}
 
 
 func _update_objective() -> void:
@@ -531,6 +581,8 @@ func _objective_place(id: String) -> Vector3:
 			return arena.quay_door.global_position
 		"lab":
 			return arena.lab.door.global_position
+		"basin":
+			return arena.basin.quay_door.global_position if arena.quay_door.is_open else arena.basin.court_door.global_position
 		"breaker":
 			return LabZone.BREAKER
 		"breach":
@@ -548,10 +600,9 @@ func snapshot() -> Dictionary:
 	for weapon in player.weapons:
 		weapons.append({"id": weapon.data.id, "upgraded": weapon.data.upgraded, "ammo": weapon.ammo, "reserve": weapon.reserve})
 	var doors: Array = []
-	if arena.quay_door.is_open:
-		doors.append("quay")
-	if arena.lab.door.is_open:
-		doors.append("lab")
+	for id: String in arena.doors:
+		if (arena.doors[id] as PaidDoor).is_open:
+			doors.append(id)
 	return {"version": SaveGame.VERSION, "saved_at": Time.get_datetime_string_from_system(false, true),
 		"round": maxi(round_number, 1), "points": player.points, "kills": player.kills, "headshots": player.headshots,
 		"play_time": play_time, "weapons": weapons, "current": player.current, "remedies": player.remedies.duplicate(),
@@ -585,15 +636,14 @@ func resume(data: Dictionary) -> void:
 	play_time = float(data.get("play_time", 0.0))
 	repaired_once = bool(data.get("repaired_once", false))
 	var doors: Array = data.get("doors", [])
-	if doors.has("quay"):
-		arena.quay_door.open()
-	if doors.has("lab"):
-		arena.lab.door.open()
+	for id: Variant in doors:
+		if arena.doors.has(str(id)):
+			(arena.doors[str(id)] as PaidDoor).open()
 	if not doors.is_empty():
 		arena.rebake_navigation()
 	if bool(data.get("powered", false)):
 		arena.lab.set_power(true)
-		for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
+		for station: RemedyStation in arena.remedies:
 			station.set_powered(true)
 	quest.restore(data.get("quest", {}))
 	round_number = int(data.round) - 1
@@ -625,6 +675,8 @@ func start_round(number: int) -> void:
 	repair_points_round = 0
 	_spawn_timer = 1.0
 	hud.round_label.text = _roman(number)
+	# Spring tide floods the basin's pit for the whole round.
+	arena.basin.set_tide(quest.is_spring_tide(number))
 	if quest.is_spring_tide(number):
 		# Spring tide: the harbour bell rings three times (quest hint).
 		hud.show_banner("Grande marée · Manche %d" % number)
@@ -669,7 +721,8 @@ func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
 	pickup.player = player
 	pickup.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(pickup)
-	pickup.global_position = Vector3(at.x, maxf(at.y, 0.0), at.z)
+	# On the quays never below the ground; in the basin's pit, on its floor.
+	pickup.global_position = Vector3(at.x, at.y if BasinZone.in_pit(at) else maxf(at.y, 0.0), at.z)
 	pickup.collected.connect(func(p: AmmoPickup) -> void:
 		_pickup_sound.play()
 		if p.kind == "double":

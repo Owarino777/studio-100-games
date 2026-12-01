@@ -8,6 +8,17 @@ const KILL := 60
 const HEAD_KILL := 100
 const DOOR_QUAY := 750
 const DOOR_LAB := 1000
+## Either watertight door of the tide basin (quay side or courtyard side).
+const DOOR_BASIN := 1250
+## Sel de Fosse (basin): health returns sooner and faster, faster sprint.
+const SEL := 1500
+const SEL_REGEN_DELAY := 2.0
+const SEL_REGEN_RATE := 70.0
+const SEL_SPRINT := 8.2
+## The basin's flushing sluice (trap).
+const SLUICE := 1000
+## Damage to a player caught in the flush, every half second.
+const SLUICE_PLAYER_DAMAGE := 20.0
 ## Remedies (permanent until death, need the power).
 const TONIQUE := 1500
 const CAFE := 1000

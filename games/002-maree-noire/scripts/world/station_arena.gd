@@ -22,12 +22,19 @@ const PH := "res://assets/polyhaven/"
 ## courtyard walls, the quay ladders, the cliff path behind the lab), never
 ## inside a room. See pick_spawn().
 var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -23), Vector3(8, 0.2, -22.5), Vector3(12.5, 0.2, 23), Vector3(2, 0.2, 23.5),
-	QuayZone.LADDERS[0], QuayZone.LADDERS[1], Vector3(LabZone.OUTSIDE_X, 0.2, -8), Vector3(LabZone.OUTSIDE_X, 0.2, 8)]
+	QuayZone.LADDERS[0], QuayZone.LADDERS[1], Vector3(LabZone.OUTSIDE_X, 0.2, -8), Vector3(LabZone.OUTSIDE_X, 0.2, 8),
+	BasinZone.SPAWNS[0], BasinZone.SPAWNS[1], BasinZone.SPAWNS[2]]
 const SPAWN_MIN_DISTANCE := 12.0
 ## Gate to zone 2 (le Quai), bought with points.
 var quay_door: PaidDoor
 ## Zone 3 (le Laboratoire): shutter, breaker, Tonique du Marin.
 var lab: LabZone
+## Zone 4 (le Bassin de marée): two watertight doors, Sel de Fosse, sluice.
+var basin: BasinZone
+## Every paid door by id (saved and restored by these ids).
+var doors: Dictionary = {}
+## Every remedy cabinet (they all need the power).
+var remedies: Array[RemedyStation] = []
 ## Café de Quart, in front of the quay's net store.
 var cafe: RemedyStation
 ## The boarded breaches: four in the courtyard, two lab windows.
@@ -72,6 +79,9 @@ func _ready() -> void:
 	quay_door = QuayZone.build(self)
 	cafe = QuayZone.remedy(self)
 	lab = LabZone.build(self)
+	basin = BasinZone.build(self)
+	doors = {"quay": quay_door, "lab": lab.door, "basin_quay": basin.quay_door, "basin_court": basin.court_door}
+	remedies = [lab.tonique, cafe, basin.sel]
 	_build_lab_windows()
 	Dressing.build(self)
 	# Racks: rifle on the courtyard building, shotgun on the quay warehouse,
@@ -127,6 +137,8 @@ func rebake_navigation() -> void:
 
 
 func _process(delta: float) -> void:
+	if basin != null:
+		basin.update(delta)
 	if lighthouse_beam != null and not lighthouse_beam.get_parent().has_meta("stopped"):
 		lighthouse_beam.get_parent().rotate_y(delta * 0.6)
 
@@ -202,6 +214,11 @@ func _make_materials() -> void:
 	_mats["shutter"] = _pbr("painted_metal_shutter", 0.4, Color(1, 1, 1))
 	# Flat concrete roofs, dark with tar and rain.
 	_mats["roof"] = _pbr("damaged_concrete_floor_02", 0.35, Color(0.34, 0.34, 0.35))
+	# Tide basin: wet granite, old harbour setts, timber, mud.
+	_mats["mossy"] = _pbr("mossy_stone_wall", 0.35, Color(0.7, 0.72, 0.72))
+	_mats["setts"] = _pbr("cobblestone_large_01", 0.35, Color(0.62, 0.62, 0.62))
+	_mats["planks"] = _pbr("weathered_planks", 0.5, Color(0.7, 0.66, 0.6))
+	_mats["mud"] = _pbr("brown_mud_rocks_01", 0.3, Color(0.45, 0.42, 0.38))
 	# Switchboard parts: slate panel, glazed porcelain, bare copper.
 	_mats["slate"] = _flat(Color(0.09, 0.1, 0.11), 0.75)
 	_mats["porcelain"] = _flat(Color(0.82, 0.8, 0.74), 0.25)
@@ -322,16 +339,23 @@ func _cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
 
 
 func _build_ground() -> void:
-	_box(Vector3(64, 0.4, 64), Vector3(0, -0.2, 0), "floor")
+	# Courtyard, quay and lab; the foreshore north of the courtyard. The
+	# tide basin (north-east) builds its own quays around its pit.
+	_box(Vector3(64, 0.4, 48), Vector3(0, -0.2, 8), "floor")
+	_box(Vector3(42, 0.4, 16), Vector3(-11, -0.2, -24), "floor")
 
 
 ## Perimeter with four breaches facing the spawn points.
 func _build_walls() -> void:
 	var t := 0.6
 	var y := WALL_H / 2.0
-	# North wall (z = -HALF), breach centred on x = 0.
+	# North wall (z = -HALF), breach centred on x = 0, the basin's
+	# watertight door at x = 11..13.
 	_box(Vector3(HALF - 1.5, WALL_H, t), Vector3(-(HALF + 1.5) / 2.0, y, -HALF), "wall")
-	_box(Vector3(HALF - 1.5, WALL_H, t), Vector3((HALF + 1.5) / 2.0, y, -HALF), "wall")
+	var door_a := BasinZone.COURT_DOOR_X - BasinZone.DOOR_WIDTH / 2.0
+	var door_b := BasinZone.COURT_DOOR_X + BasinZone.DOOR_WIDTH / 2.0
+	_box(Vector3(door_a - 1.5, WALL_H, t), Vector3((1.5 + door_a) / 2.0, y, -HALF), "wall")
+	_box(Vector3(HALF - door_b, WALL_H, t), Vector3((door_b + HALF) / 2.0, y, -HALF), "wall")
 	# South wall (z = +HALF), breach at x = 11..14.
 	_box(Vector3(HALF + 11.0, WALL_H, t), Vector3((-HALF + 11.0) / 2.0, y, HALF), "wall")
 	_box(Vector3(2.0, WALL_H, t), Vector3(15.0, y, HALF), "wall")
@@ -379,6 +403,9 @@ func pick_spawn(player_eye: Vector3, rng: RandomNumberGenerator) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var hidden: Array[Vector3] = []
 	for point in spawn_points:
+		# The basin's own entries feed it only once it is open.
+		if BasinZone.SPAWNS.has(point) and not basin.is_open():
+			continue
 		if Vector2(point.x - player_eye.x, point.z - player_eye.z).length() < SPAWN_MIN_DISTANCE:
 			continue
 		var query := PhysicsRayQueryParameters3D.create(player_eye, point + Vector3(0, 1.4, 0), LAYER_WORLD)
@@ -386,7 +413,9 @@ func pick_spawn(player_eye: Vector3, rng: RandomNumberGenerator) -> Vector3:
 			continue
 		hidden.append(point)
 	if hidden.is_empty():
-		hidden = spawn_points.duplicate()
+		for point in spawn_points:
+			if not BasinZone.SPAWNS.has(point) or basin.is_open():
+				hidden.append(point)
 	hidden.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(player_eye) < b.distance_to(player_eye))
 	return hidden[rng.randi_range(0, mini(2, hidden.size() - 1))]
 
@@ -523,17 +552,9 @@ func _build_lamps() -> void:
 ## Sea to the north and a lighthouse whose beam sweeps through the fog.
 func _build_backdrop() -> void:
 	# The sea itself is built by Coast (one animated surface for the bay).
-	var tower := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.6
-	cyl.bottom_radius = 2.4
-	cyl.height = 22.0
-	tower.mesh = cyl
-	tower.material_override = _mats["lab"]
-	tower.position = Vector3(34, 11, -48)
-	add_child(tower)
+	Lighthouse.build(self)
 	var pivot := Node3D.new()
-	pivot.position = Vector3(34, 22.5, -48)
+	pivot.position = Lighthouse.AT + Vector3(0, Lighthouse.LAMP_Y, 0)
 	add_child(pivot)
 	lighthouse_beam = SpotLight3D.new()
 	lighthouse_beam.light_color = Color(1.0, 0.92, 0.75)
@@ -545,10 +566,10 @@ func _build_backdrop() -> void:
 	pivot.add_child(lighthouse_beam)
 	var lantern := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radius = 1.0
-	sphere.height = 2.0
+	sphere.radius = 0.6
+	sphere.height = 1.2
 	lantern.mesh = sphere
 	lantern.material_override = _mats["lamp"]
-	lantern.position = Vector3(34, 22.5, -48)
+	lantern.position = pivot.position
 	lighthouse_lantern = lantern
 	add_child(lantern)

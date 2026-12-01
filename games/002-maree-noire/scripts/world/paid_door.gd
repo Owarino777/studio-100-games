@@ -32,6 +32,9 @@ func setup(price: int, zone: String, width: float, height: float, model: String 
 	_shape.shape = box
 	_shape.position = Vector3(0, height / 2.0, 0)
 	add_child(_shape)
+	# An empty model: the caller adds its own visual (watertight doors).
+	if model.is_empty():
+		return
 	var scene := load(model) as PackedScene
 	if scene == null:
 		return
