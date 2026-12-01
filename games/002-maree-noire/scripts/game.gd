@@ -34,6 +34,11 @@ var _chest_sound := AudioStreamPlayer.new()
 ## is released, so tapping [E] is never faster than holding it (playtest 7).
 var _repair_cooldown := 0.0
 var _intro_shown := false
+## Tests and capture tools turn saving off so they never touch the player's run.
+var save_enabled := true
+## The night has ended (death or giving up): no more saves, one history line.
+var _run_over := false
+var _ending_recorded := false
 ## Points earned by repairs this round (capped by Economy.REPAIR_CAP).
 var repair_points_round := 0
 ## Seconds left of "Double prime".
@@ -84,7 +89,11 @@ func _ready() -> void:
 	menu.restart_pressed.connect(restart)
 	menu.title_pressed.connect(return_to_title)
 	menu.journal_pressed.connect(func() -> void: menu.show_journal(quest.journal()))
-	menu.quit_pressed.connect(func() -> void: get_tree().quit())
+	menu.quit_pressed.connect(func() -> void:
+		save_run()
+		get_tree().quit())
+	menu.continue_pressed.connect(continue_saved)
+	menu.history_pressed.connect(func() -> void: menu.show_history(RunHistory.load_all()))
 	menu.settings_changed.connect(apply_settings)
 	apply_settings()
 	_ambience.stream = Sfx.get_stream("ambience")
@@ -154,6 +163,10 @@ func pause_game() -> void:
 
 
 func restart() -> void:
+	# Starting over from the pause menu ends this night for good.
+	if player.alive and round_number > 0 and save_enabled:
+		record_run("abandon")
+		SaveGame.erase()
 	skip_title = true
 	get_tree().paused = false
 	get_tree().reload_current_scene()
@@ -367,6 +380,8 @@ func start_final_wave(count: int) -> void:
 func show_ending() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	record_run("phare")
+	save_run()
 	menu.show_ending(play_time, round_number, player.kills, player.headshots)
 	print("MAREE_ENDING %.0fs round=%d" % [play_time, round_number])
 
@@ -384,9 +399,24 @@ func start_double_prime() -> void:
 
 ## Back to the title screen: a fresh station, the title menu on top.
 func return_to_title() -> void:
+	save_run()
 	skip_title = false
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+
+## Title menu "Continuer": the saved night, then play.
+func continue_saved() -> void:
+	var data := SaveGame.read()
+	if not data.is_empty():
+		resume(data)
+	_play()
+
+
+func _notification(what: int) -> void:
+	# Closing the window keeps the night: "Continuer" picks it up later.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and player != null:
+		save_run()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -500,6 +530,82 @@ func _objective_place(id: String) -> Vector3:
 	return Vector3.INF
 
 
+## Everything a run needs to start again at the beginning of this round.
+func snapshot() -> Dictionary:
+	var weapons: Array = []
+	for weapon in player.weapons:
+		weapons.append({"id": weapon.data.id, "upgraded": weapon.data.upgraded, "ammo": weapon.ammo, "reserve": weapon.reserve})
+	var doors: Array = []
+	if arena.quay_door.is_open:
+		doors.append("quay")
+	if arena.lab.door.is_open:
+		doors.append("lab")
+	return {"version": SaveGame.VERSION, "saved_at": Time.get_datetime_string_from_system(false, true),
+		"round": maxi(round_number, 1), "points": player.points, "kills": player.kills, "headshots": player.headshots,
+		"play_time": play_time, "weapons": weapons, "current": player.current, "remedies": player.remedies.duplicate(),
+		"doors": doors, "powered": arena.lab.powered, "repaired_once": repaired_once, "quest": quest.to_dict()}
+
+
+## Autosave: only a living player in a running night is worth keeping.
+func save_run() -> void:
+	if save_enabled and player.alive and round_number > 0 and not _run_over:
+		SaveGame.write(snapshot())
+
+
+## Rebuilds a saved run in this fresh station, then rings its round again.
+func resume(data: Dictionary) -> void:
+	player.weapons.clear()
+	player.current = 0
+	for weapon: Dictionary in data.weapons:
+		player.give_weapon(str(weapon.id))
+		if bool(weapon.get("upgraded", false)):
+			player.upgrade_current()
+		var held := player.weapons[player.current]
+		held.ammo = mini(int(weapon.ammo), held.data.mag)
+		held.reserve = mini(int(weapon.reserve), held.data.reserve)
+	player._switching = 0.0
+	player.switch_to(clampi(int(data.get("current", 0)), 0, player.weapons.size() - 1))
+	for remedy: Variant in data.get("remedies", []):
+		player.apply_remedy(str(remedy))
+	player.points = int(data.points)
+	player.kills = int(data.get("kills", 0))
+	player.headshots = int(data.get("headshots", 0))
+	play_time = float(data.get("play_time", 0.0))
+	repaired_once = bool(data.get("repaired_once", false))
+	var doors: Array = data.get("doors", [])
+	if doors.has("quay"):
+		arena.quay_door.open()
+	if doors.has("lab"):
+		arena.lab.door.open()
+	if not doors.is_empty():
+		arena.rebake_navigation()
+	if bool(data.get("powered", false)):
+		arena.lab.set_power(true)
+		for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
+			station.set_powered(true)
+	quest.restore(data.get("quest", {}))
+	round_number = int(data.round) - 1
+	hud.round_label.text = _roman(maxi(round_number, 1))
+	_intermission = 3.0
+	_intro_shown = true
+	print("MAREE_RESUME round=%d points=%d" % [int(data.round), player.points])
+
+
+## Writes the night into the history once (death, ending or giving up).
+func record_run(end: String) -> void:
+	if not save_enabled or round_number <= 0:
+		return
+	if end == "phare":
+		if _ending_recorded:
+			return
+		_ending_recorded = true
+	else:
+		if _run_over:
+			return
+		_run_over = true
+	RunHistory.add(RunHistory.entry(end, round_number, player.kills, player.headshots, play_time, quest_stage))
+
+
 func start_round(number: int) -> void:
 	round_number = number
 	_to_spawn = RoundRules.drowned_count(number)
@@ -515,6 +621,7 @@ func start_round(number: int) -> void:
 		hud.show_banner("Manche %d" % number)
 		_bell.play()
 	quest.on_round(number)
+	save_run()
 	print("MAREE_ROUND %d" % number)
 
 
@@ -561,6 +668,9 @@ func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
 
 
 func _on_player_died() -> void:
+	record_run("englouti")
+	if save_enabled:
+		SaveGame.erase()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	menu.show_death(round_number, player.kills, player.headshots)
 	print("MAREE_DEAD round=%d kills=%d" % [round_number, player.kills])

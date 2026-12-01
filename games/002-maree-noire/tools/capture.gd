@@ -14,6 +14,7 @@ func _initialize() -> void:
 	FileAccess.open(out_dir.path_join(".gdignore"), FileAccess.WRITE)
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
 	game.auto_start = false
+	game.save_enabled = false
 	root.add_child(game)
 	call_deferred("_run")
 

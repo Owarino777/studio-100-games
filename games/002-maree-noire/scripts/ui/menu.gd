@@ -9,6 +9,8 @@ signal restart_pressed
 signal quit_pressed
 signal title_pressed
 signal journal_pressed
+signal continue_pressed
+signal history_pressed
 signal settings_changed
 
 const SODIUM := Color(1.0, 0.68, 0.35)
@@ -60,7 +62,11 @@ func _ready() -> void:
 
 func show_title() -> void:
 	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.")
-	_button("Jouer", play_pressed.emit, true)
+	var saved := SaveGame.read()
+	if not saved.is_empty():
+		_button("Continuer  ·  manche %d" % int(saved.round), continue_pressed.emit, true)
+	_button("Nouvelle partie" if not saved.is_empty() else "Jouer", play_pressed.emit, saved.is_empty())
+	_button("Historique", history_pressed.emit)
 	_button("Commandes", show_controls)
 	_settings_buttons()
 	_button("Crédits", show_credits)
@@ -115,6 +121,20 @@ func show_ending(seconds: float, round_number: int, kills: int, headshots: int) 
 	_button("Menu principal", title_pressed.emit)
 
 
+## The last nights, newest first, with the record round.
+func show_history(runs: Array) -> void:
+	var text := "Aucune nuit terminée pour l'instant."
+	if not runs.is_empty():
+		var lines: PackedStringArray = ["Record : manche %d  ·  %d nuits" % [RunHistory.best_round(runs), runs.size()], ""]
+		for run: Dictionary in runs.slice(0, 12):
+			lines.append(RunHistory.describe(run))
+		text = "\n".join(lines)
+	_open("history", "HISTORIQUE", text)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	subtitle.add_theme_font_size_override("font_size", 17)
+	_button("Retour", show_title, true)
+
+
 func show_controls() -> void:
 	_open("controls", "COMMANDES", "")
 	controls_card.visible = true
@@ -140,6 +160,7 @@ func _open(new_mode: String, heading: String, text: String) -> void:
 	subtitle.text = text
 	subtitle.visible = not text.is_empty()
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 20)
 	controls_card.visible = false
 	for child in buttons.get_children():
 		buttons.remove_child(child)

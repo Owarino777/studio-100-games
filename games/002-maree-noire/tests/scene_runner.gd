@@ -16,6 +16,7 @@ func _initialize() -> void:
 func _run() -> void:
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
 	game.auto_start = false
+	game.save_enabled = false
 	root.add_child(game)
 	await _frames(10)
 	_expect(game.player.weapons.size() == 1 and game.player.weapons[0].data.id == "pistol", "a new game starts with the service pistol only")
@@ -39,6 +40,7 @@ func _run() -> void:
 	await _test_tide_bench()
 	await _test_radios()
 	await _test_quest_full()
+	await _test_save_and_resume()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -174,6 +176,40 @@ func _aim_at(point: Vector3) -> void:
 	player._pitch = atan2(d.y, Vector2(d.x, d.z).length())
 	player.aim_blend = 1.0
 	player._update_view(0.0, false, false)
+
+
+## Playtest 7: close the game and pick the night up later; see past nights.
+func _test_save_and_resume() -> void:
+	var path := "user://test_run.json"
+	var data := game.snapshot()
+	_expect(SaveGame.write(data, path) and not SaveGame.read(path).is_empty(), "a run is written atomically and reads back valid")
+	var broken := data.duplicate(true)
+	broken.weapons = [{"id": "railgun", "ammo": 5, "reserve": 5}]
+	_expect(SaveGame.validate(broken).is_empty(), "a save with an unknown weapon is refused, not crashed on")
+	var second := (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
+	second.auto_start = false
+	second.save_enabled = false
+	root.add_child(second)
+	await _frames(6)
+	second.resume(SaveGame.read(path))
+	var held: Array = second.player.weapons.map(func(w: WeaponState) -> String: return w.data.id)
+	var had: Array = game.player.weapons.map(func(w: WeaponState) -> String: return w.data.id)
+	_expect(held == had and second.player.points == game.player.points, "resume gives back weapons %s and %d points" % [str(held), second.player.points])
+	_expect(second.arena.quay_door.is_open == game.arena.quay_door.is_open and second.arena.lab.powered == game.arena.lab.powered, "resume reopens doors and power")
+	_expect(second.quest.stage == mini(game.quest.stage, 5) or (game.quest.stage == 7 and second.quest.stage == 7), "resume keeps the secret quest stage (%d)" % second.quest.stage)
+	_expect(second.round_number == data.round - 1 and second._intermission > 0.0, "resume rings the saved round again")
+	second.queue_free()
+	SaveGame.erase(path)
+	_expect(not SaveGame.exists(path), "the save is deleted")
+	var history := "user://test_history.json"
+	if FileAccess.file_exists(history):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(history))
+	RunHistory.add(RunHistory.entry("englouti", 7, 120, 80, 900.0, 2), history)
+	RunHistory.add(RunHistory.entry("abandon", 3, 20, 5, 200.0, 0), history)
+	var runs := RunHistory.load_all(history)
+	_expect(runs.size() == 2 and runs[0].end == "abandon" and RunHistory.best_round(runs) == 7, "history keeps nights newest first, record round 7")
+	_expect(RunHistory.describe(runs[1]).contains("Englouti") and RunHistory.describe(runs[1]).contains("secret 2/7"), "a history line reads well")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(history))
 
 
 func _place_player(at: Vector3) -> void:

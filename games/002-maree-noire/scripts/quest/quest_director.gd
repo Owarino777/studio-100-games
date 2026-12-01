@@ -65,6 +65,38 @@ func setup(owner_game: MareeGame) -> void:
 		arena.add_child(number)
 
 
+func to_dict() -> Dictionary:
+	return {"stage": stage, "found": found.duplicate(), "has_vial": has_vial, "shards": shards.duplicate(), "searched": searched.duplicate()}
+
+
+## Back from a save: the station looks as the player left it. A final wave
+## in progress starts again from the beacon (stage 5).
+func restore(data: Dictionary) -> void:
+	var saved := mini(int(data.get("stage", 0)), STAGE_DONE)
+	if saved == 6:
+		saved = 5
+	for id: Variant in data.get("found", []):
+		if not found.has(str(id)):
+			found.append(str(id))
+	has_vial = bool(data.get("has_vial", false))
+	for id: Variant in data.get("searched", []):
+		searched.append(int(id))
+	stage = saved
+	if stage >= 2:
+		for radio in game.arena.radios:
+			radio.set_tuned(true)
+		game.arena.lighthouse_red()
+	if stage >= 4:
+		_wake_shards()
+		for id: Variant in data.get("shards", []):
+			if not shards.has(str(id)):
+				shards.append(str(id))
+		for node in shard_nodes:
+			if shards.has(node.id):
+				node.queue_free()
+	stage_changed.emit(stage)
+
+
 func set_stage(value: int) -> void:
 	if value <= stage:
 		return
