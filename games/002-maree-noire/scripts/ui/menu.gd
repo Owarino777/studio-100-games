@@ -110,6 +110,7 @@ Cloche de bord, corne de brume, diesel : Work With Sounds — Museum of Municipa
 Interrupteur : Antti Makkonen ; parasites radio : Fredrik Johansson (CC BY 3.0, Wikimedia Commons)
 Ressac : earthcalling (domaine public, Wikimedia Commons)
 Torrent : Gideon Fiadowu Norkplim (CC BY 4.0) ; gouttes : ZooFari (CC BY-SA 3.0), Wikimedia Commons
+Marteau : Antti Luode (CC BY 3.0) ; culasse : Mike Koenig (CC BY-SA 4.0) ; loquet : stephan (domaine public), Wikimedia Commons
 Polices : Special Elite, Astigmatic (Apache 2.0) ; Stardos Stencil, Vernon Adams (OFL)
 Moteur : Godot Engine (MIT)")
 	_button("Retour", show_extras, true)

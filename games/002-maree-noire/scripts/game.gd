@@ -325,6 +325,7 @@ func repair_once(barricade: Barricade) -> bool:
 		return false
 	_repair_cooldown = Barricade.REPAIR_TIME
 	repaired_once = true
+	_board_sound.stream = Sfx.get_stream("board")
 	_board_sound.play()
 	var paid := mini(Economy.REPAIR * player.point_scale, Economy.REPAIR_CAP - repair_points_round)
 	if paid > 0:

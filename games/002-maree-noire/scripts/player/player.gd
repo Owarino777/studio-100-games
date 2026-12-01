@@ -128,7 +128,7 @@ func handle_action(event: InputEvent) -> void:
 	elif event.is_action_pressed("weapon_swap"):
 		switch_to(previous)
 	elif event.is_action_pressed("reload") and weapons[current].start_reload():
-		_play("reload")
+		_reload_sounds(weapons[current].reload_time())
 		viewmodel.play_reload(weapons[current].reload_time())
 
 
@@ -258,7 +258,7 @@ func _update_weapon(delta: float, moving: bool, sprinting: bool) -> void:
 	var empty_click := pressed and weapon.ammo == 0
 	var shots := weapon.update(delta, trigger, pressed)
 	if weapon.reloading and not was_reloading and not empty_click:
-		_play("reload")
+		_reload_sounds(weapon.reload_time())
 		viewmodel.play_reload(weapon.reload_time())
 	if empty_click and shots == 0 and not weapon.reloading:
 		_play("dry")
@@ -375,6 +375,15 @@ func _vertical_fov(horizontal: float) -> float:
 	var size := get_viewport().get_visible_rect().size
 	var aspect := size.x / maxf(size.y, 1.0)
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(horizontal) / 2.0) / aspect))
+
+
+## A click as the magazine is released, the slide or bolt racked once the
+## new one is seated (in step with the hand in Viewmodel.play_reload).
+func _reload_sounds(duration: float) -> void:
+	_play("dry", 0.8, -8.0)
+	get_tree().create_timer(duration * 0.7, false).timeout.connect(func() -> void:
+		if alive:
+			_play("reload"))
 
 
 func _play(sound: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
