@@ -16,7 +16,7 @@ Durée et difficulté de la quête (énigmes trop dures ou trop faciles ?), lisi
 
 ## Prochain lot (4)
 
-Le Bassin de marée (porte depuis le Quai, 1 250), la marée haute / basse toutes les 3 manches, pièges payants, manches de grande marée (toutes les 5), quête étapes 3 (fiole du Noyé marqué) et 4 (établi à marée haute → digue du phare).
+Le Bassin de marée (porte depuis le Quai, 1 250), la marée qui inonde réellement des passages (la « grande marée » existe déjà comme rythme de quête, toutes les 3 manches), pièges payants, puis lot 5 : le Phare jouable et le Gardien de la fosse. Qualité : modèles d'armes sculptés, animations de rechargement des bras, visages des Noyés.
 
 ## Règles de travail
 
