@@ -54,8 +54,6 @@ void fragment() {
 	mat.shader = shader
 	vignette.material = mat
 	add_child(vignette)
-	for corner: Control.LayoutPreset in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT, Control.PRESET_TOP_LEFT]:
-		add_child(UiTheme.corner_shade(corner, Vector2(560, 260)))
 	crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(crosshair)
@@ -139,12 +137,11 @@ void fragment() {
 	add_child(bonus_label)
 	# Door prompt, a little lower than the reload prompt.
 	_style(interact_label, 19, FONT_COLOR)
-	UiTheme.plate(interact_label)
-	interact_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	UiTheme.halo(interact_label, 1.6)
 	interact_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	interact_label.offset_top = 104
 	interact_label.offset_bottom = 134
-	# Zero width, growing both ways: the plate hugs the text.
+	# Zero width, growing both ways: centred on the crosshair.
 	interact_label.offset_left = 0
 	interact_label.offset_right = 0
 	interact_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -265,16 +262,16 @@ func _build_note() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note_panel.add_child(column)
 	_style(_note_title, 20, UiTheme.RED_INK)
-	_note_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	UiTheme.no_halo(_note_title)
 	column.add_child(_note_title)
 	_style(_note_text, 18, UiTheme.INK)
-	_note_text.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	UiTheme.no_halo(_note_text)
 	_note_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note_text.custom_minimum_size = Vector2(500, 0)
 	column.add_child(_note_text)
 	var close := Label.new()
 	_style(close, 13, Color(UiTheme.INK, 0.6))
-	close.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	UiTheme.no_halo(close)
 	close.text = "[E] ranger  ·  retrouvé dans le carnet (Échap)"
 	close.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	column.add_child(close)
@@ -422,8 +419,10 @@ class HealthBar extends Control:
 		var font: Font = UiTheme.TYPE
 		var colour := Color(0.92, 0.9, 0.84) if ratio > 0.4 else Color(1.0, 0.3, 0.25)
 		draw_string(font, Vector2(0, 14), "SANTÉ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(colour, 0.75))
-		var bar := Rect2(0, 24, size.x, 12)
-		draw_rect(bar, Color(0, 0, 0, 0.45))
+		# A thin bar with a dark hairline: no filled black slab behind it.
+		var bar := Rect2(0, 26, size.x, 8)
+		draw_rect(bar.grow(1.0), Color(0, 0, 0, 0.35), false, 2.0)
+		draw_rect(bar, Color(colour, 0.15))
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), colour)
 		for k in range(1, 4):
 			var x := bar.size.x * k / 4.0
