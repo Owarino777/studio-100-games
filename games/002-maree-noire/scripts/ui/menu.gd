@@ -75,6 +75,8 @@ Coups de feu : Vincent Sevedge (CC-BY 3.0, OpenGameArt)
 Personnages et animations : Quaternius (CC0)
 Textures et accessoires : Poly Haven (CC0)
 Voix des Noyés : OpenGameArt « Zombies sound pack » (CC0)
+Pas : Fantozzi, OpenGameArt (CC0)
+Polices : Special Elite, Astigmatic (Apache 2.0) ; Stardos Stencil, Vernon Adams (OFL)
 Moteur : Godot Engine (MIT)")
 	_button("Retour", show_title, true)
 

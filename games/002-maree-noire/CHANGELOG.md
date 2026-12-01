@@ -1,5 +1,15 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-01 — Sixième partie : vrais bras, apparitions, HUD et quête longue
+
+- Pas enregistrés sur pierre (CC0) à la place du son synthétisé strident.
+- L'arme se replie contre la poitrine près d'un mur au lieu de le traverser.
+- Apparitions uniquement aux bords de la carte, cachées et à 12 m au moins ; deux fenêtres barricadées dans le mur extérieur du labo, chemin de falaise derrière.
+- Vrais bras à la première personne (mannequin Quaternius à doigts) : gants de cuir, manches de caban, main gauche sous le garde-main par IK ; arêtes chanfreinées sur toutes les pièces des armes.
+- HUD et menus : machine à écrire et pochoir (polices libres), bon de prime papier, chiffre romain de manche, invites sur plaque sombre, dégradés de coin.
+- Quête « Ce que le phare appelle » en 7 étapes avec 6 pages d'indices et un carnet : radios en énigme, Noyé marqué, grande marée toutes les 3 manches, trois éclats de lentille, feu du port, vague finale, écran de fin.
+- Tests : 85 de règles, 110 de scène (dont la quête de bout en bout).
+
 ## 2026-12-01 — Lot 3 : établi, quête des radios, double prime
 
 - Simulation de l'économie sur 5 manches au seul pistolet (test) : 690 points après la manche 1, 5 540 après la 4 ; départ jamais bloquant, choix nécessaires.

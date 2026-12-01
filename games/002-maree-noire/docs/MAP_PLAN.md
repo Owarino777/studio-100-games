@@ -56,14 +56,19 @@ Manche → points (touches, éliminations, barricades réparées) → dépenses 
 
 Règles de chaque zone : silhouette repérable de loin, deux sorties au moins, couverts et boucles pour tourner autour des Noyés, apparitions logiques (mer, cuves, égouts), limites crédibles doublées d'une collision « joueur », moins de 10 Mo d'assets, au plus 3 lampes avec ombres visibles en même temps.
 
-## 5. La quête secrète « Ce que le phare appelle »
+## 5. La quête secrète « Ce que le phare appelle » (faite, version longue)
 
-Jamais expliquée ; indices dans le décor (cahiers, radio, craie) :
-1. **Rétablir le courant** (disjoncteur du labo). *(fait)*
-2. **Les trois fréquences** : trois postes radio dans la Cour, le Quai et le Labo, à allumer dans l'ordre des chiffres à la craie ; le phare répond en rouge. *(fait)*
-3. **L'échantillon** : tuer un Noyé « marqué » (yeux rouges) au bord du bassin à marée haute ; il lâche une fiole. *(lot 4)*
-4. **L'établi** : verser la fiole dans l'établi à marée haute : la digue du phare s'ouvre. *(lot 4)*
-5. **La lanterne** : allumer le phare et survivre au Gardien de la fosse. Fin : cinématique courte, écran de fin. *(lot 5)*
+Six pages tapées à la machine, épinglées dans la station, donnent des indices sans donner la réponse ; elles se lisent avec [E] et restent dans le carnet (menu pause).
+
+1. **Le courant** : réarmer le disjoncteur (rapport du chef mécanicien).
+2. **Les trois fréquences** : allumer les postes dans l'ordre d'une énigme du journal radio (« ceux qui dorment, ceux qui veillent, ceux que la mer rend ») ; à la craie, seulement des signes. Le phare répond en rouge.
+3. **Le Noyé marqué** : yeux rouges, plus coriace, une fois par manche ; tué loin de l'eau il revient ; tué sur le quai, il laisse une fiole (carnet du gardien).
+4. **La grande marée** : toutes les 3 manches, la cloche sonne trois fois ; l'établi n'accepte la fiole qu'à ce moment (notes du Dr Kerhervé).
+5. **Les trois éclats** : un à abattre sur le toit du hangar aux filets, un dans « le casier qui compte les cuves encore debout », un là où le phare, arrêté, montre du doigt (lettre déchirée).
+6. **Le feu du port** : y monter la lentille déclenche une vague finale de 24 Noyés (consigne du port).
+7. **Fin** : écran « Le phare s'éteint » avec temps et statistiques ; la partie peut continuer.
+
+Suite prévue (lot 5) : le Phare jouable, le Gardien de la fosse, et des variantes de quête d'une partie à l'autre.
 
 ## 6. Direction artistique et son
 

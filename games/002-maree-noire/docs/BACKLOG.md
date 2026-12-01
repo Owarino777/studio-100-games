@@ -16,9 +16,11 @@ Fait aussi (01/12, lot 2) : barricades arrachées et réparées, fusil de chasse
 
 Fait aussi (01/12, lot 3) : simulation de l'économie sur 5 manches (test), « double prime », caisse qui coule et remonte ailleurs, établi de la marée, radios (quête, étape 2).
 
-À valider en jeu (le propriétaire n'a pas encore joué ces lots) : départ au pistolet seul, prix, rythme des barricades (environ 6,5 s pour dégager une brèche), plafond de 200 points de réparation par manche.
+Retours de la sixième partie (lots 2 et 3 joués, manche 7 atteinte) : équilibrage jugé bon ; pas stridents (remplacés par des enregistrements) ; quête finie en 5 minutes (refaite en 7 étapes avec indices) ; apparitions « entre deux pièces » (désormais aux bords, cachées, à 12 m au moins) ; arme qui traversait les objets (repli près des murs) ; mains carrées et rendu « Roblox » (vrais bras à doigts, pièces chanfreinées) ; HUD et game design à approfondir (direction typographique 1974).
 
 Limites connues : le pistolet-mitrailleur réutilise le son du fusil joué plus aigu ; les prix affichés sur les panneaux (caisse, établi, armes au mur) sont écrits à la création, à reconstruire si un prix change en cours de partie.
+
+Pistes de qualité ensuite : modèles d'armes sculptés (au lieu d'assemblages), animations de rechargement des bras, visages des Noyés, sons dédiés au pistolet-mitrailleur.
 
 Reste, dans l'ordre (détail dans `MAP_PLAN.md`) :
 1. **Lot 4** : le Bassin de marée, la marée (haute / basse), pièges, manches de grande marée, quête étapes 3 et 4.

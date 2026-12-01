@@ -63,6 +63,22 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Marquer un objet sans le délaver** : une surcouche de matériau (« material overlay ») additive a teinté toute l'arme améliorée en turquoise, même sans brouillard. Une petite lumière qui n'éclaire que la couche de l'arme et deux filets lumineux donnent l'effet sans toucher aux matériaux.
 - **Mesures de performance** : une fenêtre en arrière-plan ou un écran verrouillé brident Windows (60 i/s pile, ou une image toutes les quelques secondes) ; refaire la mesure fenêtre au premier plan.
 
+## Première personne
+
+- **Bras réels plutôt que des blocs** : un mannequin à doigts figé dans une pose de tir à deux mains, vu depuis ses propres yeux, tête et jambes repliées. L'arme est posée dans le poing droit ; pour les armes longues, IK à deux os sur le bras gauche, épaule avancée hors écran si le garde-main est hors de portée (comme les rigs du genre), main tournée sous le garde-main, doigts refermés.
+- **Couleurs dans un shader** : les constantes sont linéaires, pas sRGB ; un brun « 0,075 » écrit en dur sort beige. Utiliser des valeurs linéaires (ou des uniformes `source_color`).
+- **Arêtes chanfreinées** (2-3 mm) sur toutes les pièces des armes : la lumière accroche les bords, l'arme ne lit plus comme des cubes.
+- **Arme qui ne traverse pas les murs** : un rayon court devant la caméra ; à moins de 0,95 m, l'arme se replie contre la poitrine, canon relevé.
+
+## Apparitions
+
+- Seulement aux **bords de la carte** (derrière les murs, échelles du quai, chemin de falaise derrière le labo), jamais dans une pièce ; parmi les points cachés de la vue du joueur et à 12 m au moins, on prend un des plus proches pour garder la pression sur la zone active.
+
+## HUD
+
+- Références consultées : [York University 2018](https://www.yorku.ca/mack/ec2018.html) et [GEM 2015](https://www.csit.carleton.ca/~rteather/pdfs/GEM2015_HUDs.pdf) (santé plus lisible en HUD, munitions mieux en double : HUD et arme), [Game Developer, minimalisme et immersion](https://gamedeveloper.com/design/opinion-quot-minimalism-and-immersion-quot-).
+- Direction : machine à écrire pour les mots, pochoir pour les grands chiffres, bon de prime en papier, dégradés sombres dans les coins au lieu de cadres.
+
 ## Récompenses
 
 - **Munitions adaptatives** (comme les objets de Resident Evil) : la chance de boîte monte quand le joueur est à court, reste faible quand il est plein ; une boîte inutile reste au sol pour plus tard.
