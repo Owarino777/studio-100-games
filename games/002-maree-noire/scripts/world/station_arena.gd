@@ -71,6 +71,14 @@ func _ready() -> void:
 	sea_chest = SeaChest.new()
 	sea_chest.position = Vector3(-8.0, 0, -15.3)
 	nav_region.add_child(sea_chest)
+	# It rises only in zones already open: courtyard, quay, lab machine room.
+	sea_chest.spots = [
+		[Vector3(-8.0, 0, -15.3), 0.0, null],
+		[Vector3(9.0, 0, 15.3), PI, null],
+		[Vector3(16.75, 0, 6.5), PI / 2.0, quay_door],
+		[Vector3(-17.0, 0, -8.0), -PI / 2.0, lab.door],
+	]
+	sea_chest.moved.connect(func(_c: SeaChest) -> void: rebake_navigation())
 	add_wall_buy("smg", "Pistolet-mitrailleur", Economy.WALL_SMG, Vector3(-19.4, 1.45, 0.22), 0.0)
 	nav_region.bake_navigation_mesh(false)
 

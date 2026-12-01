@@ -17,6 +17,7 @@ var interact_label := Label.new()
 var points_label := Label.new()
 var _shown_points := 0
 var remedies_label := Label.new()
+var bonus_label := Label.new()
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
@@ -115,6 +116,10 @@ void fragment() {
 	remedies_label.offset_top = -150
 	remedies_label.offset_bottom = -126
 	add_child(remedies_label)
+	# Running bonus ("Double prime") under the round, gold.
+	_style(bonus_label, 20, Color(1.0, 0.82, 0.3))
+	bonus_label.position = Vector2(40, 150)
+	add_child(bonus_label)
 	# Door prompt, a little lower than the reload prompt.
 	_style(interact_label, 20, FONT_COLOR)
 	interact_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)

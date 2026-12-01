@@ -43,6 +43,8 @@ var input_enabled := true
 var kills := 0
 ## Earned by hits and kills, spent on doors (Economy).
 var points := 0
+## 2 while a "Double prime" is running.
+var point_scale := 1
 var headshots := 0
 
 var head := Node3D.new()
@@ -266,7 +268,7 @@ func _fire_one(weapon: WeaponState, moving: bool) -> void:
 		if killed:
 			kills += 1
 			headshots += 1 if headshot else 0
-		points += Economy.reward(killed, headshot)
+		points += Economy.reward(killed, headshot) * point_scale
 		_play("head" if headshot else "hit")
 		shot_hit.emit(headshot, killed)
 

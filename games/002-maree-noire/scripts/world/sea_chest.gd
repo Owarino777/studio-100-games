@@ -6,16 +6,23 @@ extends StaticBody3D
 ## Built from primitives (no download). Faces the node's +Z.
 
 signal drawn(weapon_id: String)
+## Sank and rose elsewhere (the navigation must be rebaked).
+signal moved(chest: SeaChest)
 
 const SPIN_TIME := 3.2
 const OFFER_TIME := 8.0
 const REACH := 2.4
 const POOL := ["rifle", "shotgun", "smg", "pistol"]
+## After this many draws the chest sinks and rises somewhere else.
+const MOVE_AFTER := 4
 
-enum State { CLOSED, SPINNING, OFFERING }
+enum State { CLOSED, SPINNING, OFFERING, MOVING }
 
 var state := State.CLOSED
 var result := ""
+var uses := 0
+## Where it can rise: [position, yaw, door] (door null = always open).
+var spots: Array = []
 var rng := RandomNumberGenerator.new()
 var _lid := Node3D.new()
 var _display := Node3D.new()
@@ -138,6 +145,7 @@ func take() -> String:
 	var id := result
 	_close()
 	drawn.emit(id)
+	_after_draw()
 	return id
 
 
@@ -158,6 +166,33 @@ func _process(delta: float) -> void:
 			_show(result)
 	elif state == State.OFFERING and _timer >= OFFER_TIME:
 		_close()
+		_after_draw()
+
+
+func _after_draw() -> void:
+	uses += 1
+	var open_spots := _open_spots()
+	if uses < MOVE_AFTER or open_spots.size() < 2:
+		return
+	uses = 0
+	state = State.MOVING
+	var here := Vector2(position.x, position.z)
+	var choices := open_spots.filter(func(spot: Array) -> bool: return Vector2(spot[0].x, spot[0].z).distance_to(here) > 1.0)
+	var spot: Array = choices[rng.randi() % choices.size()]
+	var tween := create_tween()
+	tween.tween_interval(0.8)
+	tween.tween_property(self, "position:y", -1.1, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		position = Vector3(spot[0].x, -1.1, spot[0].z)
+		rotation.y = spot[1])
+	tween.tween_property(self, "position:y", 0.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void:
+		state = State.CLOSED
+		moved.emit(self))
+
+
+func _open_spots() -> Array:
+	return spots.filter(func(spot: Array) -> bool: return spot[2] == null or (spot[2] as PaidDoor).is_open)
 
 
 func _show(id: String) -> void:

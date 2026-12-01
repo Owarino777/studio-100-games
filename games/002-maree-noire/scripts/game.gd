@@ -25,6 +25,8 @@ var _chest_sound := AudioStreamPlayer.new()
 var _repair_timer := 0.0
 ## Points earned by repairs this round (capped by Economy.REPAIR_CAP).
 var repair_points_round := 0
+## Seconds left of "Double prime".
+var double_time := 0.0
 ## At most one full-refill crate per round.
 var _crate_available := true
 
@@ -179,7 +181,7 @@ func repair_once(barricade: Barricade) -> bool:
 		return false
 	_repair_timer = Barricade.REPAIR_TIME
 	_board_sound.play()
-	var paid := mini(Economy.REPAIR, Economy.REPAIR_CAP - repair_points_round)
+	var paid := mini(Economy.REPAIR * player.point_scale, Economy.REPAIR_CAP - repair_points_round)
 	if paid > 0:
 		player.points += paid
 		repair_points_round += paid
@@ -206,6 +208,9 @@ func try_chest() -> bool:
 		held.append(weapon.data.id)
 	chest.open(held)
 	_chest_sound.play()
+	if chest.uses == SeaChest.MOVE_AFTER - 1:
+		# Last draw here: warn once it closes.
+		chest.drawn.connect(func(_id: String) -> void: hud.show_banner("La caisse a coulé…"), CONNECT_ONE_SHOT)
 	return true
 
 
@@ -240,6 +245,13 @@ func try_drink(station: RemedyStation) -> bool:
 	hud.show_pickup(station.title.to_upper())
 	print("MAREE_REMEDY %s" % station.id)
 	return true
+
+
+func start_double_prime() -> void:
+	double_time = Economy.DOUBLE_TIME
+	player.point_scale = 2
+	hud.show_banner("Double prime")
+	print("MAREE_DOUBLE on")
 
 
 ## Back to the title screen: a fresh station, the title menu on top.
@@ -278,6 +290,11 @@ func _process(delta: float) -> void:
 		player.global_position = arena.player_start
 		player.velocity = Vector3.ZERO
 		print("MAREE_RESCUE player returned to the courtyard")
+	if double_time > 0.0:
+		double_time -= delta
+		if double_time <= 0.0:
+			player.point_scale = 1
+	hud.bonus_label.text = "DOUBLE PRIME  %d" % ceili(double_time) if double_time > 0.0 else ""
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else action[0]
 	# Holding [E] at a breach keeps nailing planks back.
@@ -332,6 +349,8 @@ func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 	drowned_alive.erase(drowned)
 	print("MAREE_KILL head=%s" % headshot)
 	var kind := AmmoRules.roll(_rng.randf(), _rng.randf(), AmmoRules.ammo_fraction(player.weapons), _crate_available)
+	if double_time <= 0.0 and _rng.randf() < Economy.DOUBLE_CHANCE:
+		kind = "double"
 	if not kind.is_empty():
 		drop_ammo(kind, drowned.global_position)
 
@@ -347,6 +366,9 @@ func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
 	pickup.global_position = Vector3(at.x, maxf(at.y, 0.0), at.z)
 	pickup.collected.connect(func(p: AmmoPickup) -> void:
 		_pickup_sound.play()
+		if p.kind == "double":
+			start_double_prime()
+			return
 		hud.show_pickup("CAISSE DE LA MARINE · MUNITIONS PLEINES" if p.kind == "crate" else "+ MUNITIONS"))
 	return pickup
 

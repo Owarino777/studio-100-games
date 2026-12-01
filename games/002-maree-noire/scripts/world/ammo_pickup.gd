@@ -16,12 +16,15 @@ var _glow := OmniLight3D.new()
 
 
 func _ready() -> void:
-	var scene := load(MODEL) as PackedScene
-	_model = scene.instantiate() as Node3D if scene != null else Node3D.new()
-	_model.scale = Vector3.ONE * (1.7 if kind == "crate" else 1.1)
+	if kind == "double":
+		_model = _medal()
+	else:
+		var scene := load(MODEL) as PackedScene
+		_model = scene.instantiate() as Node3D if scene != null else Node3D.new()
+		_model.scale = Vector3.ONE * (1.7 if kind == "crate" else 1.1)
 	add_child(_model)
 	# Amber for a box, sea-cyan for the rare full crate: readable at a glance.
-	_glow.light_color = Color(0.4, 0.95, 0.9) if kind == "crate" else Color(1.0, 0.7, 0.35)
+	_glow.light_color = Color(0.4, 0.95, 0.9) if kind == "crate" else (Color(1.0, 0.82, 0.3) if kind == "double" else Color(1.0, 0.7, 0.35))
 	_glow.light_energy = 1.6 if kind == "crate" else 0.9
 	_glow.omni_range = 2.5
 	_glow.position = Vector3(0, 0.5, 0)
@@ -45,8 +48,41 @@ func _physics_process(delta: float) -> void:
 			collect()
 
 
+## "Double prime": a brass medal stamped x2, standing on its edge.
+func _medal() -> Node3D:
+	var holder := Node3D.new()
+	var disc := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.28
+	mesh.bottom_radius = 0.28
+	mesh.height = 0.05
+	disc.mesh = mesh
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.85, 0.65, 0.25)
+	gold.metallic = 1.0
+	gold.roughness = 0.25
+	gold.emission_enabled = true
+	gold.emission = Color(0.6, 0.42, 0.1)
+	disc.material_override = gold
+	disc.rotation.x = PI / 2.0
+	disc.position.y = 0.45
+	holder.add_child(disc)
+	for side: float in [1.0, -1.0]:
+		var label := Label3D.new()
+		label.text = "x2"
+		label.font_size = 64
+		label.pixel_size = 0.004
+		label.modulate = Color(0.25, 0.15, 0.02)
+		label.position = Vector3(0, 0.45, 0.03 * side)
+		label.rotation.y = 0.0 if side > 0.0 else PI
+		holder.add_child(label)
+	return holder
+
+
 ## A box stays on the ground while every pouch is full, for later.
 func _useful() -> bool:
+	if kind == "double":
+		return true
 	for weapon in player.weapons:
 		if weapon.reserve < weapon.data.reserve or (kind == "crate" and weapon.ammo < weapon.data.mag):
 			return true
@@ -57,8 +93,9 @@ func collect() -> void:
 	if not is_instance_valid(player):
 		return
 	var total := 0
-	for weapon in player.weapons:
-		total += AmmoRules.refill(weapon, kind)
+	if kind != "double":
+		for weapon in player.weapons:
+			total += AmmoRules.refill(weapon, kind)
 	collected.emit(self)
 	print("MAREE_AMMO %s +%d" % [kind, total])
 	queue_free()

@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_lab()
 	await _test_wall_buys()
 	await _test_sea_chest()
+	await _test_double_prime()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -451,6 +452,43 @@ func _test_sea_chest() -> void:
 	_expect(chest.state == SeaChest.State.OFFERING and not held.has(chest.result), "it settles on a weapon not in hand (%s)" % chest.result)
 	var drawn := chest.result
 	_expect(game.try_chest() and player.owns(drawn) and chest.state == SeaChest.State.CLOSED, "[E] takes the weapon from the chest")
+	# After its last draw it sinks and rises in another open zone.
+	var origin := chest.global_position
+	chest.uses = SeaChest.MOVE_AFTER - 1
+	player.points = Economy.SEA_CHEST
+	game.try_chest()
+	await _frames(int((SeaChest.SPIN_TIME + 0.3) * 120))
+	game.try_chest()
+	_expect(chest.state == SeaChest.State.MOVING, "after %d draws the chest sinks" % SeaChest.MOVE_AFTER)
+	await _frames(400)
+	var spot_open := false
+	for spot: Array in chest.spots:
+		if Vector2(spot[0].x, spot[0].z).distance_to(Vector2(chest.position.x, chest.position.z)) < 0.1:
+			spot_open = spot[2] == null or (spot[2] as PaidDoor).is_open
+	_expect(chest.state == SeaChest.State.CLOSED and chest.global_position.distance_to(origin) > 1.0 and spot_open,
+		"and rises elsewhere, in an open zone (%s)" % chest.global_position)
+
+
+## "Double prime": the medal doubles rewards, then wears off.
+func _test_double_prime() -> void:
+	var player := game.player
+	_place_player(Vector3(0, 0.1, 9))
+	var medal := game.drop_ammo("double", Vector3(0, 0, 8.4))
+	await _frames(10)
+	_expect(not is_instance_valid(medal) and player.point_scale == 2 and game.hud.bonus_label.text.begins_with("DOUBLE"), "the gold medal starts a Double prime")
+	var drowned := game.spawn_drowned(Vector3(0, 0.1, 6))
+	drowned.global_position = Vector3(0, 0.1, 6)
+	drowned.target = null
+	drowned.speed = 0.0
+	await _frames(6)
+	_aim_at(drowned.global_position + Vector3(0, 0.9, 0))
+	var before := player.points
+	player._fire_one(player.weapons[0], false)
+	_expect(player.points - before == Economy.HIT * 2, "hits pay double (+%d)" % (player.points - before))
+	game.double_time = 0.01
+	await _frames(4)
+	_expect(player.point_scale == 1 and game.hud.bonus_label.text.is_empty(), "the bonus wears off")
+	drowned.take_hit(10000.0, false, Vector3.FORWARD)
 
 
 func _frames(count: int) -> void:
