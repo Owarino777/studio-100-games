@@ -7,20 +7,22 @@ Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe al
 Fait : menus regroupés (Options, Extras), rien d'utilisable depuis le toit ou l'escalier, page du mécanicien déplacée, rechargement porté par la main, audit d'époque de tous les modèles (10 remplacés ou retirés), tests isolés de la sauvegarde du joueur.
 
 Reste :
-1. Les postes radio, l'établi et la caisse de bord sont encore des assemblages de blocs : remplacer par `vintage_radio_transceiver` (Poly Haven, CC0) et des modèles d'atelier.
+1. L'établi et la caisse de bord sont encore des assemblages de blocs (les radios sont faites).
 2. Animations capturées (Noyés, bras) : Mixamo exige un compte Adobe et ses fichiers ne peuvent pas aller dans un dépôt public ; sources libres à évaluer : Quaternius (déjà utilisé, CC0), Sketchfab CC0/CC-BY (compte et jeton API du propriétaire).
-3. Bassin de marée (lot 4) : plan vu de dessus (boucles, goulots, repères, hauteurs, deux sorties), greybox jouée, puis habillage.
+
+## Après le lot 4 (02/12/2026)
+
+À valider en jouant : le Bassin (trop grand ? assez lisible ?), la fosse inondée (punitive ?), la vanne (prix, durée, danger), le Sel de Fosse, les nuits de brume (trop dures à la manche 5 ?), la Lame de fond (fréquence), le chemin de ronde (trop fort ?).
+
+Prochain : lot 5 (la Digue et le Phare, le Gardien de la Fosse), voir `MAP_PLAN.md`.
+Petits restes : lumière dehors au sud pour voir arriver les Noyés depuis le chemin de ronde ; le chalutier en couleurs unies (pas de textures) ; la page d'intro trouvée au départ.
 
 ## Retours de la septième partie (01/12/2026) — traités
 
 Fait : page flottante, consigne de départ, cloches réelles, réparation au tapotement, HUD sans cases, sons réels, sauvegarde et reprise, historique, côte et relief, toit accessible, histoire écrite.
 
 Reste de cette demande (« aller encore plus loin ») :
-1. **Zone 4, le Bassin de marée** (lot 4) : écluse, passerelles en bois (`modular_wooden_pier`), niveau bas inondé à marée haute ; c'est l'agrandissement de carte promis.
-2. **Plus de hauteur partout** : chemin de ronde sur l'enceinte du fort, quai à deux niveaux, labo avec mezzanine.
-3. **Modèles réels à la place des assemblages restants** : chalutier (aucun modèle libre d'époque trouvé, à modéliser dans Blender), phare (tour, galerie, lanterne), armes sculptées.
-4. **Sons restants** : rechargements, impacts, grille, planches, caisse de bord (Commons ne propose rien de propre ; OpenGameArt refuse les téléchargements automatiques, à récupérer à la main).
-5. Pages de quête réécrites pour coller à `STORY.md` (le fort, la Fosse) et une page d'intro trouvée au départ.
+Fait depuis (lot 4) : Bassin de marée, chemin de ronde, chalutier et phare modélisés, sons de rechargement, grille et planches, page de l'éclusier. Restent : quai à deux niveaux, labo avec mezzanine, armes sculptées, sons d'impacts et de la caisse de bord, page d'intro.
 
 ## En cours : passe « direction artistique » (suite)
 

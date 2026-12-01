@@ -98,3 +98,12 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Pièges d'import** : un .glb exporté par Blender perdait sa texture de couleur, et les JPEG ressortaient `valid=false` dans le cache d'import. Export en glTF séparé, JPEG ré-encodés par ffmpeg, puis suppression des `.import` pour forcer un import propre.
 - **Escalier praticable par les Noyés** : une seule rampe de collision inclinée (36°, sous la pente maximale de 45° du contrôleur et de la navigation) porte le joueur et le maillage de navigation ; les marches ne sont que visuelles.
 - **Sons** : Wikimedia Commons (API ouverte, licences lisibles) a de vrais enregistrements de musées techniques (« Work With Sounds », CC BY 4.0). OpenGameArt refuse les téléchargements automatiques : ne pas contourner, récupérer à la main.
+
+## Lot 4 (le Bassin)
+
+- **Méthode de carte** : plan vu de dessus d'abord (`BASSIN_PLAN.md`), puis blocs testés (chemins de navigation vers chaque niveau, montée et descente du joueur), puis habillage. Une passerelle ou un passage de 1,2 m est trop étroit pour la navigation (rayon d'agent 0,5 m, cellules de 0,25 m) : 1,8 m.
+- **Fosse sous le niveau de la mer** : la mer est un plan à −1,2 m qui couvre toute la baie ; sous une fosse sèche à −2,2 m elle la remplirait. La mer est découpée en quatre rectangles autour de la fosse ; la houle est calculée en coordonnées monde, les raccords ne se voient pas. Côté mer, les portes extérieures de l'écluse « retiennent » l'eau, comme dans une vraie écluse.
+- **Eau qui monte** : un plan qui reprend le matériau de la mer, déplacé en hauteur ; « dans l'eau » se calcule (dans la fosse et sous le niveau), sans volume physique.
+- **Apparitions d'une zone fermée** : filtrées tant que ses portes sont fermées, sinon les Noyés attendraient derrière une porte.
+- **Modèle par script Blender** (`tools/model_trawler.py`) : coque construite en couples (largeur, quille, tonture en fonction de la position), faces assemblées en bmesh, matériau choisi par face (sous ou au-dessus de la flottaison), export glTF. Aucun modèle libre d'un chalutier breton n'existait.
+- **Mesurer avant d'accuser** : le relevé de performance avait doublé ; le même relevé sur le commit précédent (arbre de travail séparé) a montré que la machine elle-même était plus lente ce soir-là. Le Bassin coûte environ 0,25 ms.

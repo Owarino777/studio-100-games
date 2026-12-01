@@ -1,5 +1,24 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-02 — Lot 4 : le Bassin de marée, le chalutier, le phare, le chemin de ronde
+
+- Plan vu de dessus écrit avant de construire (`docs/BASSIN_PLAN.md`) : boucles, goulots, repères, trois niveaux, deux sorties.
+- **Zone 4, le Bassin de marée**, au nord du Quai, à peu près aussi grande que la Cour : ancien bassin de radoub du fort en granite, fosse à 2,2 m sous les quais, cale de halage et escalier de pierre pour y descendre, passerelle en bois au-dessus, écluse (portes intérieures ouvertes sous un passage, portes extérieures fermées contre la mer), maison de l'éclusier dont on peut monter sur le toit.
+- Deux portes étanches à 1 250 points, l'une depuis le Quai, l'autre depuis la Cour : la carte fait maintenant une grande boucle Cour → Quai → Bassin → Cour. Les Noyés n'entrent par le Bassin qu'une fois celui-ci ouvert (par-dessus la porte d'écluse et le mur de mer).
+- La marée : à chaque grande marée (toutes les 3 manches), l'eau monte dans la fosse ; le joueur y avance moitié moins vite, pas les Noyés.
+- Piège, **la vanne de chasse** (1 000 points, il faut le courant, 45 s de recharge) : un torrent balaie la fosse pendant 8 s et noie les Noyés qui s'y trouvent ; le joueur pris en bas est blessé.
+- Remède, **le Sel de Fosse** (1 500 points, maison de l'éclusier) : la santé revient plus tôt et plus vite, la course est plus rapide.
+- Habillage : épave d'un canot sur la vase, ligne d'algues des grandes marées, bollards, chaînes, cordages, flaques, gilets de sauvetage, lanternes de quai ; page « Registre de l'éclusier » (la nuit du 13 novembre, et à quoi sert la vanne).
+- Consigne : après le courant, elle indique le Bassin.
+- **Nuits de brume** toutes les 5 manches : brouillard épais, Noyés 25 % plus rapides, corne de brume toute la nuit, caisse pleine sur le dernier Noyé.
+- Bonus rare **Lame de fond** (un flotteur de pêche en verre bleu) : emporte tous les Noyés debout, 400 points.
+- **Chalutier** du Quai modélisé dans Blender par script (`tools/model_trawler.py`) : coque lissée à partir de couples, pavois, timonerie, cheminée, mât de charge, potences de chalut latéral, treuil, filet ; immatriculé BR 7412.
+- **Phare** en granite : soubassement sur le récif, fût effilé avec fenêtres, galerie en encorbellement et garde-corps, lanterne vitrée à montants, dôme, maison du gardien.
+- **Chemin de ronde** en bois à 3,3 m le long du mur sud de la Cour : on voit par-dessus l'enceinte ; les Noyés y montent aussi.
+- Postes radio de la quête : vrai poste de campagne d'époque (Poly Haven) au lieu de blocs.
+- Sons réels : coups de marteau pour les planches, culasse manœuvrée en fin de rechargement, loquet rouillé des grilles, torrent de la vanne, gouttes dans la fosse (Commons, crédités).
+- Tests : 94 de règles, 159 de scène. Performance mesurée le même soir avant et après le Bassin : 7,08 ms puis 7,33 ms par image en Ultra (RTX 4060 Laptop, 16 Noyés) ; la machine était plus lente qu'au relevé précédent (3,7 ms), sur batterie probablement.
+
 ## 2026-12-01 — Huitième partie : menus, rechargement, décor d'époque
 
 - Menus plus courts, comme dans les jeux de tir : titre = Continuer / Nouvelle partie / Options / Extras / Quitter ; réglages et commandes dans Options (depuis le titre ou la pause), Historique et Crédits dans Extras ; la pause n'a plus de bouton Quitter.

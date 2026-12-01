@@ -8,6 +8,7 @@ Document de référence pour tous les textes du jeu (intro, pages, noms, sons). 
 
 - **Le fort de Kerlann** : batterie côtière en granite du XIXe siècle, désarmée après la guerre. Ses murs épais, ses chaperons et contreforts forment l'enceinte de la Cour.
 - **La station** : en 1961, la station océanographique de Kerlann s'installe dans le fort. Bâtiments en béton, labo de cuves, salle des machines au diesel, quai et chalutier de service. Elle étudie **la Fosse**, une faille profonde au large où l'eau est noire et tiède.
+- **Le bassin à flot** : l'ancien bassin de radoub du fort, au nord du quai, fermé par une écluse. La station y garait son chalutier (le BR 7412) à marée basse. L'éclusier, J. Morvan, tient le registre des marées.
 - **Le phare** : sur son récif au nord-est, avec sa corne de brume. Il guide les bateaux, et, selon les gardiens, il « appelle ».
 
 ## Ce qui s'est passé

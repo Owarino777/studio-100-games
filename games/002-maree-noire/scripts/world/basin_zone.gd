@@ -252,7 +252,14 @@ func _hut(arena: StationArena) -> void:
 	# Steel stair against the west face, landing level with the roof.
 	_stair(arena)
 	# A window to the pit, the house's lamp over the door.
-	arena._box(Vector3(0.9, 0.7, 0.05), Vector3(32.0, 1.7, HUT_S + 0.03), "window", 0.0, false)
+	# A paraffin-warm window (the lab's windows are clinical cyan).
+	var pane := arena._box(Vector3(0.9, 0.7, 0.05), Vector3(32.0, 1.7, HUT_S + 0.03), "window", 0.0, false) as MeshInstance3D
+	var warm := StandardMaterial3D.new()
+	warm.albedo_color = Color(0.25, 0.16, 0.06)
+	warm.emission_enabled = true
+	warm.emission = Color(1.0, 0.62, 0.28)
+	warm.emission_energy_multiplier = 0.9
+	pane.material_override = warm
 	var lamp := OmniLight3D.new()
 	lamp.light_color = StationArena.SODIUM
 	lamp.light_energy = 1.6

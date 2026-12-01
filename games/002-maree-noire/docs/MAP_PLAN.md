@@ -51,7 +51,7 @@ Manche → points (touches, éliminations, barricades réparées) → dépenses 
 | 1 | **La Cour** | départ | 4 brèches, labo central fermé, premières armes au mur | fait |
 | 2 | **Le Quai** | grille de fer, 750 | chalutier, échelles d'où sortent les Noyés, boîtier électrique, Café de Quart | fait (remède : lot 1) |
 | 3 | **Le Laboratoire** | rideau de fer depuis la Cour, 1 000 | salle des cuves (Noyés en formol, Tonique du Marin), salle des machines (disjoncteur), Noyés qui sortent des cuves brisées | fait (lot 1) |
-| 4 | **Le Bassin de marée** | porte étanche depuis le Quai, 1 250 | écluse, passerelles ; inondé à marée haute | lot 4 |
+| 4 | **Le Bassin de marée** | portes étanches depuis le Quai et la Cour, 1 250 | fosse, cale, passerelle, écluse, maison de l'éclusier ; fosse inondée à la grande marée ; vanne de chasse ; Sel de Fosse (`BASSIN_PLAN.md`) | fait (lot 4) |
 | 5 | **La Digue et le Phare** | digue ouverte à marée basse, 1 500 | escalier, lanterne, final | lot 5 |
 
 Règles de chaque zone : silhouette repérable de loin, deux sorties au moins, couverts et boucles pour tourner autour des Noyés, apparitions logiques (mer, cuves, égouts), limites crédibles doublées d'une collision « joueur », moins de 10 Mo d'assets, au plus 3 lampes avec ombres visibles en même temps.
@@ -91,5 +91,5 @@ Suite prévue (lot 5) : le Phare jouable, le Gardien de la fosse, et des variant
 | 2 | Armes au mur, barricades à réparer, fusil de chasse, pistolet-mitrailleur, caisse de bord | fait — tranche verticale |
 | 3 | Établi de la marée, radios (quête 2), double prime, caisse qui change de place | fait |
 | 3 bis | Côte autour du fort, enceinte en granite, habillage, toit accessible, sons réels, sauvegarde | fait (septième partie) |
-| 4 | Bassin, marée, pièges, manches spéciales, quête 3 et 4 | **prochain** |
-| 5 | Phare, Gardien, fin, succès Steam | accès anticipé Steam (`PUBLISHING.md`) |
+| 4 | Bassin, marée, piège (vanne de chasse), manches spéciales (nuits de brume), Lame de fond, chemin de ronde, chalutier et phare modélisés | fait (02/12/2026) |
+| 5 | Digue et Phare (depuis le mur de mer du Bassin), Gardien de la Fosse, fin, succès Steam | **prochain** ; accès anticipé Steam (`PUBLISHING.md`) |

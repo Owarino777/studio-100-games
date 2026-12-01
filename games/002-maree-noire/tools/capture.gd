@@ -95,6 +95,28 @@ func _run() -> void:
 	_look(Vector3(22.0, 0.1, 7.5), Vector3(32, 0.2, -10.0))
 	await _wait(0.4)
 	await _shot("13-quay-edge")
+	_look(Vector3(27.5, 0.1, 9.0), Vector3(35.0, 0.5, 1.0))
+	await _wait(0.4)
+	await _shot("13b-trawler")
+	# Zone 4: the tide basin through the quay's watertight door.
+	game.player.points = 2000
+	game.try_open(game.arena.basin.quay_door)
+	await _wait(2.0)
+	_look(Vector3(BasinZone.QUAY_DOOR_X, 0.1, -17.2), Vector3(27.0, -1.0, -30.0))
+	await _wait(0.4)
+	await _shot("27-basin")
+	_look(Vector3(21.5, BasinZone.FLOOR_Y + 0.1, -31.0), Vector3(28.0, -1.2, -23.0))
+	await _wait(0.4)
+	await _shot("28-basin-pit")
+	_look(Vector3(25.0, 0.1, -31.0), Vector3(33.5, 1.2, -36.5))
+	await _wait(0.4)
+	await _shot("29-lock-keeper")
+	_look(Vector3(33.5, BasinZone.ROOF_TOP + 0.1, -37.5), Vector3(22.0, -1.0, -24.0))
+	await _wait(0.4)
+	await _shot("30-basin-from-roof")
+	_look(Vector3(-2.0, Dressing.RAMPART_Y + 0.1, 14.8), Vector3(-14.0, 2.0, 14.8))
+	await _wait(0.4)
+	await _shot("31-wall-walk")
 	# Zone 3: the lab, dark then powered; machine room; a remedy cabinet.
 	game.player.points = 5000
 	game.try_open(game.arena.lab.door)
