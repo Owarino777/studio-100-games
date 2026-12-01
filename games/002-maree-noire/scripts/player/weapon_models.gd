@@ -83,6 +83,8 @@ static func pistol(hands: bool = true) -> Dictionary:
 	_box(grip, Vector3(0.02, 0.026, 0.01), Vector3(0, -0.004, 0.022), m.blued)
 	var mag := Node3D.new()
 	grip.add_child(mag)
+	# Body hidden inside the grip; seen only while the hand carries it.
+	_box(mag, Vector3(0.019, 0.095, 0.03), Vector3(0, -0.052, 0.0), m.dark)
 	_box(mag, Vector3(0.022, 0.007, 0.034), Vector3(0, -0.103, 0.0), m.dark)
 	if hands:
 		_hand_pistol(root, grip, m)

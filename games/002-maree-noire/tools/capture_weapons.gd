@@ -39,9 +39,13 @@ func _run() -> void:
 		Input.action_release("aim")
 		await _wait(0.6)
 		var held := player.weapons[player.current]
+		# Reload sequence: hand to the well, at the belt, carrying up, seated.
 		player.viewmodel.play_reload(held.data.reload)
-		await _wait(held.data.reload * 0.42)
-		await _shot("w%d-reload" % id)
+		var at := 0.0
+		for f: float in [0.12, 0.3, 0.48, 0.63]:
+			await _wait(held.data.reload * (f - at))
+			at = f
+			await _shot("w%d-reload-%02d" % [id, int(f * 100)])
 		await _wait(1.5)
 	print("MAREE_CAPTURE done -> %s" % out_dir)
 	quit(0)

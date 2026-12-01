@@ -28,6 +28,10 @@ var _flash_time := 0.0
 var _cycle := 0.0
 var _locked := false
 var _casings: Array[Dictionary] = []
+## Reload in progress: hand path keys, the magazine carried, 0..1 progress.
+var _reload: Dictionary = {}
+var _reload_t := 0.0
+var _reload_tweens: Array[Tween] = []
 ## Real arms (Quaternius mannequin); the weapon sits in the right palm.
 var arms: ArmsRig
 
@@ -134,6 +138,7 @@ func set_upgraded(id: String, on: bool) -> void:
 
 
 func show_weapon(id: String) -> void:
+	_cancel_reload()
 	for key: String in _models:
 		(_models[key].root as Node3D).visible = key == id
 	_current = id
@@ -155,33 +160,126 @@ func switch_to(id: String) -> void:
 	tween.tween_property(self, "_dip", 0.0, 0.2)
 
 
-## Magazine out, fresh one in, slide or bolt released if it was locked.
+## Reload as a hand does it: the left hand goes to the magazine well, the
+## spent magazine drops out and falls, the hand fetches a fresh one from the
+## belt below the frame and carries it up into the well, gives it a push,
+## then returns to the fore-end. Nothing moves on its own (playtest 8: the
+## new magazine "came back floating"). Shotgun: three shells, each carried
+## from the belt to the loading port.
 func play_reload(duration: float) -> void:
-	var tween := create_tween()
-	tween.tween_property(self, "_tilt", 1.0, duration * 0.15).set_trans(Tween.TRANS_SINE)
-	tween.tween_interval(duration * 0.65)
-	tween.tween_property(self, "_tilt", 0.0, duration * 0.2).set_trans(Tween.TRANS_SINE)
+	_cancel_reload()
 	var info: Dictionary = _models[_current]
 	var mag: Node3D = info.mag
 	var rest: Vector3 = info.mag_rest
-	var out: Vector3 = rest + (info.mag_drop as Vector3)
-	var hands := create_tween()
-	hands.tween_interval(duration * 0.15)
+	mag.position = rest
+	mag.visible = not info.get("shell", false)
+	var tilt := create_tween()
+	tilt.tween_property(self, "_tilt", 1.0, duration * 0.15).set_trans(Tween.TRANS_SINE)
+	tilt.tween_interval(duration * 0.65)
+	tilt.tween_property(self, "_tilt", 0.0, duration * 0.2).set_trans(Tween.TRANS_SINE)
+	_reload_tweens.append(tilt)
+	# Path of the left hand, in this node's space.
+	var well := to_local(_base_of(mag))
+	var down := to_local(mag.get_parent().to_global(rest + (info.mag_drop as Vector3))) - to_local(mag.global_position)
+	var home := _left_home(info, well)
+	var belt := well + Vector3(-0.08, -0.55, 0.18)
+	var keys: Array = []
 	if info.get("shell", false):
-		# Shotgun: shells pushed one after another into the loading port.
-		hands.tween_callback(func() -> void: mag.visible = true)
+		keys.append([0.0, home, false])
+		var t := 0.12
 		for k in 3:
-			hands.tween_callback(func() -> void: mag.position = out)
-			hands.tween_property(mag, "position", rest, duration * 0.16).set_ease(Tween.EASE_OUT)
-		hands.tween_callback(func() -> void: mag.visible = false)
+			keys.append([t + 0.08, belt + Vector3(0, 0.25, 0), false])
+			keys.append([t + 0.18, well + down * 1.4, true])
+			keys.append([t + 0.24, well, true])
+			t += 0.24
+		keys.append([0.92, home, false])
 	else:
-		hands.tween_property(mag, "position", out, duration * 0.15).set_ease(Tween.EASE_IN)
-		hands.tween_callback(func() -> void: mag.visible = false)
-		hands.tween_interval(duration * 0.2)
-		hands.tween_callback(func() -> void: mag.visible = true)
-		hands.tween_property(mag, "position", rest, duration * 0.25).set_ease(Tween.EASE_OUT)
-	hands.tween_interval(duration * 0.1)
-	hands.tween_callback(func() -> void: _locked = false)
+		keys.append_array([[0.0, home, false], [0.14, well + down * 0.3, false], [0.34, belt, false],
+			[0.56, well + down, true], [0.66, well, true], [0.7, well + Vector3(0, 0.012, 0), false],
+			[0.88, home, false]])
+		# The spent magazine is let go and falls out of the frame.
+		var drop := create_tween()
+		drop.tween_interval(duration * 0.15)
+		drop.tween_property(mag, "position", rest + (info.mag_drop as Vector3) * 4.0, duration * 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		drop.tween_callback(func() -> void: mag.visible = false)
+		_reload_tweens.append(drop)
+	_reload = {"keys": keys, "mag": mag, "rest": rest, "offset": to_local(mag.global_position) - well,
+		"support": info.has("support"), "shell": info.get("shell", false)}
+	_reload_t = 0.0
+	var clock := create_tween()
+	clock.tween_property(self, "_reload_t", 1.0, duration)
+	clock.tween_callback(_end_reload)
+	_reload_tweens.append(clock)
+
+
+## The magazine's floor plate (its lowest part): where the hand holds it.
+func _base_of(mag: Node3D) -> Vector3:
+	var lowest: Node3D = mag
+	for child in mag.get_children():
+		if child is MeshInstance3D and (lowest == mag or (child as Node3D).position.y < lowest.position.y):
+			lowest = child
+	return lowest.global_position
+
+
+## Where the left hand rests: on the fore-end, or (pistol) under the grip.
+func _left_home(info: Dictionary, well: Vector3) -> Vector3:
+	if info.has("support"):
+		return (info.mount as Vector3) + (info.support as Vector3) * float(info.scale)
+	return well + Vector3(-0.03, -0.02, 0.02)
+
+
+## Moves the left hand along the reload path; the new magazine (or shell)
+## is drawn in the hand while it is carried.
+func _update_reload() -> void:
+	if _reload.is_empty():
+		return
+	var keys: Array = _reload.keys
+	var i := 0
+	while i < keys.size() - 2 and _reload_t > float(keys[i + 1][0]):
+		i += 1
+	var a: Array = keys[i]
+	var b: Array = keys[mini(i + 1, keys.size() - 1)]
+	var span := maxf(float(b[0]) - float(a[0]), 0.001)
+	var u := smoothstep(0.0, 1.0, clampf((_reload_t - float(a[0])) / span, 0.0, 1.0))
+	var hand := (a[1] as Vector3).lerp(b[1], u)
+	arms.reach_left(hand)
+	var mag: Node3D = _reload.mag
+	if b[2] and _reload_t > float(a[0]):
+		mag.visible = true
+		mag.global_position = to_global(hand + (_reload.offset as Vector3))
+	elif a[2] and not b[2]:
+		# Seated: the magazine stays in the well (a shell goes in), the hand leaves it.
+		mag.position = _reload.rest
+		mag.visible = not _reload.shell
+
+
+func _end_reload() -> void:
+	if _reload.is_empty():
+		return
+	var mag: Node3D = _reload.mag
+	mag.position = _reload.rest
+	mag.visible = not _reload.shell
+	_reload = {}
+	_locked = false
+	var info: Dictionary = _models[_current]
+	if info.has("support"):
+		arms.reach_left((info.mount as Vector3) + (info.support as Vector3) * float(info.scale))
+	else:
+		arms.reset_left()
+
+
+## A weapon switch mid-reload: the magazine goes back where it belongs.
+func _cancel_reload() -> void:
+	for tween in _reload_tweens:
+		if tween.is_valid():
+			tween.kill()
+	_reload_tweens.clear()
+	_tilt = 0.0
+	if not _reload.is_empty():
+		var mag: Node3D = _reload.mag
+		mag.position = _reload.rest
+		mag.visible = not _reload.shell
+		_reload = {}
 
 
 func kick(amount: float, empty: bool = false) -> void:
@@ -238,6 +336,7 @@ func update_pose(delta: float, aim: float, moving: bool, sprinting: bool, bob: f
 	_flash.light_energy = 3.5 if _flash_time > 0.0 else 0.0
 	_flash_mesh.visible = _flash_time > 0.0
 	_update_casings(delta)
+	_update_reload()
 
 
 ## Brass flies out of the port to the right and falls out of view.
