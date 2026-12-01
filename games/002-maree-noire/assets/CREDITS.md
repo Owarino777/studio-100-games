@@ -8,30 +8,22 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | textures/concrete_wall_006 | Poly Haven | https://polyhaven.com/a/concrete_wall_006 | CC0 | 1K albedo, rough, normal (GL) |
 | textures/rusty_metal_02 | Poly Haven | https://polyhaven.com/a/rusty_metal_02 | CC0 | 1K albedo, rough, normal (GL) |
 | textures/painted_metal_shutter | Poly Haven | https://polyhaven.com/a/painted_metal_shutter | CC0 | 1K albedo, rough, normal (GL) |
-| models/Barrel_01 | Poly Haven | https://polyhaven.com/a/Barrel_01 | CC0 | glTF 1K |
 | models/concrete_road_barrier | Poly Haven | https://polyhaven.com/a/concrete_road_barrier | CC0 | glTF 1K |
 | models/lifebuoy | Poly Haven | https://polyhaven.com/a/lifebuoy | CC0 | glTF 1K |
 | models/metal_trash_can | Poly Haven | https://polyhaven.com/a/metal_trash_can | CC0 | glTF 1K |
-| models/industrial_pipe_lamp | Poly Haven | https://polyhaven.com/a/industrial_pipe_lamp | CC0 | glTF 1K |
 | models/ammo_box | Poly Haven | https://polyhaven.com/a/ammo_box | CC0 | glTF 1K |
 | models/large_iron_gate | Josh Dean (Poly Haven) | https://polyhaven.com/a/large_iron_gate | CC0 | glTF, porte payante du Quai, textures 1K ; téléchargé le 01/12/2026 |
-| models/street_lamp_01 | Josh Dean (Poly Haven) | https://polyhaven.com/a/street_lamp_01 | CC0 | glTF, lampadaires du Quai, textures 1K ; téléchargé le 01/12/2026 |
 | models/old_tyre | MP (Poly Haven) | https://polyhaven.com/a/old_tyre | CC0 | glTF, pneus de défense, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/wooden_crate_02 | James Ray Cock, Jurita Burger (Poly Haven) | https://polyhaven.com/a/wooden_crate_02 | CC0 | glTF, caisses, textures réduites à 512 px ; téléchargé le 01/12/2026 |
-| models/Barrel_02 | Jorge Camacho (Poly Haven) | https://polyhaven.com/a/Barrel_02 | CC0 | glTF, fûts, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/ocean_buoy | Mateusz Sadek (Poly Haven) | https://polyhaven.com/a/ocean_buoy | CC0 | glTF, bouée à terre, textures réduites à 512 px ; téléchargé le 01/12/2026 |
-| models/power_box_01 | Rico Cilliers, Yann Kervran (Poly Haven) | https://polyhaven.com/a/power_box_01 | CC0 | glTF, boîtier électrique (future quête), textures réduites à 512 px ; téléchargé le 01/12/2026 |
-| models/wooden_ladder | Miroslav Turura (Poly Haven) | https://polyhaven.com/a/wooden_ladder | CC0 | glTF, échelles du quai, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/rollershutter_door | MP (Poly Haven) | https://polyhaven.com/a/rollershutter_door | CC0 | glTF, rideau de fer du Laboratoire, textures 1K ; téléchargé le 01/12/2026 |
 | models/hanging_industrial_lamp | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/hanging_industrial_lamp | CC0 | glTF, suspensions du labo, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/metal_office_desk | Ulan Cabanilla (Poly Haven) | https://polyhaven.com/a/metal_office_desk | CC0 | glTF, paillasses, textures réduites à 512 px ; téléchargé le 01/12/2026 |
-| models/drawer_cabinet | Ulan Cabanilla (Poly Haven) | https://polyhaven.com/a/drawer_cabinet | CC0 | glTF, armoires à tiroirs, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/medical_box | Ulan Cabanilla (Poly Haven) | https://polyhaven.com/a/medical_box | CC0 | glTF, boîte de premiers secours, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/metal_stool_02 | Ulan Cabanilla (Poly Haven) | https://polyhaven.com/a/metal_stool_02 | CC0 | glTF, tabourets, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/vintage_cabinet_01 | Rico Cilliers (Poly Haven) | https://polyhaven.com/a/vintage_cabinet_01 | CC0 | glTF, armoires d'apothicaire des remèdes, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/metal_tool_chest | John Hutcheson, Yann Kervran (Poly Haven) | https://polyhaven.com/a/metal_tool_chest | CC0 | glTF, servante d'atelier, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | models/worn_metal_rack | Luca B (Poly Haven) | https://polyhaven.com/a/worn_metal_rack | CC0 | glTF, rayonnages, textures réduites à 512 px ; téléchargé le 01/12/2026 |
-| models/propane_tank | Slinc (Poly Haven) | https://polyhaven.com/a/propane_tank | CC0 | glTF, bonbonnes, textures réduites à 512 px ; téléchargé le 01/12/2026 |
 | quaternius/arms_body.scn | Quaternius | Universal Animation Library 1 (Standard), via OpenGameArt | CC0 | Mannequin figé dans la pose « Pistol_Aim_Neutral » pour les bras à la première personne, extrait par `tools/bake_arms.gd` (319 Ko) |
 | sounds/step_stone_*.ogg | Fantozzi, via OpenGameArt « Fantozzi's Footsteps » (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | CC0 | 6 pas sur pierre, coupés, filtrés, OGG mono (48 Ko) |
 | fonts/SpecialElite-Regular.ttf | Astigmatic (Google Fonts) | Apache 2.0 | Licence jointe : `fonts/LICENSE-specialelite.txt` |
@@ -51,9 +43,13 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | rocks/coast_line_01 | Rob Tuytel, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/coast_line_01 | CC0 | Photogrammétrie décimée à 20 000 triangles et textures 512 px par `tools/decimate_rocks.py` (Blender) ; sources non versionnées ; téléchargé le 01/12/2026 |
 | textures/stone_wall_04 | Amal Kumar (Poly Haven) | https://polyhaven.com/a/stone_wall_04 | CC0 | granite de l'enceinte du fort, 512 px ; téléchargé le 01/12/2026 |
 | textures/seaside_rock | Dimitrios Savva (Poly Haven) | https://polyhaven.com/a/seaside_rock | CC0 | sol rocheux hors station, 512 px ; téléchargé le 01/12/2026 |
-| models/modular_industrial_pipes_01 | Jorge Camacho (Poly Haven) | https://polyhaven.com/a/modular_industrial_pipes_01 | CC0 | tuyauteries, textures 512 px ; téléchargé le 01/12/2026 |
 | models/old_military_crate | Jack Mava (Poly Haven) | https://polyhaven.com/a/old_military_crate | CC0 | caisses militaires, textures 512 px ; téléchargé le 01/12/2026 |
-| models/utility_box_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/utility_box_01 | CC0 | coffrets électriques, textures 512 px ; téléchargé le 01/12/2026 |
 | models/industrial_wall_lamp | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/industrial_wall_lamp | CC0 | lampes murales, textures 512 px ; téléchargé le 01/12/2026 |
 | models/metal_jerrycan | Sean Buckley (Poly Haven) | https://polyhaven.com/a/metal_jerrycan | CC0 | jerricans, textures 512 px ; téléchargé le 01/12/2026 |
 | models/overhead_crane | Timothy3D (Poly Haven) | https://polyhaven.com/a/overhead_crane | CC0 | pont roulant du Quai, textures 512 px ; téléchargé le 01/12/2026 |
+| models/barrel_03 | Serhii Khromov (Poly Haven) | https://polyhaven.com/a/barrel_03 | CC0 | fûts en acier peint (remplacent les fûts plastique et à pictogrammes modernes), textures 512 px ; téléchargé le 01/12/2026 |
+| models/street_lamp_02 | Josh Dean (Poly Haven) | https://polyhaven.com/a/street_lamp_02 | CC0 | lanternes de quai sur potence, textures 512 px ; téléchargé le 01/12/2026 |
+| models/vintage_wooden_drawer_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/vintage_wooden_drawer_01 | CC0 | classeurs en bois (casiers du labo), textures 512 px ; téléchargé le 01/12/2026 |
+| models/small_lpg_tank | Ulan Cabanilla (Poly Haven) | https://polyhaven.com/a/small_lpg_tank | CC0 | bouteilles de gaz, textures 512 px ; téléchargé le 01/12/2026 |
+| models/oil_tin | Niklas (Poly Haven) | https://polyhaven.com/a/oil_tin | CC0 | bidons d'huile, textures 512 px ; téléchargé le 01/12/2026 |
+| models/old_military_compressor | Brian Speight (Poly Haven) | https://polyhaven.com/a/old_military_compressor | CC0 | compresseur de démarrage du diesel, textures 512 px ; téléchargé le 01/12/2026 |

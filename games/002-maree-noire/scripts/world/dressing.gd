@@ -51,14 +51,9 @@ static func _masonry(arena: StationArena) -> void:
 
 ## Pipes, junction boxes and lamps on the station's concrete buildings.
 static func _machinery(arena: StationArena) -> void:
-	# Central block (x -5..5, z -9.5..-2.5): pipe runs on its side faces.
-	# (East face only: the west face carries the service stair.)
-	for spec: Array in [[Vector3(5.12, 1.2, -3.4), PI / 2.0], [Vector3(5.12, 1.2, -8.6), PI / 2.0],
-			[Vector3(-18.0, 1.4, -15.62), 0.0], [Vector3(-28.5, 1.4, -15.62), 0.0]]:
-		_model(arena, "modular_industrial_pipes_01", spec[0], Basis(Vector3.UP, spec[1]) * Basis.from_scale(Vector3.ONE * 1.5), false)
-	# Junction boxes by the doors the power runs to.
-	for spec: Array in [[Vector3(-15.55, 0.0, 10.3), PI / 2.0], [Vector3(3.2, 0.0, -2.3), 0.0], [Vector3(15.5, 0.0, -11.9), -PI / 2.0]]:
-		_model(arena, "utility_box_01", spec[0], Basis(Vector3.UP, spec[1]), true)
+	# No pipes or cabinets for show (playtest 8): pipes exist only where
+	# something flows, in the machine room (LabZone); 1974 has no grey
+	# plastic junction boxes.
 	# Caged wall lamps beside the breaches (light comes from the lamp posts).
 	for spec: Array in [[Vector3(-2.6, 3.0, -15.62), 0.0], [Vector3(2.6, 3.0, -15.62), 0.0], [Vector3(15.62, 3.0, 4.6), -PI / 2.0],
 			[Vector3(-15.62, 3.0, -5.6), PI / 2.0], [Vector3(10.4, 3.0, 15.62), PI]]:

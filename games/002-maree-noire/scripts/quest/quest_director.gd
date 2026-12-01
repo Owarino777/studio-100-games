@@ -21,7 +21,7 @@ const RIGHT_CASIER := 2
 const BEACON := Vector3(31.4, 0.0, -15.2)
 const BEAM_SPOT := Vector3(-11.5, 0.2, 12.5)
 const NOTES := [
-	["mecanicien", "Rapport du chef mécanicien", "12 novembre 1974. La tempête a fait sauter le disjoncteur général. Tant qu'il n'est pas réarmé, la station reste aveugle et sourde. La salle des machines est derrière les cuves.\n— R. Le Goff", Vector3(-5.03, 1.5, -5.0), -PI / 2.0],
+	["mecanicien", "Rapport du chef mécanicien", "12 novembre 1974. La tempête a fait sauter le disjoncteur général. Tant qu'il n'est pas réarmé, la station reste aveugle et sourde. La salle des machines est derrière les cuves.\n— R. Le Goff", Vector3(-1.6, 1.5, -2.47), 0.0],
 	["radio", "Journal de veille radio", "Les trois postes ne s'accordent que dans l'ordre où l'on écoute les Noyés : d'abord ceux qui dorment, puis ceux qui veillent sur la cour, enfin ceux que la mer rend.\nLe phare ne répond qu'à qui sait écouter.", Vector3(-29.5, 1.5, 0.22), 0.0],
 	["gardien", "Carnet du gardien de phare", "Certains ont les yeux du phare. S'il en tombe un loin de l'eau, il revient à la marée suivante.\nIl faut le rendre à la mer. Sur le quai, et nulle part ailleurs.", Vector3(21.0, 1.5, 9.98), PI],
 	["docteur", "Notes du Dr Kerhervé", "L'échantillon reste inerte à marée basse. Quand la cloche du port sonne trois fois, l'établi s'éveille : c'est là, et seulement là, qu'il faut l'y déposer.", Vector3(-20.0, 1.5, -0.22), PI],
@@ -52,7 +52,7 @@ func setup(owner_game: MareeGame) -> void:
 		note.setup(spec[0], spec[1], spec[2])
 		notes.append(note)
 	# Lockers in the tank room: a third cabinet and chalked numbers.
-	QuayZone._model(arena, "drawer_cabinet", Vector3(CASIERS_X[2], 0, 15.35), Basis(Vector3.UP, PI), true)
+	LabZone._casier(arena, CASIERS_X[2])
 	for i in CASIERS_X.size():
 		var number := Label3D.new()
 		number.text = ["I", "II", "III"][i]
@@ -60,7 +60,7 @@ func setup(owner_game: MareeGame) -> void:
 		number.font_size = 72
 		number.pixel_size = 0.004
 		number.modulate = Color(0.9, 0.9, 0.85, 0.8)
-		number.position = Vector3(CASIERS_X[i], 2.15, 15.62)
+		number.position = Vector3(CASIERS_X[i], 1.15, 15.62)
 		number.rotation.y = PI
 		arena.add_child(number)
 

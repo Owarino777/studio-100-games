@@ -85,9 +85,13 @@ static func _hangar(arena: StationArena) -> void:
 
 
 static func _props(arena: StationArena, rng: RandomNumberGenerator) -> void:
-	# Ladders down the quay wall where the Drowned climb out.
+	# Iron ladders set into the quay wall where the Drowned climb out:
+	# two stiles and rungs on the face of the wall (face at EDGE + 0.8).
 	for top: Vector3 in LADDERS:
-		_model(arena, "wooden_ladder", Vector3(EDGE + 0.55, -1.2, top.z), Basis(Vector3.UP, -PI / 2.0), false)
+		for side: float in [-0.25, 0.25]:
+			arena._box(Vector3(0.06, 1.6, 0.06), Vector3(EDGE + 0.9, -0.6, top.z + side), "metal", 0.0, false)
+		for k in 5:
+			arena._box(Vector3(0.04, 0.04, 0.5), Vector3(EDGE + 0.92, -1.1 + k * 0.3, top.z), "metal", 0.0, false)
 	# Old tyres hung along the quay face as fenders.
 	for z: float in [-13.0, -6.0, 1.0, 6.0, 13.0]:
 		var hang := Basis(Vector3.UP, PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0)
@@ -96,16 +100,14 @@ static func _props(arena: StationArena, rng: RandomNumberGenerator) -> void:
 	for spot: Vector3 in [Vector3(19.0, 0, -14.6), Vector3(20.3, 0, -14.6), Vector3(19.6, 0.53, -14.6), Vector3(27.5, 0, -14.5), Vector3(28.8, 0, -14.3)]:
 		_model(arena, "wooden_crate_02", spot, Basis(Vector3.UP, rng.randf_range(-0.1, 0.1)), spot.y < 0.1)
 	for spot: Vector3 in [Vector3(22.6, 0, -14.8), Vector3(23.3, 0, -14.6), Vector3(18.0, 0, 2.5), Vector3(29.6, 0, 5.2)]:
-		_model(arena, "Barrel_02", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
+		_model(arena, "barrel_03", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
 	# More stacks across the quay: cover and lanes, not an empty slab.
 	for spot: Vector3 in [Vector3(21.5, 0, -4.0), Vector3(22.8, 0, -4.2), Vector3(22.1, 0.53, -4.1), Vector3(27.8, 0, 3.0), Vector3(27.8, 0, 4.3), Vector3(19.0, 0, 8.5), Vector3(19.0, 0.53, 8.5)]:
 		_model(arena, "wooden_crate_02", spot, Basis(Vector3.UP, PI / 2.0 + rng.randf_range(-0.15, 0.15)), spot.y < 0.1)
 	for spot: Vector3 in [Vector3(24.2, 0, -5.0), Vector3(24.8, 0, -4.4), Vector3(30.2, 0, -7.5), Vector3(17.5, 0, 14.5), Vector3(18.2, 0, 14.6)]:
-		_model(arena, "Barrel_02", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
+		_model(arena, "barrel_03", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
 	# A buoy hauled out for repairs, lying on the quay.
 	_model(arena, "ocean_buoy", Vector3(26.0, 0.48, -3.5), Basis(Vector3.FORWARD, PI / 2.0) * Basis(Vector3.UP, 0.4), true)
-	# Junction box by the gate: the station's power runs through here.
-	_model(arena, "power_box_01", Vector3(16.6, 1.3, -12.6), Basis(Vector3.UP, PI / 2.0), false)
 
 
 ## Café de Quart cabinet against the net store, facing the gate.
@@ -181,11 +183,13 @@ static func _part(parent: Node3D, mesh: PrimitiveMesh, size: Vector3, pos: Vecto
 	parent.add_child(part)
 
 
-## Sodium street lamps along the quay and a red harbour light at the end.
+## Harbour lanterns on steel posts along the quay (period cast-iron
+## brackets, not modern street lights) and a red light at the end.
 static func _lights(arena: StationArena) -> void:
 	for z: float in [-12.0, 0.0, 12.0]:
 		var base := Vector3(30.4, 0, z)
-		_model(arena, "street_lamp_01", base, Basis(Vector3.UP, PI / 2.0), false)
+		arena._box(Vector3(0.14, 4.2, 0.14), base + Vector3(0, 2.1, 0), "metal", 0.0, false)
+		_model(arena, "street_lamp_02", base + Vector3(-0.07, 3.0, 0), Basis(Vector3.UP, -PI / 2.0), false)
 		var light := OmniLight3D.new()
 		light.light_color = StationArena.SODIUM
 		light.light_energy = 3.0

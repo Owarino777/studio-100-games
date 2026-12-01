@@ -154,8 +154,9 @@ func _tank_room(arena: StationArena) -> void:
 	_model(arena, "metal_office_desk", Vector3(-22.5, 0, 10.5), PI, true)
 	for spot: Vector3 in [Vector3(-23.2, 0, 4.4), Vector3(-21.4, 0, 11.7)]:
 		_model(arena, "metal_stool_02", spot, spot.x, false)
+	# Wooden filing cabinets (sample records), as a 1960s lab had.
 	for x: float in [-26.0, -24.7]:
-		_model(arena, "drawer_cabinet", Vector3(x, 0, 15.35), PI, true)
+		_casier(arena, x)
 	_model(arena, "medical_box", Vector3(-16.68, 1.5, 3.0), -PI / 2.0, false)
 	tonique = RemedyStation.new()
 	tonique.position = Vector3(-19.2, 0, 15.25)
@@ -183,15 +184,24 @@ func _machine_room(arena: StationArena) -> void:
 	for z: float in [-12.0, -6.0]:
 		_model(arena, "worn_metal_rack", Vector3(-31.35, 0, z), PI / 2.0, true)
 	for spot: Vector3 in [Vector3(-30.9, 0, -14.9), Vector3(-30.4, 0, -15.1), Vector3(-30.7, 0, -2.0)]:
-		_model(arena, "propane_tank", spot, spot.z, false)
+		_model(arena, "small_lpg_tank", spot, spot.z, false)
+	# Air compressor for the diesel's starter, oil tins by the engine.
+	var compressor := _model(arena, "old_military_compressor", Vector3(-27.0, 0, -12.6), PI / 2.0, false)
+	compressor.position -= compressor.basis * Vector3(-0.42, 0, -4.22)
+	for spot: Vector3 in [Vector3(-25.1, 0, -10.2), Vector3(-24.9, 0, -10.45), Vector3(-29.0, 0, -7.8)]:
+		_model(arena, "oil_tin", spot, spot.x * 2.0, false)
 	_model(arena, "metal_tool_chest", Vector3(-19.5, 0, -15.3), 0.0, true)
 	# The tide bench, against the courtyard-side wall of the machine room.
 	bench = TideBench.new()
 	bench.position = Vector3(-17.2, 0, -8.0)
 	bench.rotation.y = -PI / 2.0
 	arena.nav_region.add_child(bench)
-	# The breaker: junction box on the north wall with a big lever.
-	_model(arena, "power_box_01", BREAKER + Vector3(0, 1.2, -0.35), 0.0, false)
+	# The breaker: a 1950s switchboard, slate panel with porcelain fuse
+	# carriers, and the big knife-switch lever.
+	arena._box(Vector3(1.1, 1.3, 0.05), BREAKER + Vector3(0.1, 1.45, -0.37), "slate", 0.0, false)
+	for k in 3:
+		arena._box(Vector3(0.12, 0.2, 0.08), BREAKER + Vector3(-0.25 + k * 0.2, 1.85, -0.32), "porcelain", 0.0, false)
+	arena._box(Vector3(0.5, 0.06, 0.06), BREAKER + Vector3(-0.05, 1.05, -0.32), "copper", 0.0, false)
 	breaker_lever = Node3D.new()
 	breaker_lever.position = BREAKER + Vector3(0.45, 1.35, -0.3)
 	arena.add_child(breaker_lever)
@@ -263,6 +273,24 @@ func _cylinder_mesh(arena: StationArena, radius: float, height: float, pos: Vect
 	mesh.position = pos
 	arena.add_child(mesh)
 	return mesh
+
+
+const CASIER_SCALE := 0.74
+
+
+## One wooden filing cabinet against the tank room's south wall.
+static func _casier(arena: StationArena, x: float) -> void:
+	# The model is 1.7 m wide: scaled to fit three side by side.
+	var holder := QuayZone._model(arena, "vintage_wooden_drawer_01", Vector3(x, 0, 15.2), Basis(Vector3.UP, PI), true)
+	if holder == null:
+		return
+	for child in holder.get_children():
+		if child is CollisionShape3D:
+			var shape := child as CollisionShape3D
+			(shape.shape as BoxShape3D).size *= CASIER_SCALE
+			shape.position *= CASIER_SCALE
+		else:
+			(child as Node3D).scale = Vector3.ONE * CASIER_SCALE
 
 
 func _model(arena: StationArena, id: String, pos: Vector3, yaw: float, collide: bool) -> Node3D:

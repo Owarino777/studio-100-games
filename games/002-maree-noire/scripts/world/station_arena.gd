@@ -202,6 +202,10 @@ func _make_materials() -> void:
 	_mats["shutter"] = _pbr("painted_metal_shutter", 0.4, Color(1, 1, 1))
 	# Flat concrete roofs, dark with tar and rain.
 	_mats["roof"] = _pbr("damaged_concrete_floor_02", 0.35, Color(0.34, 0.34, 0.35))
+	# Switchboard parts: slate panel, glazed porcelain, bare copper.
+	_mats["slate"] = _flat(Color(0.09, 0.1, 0.11), 0.75)
+	_mats["porcelain"] = _flat(Color(0.82, 0.8, 0.74), 0.25)
+	_mats["copper"] = _flat(Color(0.55, 0.3, 0.16), 0.35, 0.9)
 
 
 func _pbr(texture_id: String, scale: float, tint: Color) -> StandardMaterial3D:
@@ -396,8 +400,9 @@ func _build_lab() -> void:
 		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 2.23, -2.45), "metal", 0.0, false)
 		_box(Vector3(0.06, 1.1, 0.1), Vector3(x, 2.8, -2.45), "metal", 0.0, false)
 	_box(Vector3(1.8, 2.6, 0.08), Vector3(0, 1.3, -2.46), "shutter", 0.0, false)
-	# Clinical cyan over the lab door: the light has a visible source.
-	_prop("industrial_pipe_lamp", Vector3(0, 3.25, -2.3), 0.0, false)
+	# Clinical cyan over the lab door: the light has a visible source
+	# (a caged bulkhead lamp, as fitted to ships and stations then).
+	_prop("industrial_wall_lamp", Vector3(0, 3.25, -2.45), 0.0, false)
 	var door_light := OmniLight3D.new()
 	door_light.light_color = CLINIC
 	door_light.light_energy = 1.6
@@ -417,7 +422,8 @@ func _build_cover() -> void:
 		for k in [-1, 0, 1]:
 			_prop("concrete_road_barrier", row[0] + basis * Vector3(k * 1.1, 0, 0), row[1] + PI / 2.0)
 	for p: Vector3 in [Vector3(10.5, 0, -9), Vector3(11.3, 0, -8.2), Vector3(10.6, 0, -7.4), Vector3(-12, 0, 8)]:
-		_prop("Barrel_01", p, p.x * 1.3)
+		# Plain painted steel drums (no modern hazard pictograms).
+		_prop("barrel_03", p, p.x * 1.3)
 	for p: Vector3 in [Vector3(4.6, 0, -2.0), Vector3(-3.4, 0, -1.9)]:
 		_prop("metal_trash_can", p, p.x)
 	for p: Vector3 in [Vector3(-7.9, 1.2, 2.8), Vector3(8.6, 1.2, -1.3)]:
