@@ -106,6 +106,18 @@ static func _build() -> void:
 		var f: float = notes[k]
 		var env := minf(tk * 30.0, 1.0) * exp(-tk * 3.5)
 		return (sin(TAU * f * t) * 0.6 + sin(TAU * f * 0.5 * t) * 0.3) * env * 0.35)
+	# Radios: a burst of static (wrong order), a low hum (right set), and the
+	# lighthouse's answer: a slow, deep, detuned chord.
+	var lp_static: Array[float] = [0.0]
+	_bank["static"] = _make(0.7, func(t: float) -> float:
+		lp_static[0] = lerpf(lp_static[0], rng.randf_range(-1, 1), 0.5)
+		return lp_static[0] * (0.6 + 0.4 * sin(TAU * 13.0 * t)) * exp(-t * 2.5) * 0.5)
+	_bank["tone"] = _make(1.3, func(t: float) -> float:
+		var env := sin(PI * clampf(t / 1.3, 0.0, 1.0))
+		return (sin(TAU * 146.8 * t) + 0.6 * sin(TAU * 147.6 * t) + 0.3 * sin(TAU * 293.6 * t)) * env * 0.25)
+	_bank["answer"] = _make(3.5, func(t: float) -> float:
+		var env := sin(PI * clampf(t / 3.5, 0.0, 1.0))
+		return (sin(TAU * 73.4 * t) + 0.7 * sin(TAU * 87.3 * t) + 0.5 * sin(TAU * 110.0 * t) + 0.3 * sin(TAU * 110.6 * t)) * env * 0.25)
 	_bank["step"] = _make(0.12, func(t: float) -> float:
 		return rng.randf_range(-1, 1) * exp(-t * 45.0) * 0.25)
 	_bank["round"] = _make(2.4, func(t: float) -> float:

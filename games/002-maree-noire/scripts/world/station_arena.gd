@@ -30,11 +30,14 @@ var cafe: RemedyStation
 var barricades: Array[Barricade] = []
 ## The sea chest (random weapon), against the courtyard's north wall.
 var sea_chest: SeaChest
+## Secret quest, step 2: three radio sets (lab = I, courtyard = II, quay = III).
+var radios: Array[RadioSet] = []
 ## Weapon racks of every zone.
 var wall_buys: Array[WallBuy] = []
 var player_start := Vector3(0, 1.0, 9)
 var nav_region := NavigationRegion3D.new()
 var lighthouse_beam: SpotLight3D
+var lighthouse_lantern: MeshInstance3D
 var environment: Environment
 var lamps: Array[OmniLight3D] = []
 
@@ -79,6 +82,13 @@ func _ready() -> void:
 		[Vector3(-31.2, 0, -3.6), PI / 2.0, lab.door],
 	]
 	sea_chest.moved.connect(func(_c: SeaChest) -> void: rebake_navigation())
+	for spec: Array in [[1, Vector3(-31.55, 1.1, 2.6), PI / 2.0], [2, Vector3(-6.0, 1.1, 15.55), PI], [3, Vector3(29.8, 1.1, -15.55), 0.0]]:
+		var radio := RadioSet.new()
+		radio.position = spec[1]
+		radio.rotation.y = spec[2]
+		add_child(radio)
+		radio.setup(spec[0])
+		radios.append(radio)
 	add_wall_buy("smg", "Pistolet-mitrailleur", Economy.WALL_SMG, Vector3(-19.4, 1.45, 0.22), 0.0)
 	nav_region.bake_navigation_mesh(false)
 
@@ -91,6 +101,17 @@ func add_wall_buy(id: String, title: String, price: int, at: Vector3, yaw: float
 	rack.setup(id, title, price)
 	wall_buys.append(rack)
 	return rack
+
+
+## Secret quest step 2: the lighthouse turns red.
+func lighthouse_red() -> void:
+	lighthouse_beam.light_color = Color(1.0, 0.12, 0.08)
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(0.6, 0.05, 0.03)
+	red.emission_enabled = true
+	red.emission = Color(1.0, 0.1, 0.06)
+	red.emission_energy_multiplier = 6.0
+	lighthouse_lantern.material_override = red
 
 
 ## After a door opens: rebake in the background so the Drowned use it too.
@@ -491,4 +512,5 @@ func _build_backdrop() -> void:
 	lantern.mesh = sphere
 	lantern.material_override = _mats["lamp"]
 	lantern.position = Vector3(34, 22.5, -48)
+	lighthouse_lantern = lantern
 	add_child(lantern)

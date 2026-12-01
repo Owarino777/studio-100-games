@@ -84,28 +84,42 @@ func _ready() -> void:
 	add_child(_flash_mesh)
 
 
-## Tide bench mark: thin cyan bands of light running along the weapon,
-## added on top of its own materials.
-const UPGRADE_SHADER := """shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never;
-void fragment() {
-	// Thin bands of light running along the weapon, over a faint tint.
-	float wave = smoothstep(0.96, 1.0, sin(VERTEX.z * 45.0 + TIME * 3.0));
-	ALBEDO = vec3(0.2, 0.8, 0.75) * (0.035 + wave * 0.35);
-}"""
-static var _sheen: ShaderMaterial
-
-
+## Tide bench mark: a small cyan glow that lights only the weapon, and
+## two thin glowing lines along its sides. The weapon keeps its own
+## materials (a material overlay washed the whole weapon out in tests).
 func set_upgraded(id: String, on: bool) -> void:
 	if not _models.has(id):
 		return
-	if _sheen == null:
-		_sheen = ShaderMaterial.new()
-		var shader := Shader.new()
-		shader.code = UPGRADE_SHADER
-		_sheen.shader = shader
-	for mesh: MeshInstance3D in (_models[id].root as Node3D).find_children("*", "MeshInstance3D", true, false):
-		mesh.material_overlay = _sheen if on else null
+	var root: Node3D = _models[id].root
+	var old := root.get_node_or_null("TideMark")
+	if old != null:
+		old.free()
+	if not on:
+		return
+	var mark := Node3D.new()
+	mark.name = "TideMark"
+	root.add_child(mark)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.3, 0.95, 0.88)
+	glow.light_energy = 0.5
+	glow.omni_range = 0.35
+	glow.light_cull_mask = 1 << (LAYER_VIEWMODEL - 1)
+	glow.position = Vector3(0.06, 0.05, -0.15)
+	mark.add_child(glow)
+	var line := StandardMaterial3D.new()
+	line.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line.albedo_color = Color(0.4, 1.0, 0.92)
+	var muzzle: Vector3 = _models[id].muzzle
+	for side: float in [-1.0, 1.0]:
+		var strip := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.0015, 0.003, absf(muzzle.z) * 0.6)
+		strip.mesh = box
+		strip.material_override = line
+		strip.position = Vector3(side * 0.0185, 0.022, muzzle.z * 0.4)
+		strip.layers = 1 << (LAYER_VIEWMODEL - 1)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mark.add_child(strip)
 
 
 func show_weapon(id: String) -> void:

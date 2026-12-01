@@ -27,6 +27,10 @@ var _repair_timer := 0.0
 var repair_points_round := 0
 ## Seconds left of "Double prime".
 var double_time := 0.0
+## Secret quest progress: 1 = power back, 2 = the lighthouse answered.
+var quest_stage := 0
+var _radio_next := 1
+var _radio_sound := AudioStreamPlayer.new()
 ## At most one full-refill crate per round.
 var _crate_available := true
 
@@ -76,6 +80,8 @@ func _ready() -> void:
 	_chest_sound.stream = Sfx.get_stream("chest")
 	_chest_sound.volume_db = -4.0
 	add_child(_chest_sound)
+	_radio_sound.volume_db = -4.0
+	add_child(_radio_sound)
 	if auto_start:
 		_intermission = 2.5
 	if skip_title:
@@ -137,6 +143,10 @@ func _interaction() -> Array:
 			return [door.prompt(player.points), try_open.bind(door)]
 	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
 		return ["[E]  Réarmer le disjoncteur", restore_power]
+	for radio in arena.radios:
+		if radio.can_reach(at) and not radio.tuned and quest_stage < 2:
+			# Deliberately vague: the order is the secret.
+			return ["Poste radio  ·  muet" if not arena.lab.powered else "[E]  Tourner le bouton", tune_radio.bind(radio)]
 	if arena.lab.bench.can_reach(at):
 		return [arena.lab.bench.prompt(player, arena.lab.powered), try_upgrade]
 	var chest := arena.sea_chest
@@ -163,6 +173,7 @@ func restore_power() -> void:
 	if arena.lab.powered:
 		return
 	arena.lab.set_power(true)
+	quest_stage = maxi(quest_stage, 1)
 	for station: RemedyStation in [arena.lab.tonique, arena.cafe]:
 		station.set_powered(true)
 	_gate_sound.play()
@@ -188,6 +199,33 @@ func repair_once(barricade: Barricade) -> bool:
 		player.points += paid
 		repair_points_round += paid
 	return true
+
+
+## Secret quest step 2: radios in the chalked order. A wrong one resets.
+func tune_radio(radio: RadioSet) -> void:
+	if not arena.lab.powered or radio.tuned or quest_stage >= 2:
+		return
+	if radio.order != _radio_next:
+		for other in arena.radios:
+			other.set_tuned(false)
+		_radio_next = 1
+		_play_radio("static")
+		return
+	radio.set_tuned(true)
+	_radio_next += 1
+	if _radio_next <= arena.radios.size():
+		_play_radio("tone")
+		return
+	quest_stage = 2
+	_play_radio("answer")
+	arena.lighthouse_red()
+	hud.show_banner("Le phare a répondu")
+	print("MAREE_QUEST 2")
+
+
+func _play_radio(sound: String) -> void:
+	_radio_sound.stream = Sfx.get_stream(sound)
+	_radio_sound.play()
 
 
 ## Tide bench: upgrade the weapon held (power on, once per weapon).

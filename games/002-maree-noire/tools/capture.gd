@@ -120,6 +120,16 @@ func _run() -> void:
 	_look(Vector3(-22.0, 0.1, -4.0), Vector3(-26.0, 1.4, -12.0))
 	await _wait(1.0)
 	await _shot("22-upgraded")
+	# Secret quest step 2: a radio set, then the lighthouse answering in red.
+	var courtyard_radio: RadioSet = game.arena.radios[1]
+	_look(courtyard_radio.global_position + Vector3(0.4, -1.0, -1.6), courtyard_radio.global_position + Vector3(0, 0.25, 0))
+	await _wait(0.4)
+	await _shot("23-radio")
+	for radio: RadioSet in game.arena.radios:
+		game.tune_radio(radio)
+	_look(Vector3(4.0, 0.1, 4.0), Vector3(34.0, 20.0, -48.0))
+	await _wait(1.5)
+	await _shot("24-red-lighthouse")
 	# Lot 2: a wall rack, the sea chest mid-draw, a Drowned at a barricade.
 	_look(Vector3(7.4, 0.1, -5.2), Vector3(5.0, 1.35, -6.0))
 	await _wait(0.4)

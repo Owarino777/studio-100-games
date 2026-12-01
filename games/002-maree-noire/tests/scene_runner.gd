@@ -37,6 +37,7 @@ func _run() -> void:
 	await _test_sea_chest()
 	await _test_double_prime()
 	await _test_tide_bench()
+	await _test_radios()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -509,6 +510,25 @@ func _test_tide_bench() -> void:
 	_expect(game.hud._slot_labels[player.current].text.to_lower().contains("grande marée"), "the HUD shows the new name")
 	player.points = Economy.UPGRADE
 	_expect(not game.try_upgrade(), "a weapon is upgraded only once")
+
+
+## Secret quest step 2 (power already back): a wrong set resets the
+## sequence; I, II, III in order turns the lighthouse red.
+func _test_radios() -> void:
+	var radios := game.arena.radios
+	var by_order := {}
+	for radio in radios:
+		by_order[radio.order] = radio
+	_expect(radios.size() == 3 and game.quest_stage == 1, "three radio sets, quest at step 1 after the power")
+	_place_player(by_order[1].global_position + Vector3(0, -1.0, 0) + by_order[1].global_basis.z * 1.2)
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("bouton"), "a radio offers to turn its knob")
+	game.tune_radio(by_order[1])
+	game.tune_radio(by_order[3])
+	_expect(not by_order[1].tuned and game.quest_stage == 1, "a set out of order brings static and resets")
+	for n in [1, 2, 3]:
+		game.tune_radio(by_order[n])
+	_expect(game.quest_stage == 2 and game.arena.lighthouse_beam.light_color.g < 0.3, "I, II, III in order: the lighthouse answers in red")
 
 
 func _frames(count: int) -> void:
