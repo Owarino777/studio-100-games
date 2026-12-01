@@ -75,6 +75,7 @@ static func build(arena: StationArena) -> BasinZone:
 	basin._hut(arena)
 	basin._water(arena)
 	basin._lights(arena)
+	basin._dressing(arena)
 	basin.quay_door = basin._door(arena, QUAY_DOOR_X)
 	basin.court_door = basin._door(arena, COURT_DOOR_X)
 	basin.sel = RemedyStation.new()
@@ -293,6 +294,155 @@ func _stair(arena: StationArena) -> void:
 	for k in 4:
 		var t := (k + 0.5) / 4.0
 		arena._box(Vector3(0.05, 0.95, 0.05), Vector3(STAIR_X - 0.6, ROOF_TOP * (1.0 - t) + 0.47, STAIR_TOP_Z + run * t), "metal", 0.0, false)
+
+
+## What a working dry dock leaves behind: a fishing boat's wreck on the
+## mud, the weed line of the tides on the pit walls, bollards, chains and
+## rope, puddles, the lock-keeper's life jackets. Period objects only.
+func _dressing(arena: StationArena) -> void:
+	_wreck(arena, Vector3(26.5, FLOOR_Y, -24.0), 0.55)
+	# Weed line: dark green, wet, up to where the spring tides reach.
+	var weed := StandardMaterial3D.new()
+	weed.albedo_color = Color(0.05, 0.08, 0.04, 0.82)
+	weed.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	weed.roughness = 0.25
+	var band := WATER_HIGH - FLOOR_Y + 0.15
+	var y := FLOOR_Y + band / 2.0
+	for spec: Array in [[Vector3(PIT_X1 - PIT_X0, band, 0.02), Vector3((PIT_X0 + PIT_X1) / 2.0, y, PIT_S - 0.02)],
+			[Vector3(PIT_X1 - PIT_X0, band, 0.02), Vector3((PIT_X0 + PIT_X1) / 2.0, y, PIT_N + 0.02)],
+			[Vector3(0.02, band, PIT_S - PIT_N), Vector3(PIT_X0 + 0.02, y, (PIT_S + PIT_N) / 2.0)],
+			[Vector3(0.02, band, CHANNEL_S - PIT_S), Vector3(PIT_X1 - 0.02, y, (PIT_S + CHANNEL_S) / 2.0)],
+			[Vector3(0.02, band, PIT_N - CHANNEL_N), Vector3(PIT_X1 - 0.02, y, (CHANNEL_N + PIT_N) / 2.0)]]:
+		var mesh := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = spec[0]
+		mesh.mesh = box
+		mesh.material_override = weed
+		mesh.position = spec[1]
+		arena.add_child(mesh)
+	# Clumps of wrack on the mud.
+	var wrack := StandardMaterial3D.new()
+	wrack.albedo_color = Color(0.11, 0.1, 0.05)
+	wrack.roughness = 0.8
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1861
+	for k in 18:
+		var clump := MeshInstance3D.new()
+		var blob := SphereMesh.new()
+		blob.radius = rng.randf_range(0.2, 0.45)
+		blob.height = blob.radius * 0.22
+		clump.mesh = blob
+		clump.material_override = wrack
+		var along_wall := rng.randf() < 0.6
+		var x := rng.randf_range(PIT_X0 + 0.4, PIT_X1 - 0.4)
+		var z := (PIT_S - 0.5 if rng.randf() < 0.5 else PIT_N + 0.5) if along_wall else rng.randf_range(PIT_N + 1.0, PIT_S - 1.0)
+		clump.position = Vector3(x, FLOOR_Y, z)
+		clump.scale = Vector3(rng.randf_range(1.0, 2.2), 1.0, rng.randf_range(0.8, 1.6))
+		clump.rotation.y = rng.randf() * TAU
+		arena.add_child(clump)
+	for spot: Vector3 in [Vector3(23.5, FLOOR_Y, -30.0), Vector3(28.0, FLOOR_Y, -22.5), Vector3(33.0, FLOOR_Y, -28.0), Vector3(24.0, FLOOR_Y, -26.5)]:
+		arena.add_puddle(spot, Vector2(3.0, 2.2), spot.x)
+	for spot: Vector3 in [Vector3(15.0, 0, -22.0), Vector3(27.0, 0, -37.5)]:
+		arena.add_puddle(spot, Vector2(3.5, 2.5), spot.z)
+	# Cast-iron bollards along the pit edges, chains hanging into it.
+	var chain_mat: Material = arena._mats["metal"]
+	for spot: Vector3 in [Vector3(23.0, 0, PIT_S + 0.45), Vector3(28.0, 0, PIT_S + 0.45), Vector3(PIT_X0 - 0.45, 0, -24.0),
+			Vector3(PIT_X0 - 0.45, 0, -30.5), Vector3(23.5, 0, PIT_N - 0.45), Vector3(28.5, 0, PIT_N - 0.45)]:
+		arena._cylinder(0.17, 0.55, spot + Vector3(0, 0.27, 0), "metal")
+		var cap := MeshInstance3D.new()
+		var head := CylinderMesh.new()
+		head.top_radius = 0.24
+		head.bottom_radius = 0.2
+		head.height = 0.08
+		cap.mesh = head
+		cap.material_override = chain_mat
+		cap.position = spot + Vector3(0, 0.58, 0)
+		arena.add_child(cap)
+	for spot: Vector3 in [Vector3(25.5, 0, PIT_S - 0.08), Vector3(PIT_X0 + 0.08, 0, -26.0), Vector3(26.0, 0, PIT_N + 0.08)]:
+		var hang := MeshInstance3D.new()
+		var link := CylinderMesh.new()
+		link.top_radius = 0.025
+		link.bottom_radius = 0.025
+		link.height = -FLOOR_Y - 0.2
+		link.radial_segments = 6
+		hang.mesh = link
+		hang.material_override = chain_mat
+		hang.position = spot + Vector3(0, FLOOR_Y / 2.0 - 0.1, 0)
+		arena.add_child(hang)
+	# Coils of rope by the bollards.
+	var rope := StandardMaterial3D.new()
+	rope.albedo_color = Color(0.36, 0.28, 0.17)
+	rope.roughness = 0.95
+	for spot: Vector3 in [Vector3(22.2, 0.06, -19.9), Vector3(18.8, 0.06, -31.4), Vector3(29.4, 0.06, -34.6)]:
+		for k in 3:
+			var coil := MeshInstance3D.new()
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.22 + k * 0.01
+			torus.outer_radius = 0.3 + k * 0.01
+			coil.mesh = torus
+			coil.material_override = rope
+			coil.position = spot + Vector3(0, k * 0.07, 0)
+			arena.add_child(coil)
+	# Stores along the north quay and the west wall, leaving the lanes free.
+	QuayZone._model(arena, "old_military_crate", Vector3(12.0, 0, -39.0), Basis(Vector3.UP, 0.1), true)
+	QuayZone._model(arena, "wooden_crate_02", Vector3(13.4, 0, -39.1), Basis(Vector3.UP, -0.05), true)
+	QuayZone._model(arena, "wooden_crate_02", Vector3(13.4, 0.53, -39.1), Basis(Vector3.UP, 0.2), false)
+	for spot: Vector3 in [Vector3(10.9, 0, -33.0), Vector3(11.0, 0, -33.8), Vector3(10.9, 0, -24.5)]:
+		QuayZone._model(arena, "barrel_03", spot, Basis(Vector3.UP, spot.z), true)
+	for spot: Vector3 in [Vector3(30.6, 0, -21.6), Vector3(35.2, 0, -21.7)]:
+		QuayZone._model(arena, "metal_jerrycan", spot, Basis(Vector3.UP, spot.x), false)
+	# Life jackets and a lifebuoy hung by the lock-keeper's door.
+	for x: float in [34.8, 35.5]:
+		QuayZone._model(arena, "life_jacket", Vector3(x, 1.3, HUT_S + 0.1), Basis.IDENTITY, false)
+
+
+## A fishing boat left to rot on the mud: keel, stem, ribs, a few planks
+## still on one side, heeled over. Low collider: cover in the pit.
+func _wreck(arena: StationArena, at: Vector3, yaw: float) -> void:
+	var boat := Node3D.new()
+	boat.position = at
+	boat.rotation = Vector3(0, yaw, 0.18)
+	arena.add_child(boat)
+	var wood: Material = arena._mats["planks"]
+	var length := 6.0
+	_part(boat, Vector3(0.22, 0.25, length), Vector3(0, 0.12, 0), wood)
+	var stem := _part(boat, Vector3(0.18, 1.6, 0.22), Vector3(0, 0.75, -length / 2.0 - 0.1), wood)
+	stem.rotation.x = 0.25
+	var stern := _part(boat, Vector3(0.18, 1.3, 0.22), Vector3(0, 0.6, length / 2.0), wood)
+	stern.rotation.x = -0.15
+	for k in 9:
+		var z := -length / 2.0 + 0.5 + k * (length - 1.0) / 8.0
+		var beam := 1.0 + 0.6 * sin(PI * (k + 0.5) / 9.0)
+		for side: float in [-1.0, 1.0]:
+			var low := _part(boat, Vector3(0.1, 0.8, 0.12), Vector3(side * beam * 0.35, 0.4, z), wood)
+			low.rotation.z = -side * 0.9
+			var high := _part(boat, Vector3(0.1, 0.9, 0.12), Vector3(side * beam * 0.82, 1.05, z), wood)
+			high.rotation.z = -side * 0.25
+			if k == 4 and side > 0.0:
+				high.rotation.z = -0.9
+	for k in 3:
+		var plank := _part(boat, Vector3(0.05, 0.22, length * 0.7), Vector3(-0.55 - k * 0.24, 0.35 + k * 0.28, 0.3), wood)
+		plank.rotation.z = 0.9 - k * 0.25
+	var body := StaticBody3D.new()
+	body.collision_layer = StationArena.LAYER_WORLD
+	body.transform = Transform3D(Basis(Vector3.UP, yaw), at + Vector3(0, 0.3, 0))
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.5, 0.6, length - 0.6)
+	shape.shape = box
+	body.add_child(shape)
+	arena.nav_region.add_child(body)
+
+
+static func _part(parent: Node3D, size: Vector3, at: Vector3, mat: Material) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = mat
+	mesh.position = at
+	parent.add_child(mesh)
+	return mesh
 
 
 ## Harbour lanterns on posts around the pit, like the quay's: sodium

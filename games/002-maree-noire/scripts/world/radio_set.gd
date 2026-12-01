@@ -1,10 +1,12 @@
 class_name RadioSet
 extends Node3D
-## A 1970s valve radio on a wall shelf, part of the secret quest (step 2):
+## A valve field radio on a wall shelf, part of the secret quest (step 2):
 ## the three sets must be switched on in the order chalked above them.
-## Built from primitives; faces the node's +Z.
+## Faces the node's +Z.
 
 const REACH := 2.0
+const MODEL := "res://assets/polyhaven/models/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf"
+const SCALE := 1.25
 
 ## Position in the secret order (1 to 3), chalked on the wall as I, II, III.
 var order := 1
@@ -14,34 +16,32 @@ var _dial := StandardMaterial3D.new()
 
 func setup(position_in_order: int) -> void:
 	order = position_in_order
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.3, 0.17, 0.08)
-	wood.roughness = 0.5
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.55, 0.48, 0.36)
-	cloth.roughness = 1.0
 	var metal := StandardMaterial3D.new()
 	metal.albedo_color = Color(0.6, 0.58, 0.52)
 	metal.metallic = 0.8
 	metal.roughness = 0.35
-	_part(Vector3(0.7, 0.04, 0.36), Vector3(0, -0.02, 0), metal)
-	_part(Vector3(0.52, 0.32, 0.26), Vector3(0, 0.16, 0), wood)
-	_part(Vector3(0.24, 0.2, 0.01), Vector3(-0.1, 0.17, 0.131), cloth)
+	_part(Vector3(0.95, 0.04, 0.55), Vector3(0, -0.02, 0.06), metal)
+	# The set itself: a field radio of the period with its microphone and
+	# Morse key (Poly Haven, CC0), on the shelf; its dial glows when tuned.
+	var scene := load(MODEL) as PackedScene
+	if scene != null:
+		var radio := scene.instantiate() as Node3D
+		radio.scale = Vector3.ONE * SCALE
+		radio.position = Vector3(0.04, 0.0, -0.02)
+		add_child(radio)
 	_dial.albedo_color = Color(0.4, 0.33, 0.15)
 	_dial.emission_enabled = true
 	_dial.emission = Color(1.0, 0.75, 0.35)
-	_part(Vector3(0.16, 0.06, 0.01), Vector3(0.14, 0.22, 0.131), _dial)
-	for x: float in [0.09, 0.19]:
-		var knob := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.022
-		cyl.bottom_radius = 0.025
-		cyl.height = 0.025
-		knob.mesh = cyl
-		knob.material_override = metal
-		knob.rotation.x = PI / 2.0
-		knob.position = Vector3(x, 0.1, 0.14)
-		add_child(knob)
+	var glow := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.04 * SCALE
+	disc.bottom_radius = 0.04 * SCALE
+	disc.height = 0.004
+	glow.mesh = disc
+	glow.material_override = _dial
+	glow.rotation.x = PI / 2.0
+	glow.position = Vector3(0.04 - 0.036 * SCALE, 0.049 * SCALE, -0.02 + 0.124 * SCALE)
+	add_child(glow)
 	# Chalk sign on the wall above: who listens here (see the radio log).
 	var chalk := Label3D.new()
 	chalk.text = ["Zz", "( o )", "~ ~ ~"][order - 1]
