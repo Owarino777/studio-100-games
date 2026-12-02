@@ -232,6 +232,10 @@ func _run() -> void:
 	game.menu.show_extras()
 	await _wait(0.2)
 	await _shot("10c-extras")
+	var ach := game.achievements
+	game.menu.show_achievements(ach.describe(), ach.done.size(), Achievements.LIST.size())
+	await _wait(0.2)
+	await _shot("10d-achievements")
 	print("MAREE_CAPTURE done -> %s" % out_dir)
 	quit(0)
 

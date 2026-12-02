@@ -46,6 +46,7 @@ func _run() -> void:
 	await _test_radios()
 	await _test_quest_full()
 	await _test_save_and_resume()
+	await _test_achievements()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -954,6 +955,53 @@ func _test_quest_full() -> void:
 	for i in QuestDirector.FINAL_WAVE:
 		quest.on_final_kill()
 	_expect(quest.stage == QuestDirector.STAGE_DONE and game.menu.mode == "ending", "surviving it ends the quest (ending screen)")
+	game.menu.close()
+	paused = false
+
+
+## Succès: earned by what the suite just played, counted across nights,
+## saved and read back, secret ones masked, a ticket on screen, a menu page.
+func _test_achievements() -> void:
+	var ach := game.achievements
+	_expect(not ach.persist, "tests never write the player's own achievements")
+	var earned := true
+	for id: String in ["DOOR_QUAY", "POWER", "DOOR_BASIN", "DOOR_DIKE", "LANTERN", "RHUM", "GUARDIAN", "WAVE", "RADIOS", "ENDING"]:
+		if not ach.is_done(id):
+			earned = false
+			print("  not earned: %s" % id)
+	_expect(earned, "playing unlocks them: doors, power, lighthouse, rum, Guardian, wave, quest")
+	_expect(game.hud.achievement_label.text.begins_with("SUCCÈS"), "an unlock shows a ticket on screen")
+	var path := "user://test_achievements.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var fresh := Achievements.new()
+	fresh.path = path
+	root.add_child(fresh)
+	var masked := 0
+	for line: String in fresh.describe():
+		masked += 1 if line.begins_with("Succès secret") else 0
+	_expect(masked == 4 and not "
+".join(PackedStringArray(fresh.describe())).contains("lentille"), "secret achievements stay masked until earned")
+	fresh.add("kills", 499)
+	_expect(not fresh.is_done("KILLS_500") and fresh.progress("KILLS_500") == "499 / 500", "counters show their progress")
+	fresh.add("kills")
+	_expect(fresh.is_done("KILLS_500"), "the 500th Drowned unlocks Cinq cents à la mer")
+	fresh.unlock("ROUND_5")
+	fresh.save()
+	var again := Achievements.new()
+	again.path = path
+	root.add_child(again)
+	_expect(again.is_done("KILLS_500") and again.is_done("ROUND_5") and int(again.counters.get("kills", 0)) == 500, "achievements and counters are saved and read back")
+	_expect(not again.unlock("ROUND_5"), "an achievement unlocks once")
+	fresh.queue_free()
+	again.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	game.menu.show_extras()
+	var has_button := false
+	for child in game.menu.buttons.get_children():
+		has_button = has_button or (child is Button and (child as Button).text == "Succès")
+	_expect(has_button, "Extras has a Succès page")
+	game.menu.show_achievements(ach.describe(), ach.done.size(), Achievements.LIST.size())
+	_expect(game.menu.mode == "achievements" and game.menu.subtitle.text.contains("/ %d" % Achievements.LIST.size()), "the Succès page lists them all")
 	game.menu.close()
 	paused = false
 

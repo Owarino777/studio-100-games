@@ -11,6 +11,9 @@ var ammo_label := Label.new()
 var weapon_slots := VBoxContainer.new()
 var switch_hint := Label.new()
 var pickup_label := Label.new()
+## "Succès" ticket, top right, a few seconds per achievement.
+var achievement_label := Label.new()
+var _achievements_queue: Array[String] = []
 var controls_card := ControlsCard.new()
 var controls_hint := Label.new()
 var interact_label := Label.new()
@@ -262,6 +265,38 @@ func show_banner(text: String) -> void:
 	tween.tween_property(banner, "modulate:a", 1.0, 0.6)
 	tween.tween_interval(1.8)
 	tween.tween_property(banner, "modulate:a", 0.0, 1.0)
+
+
+## A paper ticket slides in top right: SUCCÈS and its title. Several in a
+## row wait their turn.
+func show_achievement(title: String) -> void:
+	_achievements_queue.append(title)
+	if _achievements_queue.size() == 1:
+		_next_achievement()
+
+
+func _next_achievement() -> void:
+	if _achievements_queue.is_empty():
+		return
+	if achievement_label.get_parent() == null:
+		_style(achievement_label, 20, UiTheme.INK, true)
+		UiTheme.ticket(achievement_label)
+		UiTheme.no_halo(achievement_label)
+		achievement_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		achievement_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		achievement_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		achievement_label.offset_top = 56
+		achievement_label.offset_right = -28
+		add_child(achievement_label)
+	achievement_label.text = "SUCCÈS\n%s" % _achievements_queue[0]
+	achievement_label.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(achievement_label, "modulate:a", 1.0, 0.4)
+	tween.tween_interval(3.2)
+	tween.tween_property(achievement_label, "modulate:a", 0.0, 0.8)
+	tween.tween_callback(func() -> void:
+		_achievements_queue.pop_front()
+		_next_achievement())
 
 
 func show_pickup(text: String) -> void:

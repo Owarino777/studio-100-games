@@ -14,6 +14,7 @@ signal title_pressed
 signal journal_pressed
 signal continue_pressed
 signal history_pressed
+signal achievements_pressed
 signal settings_changed
 
 const SODIUM := Color(1.0, 0.68, 0.35)
@@ -92,7 +93,8 @@ func show_options(back: Callable = Callable()) -> void:
 ## Past nights and credits.
 func show_extras() -> void:
 	_open("extras", "EXTRAS", "")
-	_button("Historique", history_pressed.emit, true)
+	_button("Succès", achievements_pressed.emit, true)
+	_button("Historique", history_pressed.emit)
 	_button("Crédits", show_credits)
 	_button("Retour", show_title)
 
@@ -157,6 +159,14 @@ func show_history(runs: Array) -> void:
 	_open("history", "HISTORIQUE", text)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	subtitle.add_theme_font_size_override("font_size", 17)
+	_button("Retour", show_extras, true)
+
+
+## Every achievement, done or not, secret ones masked until earned.
+func show_achievements(lines: Array, got: int, total: int) -> void:
+	_open("achievements", "SUCCÈS", "%d / %d\n\n%s" % [got, total, "\n".join(PackedStringArray(lines))])
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	subtitle.add_theme_font_size_override("font_size", 15)
 	_button("Retour", show_extras, true)
 
 

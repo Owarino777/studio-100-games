@@ -26,6 +26,10 @@ var _spring_bell := AudioStreamPlayer.new()
 var _sluice_sound := AudioStreamPlayer3D.new()
 var _wave_sound := AudioStreamPlayer.new()
 var _flush_hurt := 0.0
+## Drowned drowned by the current flush (achievement "Chasse d'eau").
+var _flush_kills := 0
+## Succès, lifetime counters, Steam when present.
+var achievements: Achievements
 ## The lighthouse's foghorn, far out in the fog, now and then.
 var _foghorn := AudioStreamPlayer3D.new()
 var _foghorn_timer := 40.0
@@ -86,7 +90,12 @@ func _ready() -> void:
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(player)
 	player.global_position = arena.player_start
+	achievements = Achievements.new()
+	# Tests and capture tools never touch the player's own achievements.
+	achievements.persist = save_enabled
+	add_child(achievements)
 	player.second_chance.connect(func() -> void:
+		achievements.unlock("RHUM")
 		hud.show_banner("Le rhum vous relève")
 		_foghorn.play()
 		print("MAREE_RHUM"))
@@ -109,6 +118,11 @@ func _ready() -> void:
 		get_tree().quit())
 	menu.continue_pressed.connect(continue_saved)
 	menu.history_pressed.connect(func() -> void: menu.show_history(RunHistory.load_all()))
+	menu.achievements_pressed.connect(func() -> void:
+		menu.show_achievements(achievements.describe(), achievements.done.size(), Achievements.LIST.size()))
+	achievements.unlocked.connect(func(_id: String, title: String) -> void:
+		hud.show_achievement(title)
+		_chest_sound.play())
 	menu.settings_changed.connect(apply_settings)
 	apply_settings()
 	_ambience.stream = Sfx.get_stream("ambience")
@@ -150,6 +164,10 @@ func _ready() -> void:
 	quest = QuestDirector.new()
 	add_child(quest)
 	quest.setup(self)
+	quest.stage_changed.connect(func(stage: int) -> void:
+		for at: int in Achievements.QUEST:
+			if stage >= at:
+				achievements.unlock(Achievements.QUEST[at]))
 	if auto_start:
 		_intermission = 2.5
 	if skip_title:
@@ -209,6 +227,12 @@ func try_open(door: PaidDoor) -> bool:
 	_gate_sound.play()
 	hud.show_banner(door.zone_name)
 	print("MAREE_DOOR %s opened" % door.zone_name)
+	if door == arena.quay_door:
+		achievements.unlock("DOOR_QUAY")
+	elif door == arena.basin.quay_door or door == arena.basin.court_door:
+		achievements.unlock("DOOR_BASIN")
+	elif door == arena.dike.gate:
+		achievements.unlock("DOOR_DIKE")
 	return true
 
 
@@ -269,6 +293,9 @@ func _update_basin(delta: float) -> void:
 	for drowned: Drowned in drowned_alive.duplicate():
 		if basin.depth_at(drowned.global_position) > 0.3:
 			drowned.take_hit(100000.0, false, Vector3.LEFT)
+			_flush_kills += 1
+			if _flush_kills >= 6:
+				achievements.unlock("SLUICE_6")
 	_flush_hurt -= delta
 	if _flush_hurt <= 0.0 and basin.depth_at(player.global_position) > 0.3:
 		_flush_hurt = 0.5
@@ -292,6 +319,7 @@ func try_flush() -> bool:
 		return false
 	player.points -= Economy.SLUICE
 	_sluice_sound.play()
+	_flush_kills = 0
 	hud.show_pickup("VANNE DE CHASSE")
 	print("MAREE_SLUICE")
 	return true
@@ -315,6 +343,7 @@ func restore_power() -> void:
 	engine.play(0.0)
 	engine.finished.connect(engine.queue_free)
 	hud.show_banner("Le courant revient")
+	achievements.unlock("POWER")
 	print("MAREE_POWER on")
 
 
@@ -333,6 +362,7 @@ func repair_once(barricade: Barricade) -> bool:
 		return false
 	_repair_cooldown = Barricade.REPAIR_TIME
 	repaired_once = true
+	achievements.add("planks")
 	_board_sound.stream = Sfx.get_stream("board")
 	_board_sound.play()
 	var paid := mini(Economy.REPAIR * player.point_scale, Economy.REPAIR_CAP - repair_points_round)
@@ -381,6 +411,7 @@ func try_upgrade() -> bool:
 	arena.lab.bench.flash()
 	_gate_sound.play()
 	hud.show_banner("Grande Marée")
+	achievements.unlock("UPGRADE")
 	print("MAREE_UPGRADE %s" % player.weapons[player.current].data.id)
 	return true
 
@@ -392,6 +423,7 @@ func try_chest() -> bool:
 		var id := chest.take()
 		player.give_weapon(id)
 		hud.show_pickup(SeaChest._title(id).to_upper())
+		achievements.unlock("CHEST")
 		print("MAREE_CHEST took %s" % id)
 		return true
 	if chest.state != SeaChest.State.CLOSED:
@@ -473,6 +505,7 @@ func sweep_wave() -> void:
 	player.points += Economy.WAVE_BOUNTY
 	_wave_sound.play()
 	hud.show_banner("Lame de fond")
+	achievements.unlock("WAVE")
 	print("MAREE_WAVE")
 
 
@@ -535,6 +568,8 @@ func _process(delta: float) -> void:
 		player.velocity = Vector3.ZERO
 		print("MAREE_RESCUE player returned to the courtyard")
 	play_time += delta
+	if not achievements.is_done("LANTERN") and Lighthouse.in_lantern(player.global_position):
+		achievements.unlock("LANTERN")
 	_foghorn_timer -= delta
 	if _foghorn_timer <= 0.0:
 		_foghorn_timer = _rng.randf_range(18.0, 30.0) if fog_night else _rng.randf_range(70.0, 130.0)
@@ -584,6 +619,7 @@ func _process(delta: float) -> void:
 		if fog_night:
 			fog_night = false
 			arena.set_fog_night(false)
+			achievements.unlock("FOG")
 		hud.show_banner("Marée basse")
 
 
@@ -651,6 +687,7 @@ func snapshot() -> Dictionary:
 
 ## Autosave: only a living player in a running night is worth keeping.
 func save_run() -> void:
+	achievements.save()
 	if save_enabled and player.alive and round_number > 0 and not _run_over:
 		SaveGame.write(snapshot())
 
@@ -695,6 +732,7 @@ func resume(data: Dictionary) -> void:
 
 ## Writes the night into the history once (death, ending or giving up).
 func record_run(end: String) -> void:
+	achievements.save()
 	if not save_enabled or round_number <= 0:
 		return
 	if end == "phare":
@@ -710,6 +748,10 @@ func record_run(end: String) -> void:
 
 func start_round(number: int) -> void:
 	round_number = number
+	for at: int in [2, 5, 10, 20]:
+		if number >= at:
+			achievements.unlock("ROUND_1" if at == 2 else "ROUND_%d" % at)
+	achievements.save()
 	_to_spawn = RoundRules.drowned_count(number)
 	_crate_available = true
 	_wave_available = true
@@ -765,9 +807,13 @@ func spawn_guardian(at: Vector3) -> Drowned:
 func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 	drowned_alive.erase(drowned)
 	print("MAREE_KILL head=%s" % headshot)
+	achievements.add("kills")
+	if headshot:
+		achievements.add("headshots")
 	if drowned.guardian:
 		player.points += Economy.GUARDIAN_BOUNTY * player.point_scale
 		hud.show_banner("Le Gardien retourne à la Fosse")
+		achievements.unlock("GUARDIAN")
 		_crate_available = true
 		drop_ammo("crate", drowned.global_position)
 		print("MAREE_GUARDIAN down")
