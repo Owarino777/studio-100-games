@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ca14m5ua3abos"
-path="res://.godot/imported/coast_line_01_coast_line_01_nor_gl_1k.jpg-f339955fa1b5fe74a1aa54fd2f634acc.ctex"
+path.bptc="res://.godot/imported/coast_line_01_coast_line_01_nor_gl_1k.jpg-f339955fa1b5fe74a1aa54fd2f634acc.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5694a4fba174a1380b1a5a0780109037"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/polyhaven/rocks/coast_line_01_coast_line_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/coast_line_01_coast_line_01_nor_gl_1k.jpg-f339955fa1b5fe74a1aa54fd2f634acc.ctex"]
+dest_files=["res://.godot/imported/coast_line_01_coast_line_01_nor_gl_1k.jpg-f339955fa1b5fe74a1aa54fd2f634acc.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
