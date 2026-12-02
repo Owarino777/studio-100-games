@@ -164,6 +164,7 @@ func _ready() -> void:
 
 func apply_settings() -> void:
 	Quality.apply(GameSettings.quality, get_viewport(), arena.environment, arena.lamps)
+	arena.environment.tonemap_exposure = StationArena.EXPOSURE * GameSettings.brightness
 	player.sensitivity = Player.BASE_SENSITIVITY * GameSettings.sensitivity
 	hud.fps_label.visible = GameSettings.show_fps
 	Engine.max_fps = GameSettings.FPS_CAPS[GameSettings.fps_cap]

@@ -218,6 +218,9 @@ func _settings_buttons() -> void:
 		row.add_child(b)
 		if step < 0.0:
 			row.add_child(label)
+	_stepper(func() -> String: return "Luminosité : %d %%" % roundi(GameSettings.brightness * 100.0),
+		func(step: float) -> void:
+			GameSettings.brightness = clampf(snappedf(GameSettings.brightness + step, 0.1), GameSettings.BRIGHTNESS_MIN, GameSettings.BRIGHTNESS_MAX))
 	var cap := _button("Limite d'images/s : %s" % GameSettings.fps_cap_label(), func() -> void: pass)
 	cap.pressed.connect(func() -> void:
 		GameSettings.fps_cap = (GameSettings.fps_cap + 1) % GameSettings.FPS_CAPS.size()
@@ -228,6 +231,30 @@ func _settings_buttons() -> void:
 		GameSettings.show_fps = not GameSettings.show_fps
 		fps.text = "Compteur d'images/s : %s" % ("oui" if GameSettings.show_fps else "non")
 		_changed())
+
+
+## A "label  −  +" row: `text` reads the value, `apply` steps it by ±0.1.
+func _stepper(text: Callable, apply: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buttons.add_child(row)
+	var label := Label.new()
+	_style(label, 20, PAPER)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.text = text.call()
+	for step: float in [-0.1, 0.1]:
+		var b := Button.new()
+		b.text = "−" if step < 0.0 else "+"
+		b.custom_minimum_size = Vector2(56, 48)
+		_skin(b)
+		b.pressed.connect(func() -> void:
+			apply.call(step)
+			label.text = text.call()
+			_changed())
+		row.add_child(b)
+		if step < 0.0:
+			row.add_child(label)
 
 
 func _changed() -> void:

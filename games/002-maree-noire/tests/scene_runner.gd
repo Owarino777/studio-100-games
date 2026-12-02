@@ -129,6 +129,22 @@ func _test_overlay_lets_clicks_through() -> void:
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
 	_expect(game.arena.lamps.size() == 15, "quality presets apply to all fifteen lamps (courtyard, quay, basin, lighthouse)")
+	# "Luminosité": the option scales the exposure, and survives a preset change.
+	var brightness := GameSettings.brightness
+	GameSettings.brightness = 1.5
+	game.apply_settings()
+	_expect(is_equal_approx(game.arena.environment.tonemap_exposure, StationArena.EXPOSURE * 1.5), "Luminosité raises the exposure")
+	GameSettings.brightness = brightness
+	game.apply_settings()
+	var cfg_path := "user://test_settings.cfg"
+	GameSettings.brightness = 1.3
+	GameSettings.save(cfg_path)
+	GameSettings.brightness = 1.0
+	GameSettings._loaded = false
+	GameSettings.load_once(cfg_path)
+	_expect(is_equal_approx(GameSettings.brightness, 1.3), "Luminosité is saved and read back")
+	GameSettings.brightness = brightness
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))
 
 
 func _click(at: Vector2) -> void:

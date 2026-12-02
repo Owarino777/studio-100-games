@@ -17,6 +17,8 @@ const SODIUM := Color(1.0, 0.62, 0.3)
 ## Sea fog density: a clear night (playtest 9: the old 0.026 washed the whole
 ## picture out, "c'est un peu flou") and a fog night.
 const FOG_CLEAR := 0.016
+## Tone-mapping exposure at "Luminosité" 100 % (the option scales it).
+const EXPOSURE := 1.4
 const FOG_THICK := 0.06
 ## The cheap depth fog of the "Basse" preset, same two nights.
 const DEPTH_FOG_CLEAR := 0.022
@@ -289,9 +291,11 @@ func _build_environment() -> void:
 	env.background_color = Color(0.03, 0.045, 0.06)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.28, 0.33, 0.42)
-	env.ambient_light_energy = 0.75
+	# Ambient and moon raised (playtest 10: "par moment c'est trop sombre"):
+	# shapes and the Drowned read everywhere, the lamps still make the pools.
+	env.ambient_light_energy = 0.95
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.4
+	env.tonemap_exposure = EXPOSURE
 	env.glow_enabled = true
 	env.glow_intensity = 0.7
 	# No bloom: it veiled the whole frame; glow stays on bright lamps only.
@@ -315,8 +319,8 @@ func _build_environment() -> void:
 	world_env.environment = env
 	add_child(world_env)
 	var moon := DirectionalLight3D.new()
-	moon.light_color = Color(0.55, 0.65, 0.88)
-	moon.light_energy = 0.35
+	moon.light_color = Color(0.6, 0.7, 0.92)
+	moon.light_energy = 0.75
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 45.0
 	moon.rotation_degrees = Vector3(-38, 30, 0)

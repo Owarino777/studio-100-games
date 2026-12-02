@@ -55,10 +55,34 @@ static func _machinery(arena: StationArena) -> void:
 	# No pipes or cabinets for show (playtest 8): pipes exist only where
 	# something flows, in the machine room (LabZone); 1974 has no grey
 	# plastic junction boxes.
-	# Caged wall lamps beside the breaches (light comes from the lamp posts).
+	# Caged wall lamps beside the breaches, lit (playtest 10: "trop sombre"):
+	# a bare bulb behind the cage, its light spilling through the breach so
+	# the Drowned are seen coming.
+	var bulb := StandardMaterial3D.new()
+	bulb.albedo_color = Color(1.0, 0.9, 0.7)
+	bulb.emission_enabled = true
+	bulb.emission = Color(1.0, 0.85, 0.6)
+	bulb.emission_energy_multiplier = 5.0
 	for spec: Array in [[Vector3(-2.6, 3.0, -15.62), 0.0], [Vector3(2.6, 3.0, -15.62), 0.0], [Vector3(15.62, 3.0, 4.6), -PI / 2.0],
 			[Vector3(-15.62, 3.0, -5.6), PI / 2.0], [Vector3(10.4, 3.0, 15.62), PI]]:
-		_model(arena, "industrial_wall_lamp", spec[0], Basis(Vector3.UP, spec[1]), false)
+		var basis := Basis(Vector3.UP, spec[1])
+		_model(arena, "industrial_wall_lamp", spec[0], basis, false)
+		var glow := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.05
+		sphere.height = 0.1
+		glow.mesh = sphere
+		glow.material_override = bulb
+		glow.position = spec[0] + basis * Vector3(0, 0, 0.08)
+		arena.add_child(glow)
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.86, 0.66)
+		light.light_energy = 1.8
+		light.omni_range = 9.0
+		light.omni_attenuation = 1.2
+		light.light_volumetric_fog_energy = 0.8
+		light.position = spec[0] + basis * Vector3(0, -0.2, 0.5)
+		arena.add_child(light)
 	# Fuel cans and an army surplus crate by the cover, things people used.
 	for spec: Array in [[Vector3(-8.9, 0.0, 3.6), 0.4], [Vector3(-9.2, 0.0, 3.1), 1.9], [Vector3(10.0, 0.0, -9.9), 0.2], [Vector3(29.0, 0.0, -14.9), 2.4]]:
 		_model(arena, "metal_jerrycan", spec[0], Basis(Vector3.UP, spec[1]), false)
