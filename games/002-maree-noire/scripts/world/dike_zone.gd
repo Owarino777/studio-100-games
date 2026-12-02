@@ -81,19 +81,8 @@ func _edges(arena: StationArena) -> void:
 		arena.add_child(clip)
 
 
-## The lighthouse's plinth and the keeper's house become solid (the
-## Drowned walk round them).
+## The keeper's house is solid (the tower has its own walls, Lighthouse).
 func _lighthouse_solid(arena: StationArena) -> void:
-	var plinth := StaticBody3D.new()
-	plinth.collision_layer = StationArena.LAYER_WORLD
-	plinth.position = Lighthouse.AT + Vector3(0, Lighthouse.BASE_Y + 1.2, 0)
-	var shape := CollisionShape3D.new()
-	var cylinder := CylinderShape3D.new()
-	cylinder.radius = 3.9
-	cylinder.height = 2.4
-	shape.shape = cylinder
-	plinth.add_child(shape)
-	arena.nav_region.add_child(plinth)
 	var house := StaticBody3D.new()
 	house.collision_layer = StationArena.LAYER_WORLD
 	house.position = Lighthouse.AT + Lighthouse.HOUSE + Vector3(0, Lighthouse.HOUSE_SIZE.y / 2.0, 0)

@@ -58,6 +58,8 @@ var player_start := Vector3(0, 1.0, 9)
 var nav_region := NavigationRegion3D.new()
 var lighthouse_beam: SpotLight3D
 var lighthouse_lantern: MeshInstance3D
+## The Kerlann light (zone 5): its stair, lantern room and lens.
+var lighthouse: Lighthouse
 var environment: Environment
 var lamps: Array[OmniLight3D] = []
 
@@ -78,6 +80,9 @@ func _ready() -> void:
 	nav.agent_max_climb = 0.25
 	nav.cell_size = 0.25
 	nav.cell_height = 0.25
+	# Layers: the lighthouse stair overlaps itself turn after turn (watershed
+	# regions would spiral over themselves and be dropped).
+	nav.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_LAYERS
 	nav_region.navigation_mesh = nav
 	_build_ground()
 	_build_walls()
@@ -594,7 +599,7 @@ func _build_lamps() -> void:
 ## Sea to the north and a lighthouse whose beam sweeps through the fog.
 func _build_backdrop() -> void:
 	# The sea itself is built by Coast (one animated surface for the bay).
-	Lighthouse.build(self)
+	lighthouse = Lighthouse.build(self)
 	var pivot := Node3D.new()
 	pivot.position = Lighthouse.AT + Vector3(0, Lighthouse.LAMP_Y, 0)
 	add_child(pivot)
@@ -608,8 +613,8 @@ func _build_backdrop() -> void:
 	pivot.add_child(lighthouse_beam)
 	var lantern := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.6
-	sphere.height = 1.2
+	sphere.radius = 0.22
+	sphere.height = 0.44
 	lantern.mesh = sphere
 	lantern.material_override = _mats["lamp"]
 	lantern.position = pivot.position
