@@ -121,3 +121,10 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Escalier en colimaçon** : les marches sont visuelles ; le sol est une seule forme concave (rampe hélicoïdale) sous les marches. Pour la navigation, les triangles doivent être orientés comme des faces avant vues d'en haut, sinon ils ne sont pas marchables.
 - **Navigation d'une hélice** : le découpage par défaut (watershed) abandonne les régions qui se superposent à elles-mêmes ; le découpage en couches (`SAMPLE_PARTITION_LAYERS`) les garde, mais deux polygones voisins peuvent rester décalés en hauteur (0,5 m) et donc non reliés : des `NavigationLink3D` toutes les 4 marches gardent la montée continue. Le test vérifie le chemin complet de la terrasse au palier et à la galerie.
 - **Largeurs minimales pour les Noyés** (rayon 0,5 m, cellules de 0,25 m) : 2 m de marche, 2 m de porte, une galerie de plus de 2 m. À 1,5 m, la navigation se coupe.
+
+## Lumière de nuit, succès, textures d'un objet qui bouge
+
+- **Nuit lisible** : mesurer la luminosité moyenne des captures (ffmpeg en 64×36 gris) plutôt qu'à l'œil ; viser 25 à 40 sur 255 pour les vues de jeu. Une lampe visible doit éclairer (une ampoule émissive derrière la grille et une `OmniLight3D` sans ombre). Une option de luminosité multiplie l'exposition du tonemapping, standard des jeux sombres.
+- **Succès** : un seul catalogue (noms d'API Steam), débloqué dans le jeu et transmis à Steam seulement si l'extension est présente (`Engine.has_singleton`) ; aucune dépendance obligatoire. Les tests et outils n'écrivent jamais le fichier du joueur (`persist = save_enabled`).
+- **Textures sur un modèle sans UV** : remplacer les matériaux par leur nom après chargement, en triplanaire ; dans l'espace de l'objet (`uv1_world_triplanar = false`) s'il bouge, sinon la texture glisse. Choisir des textures dont le sens des lames convient à la face (bordés de coque dans la longueur).
+- **Inscription sur une coque courbe** : calculer la largeur de la coque à l'endroit voulu depuis le script de modélisation, et tourner le `Label3D` selon l'évasement ; `double_sided = false` pour ne pas la lire en miroir à travers la coque.

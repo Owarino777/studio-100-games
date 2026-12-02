@@ -22,7 +22,13 @@ Fait ensuite (neuvième retour) : netteté (mipmaps, filtrage, textures 2k, brou
 
 À valider : la montée du phare (trop longue ? 105 marches, une dizaine de secondes en courant), le final en haut (trop facile en tenant le palier ? trop dur avec les grimpeurs ?), la nuit plus nette (encore assez d'ambiance ?).
 
-Prochain : succès Steam ; page d'intro trouvée au départ ; textures du chalutier ; éclairage de la mer au sud du chemin de ronde.
+Fait ensuite (dixième retour) : nuit moins sombre et option Luminosité ; 23 succès prêts pour Steam ; chalutier texturé.
+
+À valider : la nuit éclaircie (encore assez d'ambiance ?), les succès (lesquels manquent ? trop faciles ?).
+
+À décider (propriétaire) : créer la page Steamworks (100 $) pour brancher les succès et faire les 46 icônes.
+
+Prochain : page d'intro trouvée au départ ; icônes des succès ; export Windows testé sur une autre machine.
 Petits restes : lumière dehors au sud pour voir arriver les Noyés depuis le chemin de ronde ; le chalutier en couleurs unies (pas de textures) ; la page d'intro trouvée au départ.
 
 ## Retours de la septième partie (01/12/2026) — traités

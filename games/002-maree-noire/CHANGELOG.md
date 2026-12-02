@@ -1,5 +1,12 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-02 — Dixième retour : nuit moins sombre, succès, chalutier peint
+
+- **Trop sombre par moments** : clair de lune deux fois plus fort, lumière ambiante relevée, et les hublots grillagés à côté des brèches éclairent enfin (une ampoule derrière la grille ; on voit les Noyés arriver dehors). Luminosité moyenne des vues de jeu à peu près doublée (barricade 14 → 54 sur 255, Digue 12 → 22). Nouvelle option **Luminosité** (60 à 200 %), enregistrée.
+- **23 succès**, prêts pour Steam : manches 1, 5, 10, 20 ; 500 Noyés, 100 tirs à la tête, 50 planches (compteurs cumulés d'une nuit à l'autre, avec leur progression) ; chaque zone ; le haut du phare ; 6 Noyés d'une seule chasse de vanne ; le Gardien ; le Rhum ; une nuit de brume ; l'établi ; la caisse de bord ; la Lame de fond ; quatre succès secrets pour la quête. Ticket « SUCCÈS » en haut à droite, page Extras > Succès. Les noms sont ceux de l'API Steam ; le jeu les transmet à Steam si l'extension GodotSteam est présente (procédure et tableau : `docs/PUBLISHING.md`).
+- **Chalutier peint** : coque noire écaillée jusqu'au bois, antifouling rouge, timonerie en lames blanches, pont usé, ferrures galvanisées, filet sombre (textures Poly Haven CC0, projetées dans l'espace du bateau pour suivre son roulis) ; immatriculation BR 7412 posée le long de l'évasement de l'étrave, plus visible en miroir de l'autre bord.
+- Tests : 96 de règles, 193 de scène.
+
 ## 2026-12-02 — Neuvième retour : netteté ; lot 5 : l'intérieur du phare et le final
 
 - **Netteté** (« c'est un peu flou par moment ») : 147 textures sur 151 étaient importées sans mipmaps ni compression pour la carte graphique ; elles fourmillaient et bavaient en mouvement. Toutes passent en mipmaps + compression BPTC, filtrage anisotrope 16x. Les murs, sols, pavés, rochers et planches passent en 2k (couleur et relief). Brouillard de mer allégé (0,026 → 0,016), plus de voile de bloom, un peu plus de contraste, lumière ambiante relevée pour que les zones sombres restent lisibles, reprojection du brouillard réduite (moins de traînées en tournant). Avant/après : `docs/evidence/22-nettete-avant-apres.jpg`.

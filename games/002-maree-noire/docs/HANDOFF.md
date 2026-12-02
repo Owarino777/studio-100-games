@@ -1,4 +1,4 @@
-# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, neuf retours)
+# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, dix retours)
 
 À lire pour reprendre le travail dans une nouvelle session.
 
@@ -9,7 +9,8 @@
 - Huitième partie traitée (voir CHANGELOG) : menus regroupés, rien d'utilisable depuis le toit, rechargement à la main, décor d'époque vérifié.
 - Septième partie traitée : page flottante, consigne de départ, cloche et autres sons réels, réparation au tapotement, HUD sans cases, sauvegarde et reprise, historique, côte et relief, toit accessible.
 - Histoire de référence : `docs/STORY.md` (le fort de Kerlann, la station de 1961, la Fosse, le gendarme maritime).
-- Tests : `CORE_TESTS passed=96`, `SCENE_TESTS passed=181` (`tools/MareeNoire.ps1 -Action Test`).
+- Dixième retour traité : nuit moins sombre (lune, ambiance, hublots allumés, option Luminosité), 23 succès prêts pour Steam (`docs/PUBLISHING.md`), chalutier texturé.
+- Tests : `CORE_TESTS passed=96`, `SCENE_TESTS passed=193` (`tools/MareeNoire.ps1 -Action Test`).
 - Captures du vrai rendu : `-Action Capture` (toutes les zones, le Gardien) ; `tools/capture_guardian.gd` pour le boss seul ; points de vue libres : `tools/capture_view.gd -- <dossier> nom:x,y,z:cx,cy,cz` ; performance : `tools/benchmark.gd` (fenêtre au premier plan, sur secteur ; `-- lab` ou `-- phare` pour d'autres scènes).
 - Assets : `python tools/fetch_polyhaven.py --list|--models|--textures` (API Poly Haven) ; rochers lourds : sources dans `build/asset_sources/` (PH_ROOT), puis `tools/decimate_rocks.py` dans Blender 5.3 (installé sur ce poste).
 
@@ -19,7 +20,7 @@ Voir `BACKLOG.md`, « Après le lot 4 » : le Bassin, la fosse inondée, la vann
 
 ## Prochain lot
 
-Attendre le dixième retour (phare, final, netteté) ; puis succès Steam, textures du chalutier, page d'intro. Liste complète : `BACKLOG.md`.
+Attendre le onzième retour ; décision Steamworks du propriétaire ; puis icônes des succès, page d'intro, export Windows testé ailleurs. Liste complète : `BACKLOG.md`.
 
 ## Règles de travail
 
