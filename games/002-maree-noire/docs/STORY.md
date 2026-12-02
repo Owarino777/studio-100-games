@@ -15,8 +15,9 @@ Document de référence pour tous les textes du jeu (intro, pages, noms, sons). 
 
 1. 1973 : la station pompe de l'eau de la Fosse pour les cuves du Dr Kerhervé. L'échantillon « reste inerte à marée basse ».
 2. 12 novembre 1974 : tempête. Le disjoncteur général saute, la station devient « aveugle et sourde » (rapport de R. Le Goff, chef mécanicien). La lentille du phare éclate en trois.
-3. Depuis, à chaque marée, les noyés de la côte (marins, gardiens, techniciens) remontent par l'estran, les échelles du quai et les cuves brisées : **les Noyés**. Ils portent encore leurs habits : ciré et suroît, bleu de chauffe, marinière, pull de laine.
-4. **La marée noire** du titre, ce n'est pas le pétrole : c'est l'eau de la Fosse qui se répand avec la marée.
+3. Le scaphandrier de la station était descendu dans la Fosse en 1973 ; il n'est pas remonté, pas comme avant. Toutes les dix marées, il revient : **le Gardien de la Fosse**, dans sa combinaison de toile et son casque de laiton.
+4. Depuis, à chaque marée, les noyés de la côte (marins, gardiens, techniciens) remontent par l'estran, les échelles du quai et les cuves brisées : **les Noyés**. Ils portent encore leurs habits : ciré et suroît, bleu de chauffe, marinière, pull de laine.
+5. **La marée noire** du titre, ce n'est pas le pétrole : c'est l'eau de la Fosse qui se répand avec la marée.
 
 ## Le joueur
 

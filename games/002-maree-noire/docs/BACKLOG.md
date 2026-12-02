@@ -14,7 +14,11 @@ Reste :
 
 À valider en jouant : le Bassin (trop grand ? assez lisible ?), la fosse inondée (punitive ?), la vanne (prix, durée, danger), le Sel de Fosse, les nuits de brume (trop dures à la manche 5 ?), la Lame de fond (fréquence), le chemin de ronde (trop fort ?).
 
-Prochain : lot 5 (la Digue et le Phare, le Gardien de la Fosse), voir `MAP_PLAN.md`.
+Fait ensuite (lot 5, début) : la Digue, la terrasse du phare, le Rhum de l'Écluse, le Gardien de la Fosse.
+
+À valider aussi : le Gardien (trop dur à la manche 10 ? assez lisible ?), le Rhum (assez cher ?), la Digue (utile ou cul-de-sac ?).
+
+Prochain (fin du lot 5) : l'intérieur du phare (escalier jusqu'à la lanterne) et y déplacer le final de la quête, qui se joue aujourd'hui au feu du port ; succès Steam ; page d'intro trouvée au départ.
 Petits restes : lumière dehors au sud pour voir arriver les Noyés depuis le chemin de ronde ; le chalutier en couleurs unies (pas de textures) ; la page d'intro trouvée au départ.
 
 ## Retours de la septième partie (01/12/2026) — traités

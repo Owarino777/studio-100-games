@@ -107,3 +107,8 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Apparitions d'une zone fermée** : filtrées tant que ses portes sont fermées, sinon les Noyés attendraient derrière une porte.
 - **Modèle par script Blender** (`tools/model_trawler.py`) : coque construite en couples (largeur, quille, tonture en fonction de la position), faces assemblées en bmesh, matériau choisi par face (sous ou au-dessus de la flottaison), export glTF. Aucun modèle libre d'un chalutier breton n'existait.
 - **Mesurer avant d'accuser** : le relevé de performance avait doublé ; le même relevé sur le commit précédent (arbre de travail séparé) a montré que la machine elle-même était plus lente ce soir-là. Le Bassin coûte environ 0,25 ms.
+
+## Lot 5 (début)
+
+- **Boss par variante** : le Gardien est un Noyé dont on agrandit le visuel, les formes de collision (rayons et positions, jamais un `scale` sur une forme), la portée et les dégâts ; son casque est accroché à l'os de la tête comme les chapeaux.
+- **Une boucle autour d'un repère** : vérifier qu'on peut faire le tour (chemin de navigation vers trois côtés du phare). Le premier tracé de la terrasse coupait le sud de la tour et mettait la maison du gardien en travers du passage ; et il manquait 60 cm de sol sous la grille (le mur de mer est plus épais que le quai) : le test de chemin l'a montré.

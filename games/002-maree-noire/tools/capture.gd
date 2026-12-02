@@ -114,6 +114,24 @@ func _run() -> void:
 	_look(Vector3(33.5, BasinZone.ROOF_TOP + 0.1, -37.5), Vector3(22.0, -1.0, -24.0))
 	await _wait(0.4)
 	await _shot("30-basin-from-roof")
+	# Zone 5: the dike to the lighthouse, the keeper's porch.
+	game.player.points = 2000
+	game.try_open(game.arena.dike.gate)
+	await _wait(2.0)
+	_look(Vector3(DikeZone.GATE_X, 0.1, -37.5), Vector3(32.0, 6.0, -48.0))
+	await _wait(0.4)
+	await _shot("32-dike")
+	_look(Vector3(31.0, 0.1, -45.5), Vector3(27.5, 1.2, -50.5))
+	await _wait(0.4)
+	await _shot("33-keeper-porch")
+	# The Guardian of the Fosse, held still for the picture.
+	_look(Vector3(0.0, 0.1, 10.0), Vector3(1.0, 1.8, 3.0))
+	var guardian := game.spawn_guardian(Vector3(1.0, 0.2, 3.5))
+	guardian.speed = 0.0
+	await _wait(1.2)
+	await _shot("34-guardian")
+	guardian.take_hit(guardian.max_health * 2.0, false, Vector3.FORWARD)
+	await _wait(0.3)
 	_look(Vector3(-2.0, Dressing.RAMPART_Y + 0.1, 14.8), Vector3(-14.0, 2.0, 14.8))
 	await _wait(0.4)
 	await _shot("31-wall-walk")

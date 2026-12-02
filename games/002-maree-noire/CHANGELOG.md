@@ -1,5 +1,15 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-02 — Lot 5 (début) : la Digue, le Phare, le Gardien de la Fosse
+
+- **Zone 5, la Digue** : une grille de fer (1 500 points) dans le mur de mer du Bassin, une chaussée de granite, une terrasse rocheuse autour du phare ; on fait le tour de la tour ; les Noyés montent des rochers une fois la grille ouverte.
+- **Rhum de l'Écluse** (1 500 points, sous l'auvent de la maison du gardien de phare) : un coup mortel relève le joueur une fois, avec 60 % de sa santé et 2,5 s de répit ; ensuite il faut en racheter.
+- **Le Gardien de la Fosse**, toutes les 10 manches : l'ancien scaphandrier de la station, une fois et demie plus grand, 14 fois plus résistant, un coup lourd et long ; casque de laiton à hublot lumineux, combinaison de toile ; annoncé par la corne de brume ; 1 000 points et une caisse pleine quand il tombe.
+- Consigne : après le Bassin, la Digue ; puis silence (le secret n'est jamais dit).
+- Bannières sous la consigne (« Le Gardien de la Fosse » passait dessus).
+- Rochers du décor écartés de la terrasse du phare ; maison du gardien plus petite, porte et fenêtre côté chaussée.
+- Tests : 96 de règles, 170 de scène.
+
 ## 2026-12-02 — Lot 4 : le Bassin de marée, le chalutier, le phare, le chemin de ronde
 
 - Plan vu de dessus écrit avant de construire (`docs/BASSIN_PLAN.md`) : boucles, goulots, repères, trois niveaux, deux sorties.
