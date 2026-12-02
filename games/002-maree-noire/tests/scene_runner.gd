@@ -37,6 +37,7 @@ func _run() -> void:
 	await _test_lab()
 	await _test_basin()
 	await _test_dike()
+	await _test_lighthouse()
 	await _test_fog_night_and_wave()
 	await _test_wall_buys()
 	await _test_sea_chest()
@@ -585,6 +586,61 @@ func _test_dike() -> void:
 	await _frames(30)
 
 
+## The lighthouse: climbed from the door to the lantern by its spiral
+## stair; the Drowned's paths up to the landing and the gallery; the
+## lantern's page and the lens only from up there.
+func _test_lighthouse() -> void:
+	var player := game.player
+	var quest := game.quest
+	var map := game.arena.nav_region.get_navigation_map()
+	var outside := Lighthouse.AT + Lighthouse._dir(Lighthouse.DOOR_ANGLE) * 6.0
+	var landing := Lighthouse._p(Lighthouse.stair_end() + Lighthouse.LANDING * 0.4, 1.3, Lighthouse.GALLERY_Y)
+	var gallery := Lighthouse._p(Lighthouse.lantern_door() + PI, (Lighthouse.LANTERN_R + Lighthouse.RAIL_R) / 2.0, Lighthouse.GALLERY_Y)
+	for target: Vector3 in [landing, gallery]:
+		var path := NavigationServer3D.map_get_path(map, outside, target, true)
+		_expect(path.size() > 1 and path[path.size() - 1].distance_to(target) < 0.8, "Drowned path up the tower's stair to %s" % str(target))
+	# The player climbs: in by the door, round and round up the stair.
+	_place_player(Lighthouse.AT + Lighthouse._dir(Lighthouse.DOOR_ANGLE) * 1.2 + Vector3(0, 0.1, 0))
+	await _frames(4)
+	var frames := 0
+	while frames < 2400 and player.global_position.y < Lighthouse.GALLERY_Y - 0.2:
+		var rel := player.global_position - Lighthouse.AT
+		var angle := atan2(rel.x, rel.z)
+		var radius := Vector2(rel.x, rel.z).length()
+		var lane := (Lighthouse.NEWEL_R + Lighthouse.INNER_R) / 2.0
+		var dir := (Vector3(cos(angle), 0, -sin(angle)) + Lighthouse._dir(angle) * (lane - radius) * 1.5).normalized()
+		player.velocity.x = dir.x * Player.SPRINT
+		player.velocity.z = dir.z * Player.SPRINT
+		player.move_and_slide()
+		frames += 1
+		await physics_frame
+	_expect(player.global_position.y > Lighthouse.GALLERY_Y - 0.3, "the stair climbs from the door to the lantern (y = %.1f after %d frames)" % [player.global_position.y, frames])
+	_expect(Lighthouse.in_lantern(player.global_position), "the stair ends in the lantern room")
+	_place_player(Lighthouse._p(Lighthouse.stair_end() + 0.35, 1.5, Lighthouse.GALLERY_Y + 0.1))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Livre de quart"), "the keeper's log is read in the lantern")
+	_place_player(Lighthouse._p(Lighthouse.stair_end() + 0.35, 1.6, 0.1))
+	await _frames(4)
+	_expect(not game.hud.interact_label.text.contains("Livre de quart"), "not from the foot of the tower, 21 m below")
+	var stage := quest.stage
+	quest.stage = 5
+	await _frames(2)
+	_expect(not game.hud.interact_label.text.contains("lentille"), "the lens is not mounted from the ground")
+	_place_player(Lighthouse._p(Lighthouse.lantern_door(), 1.2, Lighthouse.GALLERY_Y + 0.1))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("lentille"), "the spare lens goes on its pedestal in the lantern")
+	quest.stage = stage
+	# During the final, some Drowned climb the tower: on the far side of
+	# the gallery, on the navigation mesh, with a way to the player.
+	var climb := Lighthouse.climb_spawn(player.global_position)
+	var closest := NavigationServer3D.map_get_closest_point(map, climb)
+	_expect(climb.y > Lighthouse.GALLERY_Y and closest.distance_to(climb) < 0.6, "climbers come over the gallery's railing (%s)" % str(closest))
+	var way := NavigationServer3D.map_get_path(map, climb, player.global_position, true)
+	_expect(way.size() > 1 and way[way.size() - 1].distance_to(player.global_position) < 1.0, "from the gallery to the lens, through the lantern's door")
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(30)
+
+
 ## Every fifth round a fog night (faster Drowned, full crate at the end);
 ## the "Lame de fond" float sweeps every Drowned standing.
 func _test_fog_night_and_wave() -> void:
@@ -818,7 +874,7 @@ func _test_radios() -> void:
 func _test_quest_full() -> void:
 	var quest := game.quest
 	var player := game.player
-	_expect(quest.notes.size() == 7, "seven typed pages hidden in the station")
+	_expect(quest.notes.size() == 8, "eight typed pages hidden in the station")
 	# Playtest 7: a page hung in a doorway, in mid-air. Each must touch a wall.
 	var space := game.arena.get_world_3d().direct_space_state
 	for note in quest.notes:

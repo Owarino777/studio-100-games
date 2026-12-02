@@ -4,7 +4,8 @@ extends Node
 ##  0 start - 1 power back (breaker) - 2 radios in the right order (the
 ##  lighthouse turns red) - 3 the marked Drowned's vial, killed by the sea -
 ##  4 the vial in the tide bench at high tide - 5 the three lens shards -
-##  6 the lens on the harbour light: final wave - 7 done.
+##  6 the lens mounted in the lighthouse's lantern (up the dike and the
+##  tower's stair): final wave, some climbing the tower - 7 done.
 ## Hints are typed pages pinned in the station (QuestNote); none gives the
 ## answer outright. All state lives here; MareeGame asks for interactions.
 
@@ -18,7 +19,6 @@ const FINAL_WAVE := 24
 const CASIERS_X := [-26.0, -24.7, -23.4]
 ## The right locker: "as many as the tanks still standing".
 const RIGHT_CASIER := 2
-const BEACON := Vector3(31.4, 0.0, -15.2)
 const BEAM_SPOT := Vector3(-11.5, 0.2, 12.5)
 const NOTES := [
 	["mecanicien", "Rapport du chef mécanicien", "12 novembre 1974. La tempête a fait sauter le disjoncteur général. Tant qu'il n'est pas réarmé, la station reste aveugle et sourde. La salle des machines est derrière les cuves.\n— R. Le Goff", Vector3(-1.6, 1.5, -2.47), 0.0],
@@ -26,8 +26,9 @@ const NOTES := [
 	["gardien", "Carnet du gardien de phare", "Certains ont les yeux du phare. S'il en tombe un loin de l'eau, il revient à la marée suivante.\nIl faut le rendre à la mer. Sur le quai, et nulle part ailleurs.", Vector3(21.0, 1.5, 9.98), PI],
 	["docteur", "Notes du Dr Kerhervé", "L'eau de la Fosse reste inerte à marée basse. Quand la cloche du port sonne trois fois, l'établi s'éveille : c'est là, et seulement là, qu'il faut l'y déposer.", Vector3(-20.0, 1.5, -0.22), PI],
 	["lettre", "Lettre déchirée", "…la lentille a éclaté en trois. Un éclat est resté là-haut, sur le toit des filets. Un autre dort dans le casier qui compte les cuves encore debout. Le dernier, le phare le montrera du doigt quand il aura retrouvé sa voix…", Vector3(-10.0, 1.5, 15.68), PI],
-	["port", "Consigne du port", "En cas d'extinction du phare, monter la lentille de secours sur le feu rouge, au bout du quai. Ne pas rester seul quand il se rallume.", Vector3(27.0, 1.6, -15.68), 0.0],
+	["port", "Consigne du port", "En cas d'extinction du phare de Kerlann, ne pas toucher au feu rouge du quai : la lentille de secours se remonte à la lanterne, par la digue.", Vector3(27.0, 1.6, -15.68), 0.0],
 	["ecluse", "Registre de l'éclusier", "13 novembre 1974. Coefficient 112. La porte aval a tenu, mais ce qui suinte entre les vantaux est tiède, et noir comme de l'encre. Ça vient de la Fosse.\nIls sont remontés par le chenal pendant la nuit. La vanne de chasse vide le bassin d'un coup : personne en bas quand on l'ouvre.\n— J. Morvan, éclusier", Vector3(31.42, 1.5, -37.0), PI / 2.0],
+	["quart", "Livre de quart de Kerlann", "14 novembre 1974, 0 h 40. La lentille a éclaté quand le feu a viré au rouge. Sans elle, le phare tourne à vide. Avec elle, il appelle, et ce qui dort dans la Fosse répond.\nLa lentille de secours se monte ici, sur son socle. Ne pas rester seul quand il se rallume.\n— Y. Le Bihan, gardien de phare", Vector3(32.017, 21.55, -46.855), 2.094],
 ]
 
 var game: MareeGame
@@ -87,7 +88,7 @@ func restore(data: Dictionary) -> void:
 		for radio in game.arena.radios:
 			radio.set_tuned(true)
 		game.arena.lighthouse_red()
-	if stage >= 4:
+	if stage >= 4 and stage < STAGE_DONE:
 		_wake_shards()
 		for id: Variant in data.get("shards", []):
 			if not shards.has(str(id)):
@@ -95,7 +96,17 @@ func restore(data: Dictionary) -> void:
 		for node in shard_nodes:
 			if shards.has(node.id):
 				node.queue_free()
+	if stage >= STAGE_DONE:
+		game.arena.lighthouse.mount_lens()
+		_light_at_peace()
 	stage_changed.emit(stage)
+
+
+## It is over: the light turns white again.
+func _light_at_peace() -> void:
+	var arena := game.arena
+	arena.lighthouse_beam.light_color = Color(1.0, 0.92, 0.75)
+	arena.lighthouse_lantern.material_override = arena._mats["lamp"]
 
 
 func set_stage(value: int) -> void:
@@ -135,6 +146,9 @@ func _on_marked_died(drowned: Drowned, _headshot: bool) -> void:
 
 ## [prompt, action] for what [E] does here, or [] (MareeGame asks first).
 func interaction(at: Vector3) -> Array:
+	# The lens first: the keeper's log hangs a step away.
+	if stage == 5 and Lighthouse.at_lens(at):
+		return ["[E]  Monter la lentille de secours", light_beacon]
 	for note in notes:
 		if note.can_reach(at):
 			return ["[E]  Lire : %s" % note.title, read.bind(note)]
@@ -151,8 +165,6 @@ func interaction(at: Vector3) -> Array:
 				nearest = i
 		if not searched.has(nearest + 1) and not shards.has("casier"):
 			return ["[E]  Fouiller le casier %s" % ["I", "II", "III"][nearest], search.bind(nearest + 1)]
-	if stage == 5 and Vector2(at.x - BEACON.x, at.z - BEACON.z).length() < 2.4:
-		return ["[E]  Monter la lentille sur le feu du port", light_beacon]
 	return []
 
 
@@ -228,11 +240,19 @@ func _add_shard(shard_id: String) -> void:
 		set_stage(5)
 
 
-## The final wave: the harbour light comes on, everything comes out.
+## The final wave: the lens is up, the light turns again and calls;
+## everything comes out of the sea, some climbing the tower.
 func light_beacon() -> void:
 	if stage != 5:
 		return
 	set_stage(6)
+	game.arena.lighthouse.mount_lens()
+	var beam := game.arena.lighthouse_beam
+	var pivot := beam.get_parent() as Node3D
+	pivot.remove_meta("stopped")
+	pivot.basis = Basis.IDENTITY
+	beam.rotation_degrees = Vector3(-6, 0, 0)
+	beam.spot_range = 90.0
 	final_left = FINAL_WAVE
 	game.start_final_wave(FINAL_WAVE)
 	game.hud.show_banner("Le phare appelle")
@@ -244,4 +264,5 @@ func on_final_kill() -> void:
 	final_left -= 1
 	if final_left <= 0:
 		set_stage(STAGE_DONE)
+		_light_at_peace()
 		game.show_ending()

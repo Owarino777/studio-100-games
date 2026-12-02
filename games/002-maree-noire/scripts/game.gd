@@ -221,7 +221,8 @@ const REACH_MAX_HEIGHT := 0.6
 func _interaction() -> Array:
 	var at := player.global_position
 	if at.y > REACH_MAX_HEIGHT:
-		return []
+		# Up there, only what is in the lighthouse's lantern room.
+		return quest.interaction(at) if Lighthouse.in_lantern(at) else []
 	var quest_action := quest.interaction(at)
 	if not quest_action.is_empty():
 		return quest_action
@@ -566,7 +567,11 @@ func _process(delta: float) -> void:
 			if _guardian_pending:
 				_guardian_pending = false
 				spawn_guardian(arena.pick_spawn(player.camera.global_position, _rng))
-			var spawned := spawn_drowned(arena.pick_spawn(player.camera.global_position, _rng))
+			var at := arena.pick_spawn(player.camera.global_position, _rng)
+			# The final: every other one climbs the tower to the gallery.
+			if _final_pending > 0 and _final_pending % 2 == 0 and Lighthouse.is_up(player.global_position):
+				at = Lighthouse.climb_spawn(player.global_position)
+			var spawned := spawn_drowned(at)
 			if _final_pending > 0:
 				_final_pending -= 1
 				spawned.set_meta("final", true)

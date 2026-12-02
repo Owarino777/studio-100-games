@@ -49,4 +49,8 @@ func setup(note_id: String, note_title: String, note_text: String) -> void:
 
 
 func can_reach(at: Vector3) -> bool:
+	# Feet on the page's own floor: not from a roof above, nor from the
+	# foot of the lighthouse under the lantern's page.
+	if at.y < global_position.y - 2.0 or at.y > global_position.y + 0.3:
+		return false
 	return Vector2(at.x - global_position.x, at.z - global_position.z).length() < REACH
