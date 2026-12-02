@@ -3,6 +3,7 @@ extends SceneTree
 ## 16 Drowned in view, 1 s warm-up then 5 s of samples per preset.
 ## Usage: godot --path . --resolution 1600x900 --script res://tools/benchmark.gd [-- lab]
 ## "lab": inside the powered laboratory, looking at the tanks.
+## "phare": on the lighthouse's gallery, the whole station in view.
 
 var game: MareeGame
 
@@ -22,6 +23,7 @@ func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	var lab := OS.get_cmdline_user_args().has("lab")
+	var tower := OS.get_cmdline_user_args().has("phare")
 	game.player.global_position = Vector3(-17.8, 0.1, 9.5) if lab else Vector3(0, 0.1, 12)
 	game.player._yaw = PI / 2.0 if lab else 0.0
 	game.player._pitch = deg_to_rad(-4)
@@ -34,7 +36,13 @@ func _run() -> void:
 		var d := game.spawn_drowned(at)
 		d.global_position = at
 		d.target = null
-	print("BENCH scene=%s" % ("laboratoire" if lab else "cour"))
+	if tower:
+		var at := Lighthouse._p(Lighthouse.lantern_door(), 3.7, Lighthouse.GALLERY_Y + 0.05)
+		game.player.global_position = at
+		var d := Vector3(10.0, 0.0, -10.0) - at
+		game.player._yaw = atan2(-d.x, -d.z)
+		game.player._pitch = atan2(d.y, Vector2(d.x, d.z).length())
+	print("BENCH scene=%s" % ("laboratoire" if lab else ("phare" if tower else "cour")))
 	print("BENCH GPU=%s" % RenderingServer.get_video_adapter_name())
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)

@@ -112,3 +112,12 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 
 - **Boss par variante** : le Gardien est un Noyé dont on agrandit le visuel, les formes de collision (rayons et positions, jamais un `scale` sur une forme), la portée et les dégâts ; son casque est accroché à l'os de la tête comme les chapeaux.
 - **Une boucle autour d'un repère** : vérifier qu'on peut faire le tour (chemin de navigation vers trois côtés du phare). Le premier tracé de la terrasse coupait le sud de la tour et mettait la maison du gardien en travers du passage ; et il manquait 60 cm de sol sous la grille (le mur de mer est plus épais que le quai) : le test de chemin l'a montré.
+
+## Netteté et intérieur du phare
+
+- **Textures 3D** : chargées par `load()` depuis le code, elles ne passent pas par la détection 3D de l'éditeur et restaient en images 2D sans mipmaps (fourmillement, flou en mouvement). Régler les `.import` : `mipmaps/generate=true`, `compress/mode=2` (VRAM, BPTC en haute qualité), `compress/normal_map=1` pour les cartes de relief ; filtrage anisotrope 16x dans `project.godot`. Résultat mesuré : la cour en Ultra passe de 7,3 à 5,7 ms par image.
+- **Le brouillard volumétrique** trop dense aplatit tout (l'image paraît floue) ; un bloom même faible voile toute l'image.
+- **Murs creux générés** : tubes (extérieur et intérieur) par `SurfaceTool`, en laissant ouvertes les cases de la porte ; les angles des bords de la porte sont ajoutés à la liste des segments pour une découpe nette. Les faces avant de Godot tournent dans le sens horaire.
+- **Escalier en colimaçon** : les marches sont visuelles ; le sol est une seule forme concave (rampe hélicoïdale) sous les marches. Pour la navigation, les triangles doivent être orientés comme des faces avant vues d'en haut, sinon ils ne sont pas marchables.
+- **Navigation d'une hélice** : le découpage par défaut (watershed) abandonne les régions qui se superposent à elles-mêmes ; le découpage en couches (`SAMPLE_PARTITION_LAYERS`) les garde, mais deux polygones voisins peuvent rester décalés en hauteur (0,5 m) et donc non reliés : des `NavigationLink3D` toutes les 4 marches gardent la montée continue. Le test vérifie le chemin complet de la terrasse au palier et à la galerie.
+- **Largeurs minimales pour les Noyés** (rayon 0,5 m, cellules de 0,25 m) : 2 m de marche, 2 m de porte, une galerie de plus de 2 m. À 1,5 m, la navigation se coupe.

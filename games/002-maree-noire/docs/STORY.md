@@ -25,7 +25,7 @@ Un **gendarme maritime** de la brigade de Brest, envoyé le 14 novembre à 23 h 
 
 ## La quête « Ce que le phare appelle »
 
-Rallumer la station, accorder les radios, rendre à la mer le Noyé aux yeux du phare, réveiller la fiole à la grande marée, réunir les trois éclats, monter la lentille sur le feu du port. Le phare s'éteint et la mer se retire, pour cette nuit. Détail des étapes : `MAP_PLAN.md`, section 5.
+Rallumer la station, accorder les radios, rendre à la mer le Noyé aux yeux du phare, réveiller la fiole à la grande marée, réunir les trois éclats, monter la lentille de secours à la lanterne du phare de Kerlann, en haut de ses 105 marches, et tenir pendant que ce qui dort dans la Fosse escalade la tour. Le phare s'éteint et la mer se retire, pour cette nuit. Détail des étapes : `MAP_PLAN.md`, section 5.
 
 ## Règles de cohérence
 

@@ -124,6 +124,22 @@ func _run() -> void:
 	_look(Vector3(31.0, 0.1, -45.5), Vector3(27.5, 1.2, -50.5))
 	await _wait(0.4)
 	await _shot("33-keeper-porch")
+	# The lighthouse: its door, the stair, the lantern and the lens, the view.
+	var door := Lighthouse._dir(Lighthouse.DOOR_ANGLE)
+	_look(Lighthouse.AT + door * 7.5 + Vector3(0, 0.1, 0), Lighthouse.AT + Vector3(0, 1.6, 0))
+	await _wait(0.4)
+	await _shot("35-lighthouse-door")
+	var climb := Lighthouse.STAIR_START + 50.5 * Lighthouse.TREAD
+	_look(Lighthouse._p(climb, 1.3, Lighthouse.RISE * 51 + 0.05), Lighthouse._p(climb + 0.8, 1.3, Lighthouse.RISE * 51 + 2.2))
+	await _wait(0.4)
+	await _shot("36-lighthouse-stair")
+	var lens_side := Lighthouse.lantern_door()
+	_look(Lighthouse._p(lens_side, 1.9, Lighthouse.GALLERY_Y + 0.05), Lighthouse.AT + Vector3(0, Lighthouse.GALLERY_Y + 1.7, 0))
+	await _wait(0.4)
+	await _shot("37-lighthouse-lens")
+	_look(Lighthouse._p(lens_side, 3.7, Lighthouse.GALLERY_Y + 0.05), Vector3(10.0, 0.0, -10.0))
+	await _wait(0.4)
+	await _shot("38-lighthouse-gallery")
 	# The Guardian of the Fosse, held still for the picture.
 	_look(Vector3(0.0, 0.1, 10.0), Vector3(1.0, 1.8, 3.0))
 	var guardian := game.spawn_guardian(Vector3(1.0, 0.2, 3.5))

@@ -1,5 +1,15 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-02 — Neuvième retour : netteté ; lot 5 : l'intérieur du phare et le final
+
+- **Netteté** (« c'est un peu flou par moment ») : 147 textures sur 151 étaient importées sans mipmaps ni compression pour la carte graphique ; elles fourmillaient et bavaient en mouvement. Toutes passent en mipmaps + compression BPTC, filtrage anisotrope 16x. Les murs, sols, pavés, rochers et planches passent en 2k (couleur et relief). Brouillard de mer allégé (0,026 → 0,016), plus de voile de bloom, un peu plus de contraste, lumière ambiante relevée pour que les zones sombres restent lisibles, reprojection du brouillard réduite (moins de traînées en tournant). Avant/après : `docs/evidence/22-nettete-avant-apres.jpg`.
+- **Le phare se visite** : une porte dans le soubassement (plaque « KERLANN 1868 »), un escalier de pierre en colimaçon de 105 marches autour d'un noyau, des fenêtres au clair de lune et des lampes à huile tout du long, puis la chambre de la lanterne (palier, rambarde sur la cage d'escalier, l'optique de Fresnel sur son socle de laiton) et la galerie extérieure tout autour, d'où l'on voit toute la station. Les Noyés suivent jusqu'en haut.
+- **Le final de la quête** se joue maintenant là-haut : la lentille de secours se monte sur son socle, le phare se remet à tourner et appelle ; la moitié de la vague finale escalade la tour et passe par-dessus le garde-corps de la galerie. Quand c'est fini, le feu redevient blanc.
+- Nouvelle page, « Livre de quart de Kerlann », dans la lanterne ; la « Consigne du port » renvoie au phare.
+- Les pages ne se lisent plus que depuis leur propre étage (ni d'un toit au-dessus, ni du pied du phare sous la page de la lanterne).
+- Tests : 96 de règles, 181 de scène (montée complète de l'escalier par le joueur, chemins des Noyés jusqu'au palier et à la galerie, page et lentille seulement dans la lanterne, grimpeurs sur la galerie).
+- Performance (RTX 4060 Laptop, 16 Noyés, Ultra) : cour 5,7 ms par image (175 i/s), galerie du phare avec toute la station en vue 6,6 ms (152 i/s).
+
 ## 2026-12-02 — Lot 5 (début) : la Digue, le Phare, le Gardien de la Fosse
 
 - **Zone 5, la Digue** : une grille de fer (1 500 points) dans le mur de mer du Bassin, une chaussée de granite, une terrasse rocheuse autour du phare ; on fait le tour de la tour ; les Noyés montent des rochers une fois la grille ouverte.

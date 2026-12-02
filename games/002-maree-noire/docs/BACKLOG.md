@@ -18,7 +18,11 @@ Fait ensuite (lot 5, début) : la Digue, la terrasse du phare, le Rhum de l'Écl
 
 À valider aussi : le Gardien (trop dur à la manche 10 ? assez lisible ?), le Rhum (assez cher ?), la Digue (utile ou cul-de-sac ?).
 
-Prochain (fin du lot 5) : l'intérieur du phare (escalier jusqu'à la lanterne) et y déplacer le final de la quête, qui se joue aujourd'hui au feu du port ; succès Steam ; page d'intro trouvée au départ.
+Fait ensuite (neuvième retour) : netteté (mipmaps, filtrage, textures 2k, brouillard allégé) ; l'intérieur du phare et le final à la lanterne.
+
+À valider : la montée du phare (trop longue ? 105 marches, une dizaine de secondes en courant), le final en haut (trop facile en tenant le palier ? trop dur avec les grimpeurs ?), la nuit plus nette (encore assez d'ambiance ?).
+
+Prochain : succès Steam ; page d'intro trouvée au départ ; textures du chalutier ; éclairage de la mer au sud du chemin de ronde.
 Petits restes : lumière dehors au sud pour voir arriver les Noyés depuis le chemin de ronde ; le chalutier en couleurs unies (pas de textures) ; la page d'intro trouvée au départ.
 
 ## Retours de la septième partie (01/12/2026) — traités

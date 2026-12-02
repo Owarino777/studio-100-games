@@ -1,16 +1,16 @@
-# MARÉE NOIRE — passation (état au 02/12/2026, lot 4 fait, lot 5 commencé)
+# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, neuf retours)
 
 À lire pour reprendre le travail dans une nouvelle session.
 
 ## Où en est le jeu
 
-- Lot 5 commencé : la Digue et la terrasse du phare, le Rhum de l'Écluse, le Gardien de la Fosse (boss toutes les 10 manches). Reste : intérieur du phare, final de la quête à la lanterne.
+- Neuvième retour traité : netteté (mipmaps, filtrage, 2k, brouillard). Lot 5 fait : la Digue, le Rhum, le Gardien, l'intérieur du phare (escalier, lanterne, galerie) et le final de la quête à la lanterne.
 - Lot 4 fait (voir CHANGELOG du 02/12) : Bassin de marée (plan dans `BASSIN_PLAN.md`), vanne de chasse, Sel de Fosse, marée dans la fosse, nuits de brume, Lame de fond, chemin de ronde, chalutier (Blender) et phare, sons réels restants. Pas encore joué par le propriétaire.
 - Huitième partie traitée (voir CHANGELOG) : menus regroupés, rien d'utilisable depuis le toit, rechargement à la main, décor d'époque vérifié.
 - Septième partie traitée : page flottante, consigne de départ, cloche et autres sons réels, réparation au tapotement, HUD sans cases, sauvegarde et reprise, historique, côte et relief, toit accessible.
 - Histoire de référence : `docs/STORY.md` (le fort de Kerlann, la station de 1961, la Fosse, le gendarme maritime).
-- Tests : `CORE_TESTS passed=96`, `SCENE_TESTS passed=170` (`tools/MareeNoire.ps1 -Action Test`).
-- Captures du vrai rendu : `-Action Capture` (toutes les zones, le Gardien) ; `tools/capture_guardian.gd` pour le boss seul ; points de vue libres : `tools/capture_view.gd -- <dossier> nom:x,y,z:cx,cy,cz` ; performance : `tools/benchmark.gd` (fenêtre au premier plan).
+- Tests : `CORE_TESTS passed=96`, `SCENE_TESTS passed=181` (`tools/MareeNoire.ps1 -Action Test`).
+- Captures du vrai rendu : `-Action Capture` (toutes les zones, le Gardien) ; `tools/capture_guardian.gd` pour le boss seul ; points de vue libres : `tools/capture_view.gd -- <dossier> nom:x,y,z:cx,cy,cz` ; performance : `tools/benchmark.gd` (fenêtre au premier plan, sur secteur ; `-- lab` ou `-- phare` pour d'autres scènes).
 - Assets : `python tools/fetch_polyhaven.py --list|--models|--textures` (API Poly Haven) ; rochers lourds : sources dans `build/asset_sources/` (PH_ROOT), puis `tools/decimate_rocks.py` dans Blender 5.3 (installé sur ce poste).
 
 ## À valider en jouant
@@ -19,7 +19,7 @@ Voir `BACKLOG.md`, « Après le lot 4 » : le Bassin, la fosse inondée, la vann
 
 ## Prochain lot
 
-Fin du lot 5 de `MAP_PLAN.md` : l'intérieur du phare (escalier jusqu'à la lanterne), le final de la quête déplacé à la lanterne, succès Steam. Liste complète : `BACKLOG.md`.
+Attendre le dixième retour (phare, final, netteté) ; puis succès Steam, textures du chalutier, page d'intro. Liste complète : `BACKLOG.md`.
 
 ## Règles de travail
 
