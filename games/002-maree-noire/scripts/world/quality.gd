@@ -19,7 +19,7 @@ static func apply(level: int, viewport: Viewport, env: Environment, lamps: Array
 	# Without volumetric fog, cheap depth fog keeps the night mood.
 	env.fog_enabled = not p["vfog"]
 	env.fog_light_color = Color(0.32, 0.37, 0.44)
-	env.fog_density = 0.03
+	env.fog_density = StationArena.DEPTH_FOG_CLEAR
 	env.ssao_enabled = p["ssao"]
 	env.ssr_enabled = p["ssr"]
 	for i in lamps.size():

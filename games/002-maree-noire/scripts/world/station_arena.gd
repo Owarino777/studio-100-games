@@ -14,6 +14,13 @@ const BREACHES := [[Vector3(0, 0, -16), Vector3.RIGHT, 3.0], [Vector3(12.5, 0, 1
 const HALF := 16.0
 const WALL_H := 4.0
 const SODIUM := Color(1.0, 0.62, 0.3)
+## Sea fog density: a clear night (playtest 9: the old 0.026 washed the whole
+## picture out, "c'est un peu flou") and a fog night.
+const FOG_CLEAR := 0.016
+const FOG_THICK := 0.06
+## The cheap depth fog of the "Basse" preset, same two nights.
+const DEPTH_FOG_CLEAR := 0.022
+const DEPTH_FOG_THICK := 0.065
 const CLINIC := Color(0.37, 0.82, 0.77)
 const PH := "res://assets/polyhaven/"
 
@@ -141,8 +148,8 @@ func lighthouse_red() -> void:
 ## whichever the quality preset uses), then clears.
 func set_fog_night(on: bool) -> void:
 	var tween := create_tween().set_parallel()
-	tween.tween_property(environment, "volumetric_fog_density", 0.07 if on else 0.026, 6.0)
-	tween.tween_property(environment, "fog_density", 0.075 if on else 0.03, 6.0)
+	tween.tween_property(environment, "volumetric_fog_density", FOG_THICK if on else FOG_CLEAR, 6.0)
+	tween.tween_property(environment, "fog_density", DEPTH_FOG_THICK if on else DEPTH_FOG_CLEAR, 6.0)
 
 
 func rebake_navigation() -> void:
@@ -277,16 +284,24 @@ func _build_environment() -> void:
 	env.background_color = Color(0.03, 0.045, 0.06)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.28, 0.33, 0.42)
-	env.ambient_light_energy = 0.6
+	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.4
 	env.glow_enabled = true
 	env.glow_intensity = 0.7
-	env.glow_bloom = 0.05
+	# No bloom: it veiled the whole frame; glow stays on bright lamps only.
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.2
+	# A touch of contrast so the dark stays dark and the lit stays crisp.
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.05
 	env.ssao_enabled = true
 	env.ssr_enabled = true
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.026
+	env.volumetric_fog_density = FOG_CLEAR
+	# Less temporal reprojection: the fog no longer smears lights when turning.
+	env.volumetric_fog_temporal_reprojection_amount = 0.75
 	env.volumetric_fog_albedo = Color(0.55, 0.62, 0.7)
 	env.volumetric_fog_anisotropy = 0.5
 	env.volumetric_fog_length = 60.0

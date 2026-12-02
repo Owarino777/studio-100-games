@@ -4,6 +4,7 @@ Usage (from the game folder):
   python tools/fetch_polyhaven.py --list coastal_cliff_01 coast_rocks_01     # sizes only
   python tools/fetch_polyhaven.py --models coast_rocks_01 --small            # 512 px textures
   python tools/fetch_polyhaven.py --textures stone_wall_04
+  python tools/fetch_polyhaven.py --textures stone_wall_04 --res 2k          # sharp up close
 
 Models land in assets/polyhaven/models/<id>/<id>_1k.gltf (+ .bin, textures/),
 textures in assets/polyhaven/textures/<id>/{albedo,rough,normal}.jpg, the
@@ -71,11 +72,22 @@ def fetch_model(asset_id, small):
     print(f"model {asset_id} -> {folder}")
 
 
-def fetch_texture(asset_id):
+def reencode(path):
+    tmp = path + ".tmp.jpg"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-q:v", "4", tmp], check=True)
+    os.replace(tmp, path)
+
+
+def fetch_texture(asset_id, res):
     _, files = info(asset_id)
     folder = os.path.join(ROOT, "textures", asset_id)
     for key, name in (("Diffuse", "albedo"), ("Rough", "rough"), ("nor_gl", "normal")):
-        download(files[key]["1k"]["jpg"]["url"], os.path.join(folder, f"{name}.jpg"))
+        # Roughness stays 1k: it reads at a distance; colour and relief carry the detail.
+        size = "1k" if key == "Rough" else res
+        target = os.path.join(folder, f"{name}.jpg")
+        download(files[key][size]["jpg"]["url"], target)
+        if size != "1k":
+            reencode(target)
     print(f"texture {asset_id} -> {folder}")
 
 
@@ -85,13 +97,14 @@ def main():
     parser.add_argument("--models", nargs="*", default=[])
     parser.add_argument("--textures", nargs="*", default=[])
     parser.add_argument("--small", action="store_true")
+    parser.add_argument("--res", default="1k", help="texture resolution for colour and normal (1k, 2k)")
     args = parser.parse_args()
     if args.list:
         list_sizes(args.list)
     for asset_id in args.models:
         fetch_model(asset_id, args.small)
     for asset_id in args.textures:
-        fetch_texture(asset_id)
+        fetch_texture(asset_id, args.res)
     return 0
 
 
