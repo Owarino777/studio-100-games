@@ -125,8 +125,9 @@ static func remedy(arena: StationArena) -> RemedyStation:
 	return station
 
 
-## A Breton trawler moored along the quay, rolling gently: red hull, black
-## wale, white wheelhouse, mast and boom. Built from primitives (no download).
+## A Breton trawler moored along the quay, rolling gently: a wooden hull,
+## black topsides peeling to the bare wood, red antifouling, white
+## planked wheelhouse, a worn deck (Poly Haven CC0 textures, playtest 10).
 static func _trawler(arena: StationArena) -> void:
 	var boat := Node3D.new()
 	boat.name = "Trawler"
@@ -136,18 +137,23 @@ static func _trawler(arena: StationArena) -> void:
 	# (tools/model_trawler.py); waterline at the model's origin.
 	var scene := load(TRAWLER) as PackedScene
 	if scene != null:
-		boat.add_child(scene.instantiate())
+		var model := scene.instantiate()
+		boat.add_child(model)
+		_texture_trawler(arena, model)
 	# Port of registry and number on both bows (Brest, a made-up number).
 	for side: float in [-1.0, 1.0]:
 		var number := Label3D.new()
 		number.text = "BR 7412"
 		number.font = UiTheme.STENCIL
 		number.font_size = 64
-		number.pixel_size = 0.005
+		number.pixel_size = 0.0042
 		number.modulate = Color(0.85, 0.83, 0.76)
 		number.outline_size = 0
-		number.position = Vector3(side * 1.47, 0.85, -4.0)
-		number.rotation = Vector3(0, side * PI / 2.0, 0)
+		# Painted on the planks: not seen through the bow from the other side.
+		number.double_sided = false
+		# On the bow planking, turned with its taper (hull from tools/model_trawler.py).
+		number.position = Vector3(side * 1.77, 0.7, -3.0)
+		number.rotation = Vector3(0, side * (PI / 2.0 + 0.37), 0)
 		boat.add_child(number)
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(1.0, 0.85, 0.6)
@@ -161,6 +167,41 @@ static func _trawler(arena: StationArena) -> void:
 	tween.parallel().tween_property(boat, "position:y", -1.12, 2.6).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(boat, "rotation:z", -0.035, 2.6).set_trans(Tween.TRANS_SINE)
 	tween.parallel().tween_property(boat, "position:y", -1.26, 2.6).set_trans(Tween.TRANS_SINE)
+
+
+## Blender material name -> [Poly Haven texture, tile scale, tint].
+const TRAWLER_SKINS := {
+	"Topsides": ["wood_peeling_paint_weathered", 0.45, Color(0.75, 0.75, 0.78)],
+	"Antifouling": ["rust_coarse_01", 0.5, Color(0.78, 0.3, 0.24)],
+	"White paint": ["white_planks_clean", 0.7, Color(0.92, 0.9, 0.84)],
+	"Deck planks": ["weathered_brown_planks", 0.45, Color(0.85, 0.8, 0.74)],
+	"Galvanised steel": ["rusty_metal_02", 0.8, Color(0.62, 0.64, 0.64)],
+	"Trawl net": ["rust_coarse_01", 2.5, Color(0.22, 0.3, 0.24)],
+}
+
+
+## The model's flat colours become textured paint and wood. Triplanar in
+## the boat's own space: the textures roll with the hull, they don't slide.
+static func _texture_trawler(arena: StationArena, node: Node) -> void:
+	var cache := {}
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		stack.append_array(current.get_children())
+		var mesh_instance := current as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		for i in mesh_instance.mesh.get_surface_count():
+			var original := mesh_instance.mesh.surface_get_material(i) as BaseMaterial3D
+			if original == null or not TRAWLER_SKINS.has(original.resource_name):
+				continue
+			if not cache.has(original.resource_name):
+				var skin: Array = TRAWLER_SKINS[original.resource_name]
+				var mat := arena._pbr(skin[0], skin[1], skin[2])
+				mat.uv1_world_triplanar = false
+				mat.cull_mode = original.cull_mode
+				cache[original.resource_name] = mat
+			mesh_instance.set_surface_override_material(i, cache[original.resource_name])
 
 
 static func _paint(color: Color, roughness: float) -> StandardMaterial3D:

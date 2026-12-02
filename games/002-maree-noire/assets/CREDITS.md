@@ -62,6 +62,10 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | textures/brown_mud_rocks_01 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/brown_mud_rocks_01 | CC0 | vase du fond de la fosse ; téléchargé le 02/12/2026 |
 | textures/cobblestone_large_01 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/cobblestone_large_01 | CC0 | pavés des quais du Bassin et de la cale ; téléchargé le 02/12/2026 |
 | textures/mossy_stone_wall | Amal Kumar (Poly Haven) | https://polyhaven.com/a/mossy_stone_wall | CC0 | parois de granite mouillé de la fosse ; téléchargé le 02/12/2026 |
+| textures/wood_peeling_paint_weathered | Rob Tuytel, Dimitrios Savva (Poly Haven) | https://polyhaven.com/a/wood_peeling_paint_weathered | CC0 | coque noire écaillée du chalutier ; téléchargé le 02/12/2026 |
+| textures/rust_coarse_01 | Dimitrios Savva, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/rust_coarse_01 | CC0 | antifouling et filet du chalutier ; téléchargé le 02/12/2026 |
+| textures/white_planks_clean | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/white_planks_clean | CC0 | timonerie du chalutier ; téléchargé le 02/12/2026 |
+| textures/weathered_brown_planks | Dimitrios Savva, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/weathered_brown_planks | CC0 | pont du chalutier ; téléchargé le 02/12/2026 |
 | models/vintage_radio_transceiver | Mateusz Sadek (Poly Haven) | https://polyhaven.com/a/vintage_radio_transceiver | CC0 | postes radio de la quête, textures 512 px ; téléchargé le 02/12/2026 |
 | models/life_jacket | PierreB3D (Poly Haven) | https://polyhaven.com/a/life_jacket | CC0 | gilets de sauvetage de la maison de l'éclusier, textures 512 px ; téléchargé le 02/12/2026 |
 | models/trawler/trawler.glb | MARÉE NOIRE (modèle original, `tools/model_trawler.py`, Blender) | — | CC0 | chalutier latéral breton des années 60 du Quai ; 02/12/2026 |
