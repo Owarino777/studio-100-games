@@ -188,6 +188,12 @@ func _test_overlay_lets_clicks_through() -> void:
 	key_press.pressed = true
 	game._input(key_press)
 	_expect(game.prompt("[E]  Ouvrir") == "[E]  Ouvrir", "and the key again on the keyboard")
+	# Points move only through earn() and spend(), each one logged.
+	var before := player.points
+	_expect(not player.spend(before + 1, "test") and player.points == before, "a purchase the player cannot afford takes nothing")
+	player.earn(250, "test")
+	_expect(player.spend(250, "test") and player.points == before and player.ledger.back() == "-250 test", "earned and spent points are logged with their reason")
+	_expect(not player.spend(-5, "test") and player.points == before, "a negative price is refused")
 	# Field of view and reduced motion from Options.
 	var fov_before := GameSettings.fov
 	GameSettings.fov = 110.0

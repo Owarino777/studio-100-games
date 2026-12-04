@@ -11,6 +11,8 @@ signal died
 signal weapon_changed(weapon: WeaponState)
 ## The set of weapons in hand changed (bought, swapped, drawn from the chest).
 signal inventory_changed
+## Every change of points, with its reason (the ledger a server would keep).
+signal points_changed(delta: int, reason: String)
 
 const LAYER_PLAYER := 2
 const HIP_FOV_H := 90.0
@@ -53,6 +55,9 @@ var input_enabled := true
 var kills := 0
 ## Earned by hits and kills, spent on doors (Economy).
 var points := 0
+## Last transactions, newest last (debugging, and what a server would audit).
+var ledger: Array[String] = []
+const LEDGER_KEEP := 64
 ## 2 while a "Double prime" is running.
 var point_scale := 1
 var headshots := 0
@@ -140,6 +145,36 @@ func handle_action(event: InputEvent) -> void:
 	elif event.is_action_pressed("reload") and weapons[current].start_reload():
 		_reload_sounds(weapons[current].reload_time())
 		viewmodel.play_reload(weapons[current].reload_time())
+
+
+## Points go up and down only through earn() and spend(): one place to check
+## and log them, the place a networked server keeps for itself
+## (docs/STANDARDS.md, "Réseau").
+func earn(amount: int, reason: String) -> void:
+	if amount <= 0:
+		return
+	points += amount
+	_log(amount, reason)
+
+
+func can_afford(cost: int) -> bool:
+	return cost >= 0 and points >= cost
+
+
+## Takes the cost if the player has it; false and nothing taken otherwise.
+func spend(cost: int, reason: String) -> bool:
+	if not can_afford(cost):
+		return false
+	points -= cost
+	_log(-cost, reason)
+	return true
+
+
+func _log(delta: int, reason: String) -> void:
+	ledger.append("%+d %s" % [delta, reason])
+	if ledger.size() > LEDGER_KEEP:
+		ledger.pop_front()
+	points_changed.emit(delta, reason)
 
 
 ## Permanent effect of a remedy until death.
@@ -313,7 +348,7 @@ func _fire_one(weapon: WeaponState, moving: bool) -> void:
 		if killed:
 			kills += 1
 			headshots += 1 if headshot else 0
-		points += Economy.reward(killed, headshot) * point_scale
+		earn(Economy.reward(killed, headshot) * point_scale, "head" if headshot else ("kill" if killed else "hit"))
 		_play("head" if headshot else "hit")
 		shot_hit.emit(headshot, killed)
 

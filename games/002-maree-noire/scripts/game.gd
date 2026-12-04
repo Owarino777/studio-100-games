@@ -243,10 +243,9 @@ func restart() -> void:
 func try_open(door: PaidDoor) -> bool:
 	if door.is_open:
 		return false
-	if player.points < door.cost:
+	if not player.spend(door.cost, "door " + door.zone_name):
 		hud.show_pickup("Pas assez de points")
 		return false
-	player.points -= door.cost
 	door.open()
 	arena.rebake_navigation()
 	_gate_sound.play()
@@ -340,9 +339,9 @@ func _sluice_prompt() -> String:
 
 ## Trap: the sea through the pit for a few seconds.
 func try_flush() -> bool:
-	if not arena.lab.powered or player.points < Economy.SLUICE or not arena.basin.flush():
+	if not arena.lab.powered or not player.can_afford(Economy.SLUICE) or not arena.basin.flush():
 		return false
-	player.points -= Economy.SLUICE
+	player.spend(Economy.SLUICE, "sluice")
 	_sluice_sound.play()
 	_flush_kills = 0
 	hud.show_pickup("VANNE DE CHASSE")
@@ -392,7 +391,7 @@ func repair_once(barricade: Barricade) -> bool:
 	_board_sound.play()
 	var paid := mini(Economy.REPAIR * player.point_scale, Economy.REPAIR_CAP - repair_points_round)
 	if paid > 0:
-		player.points += paid
+		player.earn(paid, "repair")
 		repair_points_round += paid
 	return true
 
@@ -428,10 +427,9 @@ func _play_radio(sound: String) -> void:
 func try_upgrade() -> bool:
 	if not arena.lab.powered or player.weapons[player.current].data.upgraded:
 		return false
-	if player.points < Economy.UPGRADE:
+	if not player.spend(Economy.UPGRADE, "upgrade"):
 		hud.show_pickup("Pas assez de points")
 		return false
-	player.points -= Economy.UPGRADE
 	player.upgrade_current()
 	arena.lab.bench.flash()
 	_gate_sound.play()
@@ -453,10 +451,9 @@ func try_chest() -> bool:
 		return true
 	if chest.state != SeaChest.State.CLOSED:
 		return false
-	if player.points < Economy.SEA_CHEST:
+	if not player.spend(Economy.SEA_CHEST, "chest"):
 		hud.show_pickup("Pas assez de points")
 		return false
-	player.points -= Economy.SEA_CHEST
 	var held: Array = []
 	for weapon in player.weapons:
 		held.append(weapon.data.id)
@@ -476,10 +473,9 @@ func try_buy(rack: WallBuy) -> bool:
 			if weapon.data.id == rack.weapon_id and weapon.reserve >= weapon.data.reserve and weapon.ammo >= weapon.data.mag:
 				return false
 	var price := rack.price_for(player)
-	if player.points < price:
+	if not player.spend(price, "rack " + rack.weapon_id):
 		hud.show_pickup("Pas assez de points")
 		return false
-	player.points -= price
 	player.give_weapon(rack.weapon_id)
 	_pickup_sound.play()
 	hud.show_pickup(("MUNITIONS : " if owned else "") + rack.title.to_upper())
@@ -490,10 +486,9 @@ func try_buy(rack: WallBuy) -> bool:
 func try_drink(station: RemedyStation) -> bool:
 	if not arena.lab.powered or player.remedies.has(station.id):
 		return false
-	if player.points < station.cost:
+	if not player.spend(station.cost, "remedy " + station.id):
 		hud.show_pickup("Pas assez de points")
 		return false
-	player.points -= station.cost
 	player.apply_remedy(station.id)
 	_pickup_sound.play()
 	hud.show_pickup(station.title.to_upper())
@@ -527,7 +522,7 @@ func read_note(note: QuestNote) -> void:
 func sweep_wave() -> void:
 	for drowned: Drowned in drowned_alive.duplicate():
 		drowned.take_hit(1000000.0, false, Vector3.LEFT)
-	player.points += Economy.WAVE_BOUNTY
+	player.earn(Economy.WAVE_BOUNTY, "wave")
 	_wave_sound.play()
 	hud.show_banner("Lame de fond")
 	achievements.unlock("WAVE")
@@ -849,7 +844,7 @@ func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
 	if headshot:
 		achievements.add("headshots")
 	if drowned.guardian:
-		player.points += Economy.GUARDIAN_BOUNTY * player.point_scale
+		player.earn(Economy.GUARDIAN_BOUNTY * player.point_scale, "guardian")
 		hud.show_banner("Le Gardien retourne à la Fosse")
 		achievements.unlock("GUARDIAN")
 		_crate_available = true
