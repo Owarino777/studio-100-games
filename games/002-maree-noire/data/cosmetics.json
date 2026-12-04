@@ -1,0 +1,54 @@
+{
+	"version": 1,
+	"packs": {
+		"gardien": {
+			"title": "Pack de soutien « Gardien de phare »",
+			"text": "Deux finitions d'armes. Purement cosmétique : ne change ni les dégâts ni la progression.",
+			"steam_dlc": 0
+		}
+	},
+	"finishes": {
+		"origine": {
+			"title": "Bronzage d'origine",
+			"source": "default",
+			"metal": [0.07, 0.075, 0.085], "roughness": 0.34, "metallic": 0.9,
+			"frame": [0.11, 0.12, 0.105], "wood": [1.0, 1.0, 1.0]
+		},
+		"marine": {
+			"title": "Gris marine",
+			"source": "achievement:ROUND_10",
+			"metal": [0.24, 0.27, 0.3], "roughness": 0.6, "metallic": 0.5,
+			"frame": [0.2, 0.23, 0.26], "wood": [0.75, 0.75, 0.78]
+		},
+		"vert_de_gris": {
+			"title": "Vert-de-gris",
+			"source": "achievement:KILLS_500",
+			"metal": [0.16, 0.3, 0.26], "roughness": 0.7, "metallic": 0.45,
+			"frame": [0.12, 0.22, 0.19], "wood": [0.7, 0.8, 0.72]
+		},
+		"scaphandrier": {
+			"title": "Laiton de scaphandrier",
+			"source": "achievement:GUARDIAN",
+			"metal": [0.72, 0.52, 0.22], "roughness": 0.38, "metallic": 0.55,
+			"frame": [0.09, 0.09, 0.1], "wood": [0.9, 0.85, 0.8]
+		},
+		"veille": {
+			"title": "Noir de veille",
+			"source": "achievement:ENDING",
+			"metal": [0.02, 0.02, 0.022], "roughness": 0.8, "metallic": 0.3,
+			"frame": [0.03, 0.03, 0.032], "wood": [0.45, 0.42, 0.4]
+		},
+		"balise": {
+			"title": "Rouge balise",
+			"source": "pack:gardien",
+			"metal": [0.45, 0.06, 0.04], "roughness": 0.45, "metallic": 0.35,
+			"frame": [0.08, 0.08, 0.09], "wood": [0.95, 0.9, 0.85]
+		},
+		"lanterne": {
+			"title": "Émail de lanterne",
+			"source": "pack:gardien",
+			"metal": [0.78, 0.76, 0.7], "roughness": 0.28, "metallic": 0.2,
+			"frame": [0.62, 0.46, 0.2], "wood": [1.0, 0.95, 0.88]
+		}
+	}
+}

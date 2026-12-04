@@ -1000,6 +1000,20 @@ func _test_achievements() -> void:
 	for child in game.menu.buttons.get_children():
 		has_button = has_button or (child is Button and (child as Button).text == "Succès")
 	_expect(has_button, "Extras has a Succès page")
+	# Vestiaire: an earned finish is worn on the held weapons only.
+	_expect(Cosmetics.owned("scaphandrier", ach) and not Cosmetics.owned("balise", ach), "the Guardian's finish is earned; a pack's needs the store")
+	var finish_before := GameSettings.finish
+	game.show_locker()
+	_expect(game.menu.mode == "locker" and game.menu.buttons.get_child_count() == Cosmetics.ids().size() + 1, "the Vestiaire lists every finish")
+	var rack_material: Material = WeaponModels._palette().blued
+	game.menu.finish_chosen.emit("scaphandrier")
+	var held := game.player.viewmodel._finish_materials.get(rack_material) as StandardMaterial3D
+	_expect(held != null and held.albedo_color.is_equal_approx(Cosmetics.spec("scaphandrier").metal), "the held weapons wear the brass finish")
+	_expect((rack_material as StandardMaterial3D).albedo_color.is_equal_approx(Color(0.07, 0.075, 0.085)), "the racks on the walls keep their own steel")
+	game.menu.finish_chosen.emit("balise")
+	_expect(GameSettings.finish == "scaphandrier", "a pack's finish cannot be worn without owning the pack")
+	GameSettings.finish = finish_before
+	game.apply_settings()
 	game.menu.show_achievements(ach.describe(), ach.done.size(), Achievements.LIST.size())
 	_expect(game.menu.mode == "achievements" and game.menu.subtitle.text.contains("/ %d" % Achievements.LIST.size()), "the Succès page lists them all")
 	game.menu.close()

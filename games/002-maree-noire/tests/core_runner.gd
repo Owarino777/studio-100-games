@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_test_economy()
 	_test_economy_curve(weapons)
 	_test_objectives()
+	_test_cosmetics()
 	_expect(RoundRules.is_guardian_round(10) and RoundRules.is_guardian_round(20) and not RoundRules.is_guardian_round(5), "the Guardian every tenth round")
 	_expect(RoundRules.is_fog_night(5) and RoundRules.is_fog_night(10) and not RoundRules.is_fog_night(3) and not RoundRules.is_fog_night(0), "a fog night every fifth round")
 	if OS.get_cmdline_user_args().has("--force-failure"):
@@ -257,6 +258,17 @@ func _test_economy_curve(weapons: Array[WeaponData]) -> void:
 	var everything := Economy.WALL_RIFLE + Economy.WALL_SHOTGUN + Economy.WALL_SMG + Economy.DOOR_QUAY + Economy.DOOR_LAB \
 		+ Economy.TONIQUE + Economy.CAFE + Economy.SEA_CHEST
 	_expect(totals[2] < everything, "round 3 cannot buy everything: choices matter (%d < %d)" % [totals[2], everything])
+
+
+## Cosmetics: data validated at the boundary; a bad finish is dropped.
+func _test_cosmetics() -> void:
+	var good := Cosmetics.catalog()
+	_expect(good.finishes.has("origine") and good.finishes.size() >= 5, "the finish catalogue loads (%d finishes)" % good.finishes.size())
+	var bad := Cosmetics.parse('{"packs": {}, "finishes": {"x": {"title": "X", "source": "pack:none", "metal": [1,1,1], "frame": [1,1,1], "wood": [1,1,1], "roughness": 0.5, "metallic": 0.5}, "y": {"title": "Y", "source": "default", "metal": [1,1], "frame": [1,1,1], "wood": [1,1,1], "roughness": 0.5, "metallic": 0.5}, "z": {"title": "Z", "source": "achievement:GUARDIAN", "metal": [2,0,0], "frame": [0,0,0], "wood": [1,1,1], "roughness": 3, "metallic": 0}}}')
+	_expect(not bad.finishes.has("x") and not bad.finishes.has("y"), "a finish from an unknown pack or with a bad colour is dropped")
+	_expect(bad.finishes.has("z") and is_equal_approx(bad.finishes.z.roughness, 1.0) and is_equal_approx((bad.finishes.z.metal as Color).r, 1.0), "values out of range are clamped")
+	_expect(Cosmetics.parse("not json").finishes.is_empty(), "broken JSON gives an empty catalogue, no crash")
+	_expect(not Platform.owns_dlc(0) and not Platform.open_store(0), "without a store nothing is owned or opened")
 
 
 func _expect(condition: bool, message: String) -> void:

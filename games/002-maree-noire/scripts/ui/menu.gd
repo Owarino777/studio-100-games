@@ -15,6 +15,9 @@ signal journal_pressed
 signal continue_pressed
 signal history_pressed
 signal achievements_pressed
+signal locker_pressed
+## A finish chosen in the Vestiaire (id).
+signal finish_chosen(id: String)
 signal settings_changed
 
 const SODIUM := Color(1.0, 0.68, 0.35)
@@ -94,6 +97,7 @@ func show_options(back: Callable = Callable()) -> void:
 func show_extras() -> void:
 	_open("extras", "EXTRAS", "")
 	_button("Succès", achievements_pressed.emit, true)
+	_button("Vestiaire", locker_pressed.emit)
 	_button("Historique", history_pressed.emit)
 	_button("Crédits", show_credits)
 	_button("Retour", show_title)
@@ -167,6 +171,21 @@ func show_achievements(lines: Array, got: int, total: int) -> void:
 	_open("achievements", "SUCCÈS", "%d / %d\n\n%s" % [got, total, "\n".join(PackedStringArray(lines))])
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	subtitle.add_theme_font_size_override("font_size", 15)
+	_button("Retour", show_extras, true)
+
+
+## Vestiaire: every weapon finish, worn / to wear / how to get it. A pack's
+## finish says where it is sold; nothing here takes payment.
+func show_locker(rows: Array) -> void:
+	_open("locker", "VESTIAIRE", "Finitions d'armes : purement cosmétiques.")
+	for row: Dictionary in rows:
+		var label: String = row.title
+		if row.worn:
+			label += "   ·   portée"
+		elif not row.owned:
+			label += "   ·   " + String(row.how)
+		var b := _button(label, finish_chosen.emit.bind(String(row.id)))
+		b.disabled = not row.owned or row.worn
 	_button("Retour", show_extras, true)
 
 

@@ -118,6 +118,13 @@ func _ready() -> void:
 		get_tree().quit())
 	menu.continue_pressed.connect(continue_saved)
 	menu.history_pressed.connect(func() -> void: menu.show_history(RunHistory.load_all()))
+	menu.locker_pressed.connect(show_locker)
+	menu.finish_chosen.connect(func(id: String) -> void:
+		if Cosmetics.owned(id, achievements):
+			GameSettings.finish = id
+			GameSettings.save()
+			player.viewmodel.apply_finish(Cosmetics.spec(id))
+		show_locker())
 	menu.achievements_pressed.connect(func() -> void:
 		menu.show_achievements(achievements.describe(), achievements.done.size(), Achievements.LIST.size()))
 	achievements.unlocked.connect(func(_id: String, title: String) -> void:
@@ -180,12 +187,24 @@ func _ready() -> void:
 	print("MAREE_READY")
 
 
+func show_locker() -> void:
+	var rows := []
+	for id: String in Cosmetics.ids():
+		var owned := Cosmetics.owned(id, achievements)
+		rows.append({"id": id, "title": Cosmetics.spec(id).title, "owned": owned,
+			"worn": owned and id == GameSettings.finish, "how": Cosmetics.how_to_get(id)})
+	menu.show_locker(rows)
+
+
 func apply_settings() -> void:
 	Quality.apply(GameSettings.quality, get_viewport(), arena.environment, arena.lamps)
 	arena.environment.tonemap_exposure = StationArena.EXPOSURE * GameSettings.brightness
 	player.sensitivity = Player.BASE_SENSITIVITY * GameSettings.sensitivity
 	hud.fps_label.visible = GameSettings.show_fps
 	Engine.max_fps = GameSettings.FPS_CAPS[GameSettings.fps_cap]
+	# A finish no longer owned (a pack refunded) falls back to the original.
+	var worn := GameSettings.finish if Cosmetics.owned(GameSettings.finish, achievements) else Cosmetics.DEFAULT
+	player.viewmodel.apply_finish(Cosmetics.spec(worn))
 
 
 func _play() -> void:

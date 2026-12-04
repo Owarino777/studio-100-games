@@ -137,6 +137,40 @@ func set_upgraded(id: String, on: bool) -> void:
 		mark.add_child(strip)
 
 
+## Weapon finish (Cosmetics): the held weapons get their own copies of the
+## shared metal and wood, so the racks on the walls keep theirs.
+var _finish_materials := {}
+
+
+func apply_finish(finish: Dictionary) -> void:
+	if finish.is_empty():
+		return
+	var palette: Dictionary = WeaponModels._palette()
+	if _finish_materials.is_empty():
+		for key: String in ["blued", "parkerized", "wood"]:
+			_finish_materials[palette[key]] = (palette[key] as Material).duplicate()
+		for info: Dictionary in _models.values():
+			_remap(info.root as Node3D)
+	var blued: StandardMaterial3D = _finish_materials[palette.blued]
+	blued.albedo_color = finish.metal
+	blued.roughness = finish.roughness
+	blued.metallic = finish.metallic
+	var frame: StandardMaterial3D = _finish_materials[palette.parkerized]
+	frame.albedo_color = finish.frame
+	var wood: ShaderMaterial = _finish_materials[palette.wood]
+	var tint: Color = finish.wood
+	wood.set_shader_parameter("light_wood", Color(0.32, 0.18, 0.09) * tint)
+	wood.set_shader_parameter("dark_wood", Color(0.13, 0.065, 0.03) * tint)
+
+
+func _remap(node: Node) -> void:
+	var mesh := node as MeshInstance3D
+	if mesh != null and _finish_materials.has(mesh.material_override):
+		mesh.material_override = _finish_materials[mesh.material_override]
+	for child in node.get_children():
+		_remap(child)
+
+
 func show_weapon(id: String) -> void:
 	_cancel_reload()
 	for key: String in _models:

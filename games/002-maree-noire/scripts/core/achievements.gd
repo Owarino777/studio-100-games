@@ -3,8 +3,8 @@ extends Node
 ## Succès (playtest 10: "succès Steam"). The ids are the API names to enter
 ## in Steamworks (docs/PUBLISHING.md), so one list serves both: unlocked
 ## here, kept with lifetime counters in user://maree_achievements.cfg, and
-## handed to Steam when the GodotSteam extension is in the build
-## (Engine.has_singleton("Steam")); without it the game keeps them itself.
+## handed to the store through Platform (Steam when GodotSteam is in the
+## build); without it the game keeps them itself.
 
 signal unlocked(id: String, title: String)
 
@@ -45,14 +45,11 @@ var persist := true
 var path := PATH
 var done: Dictionary = {}
 var counters: Dictionary = {}
-var _steam: Object
 var _dirty := false
 
 
 func _ready() -> void:
 	load_file()
-	if Engine.has_singleton("Steam"):
-		_steam = Engine.get_singleton("Steam")
 
 
 func load_file() -> void:
@@ -78,9 +75,7 @@ func unlock(id: String) -> bool:
 	if done.has(id) or not LIST.has(id):
 		return false
 	done[id] = Time.get_datetime_string_from_system(false, true)
-	if _steam != null:
-		_steam.call("setAchievement", id)
-		_steam.call("storeStats")
+	Platform.set_achievement(id)
 	_dirty = true
 	save()
 	unlocked.emit(id, String(LIST[id][0]))

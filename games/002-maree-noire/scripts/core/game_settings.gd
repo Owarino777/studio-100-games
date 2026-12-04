@@ -16,6 +16,8 @@ static var show_fps := false
 static var brightness := 1.0
 const BRIGHTNESS_MIN := 0.6
 const BRIGHTNESS_MAX := 2.0
+## Weapon finish worn (Cosmetics), "Vestiaire" in Extras.
+static var finish := "origine"
 static var _loaded := false
 
 
@@ -31,6 +33,7 @@ static func load_once(path: String = PATH) -> void:
 	sensitivity = clampf(float(cfg.get_value("controls", "sensitivity", 1.0)), 0.2, 3.0)
 	show_fps = bool(cfg.get_value("video", "show_fps", false))
 	brightness = clampf(float(cfg.get_value("video", "brightness", 1.0)), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
+	finish = str(cfg.get_value("profile", "finish", "origine"))
 
 
 static func fps_cap_label() -> String:
@@ -73,5 +76,6 @@ static func save(path: String = PATH) -> void:
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "fps_cap", fps_cap)
 	cfg.set_value("video", "brightness", brightness)
+	cfg.set_value("profile", "finish", finish)
 	cfg.set_value("controls", "sensitivity", sensitivity)
 	cfg.save(path)

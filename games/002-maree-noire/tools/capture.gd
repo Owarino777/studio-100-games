@@ -236,6 +236,16 @@ func _run() -> void:
 	game.menu.show_achievements(ach.describe(), ach.done.size(), Achievements.LIST.size())
 	await _wait(0.2)
 	await _shot("10d-achievements")
+	game.show_locker()
+	await _wait(0.2)
+	await _shot("10e-locker")
+	# The held weapons in a finish (Laiton de scaphandrier).
+	game.menu.close()
+	paused = false
+	game.player.viewmodel.apply_finish(Cosmetics.spec("scaphandrier"))
+	_look(Vector3(-2.0, 0.1, 8.0), Vector3(-2.0, 1.2, 0.0))
+	await _wait(0.5)
+	await _shot("39-finish-brass")
 	print("MAREE_CAPTURE done -> %s" % out_dir)
 	quit(0)
 
