@@ -1,5 +1,17 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-05 — Onzième demande : recherche, audit et assainissement
+
+- **Recherche** condensée en règles du projet (`docs/STANDARDS.md`, avec sources) : architecture, tests, plateformes et Steam Deck, préparation du réseau (modèle à serveur faisant autorité), monétisation éthique et lois européennes, accessibilité, page Steam.
+- **Audit structurel** (`docs/AUDIT.md`) : mesures, tableau de bord par domaine, risques et feuille de route en trois phases.
+- **Build reproductible** : préréglages d'export Windows et Linux, `-Action Export` qui lance la version exportée pour vérifier qu'elle démarre.
+- **Intégration continue** : les deux suites de tests tournent sur GitHub Actions à chaque changement du jeu (premier passage : vert).
+- **Monétisation** (`docs/MONETIZATION.md`) : jeu payant une fois, packs de soutien cosmétiques en DLC Steam, sans boîte à butin, monnaie ni minuterie. **Vestiaire** dans les Extras : 7 finitions d'armes (4 gagnées par des succès, 2 dans le futur pack « Gardien de phare »), catalogue `data/cosmetics.json` validé à la lecture, seule l'arme tenue change. Couche `Platform` : le seul code qui parle à Steam (succès, DLC, page boutique).
+- **Manette** complète (disposition des FPS sur console), invites qui montrent le bouton de la manette quand on l'utilise, **champ de vision** réglable (70 à 110°), **mouvements réduits**, vitesse de visée à la manette ; Options en deux pages (Image, Contrôles), chaque page tient en 1280×800 (testé).
+- **Préparation du réseau** : les points ne bougent plus que par `Player.earn()` et `Player.spend()` (vérifiés, journalisés avec leur raison).
+- **Code assaini** : plus aucun appel aux fonctions privées d'une autre classe (152 avant) ; `game.gd` découpé en `Shop` (tous les achats), `GameAudio` (sons du jeu), `InputSetup` (commandes) : 965 → 735 lignes.
+- Tests : 101 de règles, 209 de scène.
+
 ## 2026-12-02 — Dixième retour : nuit moins sombre, succès, chalutier peint
 
 - **Trop sombre par moments** : clair de lune deux fois plus fort, lumière ambiante relevée, et les hublots grillagés à côté des brèches éclairent enfin (une ampoule derrière la grille ; on voit les Noyés arriver dehors). Luminosité moyenne des vues de jeu à peu près doublée (barricade 14 → 54 sur 255, Digue 12 → 22). Nouvelle option **Luminosité** (60 à 200 %), enregistrée.

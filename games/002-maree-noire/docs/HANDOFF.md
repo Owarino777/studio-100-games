@@ -1,4 +1,4 @@
-# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, dix retours)
+# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, onze demandes)
 
 À lire pour reprendre le travail dans une nouvelle session.
 
@@ -10,7 +10,9 @@
 - Septième partie traitée : page flottante, consigne de départ, cloche et autres sons réels, réparation au tapotement, HUD sans cases, sauvegarde et reprise, historique, côte et relief, toit accessible.
 - Histoire de référence : `docs/STORY.md` (le fort de Kerlann, la station de 1961, la Fosse, le gendarme maritime).
 - Dixième retour traité : nuit moins sombre (lune, ambiance, hublots allumés, option Luminosité), 23 succès prêts pour Steam (`docs/PUBLISHING.md`), chalutier texturé.
-- Tests : `CORE_TESTS passed=96`, `SCENE_TESTS passed=193` (`tools/MareeNoire.ps1 -Action Test`).
+- Onzième demande (05/12) : règles du projet `docs/STANDARDS.md`, audit `docs/AUDIT.md` (à relire avant tout lot), monétisation `docs/MONETIZATION.md` ; exports et CI ; Vestiaire ; manette ; `Shop`, `GameAudio`, `InputSetup`.
+- Tests : `CORE_TESTS passed=101`, `SCENE_TESTS passed=209` ; aussi sur GitHub Actions (`.github/workflows/maree-noire.yml`). (`tools/MareeNoire.ps1 -Action Test`).
+- Build : `-Action Export` (Windows et Linux, test de fumée).
 - Captures du vrai rendu : `-Action Capture` (toutes les zones, le Gardien) ; `tools/capture_guardian.gd` pour le boss seul ; points de vue libres : `tools/capture_view.gd -- <dossier> nom:x,y,z:cx,cy,cz` ; performance : `tools/benchmark.gd` (fenêtre au premier plan, sur secteur ; `-- lab` ou `-- phare` pour d'autres scènes).
 - Assets : `python tools/fetch_polyhaven.py --list|--models|--textures` (API Poly Haven) ; rochers lourds : sources dans `build/asset_sources/` (PH_ROOT), puis `tools/decimate_rocks.py` dans Blender 5.3 (installé sur ce poste).
 
@@ -20,7 +22,7 @@ Voir `BACKLOG.md`, « Après le lot 4 » : le Bassin, la fosse inondée, la vann
 
 ## Prochain lot
 
-Attendre le onzième retour ; décision Steamworks du propriétaire ; puis icônes des succès, page d'intro, export Windows testé ailleurs. Liste complète : `BACKLOG.md`.
+Suivre la feuille de route de `docs/AUDIT.md` (phase A : `RoundDirector`, `tr()`, réassignation) ; décision Steamworks du propriétaire. Liste complète : `BACKLOG.md`.
 
 ## Règles de travail
 

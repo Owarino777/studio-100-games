@@ -28,7 +28,9 @@ Fait ensuite (dixième retour) : nuit moins sombre et option Luminosité ; 23 su
 
 À décider (propriétaire) : créer la page Steamworks (100 $) pour brancher les succès et faire les 46 icônes.
 
-Prochain : page d'intro trouvée au départ ; icônes des succès ; export Windows testé sur une autre machine.
+Fait ensuite (onzième demande, 05/12) : recherche et règles (`STANDARDS.md`), audit (`AUDIT.md`), exports reproductibles, intégration continue, Vestiaire et monétisation cosmétique (`MONETIZATION.md`), manette, champ de vision, mouvements réduits, points centralisés, `game.gd` découpé.
+
+Prochain, dans l'ordre de l'audit : `RoundDirector` ; toutes les phrases par `tr()` (français puis anglais) ; réassignation des touches et taille du texte ; puis la liste de joueurs et les commandes d'entrée (préparation de la coopération).
 Petits restes : lumière dehors au sud pour voir arriver les Noyés depuis le chemin de ronde ; le chalutier en couleurs unies (pas de textures) ; la page d'intro trouvée au départ.
 
 ## Retours de la septième partie (01/12/2026) — traités

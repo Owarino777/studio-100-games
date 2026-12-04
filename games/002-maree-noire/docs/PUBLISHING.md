@@ -25,6 +25,8 @@ Roblox n'accepte pas de jeu Godot : tout se refait dans Roblox Studio, en langag
 
 Viser **Steam** pour MARÉE NOIRE tel qu'il est (tir réaliste, ambiance adulte). Si Roblox intéresse plus tard, en faire un jeu dérivé coopératif et plus léger, construit spécialement pour la plateforme.
 
+Modèle économique et règles : `MONETIZATION.md` ; règles générales : `STANDARDS.md`.
+
 ## Succès Steam (préparés le 02/12/2026)
 
 Le jeu a déjà ses 23 succès (`scripts/core/achievements.gd`) : ils se débloquent, se comptent et s'affichent en jeu (ticket « SUCCÈS » en haut à droite, page Extras > Succès), et sont gardés dans `user://maree_achievements.cfg`. Les identifiants sont les noms d'API Steam : il suffit de les recopier dans Steamworks.
