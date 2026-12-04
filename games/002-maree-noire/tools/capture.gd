@@ -87,7 +87,7 @@ func _run() -> void:
 	await _wait(0.4)
 	await _shot("11-quay-gate")
 	game.player.points = 2000
-	game.try_open(game.arena.quay_door)
+	game.shop.try_open(game.arena.quay_door)
 	await _wait(2.0)
 	_look(Vector3(17.5, 0.1, -9.5), Vector3(30, 1.2, 1.0))
 	await _wait(0.4)
@@ -100,7 +100,7 @@ func _run() -> void:
 	await _shot("13b-trawler")
 	# Zone 4: the tide basin through the quay's watertight door.
 	game.player.points = 2000
-	game.try_open(game.arena.basin.quay_door)
+	game.shop.try_open(game.arena.basin.quay_door)
 	await _wait(2.0)
 	_look(Vector3(BasinZone.QUAY_DOOR_X, 0.1, -17.2), Vector3(27.0, -1.0, -30.0))
 	await _wait(0.4)
@@ -116,7 +116,7 @@ func _run() -> void:
 	await _shot("30-basin-from-roof")
 	# Zone 5: the dike to the lighthouse, the keeper's porch.
 	game.player.points = 2000
-	game.try_open(game.arena.dike.gate)
+	game.shop.try_open(game.arena.dike.gate)
 	await _wait(2.0)
 	_look(Vector3(DikeZone.GATE_X, 0.1, -37.5), Vector3(32.0, 6.0, -48.0))
 	await _wait(0.4)
@@ -153,7 +153,7 @@ func _run() -> void:
 	await _shot("31-wall-walk")
 	# Zone 3: the lab, dark then powered; machine room; a remedy cabinet.
 	game.player.points = 5000
-	game.try_open(game.arena.lab.door)
+	game.shop.try_open(game.arena.lab.door)
 	await _wait(2.0)
 	_look(Vector3(-17.8, 0.1, 9.5), Vector3(-29.3, 1.6, 7.0))
 	await _wait(0.4)
@@ -173,7 +173,7 @@ func _run() -> void:
 	await _wait(0.4)
 	await _shot("21-bench")
 	game.player.points = 5000
-	game.try_upgrade()
+	game.shop.try_upgrade()
 	_look(Vector3(-22.0, 0.1, -4.0), Vector3(-26.0, 1.4, -12.0))
 	await _wait(1.0)
 	await _shot("22-upgraded")
@@ -210,7 +210,7 @@ func _run() -> void:
 	game.player.points = 2000
 	_look(Vector3(-7.4, 0.1, -12.6), Vector3(-8.0, 1.0, -15.3))
 	await _wait(0.2)
-	game.try_chest()
+	game.shop.try_chest()
 	await _wait(1.6)
 	await _shot("19-sea-chest")
 	var tearing := game.spawn_drowned(Vector3(0.5, 0.1, -20.0))

@@ -20,28 +20,22 @@ var _to_spawn := 0
 var _spawn_timer := 0.0
 var _intermission := 0.0
 var _rng := RandomNumberGenerator.new()
-var _ambience := AudioStreamPlayer.new()
-var _bell := AudioStreamPlayer.new()
-var _spring_bell := AudioStreamPlayer.new()
-var _sluice_sound := AudioStreamPlayer3D.new()
-var _wave_sound := AudioStreamPlayer.new()
 var _flush_hurt := 0.0
 ## The last input came from a gamepad (prompts show its buttons).
 var using_pad := false
 ## Drowned drowned by the current flush (achievement "Chasse d'eau").
-var _flush_kills := 0
+var flush_kills := 0
 ## Succès, lifetime counters, Steam when present.
 var achievements: Achievements
+## The game's own sounds (bells, foghorn, sluice, gates...).
+var audio: GameAudio
+## Doors, racks, bench, chest, remedies, sluice, planks: every transaction.
+var shop: Shop
 ## The lighthouse's foghorn, far out in the fog, now and then.
-var _foghorn := AudioStreamPlayer3D.new()
 var _foghorn_timer := 40.0
-var _pickup_sound := AudioStreamPlayer.new()
-var _gate_sound := AudioStreamPlayer.new()
-var _board_sound := AudioStreamPlayer.new()
-var _chest_sound := AudioStreamPlayer.new()
 ## Seconds before the next plank can go back on. It keeps running when [E]
 ## is released, so tapping [E] is never faster than holding it (playtest 7).
-var _repair_cooldown := 0.0
+var repair_cooldown := 0.0
 var _intro_shown := false
 ## Tests and capture tools turn saving off so they never touch the player's run.
 var save_enabled := true
@@ -66,7 +60,6 @@ var play_time := 0.0
 var _final_pending := 0
 var _reading: QuestNote
 var _radio_next := 1
-var _radio_sound := AudioStreamPlayer.new()
 ## A plank has been nailed back at least once (the consigne moves on).
 var repaired_once := false
 ## At most one full-refill crate per round.
@@ -82,7 +75,8 @@ var _guardian_pending := false
 func _ready() -> void:
 	# The root keeps handling input while paused; the world itself pauses.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_setup_input()
+	InputSetup.apply()
+	shop = Shop.new(self)
 	GameSettings.load_once()
 	_rng.randomize()
 	arena = StationArena.new()
@@ -99,7 +93,7 @@ func _ready() -> void:
 	player.second_chance.connect(func() -> void:
 		achievements.unlock("RHUM")
 		hud.show_banner("Le rhum vous relève")
-		_foghorn.play()
+		audio.foghorn.play()
 		print("MAREE_RHUM"))
 	player.died.connect(_on_player_died)
 	hud = Hud.new()
@@ -134,45 +128,11 @@ func _ready() -> void:
 		menu.show_achievements(achievements.describe(), achievements.done.size(), Achievements.LIST.size()))
 	achievements.unlocked.connect(func(_id: String, title: String) -> void:
 		hud.show_achievement(title)
-		_chest_sound.play())
+		audio.chest.play())
 	menu.settings_changed.connect(apply_settings)
 	apply_settings()
-	_ambience.stream = Sfx.get_stream("ambience")
-	_ambience.volume_db = -14.0
-	add_child(_ambience)
-	_ambience.play()
-	_foghorn.stream = Sfx.get_stream("foghorn")
-	_foghorn.unit_size = 60.0
-	_foghorn.max_db = -2.0
-	_foghorn.position = Vector3(40, 12, -40)
-	add_child(_foghorn)
-	_bell.stream = Sfx.get_stream("round")
-	_bell.volume_db = -4.0
-	add_child(_bell)
-	_sluice_sound.stream = Sfx.get_stream("sluice")
-	_sluice_sound.unit_size = 10.0
-	_sluice_sound.max_distance = 60.0
-	_sluice_sound.position = Vector3(BasinZone.SEA_GATE_X, -1.0, (BasinZone.CHANNEL_S + BasinZone.CHANNEL_N) / 2.0)
-	add_child(_sluice_sound)
-	_wave_sound.stream = Sfx.get_stream("sluice")
-	_wave_sound.volume_db = -3.0
-	add_child(_wave_sound)
-	_spring_bell.stream = Sfx.get_stream("spring_tide")
-	_spring_bell.volume_db = -4.0
-	add_child(_spring_bell)
-	_pickup_sound.stream = Sfx.get_stream("pickup")
-	_pickup_sound.volume_db = -4.0
-	add_child(_pickup_sound)
-	_gate_sound.stream = Sfx.get_stream("gate")
-	_gate_sound.volume_db = -2.0
-	add_child(_gate_sound)
-	_board_sound.stream = Sfx.get_stream("board")
-	add_child(_board_sound)
-	_chest_sound.stream = Sfx.get_stream("chest")
-	_chest_sound.volume_db = -4.0
-	add_child(_chest_sound)
-	_radio_sound.volume_db = -4.0
-	add_child(_radio_sound)
+	audio = GameAudio.new()
+	add_child(audio)
 	quest = QuestDirector.new()
 	add_child(quest)
 	quest.setup(self)
@@ -243,27 +203,6 @@ func restart() -> void:
 	get_tree().reload_current_scene()
 
 
-## Buys a door with points: opens it, rebakes navigation, announces the zone.
-func try_open(door: PaidDoor) -> bool:
-	if door.is_open:
-		return false
-	if not player.spend(door.cost, "door " + door.zone_name):
-		hud.show_pickup("Pas assez de points")
-		return false
-	door.open()
-	arena.rebake_navigation()
-	_gate_sound.play()
-	hud.show_banner(door.zone_name)
-	print("MAREE_DOOR %s opened" % door.zone_name)
-	if door == arena.quay_door:
-		achievements.unlock("DOOR_QUAY")
-	elif door == arena.basin.quay_door or door == arena.basin.court_door:
-		achievements.unlock("DOOR_BASIN")
-	elif door == arena.dike.gate:
-		achievements.unlock("DOOR_DIKE")
-	return true
-
-
 ## Every interactive object stands on the ground floor. Above this height
 ## (on the service stair or the roof) nothing is in reach: reach is measured
 ## flat, so without it the rifle could be bought from the roof (playtest 8).
@@ -281,7 +220,7 @@ func _interaction() -> Array:
 		return quest_action
 	for door: PaidDoor in arena.doors.values():
 		if door.can_reach(at):
-			return [door.prompt(player.points), try_open.bind(door)]
+			return [door.prompt(player.points), shop.try_open.bind(door)]
 	if not arena.lab.powered and Vector2(at.x - LabZone.BREAKER.x, at.z - LabZone.BREAKER.z).length() < 2.4:
 		return ["[E]  Réarmer le disjoncteur", restore_power]
 	for radio in arena.radios:
@@ -289,25 +228,25 @@ func _interaction() -> Array:
 			# Deliberately vague: the order is the secret.
 			return ["Poste radio  ·  muet" if not arena.lab.powered else "[E]  Tourner le bouton", tune_radio.bind(radio)]
 	if arena.basin.is_open() and Vector2(at.x - BasinZone.SLUICE.x, at.z - BasinZone.SLUICE.z).length() < 1.8:
-		return [_sluice_prompt(), try_flush]
+		return [shop.sluice_prompt(), shop.try_flush]
 	if arena.lab.bench.can_reach(at):
-		return [arena.lab.bench.prompt(player, arena.lab.powered), try_upgrade]
+		return [arena.lab.bench.prompt(player, arena.lab.powered), shop.try_upgrade]
 	var chest := arena.sea_chest
 	if chest.can_reach(at):
 		var text := chest.prompt(player.points)
 		if not text.is_empty():
-			return [text, try_chest]
+			return [text, shop.try_chest]
 	var breach := _repair_target()
 	if breach != null:
-		return ["[E]  Réparer la barricade (maintenir)", repair_once.bind(breach)]
+		return ["[E]  Réparer la barricade (maintenir)", shop.repair_once.bind(breach)]
 	for rack: WallBuy in arena.wall_buys:
 		if rack.can_reach(at):
-			return [rack.prompt(player), try_buy.bind(rack)]
+			return [rack.prompt(player), shop.try_buy.bind(rack)]
 	for station: RemedyStation in arena.remedies:
 		if station.can_reach(at):
 			var text := station.prompt(player.points, arena.lab.powered, player.remedies.has(station.id))
 			if not text.is_empty():
-				return [text, try_drink.bind(station)]
+				return [text, shop.try_drink.bind(station)]
 	return []
 
 
@@ -321,36 +260,13 @@ func _update_basin(delta: float) -> void:
 	for drowned: Drowned in drowned_alive.duplicate():
 		if basin.depth_at(drowned.global_position) > 0.3:
 			drowned.take_hit(100000.0, false, Vector3.LEFT)
-			_flush_kills += 1
-			if _flush_kills >= 6:
+			flush_kills += 1
+			if flush_kills >= 6:
 				achievements.unlock("SLUICE_6")
 	_flush_hurt -= delta
 	if _flush_hurt <= 0.0 and basin.depth_at(player.global_position) > 0.3:
 		_flush_hurt = 0.5
 		player.take_damage(Economy.SLUICE_PLAYER_DAMAGE, player.global_position + Vector3.RIGHT)
-
-
-func _sluice_prompt() -> String:
-	var basin := arena.basin
-	if not arena.lab.powered:
-		return "Vanne de chasse  ·  il faut le courant"
-	if basin.flushing > 0.0 or basin.flush_ready_in > 0.0:
-		return "Vanne de chasse  ·  le bassin se remplit (%d s)" % ceili(basin.flush_ready_in)
-	if player.points < Economy.SLUICE:
-		return "Vanne de chasse  ·  %d points (il vous en manque %d)" % [Economy.SLUICE, Economy.SLUICE - player.points]
-	return "[E]  Ouvrir la vanne de chasse  ·  %d points" % Economy.SLUICE
-
-
-## Trap: the sea through the pit for a few seconds.
-func try_flush() -> bool:
-	if not arena.lab.powered or not player.can_afford(Economy.SLUICE) or not arena.basin.flush():
-		return false
-	player.spend(Economy.SLUICE, "sluice")
-	_sluice_sound.play()
-	_flush_kills = 0
-	hud.show_pickup("VANNE DE CHASSE")
-	print("MAREE_SLUICE")
-	return true
 
 
 ## Quest step 1: the breaker. Lights, tanks and remedies come back on.
@@ -362,7 +278,7 @@ func restore_power() -> void:
 	for station: RemedyStation in arena.remedies:
 		station.set_powered(true)
 	# A click of the breaker, then the old diesel coughs into life.
-	_play_radio("switch")
+	audio.play_radio("switch")
 	var engine := AudioStreamPlayer3D.new()
 	engine.stream = Sfx.get_stream("generator")
 	engine.unit_size = 8.0
@@ -384,22 +300,6 @@ func _repair_target() -> Barricade:
 	return null
 
 
-## One plank back on; pays until the round's repair cap.
-func repair_once(barricade: Barricade) -> bool:
-	if _repair_cooldown > 0.0 or not barricade.repair():
-		return false
-	_repair_cooldown = Barricade.REPAIR_TIME
-	repaired_once = true
-	achievements.add("planks")
-	_board_sound.stream = Sfx.get_stream("board")
-	_board_sound.play()
-	var paid := mini(Economy.REPAIR * player.point_scale, Economy.REPAIR_CAP - repair_points_round)
-	if paid > 0:
-		player.earn(paid, "repair")
-		repair_points_round += paid
-	return true
-
-
 ## Secret quest step 2: radios in the chalked order. A wrong one resets.
 func tune_radio(radio: RadioSet) -> void:
 	if not arena.lab.powered or radio.tuned or quest_stage >= 2:
@@ -408,96 +308,18 @@ func tune_radio(radio: RadioSet) -> void:
 		for other in arena.radios:
 			other.set_tuned(false)
 		_radio_next = 1
-		_play_radio("static")
+		audio.play_radio("static")
 		return
 	radio.set_tuned(true)
 	_radio_next += 1
 	if _radio_next <= arena.radios.size():
-		_play_radio("tone")
+		audio.play_radio("tone")
 		return
 	quest_stage = 2
-	_play_radio("answer")
+	audio.play_radio("answer")
 	arena.lighthouse_red()
 	hud.show_banner("Le phare a répondu")
 	print("MAREE_QUEST 2")
-
-
-func _play_radio(sound: String) -> void:
-	_radio_sound.stream = Sfx.get_stream(sound)
-	_radio_sound.play()
-
-
-## Tide bench: upgrade the weapon held (power on, once per weapon).
-func try_upgrade() -> bool:
-	if not arena.lab.powered or player.weapons[player.current].data.upgraded:
-		return false
-	if not player.spend(Economy.UPGRADE, "upgrade"):
-		hud.show_pickup("Pas assez de points")
-		return false
-	player.upgrade_current()
-	arena.lab.bench.flash()
-	_gate_sound.play()
-	hud.show_banner("Grande Marée")
-	achievements.unlock("UPGRADE")
-	print("MAREE_UPGRADE %s" % player.weapons[player.current].data.id)
-	return true
-
-
-## Sea chest: pay and draw, or take the weapon on offer.
-func try_chest() -> bool:
-	var chest := arena.sea_chest
-	if chest.state == SeaChest.State.OFFERING:
-		var id := chest.take()
-		player.give_weapon(id)
-		hud.show_pickup(SeaChest.title(id).to_upper())
-		achievements.unlock("CHEST")
-		print("MAREE_CHEST took %s" % id)
-		return true
-	if chest.state != SeaChest.State.CLOSED:
-		return false
-	if not player.spend(Economy.SEA_CHEST, "chest"):
-		hud.show_pickup("Pas assez de points")
-		return false
-	var held: Array = []
-	for weapon in player.weapons:
-		held.append(weapon.data.id)
-	chest.open(held)
-	_chest_sound.play()
-	if chest.uses == SeaChest.MOVE_AFTER - 1:
-		# Last draw here: warn once it closes.
-		chest.drawn.connect(func(_id: String) -> void: hud.show_banner("La caisse a coulé…"), CONNECT_ONE_SHOT)
-	return true
-
-
-## Wall rack: buy the weapon, or its ammunition at half price.
-func try_buy(rack: WallBuy) -> bool:
-	var owned := player.owns(rack.weapon_id)
-	if owned:
-		for weapon in player.weapons:
-			if weapon.data.id == rack.weapon_id and weapon.reserve >= weapon.data.reserve and weapon.ammo >= weapon.data.mag:
-				return false
-	var price := rack.price_for(player)
-	if not player.spend(price, "rack " + rack.weapon_id):
-		hud.show_pickup("Pas assez de points")
-		return false
-	player.give_weapon(rack.weapon_id)
-	_pickup_sound.play()
-	hud.show_pickup(("MUNITIONS : " if owned else "") + rack.title.to_upper())
-	print("MAREE_BUY %s %s" % [rack.weapon_id, "ammo" if owned else "weapon"])
-	return true
-
-
-func try_drink(station: RemedyStation) -> bool:
-	if not arena.lab.powered or player.remedies.has(station.id):
-		return false
-	if not player.spend(station.cost, "remedy " + station.id):
-		hud.show_pickup("Pas assez de points")
-		return false
-	player.apply_remedy(station.id)
-	_pickup_sound.play()
-	hud.show_pickup(station.title.to_upper())
-	print("MAREE_REMEDY %s" % station.id)
-	return true
 
 
 ## Final wave of the quest: a flood of Drowned on top of the round.
@@ -527,7 +349,7 @@ func sweep_wave() -> void:
 	for drowned: Drowned in drowned_alive.duplicate():
 		drowned.take_hit(1000000.0, false, Vector3.LEFT)
 	player.earn(Economy.WAVE_BOUNTY, "wave")
-	_wave_sound.play()
+	audio.wave.play()
 	hud.show_banner("Lame de fond")
 	achievements.unlock("WAVE")
 	print("MAREE_WAVE")
@@ -610,7 +432,7 @@ func _process(delta: float) -> void:
 	_foghorn_timer -= delta
 	if _foghorn_timer <= 0.0:
 		_foghorn_timer = _rng.randf_range(18.0, 30.0) if fog_night else _rng.randf_range(70.0, 130.0)
-		_foghorn.play()
+		audio.foghorn.play()
 	# A page closes by itself once the player walks away from it.
 	if hud.note_panel.visible and (_reading == null or not _reading.can_reach(player.global_position)):
 		hud.hide_note()
@@ -624,10 +446,10 @@ func _process(delta: float) -> void:
 	hud.interact_label.text = "" if action.is_empty() else prompt(action[0])
 	_update_objective()
 	# Holding [E] at a breach keeps nailing planks back.
-	_repair_cooldown = maxf(_repair_cooldown - delta, 0.0)
+	repair_cooldown = maxf(repair_cooldown - delta, 0.0)
 	var breach := _repair_target()
 	if breach != null and Input.is_action_pressed("interact"):
-		repair_once(breach)
+		shop.repair_once(breach)
 	if _intermission > 0.0:
 		_intermission -= delta
 		if _intermission <= 0.0:
@@ -804,14 +626,14 @@ func start_round(number: int) -> void:
 		# Fog night: the foghorn sounds all night long.
 		_foghorn_timer = 4.0
 		hud.show_banner("Nuit de brume · Manche %d" % number)
-		_bell.play()
+		audio.bell.play()
 	elif quest.is_spring_tide(number):
 		# Spring tide: the harbour bell rings three times (quest hint).
 		hud.show_banner("Grande marée · Manche %d" % number)
-		_spring_bell.play()
+		audio.spring_bell.play()
 	else:
 		hud.show_banner("Manche %d" % number)
-		_bell.play()
+		audio.bell.play()
 	quest.on_round(number)
 	save_run()
 	print("MAREE_ROUND %d" % number)
@@ -835,7 +657,7 @@ func spawn_guardian(at: Vector3) -> Drowned:
 	var guardian := spawn_drowned(at)
 	guardian.make_guardian(RoundRules.GUARDIAN_HEALTH)
 	guardian.speed = RoundRules.GUARDIAN_SPEED
-	_foghorn.play()
+	audio.foghorn.play()
 	hud.show_banner("Le Gardien de la Fosse")
 	print("MAREE_GUARDIAN up")
 	return guardian
@@ -882,7 +704,7 @@ func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
 	# On the quays never below the ground; in the basin's pit, on its floor.
 	pickup.global_position = Vector3(at.x, at.y if BasinZone.in_pit(at) else maxf(at.y, 0.0), at.z)
 	pickup.collected.connect(func(p: AmmoPickup) -> void:
-		_pickup_sound.play()
+		audio.pickup.play()
 		if p.kind == "double":
 			start_double_prime()
 			return
@@ -902,34 +724,6 @@ func _on_player_died() -> void:
 	print("MAREE_DEAD round=%d kills=%d" % [round_number, player.kills])
 
 
-## Gamepad, console shooter layout (docs/STANDARDS.md: Steam Deck needs the
-## whole game playable with the default controller layout).
-static func _setup_gamepad() -> void:
-	var axes := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
-		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
-		"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
-		"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
-		"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "aim": [JOY_AXIS_TRIGGER_LEFT, 1.0]}
-	for action: String in axes:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action, 0.2)
-		var motion := InputEventJoypadMotion.new()
-		motion.axis = axes[action][0]
-		motion.axis_value = axes[action][1]
-		if not InputMap.action_has_event(action, motion):
-			InputMap.action_add_event(action, motion)
-	var buttons := {"jump": JOY_BUTTON_A, "reload": JOY_BUTTON_X, "weapon_swap": JOY_BUTTON_Y, "interact": JOY_BUTTON_B,
-		"weapon_prev": JOY_BUTTON_LEFT_SHOULDER, "weapon_next": JOY_BUTTON_RIGHT_SHOULDER, "sprint": JOY_BUTTON_LEFT_STICK,
-		"pause": JOY_BUTTON_START, "controls": JOY_BUTTON_BACK}
-	for action: String in buttons:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		var button := InputEventJoypadButton.new()
-		button.button_index = buttons[action]
-		if not InputMap.action_has_event(action, button):
-			InputMap.action_add_event(action, button)
-
-
 static func _roman(n: int) -> String:
 	var values := [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
 	var out := ""
@@ -939,31 +733,3 @@ static func _roman(n: int) -> String:
 			out += pair[1]
 			rest -= pair[0]
 	return out
-
-
-## Physical keys, so ZQSD (AZERTY) and WASD (QWERTY) both work.
-static func _setup_input() -> void:
-	var keys := {
-		"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
-		"jump": KEY_SPACE, "sprint": KEY_SHIFT, "reload": KEY_R, "weapon_1": KEY_1, "weapon_2": KEY_2, "pause": KEY_ESCAPE,
-		# Quick swap where CS and Valorant put it (the A key on AZERTY).
-		"weapon_swap": KEY_Q,
-		"controls": KEY_TAB,
-		"interact": KEY_E,
-	}
-	for action: String in keys:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action)
-		var key := InputEventKey.new()
-		key.physical_keycode = keys[action]
-		InputMap.action_add_event(action, key)
-	for pair: Array in [["fire", MOUSE_BUTTON_LEFT], ["aim", MOUSE_BUTTON_RIGHT],
-			["weapon_next", MOUSE_BUTTON_WHEEL_DOWN], ["weapon_prev", MOUSE_BUTTON_WHEEL_UP]]:
-		if InputMap.has_action(pair[0]):
-			continue
-		InputMap.add_action(pair[0])
-		var button := InputEventMouseButton.new()
-		button.button_index = pair[1]
-		InputMap.action_add_event(pair[0], button)
-	_setup_gamepad()

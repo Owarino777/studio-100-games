@@ -250,16 +250,16 @@ func _test_boundaries() -> void:
 	_place_player(Vector3(0, 0.1, -14.6))
 	game.player.points = 0
 	game.repair_points_round = 0
-	_expect(game.repair_once(north) and north.planks == 1 and game.player.points == Economy.REPAIR, "holding [E] inside nails a plank back (+%d)" % Economy.REPAIR)
+	_expect(game.shop.repair_once(north) and north.planks == 1 and game.player.points == Economy.REPAIR, "holding [E] inside nails a plank back (+%d)" % Economy.REPAIR)
 	# Playtest 7: tapping [E] fast nailed planks faster than holding it.
 	var tapped := 0
 	for k in 5:
-		if game.repair_once(north):
+		if game.shop.repair_once(north):
 			tapped += 1
 	_expect(tapped == 0 and north.planks == 1, "tapping [E] cannot beat the repair pace")
-	game._repair_cooldown = 0.0
+	game.repair_cooldown = 0.0
 	game.repair_points_round = Economy.REPAIR_CAP
-	_expect(game.repair_once(north) and game.player.points == Economy.REPAIR, "repairs stop paying past the round cap")
+	_expect(game.shop.repair_once(north) and game.player.points == Economy.REPAIR, "repairs stop paying past the round cap")
 	while north.planks < Barricade.PLANKS:
 		north.repair()
 	outside.take_hit(10000.0, false, Vector3.FORWARD)
@@ -514,7 +514,7 @@ func _test_quay_door() -> void:
 	player.points = 0
 	await _frames(4)
 	_expect(door.can_reach(player.global_position) and game.hud.interact_label.text.contains("Le Quai"), "near the gate, the HUD shows its price")
-	_expect(not game.try_open(door) and not door.is_open, "without enough points the gate stays shut")
+	_expect(not game.shop.try_open(door) and not door.is_open, "without enough points the gate stays shut")
 	player._yaw = -PI / 2.0
 	player.input_enabled = false
 	for i in 120:
@@ -524,7 +524,7 @@ func _test_quay_door() -> void:
 		await physics_frame
 	_expect(player.global_position.x < StationArena.HALF, "the closed gate blocks the player (x = %.2f)" % player.global_position.x)
 	player.points = Economy.DOOR_QUAY + 40
-	_expect(game.try_open(door) and door.is_open and player.points == 40, "paying %d points opens the gate" % Economy.DOOR_QUAY)
+	_expect(game.shop.try_open(door) and door.is_open and player.points == 40, "paying %d points opens the gate" % Economy.DOOR_QUAY)
 	await _frames(200)
 	_place_player(Vector3(13.5, 0.1, QuayZone.GATE_Z))
 	for i in 150:
@@ -560,7 +560,7 @@ func _test_basin() -> void:
 	player.points = Economy.DOOR_BASIN
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Le Bassin"), "the courtyard's watertight door shows its price")
-	_expect(game.try_open(basin.court_door) and basin.is_open() and player.points == 0, "one watertight door opens the basin")
+	_expect(game.shop.try_open(basin.court_door) and basin.is_open() and player.points == 0, "one watertight door opens the basin")
 	await _frames(200)
 	var map := game.arena.nav_region.get_navigation_map()
 	var floor_spot := Vector3(25.0, BasinZone.FLOOR_Y, -30.5)
@@ -614,16 +614,16 @@ func _test_basin() -> void:
 	var victim := game.spawn_drowned(floor_spot)
 	victim.global_position = floor_spot + Vector3(0, 0.2, 0)
 	await _frames(10)
-	_expect(game.try_flush() and player.points == 0, "the flushing sluice is bought")
+	_expect(game.shop.try_flush() and player.points == 0, "the flushing sluice is bought")
 	await _frames(240)
 	_expect(not is_instance_valid(victim) or victim.dead, "the torrent drowns a Drowned in the pit")
-	_expect(not game.try_flush(), "the sluice needs time to fill again")
+	_expect(not game.shop.try_flush(), "the sluice needs time to fill again")
 	# Sel de Fosse in the lock-keeper's house.
 	_place_player(BasinZone.SEL_AT + Vector3(-1.2, 0.1, 0))
 	player.points = Economy.SEL
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Sel de Fosse"), "the Sel de Fosse is sold in the lock-keeper's house")
-	_expect(game.try_drink(basin.sel) and player.regen_delay < Player.REGEN_DELAY and player.sprint_speed > Player.SPRINT, "Sel de Fosse: health back sooner, faster sprint")
+	_expect(game.shop.try_drink(basin.sel) and player.regen_delay < Player.REGEN_DELAY and player.sprint_speed > Player.SPRINT, "Sel de Fosse: health back sooner, faster sprint")
 	var saved := game.snapshot()
 	_expect((saved.doors as Array).has("basin_court"), "the save remembers the basin's door")
 	_place_player(Vector3(0, 0.1, 9))
@@ -644,7 +644,7 @@ func _test_dike() -> void:
 	player.points = Economy.DOOR_DIKE
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("La Digue"), "the dike's gate shows its price")
-	_expect(game.try_open(dike.gate) and dike.is_open(), "the gate opens the way to the lighthouse")
+	_expect(game.shop.try_open(dike.gate) and dike.is_open(), "the gate opens the way to the lighthouse")
 	await _frames(200)
 	var map := game.arena.nav_region.get_navigation_map()
 	for target: Vector3 in [Vector3(34.0, 0.0, -53.0), Vector3(39.0, 0.0, -48.0), Vector3(34.0, 0.0, -43.3)]:
@@ -654,7 +654,7 @@ func _test_dike() -> void:
 	player.points = Economy.RHUM
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Rhum"), "the Rhum de l'Écluse is sold on the keeper's porch")
-	_expect(game.try_drink(dike.rhum), "the rum is drunk")
+	_expect(game.shop.try_drink(dike.rhum), "the rum is drunk")
 	player.take_damage(player.health + 50.0, player.global_position + Vector3.FORWARD)
 	_expect(player.alive and player.health > 0.0 and not player.remedies.has("rhum"), "a killing blow: the rum gets the player back up, once")
 	await _frames(200)
@@ -771,21 +771,21 @@ func _test_lab() -> void:
 	await _sprint(Vector3.LEFT, 120)
 	_expect(player.global_position.x > -StationArena.HALF, "the closed shutter blocks the player (x = %.2f)" % player.global_position.x)
 	player.points = Economy.DOOR_LAB
-	_expect(game.try_open(lab.door) and player.points == 0, "paying %d points opens the shutter" % Economy.DOOR_LAB)
+	_expect(game.shop.try_open(lab.door) and player.points == 0, "paying %d points opens the shutter" % Economy.DOOR_LAB)
 	await _frames(220)
 	_place_player(Vector3(-13.4, 0.1, LabZone.DOOR_Z))
 	await _sprint(Vector3.LEFT, 150)
 	_expect(player.global_position.x < -18.0, "through the shutter into the tank room (x = %.2f)" % player.global_position.x)
 	player.points = 5000
-	_expect(not game.try_drink(lab.tonique), "no remedy without the power")
+	_expect(not game.shop.try_drink(lab.tonique), "no remedy without the power")
 	_place_player(LabZone.BREAKER + Vector3(0, 0.1, 1.2))
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("disjoncteur"), "the breaker offers to restore the power")
 	game.restore_power()
 	_expect(lab.powered and lab._clinic_lights[0].light_energy > 1.0, "the breaker brings the power back")
-	_expect(game.try_drink(lab.tonique) and is_equal_approx(player.max_health, Economy.TONIQUE_HEALTH), "Tonique du Marin raises health to %d" % Economy.TONIQUE_HEALTH)
-	_expect(game.try_drink(game.arena.cafe) and is_equal_approx(player.weapons[0].reload_time(), player.weapons[0].data.reload * Economy.CAFE_RELOAD), "Café de Quart speeds reloads up")
-	_expect(not game.try_drink(lab.tonique), "a remedy is drunk only once")
+	_expect(game.shop.try_drink(lab.tonique) and is_equal_approx(player.max_health, Economy.TONIQUE_HEALTH), "Tonique du Marin raises health to %d" % Economy.TONIQUE_HEALTH)
+	_expect(game.shop.try_drink(game.arena.cafe) and is_equal_approx(player.weapons[0].reload_time(), player.weapons[0].data.reload * Economy.CAFE_RELOAD), "Café de Quart speeds reloads up")
+	_expect(not game.shop.try_drink(lab.tonique), "a remedy is drunk only once")
 	_place_player(Vector3(-20.0, 0.1, 5.0))
 	await _sprint(Vector3.LEFT, 200)
 	_expect(player.global_position.x > LabZone.X0 + 0.2, "the lab's outer wall holds (x = %.2f)" % player.global_position.x)
@@ -825,15 +825,15 @@ func _test_wall_buys() -> void:
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Fusil de chasse"), "near a rack, the HUD shows the weapon and price")
 	player.points = 0
-	_expect(not game.try_buy(shotgun_rack), "no weapon without the points")
+	_expect(not game.shop.try_buy(shotgun_rack), "no weapon without the points")
 	player.points = Economy.WALL_SHOTGUN
 	var held_before := player.weapons[player.current].data.id
-	_expect(game.try_buy(shotgun_rack) and player.owns("shotgun") and not player.owns(held_before) and player.weapons.size() == 2,
+	_expect(game.shop.try_buy(shotgun_rack) and player.owns("shotgun") and not player.owns(held_before) and player.weapons.size() == 2,
 		"with two weapons, the shotgun replaces the one held (%s)" % held_before)
 	var shotgun := player.weapons[player.current]
 	shotgun.reserve = 0
 	player.points = Economy.WALL_SHOTGUN
-	_expect(game.try_buy(shotgun_rack) and shotgun.reserve == shotgun.data.reserve and player.points == Economy.WALL_SHOTGUN - shotgun_rack.ammo_cost(),
+	_expect(game.shop.try_buy(shotgun_rack) and shotgun.reserve == shotgun.data.reserve and player.points == Economy.WALL_SHOTGUN - shotgun_rack.ammo_cost(),
 		"buying it again refills ammunition at half price")
 	# Point blank, one shotgun blast kills a round-1 Drowned and pays once.
 	_place_player(Vector3(0, 0.1, 9))
@@ -859,21 +859,21 @@ func _test_sea_chest() -> void:
 	await _frames(4)
 	player.points = Economy.SEA_CHEST
 	_expect(game.hud.interact_label.text.to_lower().contains("caisse de bord"), "near the chest, the HUD shows its price")
-	_expect(game.try_chest() and player.points == 0 and chest.state == SeaChest.State.SPINNING, "paying %d opens the sea chest" % Economy.SEA_CHEST)
+	_expect(game.shop.try_chest() and player.points == 0 and chest.state == SeaChest.State.SPINNING, "paying %d opens the sea chest" % Economy.SEA_CHEST)
 	var held: Array = []
 	for weapon in player.weapons:
 		held.append(weapon.data.id)
 	await _frames(int((SeaChest.SPIN_TIME + 0.3) * 120))
 	_expect(chest.state == SeaChest.State.OFFERING and not held.has(chest.result), "it settles on a weapon not in hand (%s)" % chest.result)
 	var drawn := chest.result
-	_expect(game.try_chest() and player.owns(drawn) and chest.state == SeaChest.State.CLOSED, "[E] takes the weapon from the chest")
+	_expect(game.shop.try_chest() and player.owns(drawn) and chest.state == SeaChest.State.CLOSED, "[E] takes the weapon from the chest")
 	# After its last draw it sinks and rises in another open zone.
 	var origin := chest.global_position
 	chest.uses = SeaChest.MOVE_AFTER - 1
 	player.points = Economy.SEA_CHEST
-	game.try_chest()
+	game.shop.try_chest()
 	await _frames(int((SeaChest.SPIN_TIME + 0.3) * 120))
-	game.try_chest()
+	game.shop.try_chest()
 	_expect(chest.state == SeaChest.State.MOVING, "after %d draws the chest sinks" % SeaChest.MOVE_AFTER)
 	await _frames(400)
 	var spot_open := false
@@ -917,12 +917,12 @@ func _test_tide_bench() -> void:
 	var base_damage := weapon.data.damage
 	var base_mag := weapon.data.mag
 	player.points = Economy.UPGRADE
-	_expect(game.try_upgrade() and player.points == 0, "paying %d upgrades the weapon held" % Economy.UPGRADE)
+	_expect(game.shop.try_upgrade() and player.points == 0, "paying %d upgrades the weapon held" % Economy.UPGRADE)
 	_expect(is_equal_approx(weapon.data.damage, base_damage * Economy.UPGRADE_DAMAGE) and weapon.data.mag > base_mag and weapon.ammo == weapon.data.mag,
 		"more damage, a bigger magazine, full ammo (%s)" % weapon.data.display_name)
 	_expect(game.hud._slot_labels[player.current].text.to_lower().contains("grande marée"), "the HUD shows the new name")
 	player.points = Economy.UPGRADE
-	_expect(not game.try_upgrade(), "a weapon is upgraded only once")
+	_expect(not game.shop.try_upgrade(), "a weapon is upgraded only once")
 
 
 ## Secret quest step 2 (power already back): a wrong set resets the

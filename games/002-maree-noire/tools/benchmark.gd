@@ -29,7 +29,7 @@ func _run() -> void:
 	game.player._pitch = deg_to_rad(-4)
 	if lab:
 		game.player.points = 5000
-		game.try_open(game.arena.lab.door)
+		game.shop.try_open(game.arena.lab.door)
 		game.restore_power()
 	for i in 16:
 		var at := Vector3(-27 + (i / 8) * 3.0, 0.1, 3 + (i % 8) * 1.3) if lab else Vector3(-6 + (i % 8) * 1.7, 0.1, -2 - (i / 8) * 3.0)
