@@ -1,0 +1,47 @@
+# MARÉE NOIRE: both test suites on every change to the game (headless Godot).
+name: MAREE NOIRE tests
+
+on:
+  push:
+    paths:
+      - "games/002-maree-noire/**"
+      - ".github/workflows/maree-noire.yml"
+  pull_request:
+    paths:
+      - "games/002-maree-noire/**"
+      - ".github/workflows/maree-noire.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT: 4.7.2-stable
+      GAME: games/002-maree-noire
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot ${{ env.GODOT }}
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT}/Godot_v${GODOT}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT}_linux.x86_64" godot
+          chmod +x godot
+
+      - name: Import assets
+        run: ./godot --headless --path "$GAME" --import 2>&1 | tail -20
+
+      - name: Core tests
+        run: |
+          ./godot --headless --path "$GAME" --audio-driver Dummy --script res://tests/core_runner.gd 2>&1 | tee core.log
+          grep -qE "CORE_TESTS passed=[0-9]+ failed=0" core.log
+          ! grep -q "SCRIPT ERROR" core.log
+
+      - name: Scene tests
+        run: |
+          ./godot --headless --path "$GAME" --audio-driver Dummy --script res://tests/scene_runner.gd 2>&1 | tee scene.log
+          grep -qE "SCENE_TESTS passed=[0-9]+ failed=0" scene.log
+          ! grep -q "SCRIPT ERROR" scene.log
