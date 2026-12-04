@@ -6,7 +6,7 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 
 | Mesure | Valeur | Repère |
 |---|---|---|
-| Code du jeu | 50 scripts, ≈ 9 600 lignes | — |
+| Code du jeu | 47 scripts, 9 534 lignes | — |
 | Plus gros fichier | `game.gd`, 735 lignes (965 au début de l'audit) | ≤ 500 lignes |
 | Appels de fonctions privées d'autres classes | 0 (152 au début de l'audit) | 0 |
 | Tests | 101 de règles, 209 de scène, sur GitHub Actions | tous verts |
