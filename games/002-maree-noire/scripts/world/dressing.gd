@@ -30,7 +30,7 @@ static func _masonry(arena: StationArena) -> void:
 		for child in body.get_children():
 			if child is MeshInstance3D:
 				mesh = child
-		if mesh == null or mesh.material_override != arena._mats["wall"] or not mesh.mesh is BoxMesh:
+		if mesh == null or mesh.material_override != arena.mats["wall"] or not mesh.mesh is BoxMesh:
 			continue
 		var size: Vector3 = (mesh.mesh as BoxMesh).size
 		if not is_equal_approx(size.y, StationArena.WALL_H):
@@ -39,7 +39,7 @@ static func _masonry(arena: StationArena) -> void:
 	for wall: Array in walls:
 		var pos: Vector3 = wall[0]
 		var size: Vector3 = wall[1]
-		arena._box(Vector3(size.x + 0.3, 0.24, size.z + 0.3), Vector3(pos.x, StationArena.WALL_H + 0.12, pos.z), "wall", 0.0, false)
+		arena.box(Vector3(size.x + 0.3, 0.24, size.z + 0.3), Vector3(pos.x, StationArena.WALL_H + 0.12, pos.z), "wall", 0.0, false)
 		var along_x := size.x > size.z
 		var length := size.x if along_x else size.z
 		var count := int(length / BUTTRESS_EVERY)
@@ -47,7 +47,7 @@ static func _masonry(arena: StationArena) -> void:
 			var offset := -length / 2.0 + k * length / (count + 1)
 			var at := pos + (Vector3(offset, 0, 0) if along_x else Vector3(0, 0, offset))
 			var foot := Vector3(0.7, StationArena.WALL_H - 0.4, 1.3) if along_x else Vector3(1.3, StationArena.WALL_H - 0.4, 0.7)
-			arena._box(foot, Vector3(at.x, (StationArena.WALL_H - 0.4) / 2.0, at.z), "wall")
+			arena.box(foot, Vector3(at.x, (StationArena.WALL_H - 0.4) / 2.0, at.z), "wall")
 
 
 ## Pipes, junction boxes and lamps on the station's concrete buildings.
@@ -99,7 +99,7 @@ static func _crane(arena: StationArena) -> void:
 	var top := at.y - 0.45
 	for x: float in [at.x - 6.0, at.x + 6.0]:
 		for z: float in [at.z - 0.96, at.z + 3.04]:
-			arena._box(Vector3(0.32, top, 0.32), Vector3(x, top / 2.0, z), "metal")
+			arena.box(Vector3(0.32, top, 0.32), Vector3(x, top / 2.0, z), "metal")
 
 
 ## Straight steel service stair up the central block's west face to a flat
@@ -131,28 +131,28 @@ static func _roof_stair(arena: StationArena) -> void:
 	var steps := int(round(ROOF_Y / 0.2))
 	for k in steps:
 		var t := (k + 0.5) / steps
-		arena._box(Vector3(1.2, 0.05, run / steps + 0.04), Vector3(STAIR_X, ROOF_Y * t - 0.03, STAIR_FOOT_Z - run * t), "metal", 0.0, false)
+		arena.box(Vector3(1.2, 0.05, run / steps + 0.04), Vector3(STAIR_X, ROOF_Y * t - 0.03, STAIR_FOOT_Z - run * t), "metal", 0.0, false)
 	# Stringers and handrails, on both sides.
 	for side: float in [-0.65, 0.65]:
-		var stringer := arena._box(Vector3(0.06, 0.3, length), mid + Vector3(side, -0.12, 0), "metal", 0.0, false)
+		var stringer := arena.box(Vector3(0.06, 0.3, length), mid + Vector3(side, -0.12, 0), "metal", 0.0, false)
 		stringer.rotation.x = angle
-		var rail := arena._box(Vector3(0.05, 0.05, length), mid + Vector3(side, 0.95, 0), "metal", 0.0, false)
+		var rail := arena.box(Vector3(0.05, 0.05, length), mid + Vector3(side, 0.95, 0), "metal", 0.0, false)
 		rail.rotation.x = angle
 		for k in 5:
 			var t := (k + 0.5) / 5.0
-			arena._box(Vector3(0.05, 0.95, 0.05), Vector3(STAIR_X + side, ROOF_Y * t + 0.47, STAIR_FOOT_Z - run * t), "metal", 0.0, false)
+			arena.box(Vector3(0.05, 0.95, 0.05), Vector3(STAIR_X + side, ROOF_Y * t + 0.47, STAIR_FOOT_Z - run * t), "metal", 0.0, false)
 	# Landing at the top, flush with the roof.
-	arena._box(Vector3(1.5, 0.2, 1.7), Vector3(STAIR_X, ROOF_Y - 0.1, STAIR_TOP_Z - 0.85), "metal")
+	arena.box(Vector3(1.5, 0.2, 1.7), Vector3(STAIR_X, ROOF_Y - 0.1, STAIR_TOP_Z - 0.85), "metal")
 	# Roof parapet (0.6 m), open where the landing meets the roof.
 	var low := 0.6
-	arena._box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -2.32), "lab")
-	arena._box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -9.68), "lab")
-	arena._box(Vector3(0.25, low, 7.6), Vector3(5.18, ROOF_Y + low / 2.0, -6.0), "lab")
-	arena._box(Vector3(0.25, low, 5.4), Vector3(-5.18, ROOF_Y + low / 2.0, -4.9), "lab")
+	arena.box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -2.32), "lab")
+	arena.box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -9.68), "lab")
+	arena.box(Vector3(0.25, low, 7.6), Vector3(5.18, ROOF_Y + low / 2.0, -6.0), "lab")
+	arena.box(Vector3(0.25, low, 5.4), Vector3(-5.18, ROOF_Y + low / 2.0, -4.9), "lab")
 	# Things on a station roof: the radio mast's crate, a fuel can, a vent.
 	_model(arena, "old_military_crate", Vector3(2.5, ROOF_Y, -7.8), Basis(Vector3.UP, 0.2), true)
 	_model(arena, "metal_jerrycan", Vector3(-3.6, ROOF_Y, -9.2), Basis(Vector3.UP, 1.1), false)
-	arena._box(Vector3(1.2, 0.9, 1.2), Vector3(1.5, ROOF_Y + 0.45, -4.0), "metal")
+	arena.box(Vector3(1.2, 0.9, 1.2), Vector3(1.5, ROOF_Y + 0.45, -4.0), "metal")
 
 
 ## Wall walk (chemin de ronde) along the inside of the courtyard's south
@@ -174,23 +174,23 @@ static func _rampart(arena: StationArena) -> void:
 	var mid_x := (RAMPART_X0 + RAMPART_X1) / 2.0
 	var depth := RAMPART_Z1 - RAMPART_Z0
 	var mid_z := (RAMPART_Z0 + RAMPART_Z1) / 2.0
-	arena._box(Vector3(length, 0.25, depth), Vector3(mid_x, RAMPART_Y - 0.125, mid_z), "planks")
+	arena.box(Vector3(length, 0.25, depth), Vector3(mid_x, RAMPART_Y - 0.125, mid_z), "planks")
 	# Landing where the stair arrives.
 	var landing_x0 := RAMPART_STAIR_TOP_X - 1.6
-	arena._box(Vector3(1.6, 0.25, RAMPART_Z0 - (RAMPART_STAIR_Z - 0.7)), Vector3(landing_x0 + 0.8, RAMPART_Y - 0.125, (RAMPART_Z0 + RAMPART_STAIR_Z - 0.7) / 2.0), "planks")
+	arena.box(Vector3(1.6, 0.25, RAMPART_Z0 - (RAMPART_STAIR_Z - 0.7)), Vector3(landing_x0 + 0.8, RAMPART_Y - 0.125, (RAMPART_Z0 + RAMPART_STAIR_Z - 0.7) / 2.0), "planks")
 	# Posts and braces under the deck, a hand rail on the courtyard side.
 	var x := RAMPART_X0 + 0.4
 	while x < RAMPART_X1:
 		if x < landing_x0 - 0.3 or x > RAMPART_STAIR_TOP_X + 0.3:
-			arena._box(Vector3(0.22, RAMPART_Y - 0.25, 0.22), Vector3(x, (RAMPART_Y - 0.25) / 2.0, RAMPART_Z0 + 0.15), "planks")
-			var brace := arena._box(Vector3(0.1, 1.4, 0.1), Vector3(x, RAMPART_Y - 0.75, RAMPART_Z0 + 0.6), "planks", 0.0, false)
+			arena.box(Vector3(0.22, RAMPART_Y - 0.25, 0.22), Vector3(x, (RAMPART_Y - 0.25) / 2.0, RAMPART_Z0 + 0.15), "planks")
+			var brace := arena.box(Vector3(0.1, 1.4, 0.1), Vector3(x, RAMPART_Y - 0.75, RAMPART_Z0 + 0.6), "planks", 0.0, false)
 			brace.rotation.x = 0.75
 		x += 3.2
-	arena._box(Vector3(length, 0.07, 0.07), Vector3(mid_x, RAMPART_Y + 1.0, RAMPART_Z0 + 0.04), "planks", 0.0, false)
+	arena.box(Vector3(length, 0.07, 0.07), Vector3(mid_x, RAMPART_Y + 1.0, RAMPART_Z0 + 0.04), "planks", 0.0, false)
 	x = RAMPART_X0 + 0.8
 	while x < RAMPART_X1:
 		if x < landing_x0 or x > RAMPART_STAIR_TOP_X:
-			arena._box(Vector3(0.08, 1.0, 0.08), Vector3(x, RAMPART_Y + 0.5, RAMPART_Z0 + 0.04), "planks", 0.0, false)
+			arena.box(Vector3(0.08, 1.0, 0.08), Vector3(x, RAMPART_Y + 0.5, RAMPART_Z0 + 0.04), "planks", 0.0, false)
 		x += 1.6
 	# The stair, rising west along the wall walk.
 	var run := RAMPART_STAIR_FOOT_X - RAMPART_STAIR_TOP_X
@@ -209,11 +209,11 @@ static func _rampart(arena: StationArena) -> void:
 	var steps := int(round(RAMPART_Y / 0.2))
 	for k in steps:
 		var t := (k + 0.5) / steps
-		arena._box(Vector3(run / steps + 0.04, 0.06, 1.3), Vector3(RAMPART_STAIR_FOOT_X - run * t, RAMPART_Y * t - 0.03, RAMPART_STAIR_Z), "planks", 0.0, false)
+		arena.box(Vector3(run / steps + 0.04, 0.06, 1.3), Vector3(RAMPART_STAIR_FOOT_X - run * t, RAMPART_Y * t - 0.03, RAMPART_STAIR_Z), "planks", 0.0, false)
 	for side: float in [-0.7, 0.7]:
-		var stringer := arena._box(Vector3(Vector2(run, RAMPART_Y).length(), 0.28, 0.08), mid + Vector3(0, -0.1, side), "planks", 0.0, false)
+		var stringer := arena.box(Vector3(Vector2(run, RAMPART_Y).length(), 0.28, 0.08), mid + Vector3(0, -0.1, side), "planks", 0.0, false)
 		stringer.rotation.z = -angle
 
 
 static func _model(arena: StationArena, id: String, pos: Vector3, basis: Basis, collide: bool) -> Node3D:
-	return QuayZone._model(arena, id, pos, basis, collide)
+	return QuayZone.model(arena, id, pos, basis, collide)

@@ -50,7 +50,7 @@ static func build(id: String, hands: bool = true) -> Dictionary:
 
 ## Returns {root, cycler, cycle_travel, mag, muzzle, ejection, sight_y, eye_z}.
 static func pistol(hands: bool = true) -> Dictionary:
-	var m := _palette()
+	var m := palette()
 	var root := Node3D.new()
 	# Slide: moves back on each shot, locks back when empty.
 	var slide := Node3D.new()
@@ -94,7 +94,7 @@ static func pistol(hands: bool = true) -> Dictionary:
 
 
 static func rifle(hands: bool = true) -> Dictionary:
-	var m := _palette()
+	var m := palette()
 	var root := Node3D.new()
 	# Walnut: butt and wrist, fore-end, upper handguard.
 	_box(root, Vector3(0.034, 0.05, 0.13), Vector3(0, -0.028, 0.08), m.wood, Vector3(0.12, 0, 0))
@@ -145,7 +145,7 @@ static func rifle(hands: bool = true) -> Dictionary:
 ## Pump-action hunting shotgun: walnut stock and fore-end, the fore-end
 ## pumps back after each shot; reload feeds a shell into the loading port.
 static func shotgun(hands: bool = true) -> Dictionary:
-	var m := _palette()
+	var m := palette()
 	var root := Node3D.new()
 	_box(root, Vector3(0.034, 0.05, 0.13), Vector3(0, -0.03, 0.08), m.wood, Vector3(0.15, 0, 0))
 	_box(root, Vector3(0.04, 0.12, 0.16), Vector3(0, -0.085, 0.2), m.wood, Vector3(0.15, 0, 0))
@@ -184,7 +184,7 @@ static func shotgun(hands: bool = true) -> Dictionary:
 ## Submachine gun after the French MAT 49: tubular stamped receiver,
 ## perforated barrel jacket, upright magazine, wire stock.
 static func smg(hands: bool = true) -> Dictionary:
-	var m := _palette()
+	var m := palette()
 	var root := Node3D.new()
 	_cyl(root, 0.022, 0.3, Vector3(0, 0.022, -0.07), m.parkerized)
 	_cyl(root, 0.016, 0.13, Vector3(0, 0.022, -0.285), m.parkerized)
@@ -247,7 +247,7 @@ static func casing() -> MeshInstance3D:
 	mesh.radial_segments = 8
 	mesh.rings = 1
 	case.mesh = mesh
-	case.material_override = _palette().brass
+	case.material_override = palette().brass
 	case.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return case
 
@@ -294,7 +294,7 @@ static func _forearm(root: Node3D, wrist: Vector3, elbow: Vector3, m: Dictionary
 	_cyl_at(root, 0.031, 0.025, wrist + axis * 0.012, m.glove, axis)
 
 
-static func _palette() -> Dictionary:
+static func palette() -> Dictionary:
 	if not _materials.is_empty():
 		return _materials
 	var wear := NoiseTexture2D.new()

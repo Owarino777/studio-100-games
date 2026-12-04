@@ -122,6 +122,9 @@ func _ready() -> void:
 	menu.history_pressed.connect(func() -> void: menu.show_history(RunHistory.load_all()))
 	menu.locker_pressed.connect(show_locker)
 	menu.finish_chosen.connect(func(id: String) -> void:
+		# A pack's finish not owned: its store page (Steam overlay), if any.
+		if not Cosmetics.owned(id, achievements) and Platform.open_store(Cosmetics.store_app(id)):
+			return
 		if Cosmetics.owned(id, achievements):
 			GameSettings.finish = id
 			GameSettings.save()
@@ -194,7 +197,8 @@ func show_locker() -> void:
 	for id: String in Cosmetics.ids():
 		var owned := Cosmetics.owned(id, achievements)
 		rows.append({"id": id, "title": Cosmetics.spec(id).title, "owned": owned,
-			"worn": owned and id == GameSettings.finish, "how": Cosmetics.how_to_get(id)})
+			"worn": owned and id == GameSettings.finish, "how": Cosmetics.how_to_get(id),
+			"buyable": Platform.steam() != null and Cosmetics.store_app(id) > 0})
 	menu.show_locker(rows)
 
 
@@ -205,7 +209,7 @@ func apply_settings() -> void:
 	player.pad_sensitivity = GameSettings.pad_sensitivity
 	player.reduced_motion = GameSettings.reduced_motion
 	player.hip_fov = GameSettings.fov
-	player._update_fov()
+	player.update_fov()
 	hud.fps_label.visible = GameSettings.show_fps
 	Engine.max_fps = GameSettings.FPS_CAPS[GameSettings.fps_cap]
 	# A finish no longer owned (a pack refunded) falls back to the original.
@@ -445,7 +449,7 @@ func try_chest() -> bool:
 	if chest.state == SeaChest.State.OFFERING:
 		var id := chest.take()
 		player.give_weapon(id)
-		hud.show_pickup(SeaChest._title(id).to_upper())
+		hud.show_pickup(SeaChest.title(id).to_upper())
 		achievements.unlock("CHEST")
 		print("MAREE_CHEST took %s" % id)
 		return true

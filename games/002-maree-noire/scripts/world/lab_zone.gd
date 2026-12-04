@@ -48,7 +48,7 @@ static func build(arena: StationArena) -> LabZone:
 	arena.nav_region.add_child(lab.door)
 	lab.door.setup(Economy.DOOR_LAB, "Le Laboratoire", DOOR_WIDTH, DOOR_HEIGHT,
 		"res://assets/polyhaven/models/rollershutter_door/rollershutter_door_1k.gltf", true)
-	arena._box(Vector3(0.6, StationArena.WALL_H - DOOR_HEIGHT, DOOR_WIDTH),
+	arena.box(Vector3(0.6, StationArena.WALL_H - DOOR_HEIGHT, DOOR_WIDTH),
 		Vector3(-StationArena.HALF, DOOR_HEIGHT + (StationArena.WALL_H - DOOR_HEIGHT) / 2.0, DOOR_Z), "wall")
 	lab.set_power(false)
 	return lab
@@ -77,7 +77,7 @@ func _shell(arena: StationArena) -> void:
 	var width := X1 - X0
 	var mid := (X0 + X1) / 2.0
 	for z: float in [NORTH, SOUTH]:
-		arena._box(Vector3(width, HEIGHT, 0.6), Vector3(mid, HEIGHT / 2.0, z), "lab")
+		arena.box(Vector3(width, HEIGHT, 0.6), Vector3(mid, HEIGHT / 2.0, z), "lab")
 	# Outer wall with two window breaches, lintels above them.
 	var edges: Array[float] = [NORTH]
 	for z: float in WINDOWS_Z:
@@ -87,20 +87,20 @@ func _shell(arena: StationArena) -> void:
 	for k in range(0, edges.size(), 2):
 		var a: float = edges[k]
 		var b: float = edges[k + 1]
-		arena._box(Vector3(0.6, HEIGHT, b - a), Vector3(X0, HEIGHT / 2.0, (a + b) / 2.0), "lab")
+		arena.box(Vector3(0.6, HEIGHT, b - a), Vector3(X0, HEIGHT / 2.0, (a + b) / 2.0), "lab")
 	for z: float in WINDOWS_Z:
-		arena._box(Vector3(0.6, HEIGHT - 2.4, WINDOW_WIDTH), Vector3(X0, 2.4 + (HEIGHT - 2.4) / 2.0, z), "lab")
+		arena.box(Vector3(0.6, HEIGHT - 2.4, WINDOW_WIDTH), Vector3(X0, 2.4 + (HEIGHT - 2.4) / 2.0, z), "lab")
 	# The cliff path outside: ground for the Drowned, rocks to close it off.
-	arena._box(Vector3(10.0, 0.4, SOUTH - NORTH + 8.0), Vector3(X0 - 5.0, -0.2, 0), "floor")
+	arena.box(Vector3(10.0, 0.4, SOUTH - NORTH + 8.0), Vector3(X0 - 5.0, -0.2, 0), "floor")
 	for z: float in [NORTH - 3.5, SOUTH + 3.5]:
-		arena._box(Vector3(10.0, 3.0, 1.0), Vector3(X0 - 5.0, 1.5, z), "wall")
-	arena._box(Vector3(1.0, 3.0, SOUTH - NORTH + 8.0), Vector3(X0 - 9.5, 1.5, 0), "wall")
-	arena._box(Vector3(width + 0.6, 0.3, SOUTH - NORTH + 0.6), Vector3(mid, HEIGHT + 0.15, 0), "metal")
+		arena.box(Vector3(10.0, 3.0, 1.0), Vector3(X0 - 5.0, 1.5, z), "wall")
+	arena.box(Vector3(1.0, 3.0, SOUTH - NORTH + 8.0), Vector3(X0 - 9.5, 1.5, 0), "wall")
+	arena.box(Vector3(width + 0.6, 0.3, SOUTH - NORTH + 0.6), Vector3(mid, HEIGHT + 0.15, 0), "metal")
 	# The courtyard wall is lower than the lab: close the gap under the roof.
-	arena._box(Vector3(0.6, HEIGHT - StationArena.WALL_H, SOUTH - NORTH), Vector3(-StationArena.HALF, StationArena.WALL_H + (HEIGHT - StationArena.WALL_H) / 2.0, 0), "lab")
+	arena.box(Vector3(0.6, HEIGHT - StationArena.WALL_H, SOUTH - NORTH), Vector3(-StationArena.HALF, StationArena.WALL_H + (HEIGHT - StationArena.WALL_H) / 2.0, 0), "lab")
 	# Partition between the two rooms, with a wide opening.
-	arena._box(Vector3(4.5, HEIGHT, 0.4), Vector3(-29.75, HEIGHT / 2.0, 0), "lab")
-	arena._box(Vector3(6.2, HEIGHT, 0.4), Vector3(-19.4, HEIGHT / 2.0, 0), "lab")
+	arena.box(Vector3(4.5, HEIGHT, 0.4), Vector3(-29.75, HEIGHT / 2.0, 0), "lab")
+	arena.box(Vector3(6.2, HEIGHT, 0.4), Vector3(-19.4, HEIGHT / 2.0, 0), "lab")
 
 
 func _tank_room(arena: StationArena) -> void:
@@ -123,9 +123,9 @@ func _tank_room(arena: StationArena) -> void:
 	for z: float in [4.0, 8.0, 12.0]:
 		var base := Vector3(-29.3, 0, z)
 		var burst := z > 10.0
-		_cylinder_body(arena, 1.05, 0.5, base + Vector3(0, 0.25, 0), arena._mats["metal"])
-		_cylinder_mesh(arena, 1.0, 0.35, base + Vector3(0, 3.3, 0), arena._mats["metal"])
-		_cylinder_mesh(arena, 0.09, 0.9, base + Vector3(0, 4.0, 0), arena._mats["metal"])
+		_cylinder_body(arena, 1.05, 0.5, base + Vector3(0, 0.25, 0), arena.mats["metal"])
+		_cylinder_mesh(arena, 1.0, 0.35, base + Vector3(0, 3.3, 0), arena.mats["metal"])
+		_cylinder_mesh(arena, 0.09, 0.9, base + Vector3(0, 4.0, 0), arena.mats["metal"])
 		if burst:
 			# Shattered glass around the base, liquid spilled on the floor.
 			for k in 6:
@@ -156,7 +156,7 @@ func _tank_room(arena: StationArena) -> void:
 		_model(arena, "metal_stool_02", spot, spot.x, false)
 	# Wooden filing cabinets (sample records), as a 1960s lab had.
 	for x: float in [-26.0, -24.7]:
-		_casier(arena, x)
+		casier(arena, x)
 	_model(arena, "medical_box", Vector3(-16.68, 1.5, 3.0), -PI / 2.0, false)
 	tonique = RemedyStation.new()
 	tonique.position = Vector3(-19.2, 0, 15.25)
@@ -174,12 +174,12 @@ func _machine_room(arena: StationArena) -> void:
 	_hum.volume_db = -6.0
 	arena.add_child(_hum)
 	# Diesel generator with its flywheel and exhaust to the roof.
-	arena._box(Vector3(3.2, 1.8, 1.6), Vector3(-27.0, 0.9, -9.0), "metal")
-	var wheel := _cylinder_mesh(arena, 0.8, 0.35, Vector3(-25.2, 1.0, -9.0), arena._mats["metal"])
+	arena.box(Vector3(3.2, 1.8, 1.6), Vector3(-27.0, 0.9, -9.0), "metal")
+	var wheel := _cylinder_mesh(arena, 0.8, 0.35, Vector3(-25.2, 1.0, -9.0), arena.mats["metal"])
 	wheel.rotation.z = PI / 2.0
-	_cylinder_mesh(arena, 0.15, 2.9, Vector3(-28.0, 3.15, -9.5), arena._mats["metal"])
+	_cylinder_mesh(arena, 0.15, 2.9, Vector3(-28.0, 3.15, -9.5), arena.mats["metal"])
 	for z: float in [-15.4, -14.9]:
-		var pipe := _cylinder_mesh(arena, 0.11, X1 - X0 - 1.0, Vector3(-24.2, 4.1, z), arena._mats["metal"])
+		var pipe := _cylinder_mesh(arena, 0.11, X1 - X0 - 1.0, Vector3(-24.2, 4.1, z), arena.mats["metal"])
 		pipe.rotation.z = PI / 2.0
 	for z: float in [-12.0, -6.0]:
 		_model(arena, "worn_metal_rack", Vector3(-31.35, 0, z), PI / 2.0, true)
@@ -198,10 +198,10 @@ func _machine_room(arena: StationArena) -> void:
 	arena.nav_region.add_child(bench)
 	# The breaker: a 1950s switchboard, slate panel with porcelain fuse
 	# carriers, and the big knife-switch lever.
-	arena._box(Vector3(1.1, 1.3, 0.05), BREAKER + Vector3(0.1, 1.45, -0.37), "slate", 0.0, false)
+	arena.box(Vector3(1.1, 1.3, 0.05), BREAKER + Vector3(0.1, 1.45, -0.37), "slate", 0.0, false)
 	for k in 3:
-		arena._box(Vector3(0.12, 0.2, 0.08), BREAKER + Vector3(-0.25 + k * 0.2, 1.85, -0.32), "porcelain", 0.0, false)
-	arena._box(Vector3(0.5, 0.06, 0.06), BREAKER + Vector3(-0.05, 1.05, -0.32), "copper", 0.0, false)
+		arena.box(Vector3(0.12, 0.2, 0.08), BREAKER + Vector3(-0.25 + k * 0.2, 1.85, -0.32), "porcelain", 0.0, false)
+	arena.box(Vector3(0.5, 0.06, 0.06), BREAKER + Vector3(-0.05, 1.05, -0.32), "copper", 0.0, false)
 	breaker_lever = Node3D.new()
 	breaker_lever.position = BREAKER + Vector3(0.45, 1.35, -0.3)
 	arena.add_child(breaker_lever)
@@ -279,9 +279,9 @@ const CASIER_SCALE := 0.74
 
 
 ## One wooden filing cabinet against the tank room's south wall.
-static func _casier(arena: StationArena, x: float) -> void:
+static func casier(arena: StationArena, x: float) -> void:
 	# The model is 1.7 m wide: scaled to fit three side by side.
-	var holder := QuayZone._model(arena, "vintage_wooden_drawer_01", Vector3(x, 0, 15.2), Basis(Vector3.UP, PI), true)
+	var holder := QuayZone.model(arena, "vintage_wooden_drawer_01", Vector3(x, 0, 15.2), Basis(Vector3.UP, PI), true)
 	if holder == null:
 		return
 	for child in holder.get_children():
@@ -294,4 +294,4 @@ static func _casier(arena: StationArena, x: float) -> void:
 
 
 func _model(arena: StationArena, id: String, pos: Vector3, yaw: float, collide: bool) -> Node3D:
-	return QuayZone._model(arena, id, pos, Basis(Vector3.UP, yaw), collide)
+	return QuayZone.model(arena, id, pos, Basis(Vector3.UP, yaw), collide)

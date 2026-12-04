@@ -106,17 +106,17 @@ func _quays(arena: StationArena) -> void:
 func _block(arena: StationArena, x0: float, x1: float, z0: float, z1: float) -> void:
 	var size := Vector3(absf(x1 - x0), 2.8, absf(z1 - z0))
 	var centre := Vector3((x0 + x1) / 2.0, -1.4, (z0 + z1) / 2.0)
-	arena._box(size, centre, "mossy")
-	arena._box(Vector3(size.x, 0.03, size.z), Vector3(centre.x, 0.0, centre.z), "setts", 0.0, false)
+	arena.box(size, centre, "mossy")
+	arena.box(Vector3(size.x, 0.03, size.z), Vector3(centre.x, 0.0, centre.z), "setts", 0.0, false)
 	# A dressed granite coping along the edges that face the pit.
-	arena._box(Vector3(size.x + 0.02, 0.06, size.z + 0.02), Vector3(centre.x, -0.04, centre.z), "wall", 0.0, false)
+	arena.box(Vector3(size.x + 0.02, 0.06, size.z + 0.02), Vector3(centre.x, -0.04, centre.z), "wall", 0.0, false)
 
 
 ## The pit: mud floor with puddles and seaweed, a slipway down from the
 ## south quay, a stone stair down from the west quay, the footbridge.
 func _pit(arena: StationArena) -> void:
-	arena._box(Vector3(PIT_X1 - PIT_X0, 0.4, PIT_S - PIT_N), Vector3((PIT_X0 + PIT_X1) / 2.0, FLOOR_Y - 0.2, (PIT_S + PIT_N) / 2.0), "mud")
-	arena._box(Vector3(SEA_GATE_X + 0.3 - PIT_X1, 0.4, CHANNEL_S - CHANNEL_N), Vector3((PIT_X1 + SEA_GATE_X + 0.3) / 2.0, FLOOR_Y - 0.2, (CHANNEL_S + CHANNEL_N) / 2.0), "mud")
+	arena.box(Vector3(PIT_X1 - PIT_X0, 0.4, PIT_S - PIT_N), Vector3((PIT_X0 + PIT_X1) / 2.0, FLOOR_Y - 0.2, (PIT_S + PIT_N) / 2.0), "mud")
+	arena.box(Vector3(SEA_GATE_X + 0.3 - PIT_X1, 0.4, CHANNEL_S - CHANNEL_N), Vector3((PIT_X1 + SEA_GATE_X + 0.3) / 2.0, FLOOR_Y - 0.2, (CHANNEL_S + CHANNEL_N) / 2.0), "mud")
 	# Slipway (cale de halage) along the pit's west wall, 22 degrees.
 	_ramp(arena, Vector3(21.6, 0, PIT_S), Vector3(21.6, FLOOR_Y, -26.5), 3.2, "setts")
 	# Stone stair along the north wall, from the west quay down to the floor.
@@ -124,18 +124,18 @@ func _pit(arena: StationArena) -> void:
 	# Timber footbridge across the pit, on posts, with hand rails.
 	var length := WALK_X0 - PIT_X0
 	var mid_x := (PIT_X0 + WALK_X0) / 2.0
-	arena._box(Vector3(length, 0.16, BRIDGE_WIDTH), Vector3(mid_x, -0.08, BRIDGE_Z), "planks")
+	arena.box(Vector3(length, 0.16, BRIDGE_WIDTH), Vector3(mid_x, -0.08, BRIDGE_Z), "planks")
 	for x: float in [22.5, 25.0, 27.5]:
 		for side: float in [-1.0, 1.0]:
 			var z := BRIDGE_Z + side * (BRIDGE_WIDTH / 2.0 - 0.08)
-			arena._box(Vector3(0.16, -FLOOR_Y, 0.16), Vector3(x, FLOOR_Y / 2.0 - 0.08, z), "planks")
-		arena._box(Vector3(0.1, 0.12, BRIDGE_WIDTH), Vector3(x, -0.3, BRIDGE_Z), "planks", 0.0, false)
+			arena.box(Vector3(0.16, -FLOOR_Y, 0.16), Vector3(x, FLOOR_Y / 2.0 - 0.08, z), "planks")
+		arena.box(Vector3(0.1, 0.12, BRIDGE_WIDTH), Vector3(x, -0.3, BRIDGE_Z), "planks", 0.0, false)
 	for side: float in [-1.0, 1.0]:
 		var z := BRIDGE_Z + side * (BRIDGE_WIDTH / 2.0 - 0.04)
-		arena._box(Vector3(length, 0.06, 0.06), Vector3(mid_x, 1.0, z), "planks", 0.0, false)
+		arena.box(Vector3(length, 0.06, 0.06), Vector3(mid_x, 1.0, z), "planks", 0.0, false)
 		var x := PIT_X0 + 1.0
 		while x < WALK_X0:
-			arena._box(Vector3(0.07, 1.0, 0.07), Vector3(x, 0.5, z), "planks", 0.0, false)
+			arena.box(Vector3(0.07, 1.0, 0.07), Vector3(x, 0.5, z), "planks", 0.0, false)
 			x += 1.5
 
 
@@ -164,14 +164,14 @@ func _ramp(arena: StationArena, top: Vector3, bottom: Vector3, width: float, mat
 	var visual := BoxMesh.new()
 	visual.size = box.size
 	mesh.mesh = visual
-	mesh.material_override = arena._mats[mat]
+	mesh.material_override = arena.mats[mat]
 	body.add_child(mesh)
 	if steps:
 		var count := int(round(rise / 0.2))
 		for k in count:
 			var t := (k + 0.5) / count
 			var at := top.lerp(bottom, t)
-			var tread := arena._box(Vector3(width, 0.2, run / count + 0.02), Vector3(at.x, at.y - 0.02, at.z), mat, 0.0, false)
+			var tread := arena.box(Vector3(width, 0.2, run / count + 0.02), Vector3(at.x, at.y - 0.02, at.z), mat, 0.0, false)
 			tread.rotation.y = atan2(forward.x, forward.z)
 
 
@@ -179,41 +179,41 @@ func _ramp(arena: StationArena, top: Vector3, bottom: Vector3, width: float, mat
 ## against the sea (it stands higher than the dry pit floor).
 func _lock(arena: StationArena) -> void:
 	var walk_x := (WALK_X0 + WALK_X1) / 2.0
-	arena._box(Vector3(WALK_X1 - WALK_X0, 0.2, CHANNEL_S - CHANNEL_N), Vector3(walk_x, -0.1, (CHANNEL_S + CHANNEL_N) / 2.0), "planks")
+	arena.box(Vector3(WALK_X1 - WALK_X0, 0.2, CHANNEL_S - CHANNEL_N), Vector3(walk_x, -0.1, (CHANNEL_S + CHANNEL_N) / 2.0), "planks")
 	# Rails on the walkway, open where the footbridge lands.
-	arena._box(Vector3(0.06, 0.06, CHANNEL_S - CHANNEL_N), Vector3(WALK_X1 - 0.04, 1.0, (CHANNEL_S + CHANNEL_N) / 2.0), "metal", 0.0, false)
+	arena.box(Vector3(0.06, 0.06, CHANNEL_S - CHANNEL_N), Vector3(WALK_X1 - 0.04, 1.0, (CHANNEL_S + CHANNEL_N) / 2.0), "metal", 0.0, false)
 	for z: float in [CHANNEL_S - 0.6, CHANNEL_N + 0.6]:
-		arena._box(Vector3(0.06, 1.0, 0.06), Vector3(WALK_X1 - 0.04, 0.5, z), "metal", 0.0, false)
+		arena.box(Vector3(0.06, 1.0, 0.06), Vector3(WALK_X1 - 0.04, 0.5, z), "metal", 0.0, false)
 	# Inner gate leaves, swung back flat against the channel walls.
 	var height := -0.3 - FLOOR_Y
 	for z: float in [CHANNEL_S - 0.15, CHANNEL_N + 0.15]:
-		arena._box(Vector3(2.1, height, 0.22), Vector3(walk_x + 1.1, FLOOR_Y + height / 2.0, z), "planks")
-		arena._box(Vector3(2.1, 0.08, 0.26), Vector3(walk_x + 1.1, FLOOR_Y + height * 0.3, z), "metal", 0.0, false)
-		arena._box(Vector3(2.1, 0.08, 0.26), Vector3(walk_x + 1.1, FLOOR_Y + height * 0.8, z), "metal", 0.0, false)
+		arena.box(Vector3(2.1, height, 0.22), Vector3(walk_x + 1.1, FLOOR_Y + height / 2.0, z), "planks")
+		arena.box(Vector3(2.1, 0.08, 0.26), Vector3(walk_x + 1.1, FLOOR_Y + height * 0.3, z), "metal", 0.0, false)
+		arena.box(Vector3(2.1, 0.08, 0.26), Vector3(walk_x + 1.1, FLOOR_Y + height * 0.8, z), "metal", 0.0, false)
 	# Outer gates, closed: timber with iron straps, wet to the sea's level.
 	var outer := 0.3 - FLOOR_Y
-	arena._box(Vector3(0.45, outer, CHANNEL_S - CHANNEL_N + 0.6), Vector3(SEA_GATE_X, FLOOR_Y + outer / 2.0, (CHANNEL_S + CHANNEL_N) / 2.0), "planks")
+	arena.box(Vector3(0.45, outer, CHANNEL_S - CHANNEL_N + 0.6), Vector3(SEA_GATE_X, FLOOR_Y + outer / 2.0, (CHANNEL_S + CHANNEL_N) / 2.0), "planks")
 	for y: float in [0.25, 0.55, 0.85]:
-		arena._box(Vector3(0.5, 0.1, CHANNEL_S - CHANNEL_N + 0.6), Vector3(SEA_GATE_X, FLOOR_Y + outer * y, (CHANNEL_S + CHANNEL_N) / 2.0), "metal", 0.0, false)
+		arena.box(Vector3(0.5, 0.1, CHANNEL_S - CHANNEL_N + 0.6), Vector3(SEA_GATE_X, FLOOR_Y + outer * y, (CHANNEL_S + CHANNEL_N) / 2.0), "metal", 0.0, false)
 	# The gate's winch post (capstan) on the quay beside it.
-	arena._cylinder(0.3, 0.9, Vector3(34.6, 0.45, CHANNEL_S + 1.0), "metal")
-	arena._cylinder(0.3, 0.9, Vector3(34.6, 0.45, CHANNEL_N - 1.0), "metal")
+	arena.cylinder(0.3, 0.9, Vector3(34.6, 0.45, CHANNEL_S + 1.0), "metal")
+	arena.cylinder(0.3, 0.9, Vector3(34.6, 0.45, CHANNEL_N - 1.0), "metal")
 
 
 ## Walls: the fort's west wall, the sea wall north (low: the lighthouse
 ## stays in view), a parapet east; player clips above the low walls.
 func _bounds(arena: StationArena) -> void:
 	var h := StationArena.WALL_H
-	arena._box(Vector3(0.6, h, SOUTH - NORTH), Vector3(X0, h / 2.0, (SOUTH + NORTH) / 2.0), "wall")
+	arena.box(Vector3(0.6, h, SOUTH - NORTH), Vector3(X0, h / 2.0, (SOUTH + NORTH) / 2.0), "wall")
 	# Sea wall, with the gap for the dike's gate (DikeZone).
 	var gap_a := DikeZone.GATE_X - DikeZone.GATE_WIDTH / 2.0
 	var gap_b := DikeZone.GATE_X + DikeZone.GATE_WIDTH / 2.0
-	arena._box(Vector3(gap_a - X0 + 0.3, 1.4, 0.8), Vector3((X0 - 0.3 + gap_a) / 2.0, 0.7, NORTH - 0.2), "wall")
-	arena._box(Vector3(X1 + 0.3 - gap_b, 1.4, 0.8), Vector3((gap_b + X1 + 0.3) / 2.0, 0.7, NORTH - 0.2), "wall")
+	arena.box(Vector3(gap_a - X0 + 0.3, 1.4, 0.8), Vector3((X0 - 0.3 + gap_a) / 2.0, 0.7, NORTH - 0.2), "wall")
+	arena.box(Vector3(X1 + 0.3 - gap_b, 1.4, 0.8), Vector3((gap_b + X1 + 0.3) / 2.0, 0.7, NORTH - 0.2), "wall")
 	for span: Vector2 in [Vector2(SOUTH, CHANNEL_S), Vector2(CHANNEL_N, NORTH)]:
-		arena._box(Vector3(0.6, 1.1, absf(span.y - span.x)), Vector3(X1 + 0.1, 0.55, (span.x + span.y) / 2.0), "wall")
+		arena.box(Vector3(0.6, 1.1, absf(span.y - span.x)), Vector3(X1 + 0.1, 0.55, (span.x + span.y) / 2.0), "wall")
 	# The quay's warehouse wall ends at its sea edge: close the corner.
-	arena._box(Vector3(X1 - QuayZone.EDGE + 0.4, h, 0.6), Vector3((QuayZone.EDGE + X1 + 0.4) / 2.0, h / 2.0, SOUTH), "wall")
+	arena.box(Vector3(X1 - QuayZone.EDGE + 0.4, h, 0.6), Vector3((QuayZone.EDGE + X1 + 0.4) / 2.0, h / 2.0, SOUTH), "wall")
 	_clip(arena, Vector3(gap_a - X0, 4.0, 0.3), Vector3((X0 + gap_a) / 2.0, 2.0, NORTH - 0.1))
 	_clip(arena, Vector3(X1 - gap_b, 4.0, 0.3), Vector3((gap_b + X1) / 2.0, 2.0, NORTH - 0.1))
 	_clip(arena, Vector3(0.3, 4.0, SOUTH - NORTH), Vector3(X1 + 0.2, 2.0, (SOUTH + NORTH) / 2.0))
@@ -239,26 +239,26 @@ func _hut(arena: StationArena) -> void:
 	var d := HUT_S - NORTH
 	var cx := (HUT_X0 + X1) / 2.0
 	var cz := (HUT_S + NORTH) / 2.0
-	arena._box(Vector3(w, HUT_H, 0.4), Vector3(cx, HUT_H / 2.0, NORTH + 0.2), "wall")
-	arena._box(Vector3(0.4, HUT_H, d), Vector3(X1 - 0.2, HUT_H / 2.0, cz), "wall")
-	arena._box(Vector3(0.4, HUT_H, d), Vector3(HUT_X0 + 0.2, HUT_H / 2.0, cz), "wall")
+	arena.box(Vector3(w, HUT_H, 0.4), Vector3(cx, HUT_H / 2.0, NORTH + 0.2), "wall")
+	arena.box(Vector3(0.4, HUT_H, d), Vector3(X1 - 0.2, HUT_H / 2.0, cz), "wall")
+	arena.box(Vector3(0.4, HUT_H, d), Vector3(HUT_X0 + 0.2, HUT_H / 2.0, cz), "wall")
 	var door_w := 1.4
 	var a := HUT_DOOR_X - door_w / 2.0
 	var b := HUT_DOOR_X + door_w / 2.0
-	arena._box(Vector3(a - HUT_X0, HUT_H, 0.4), Vector3((HUT_X0 + a) / 2.0, HUT_H / 2.0, HUT_S - 0.2), "wall")
-	arena._box(Vector3(X1 - b, HUT_H, 0.4), Vector3((b + X1) / 2.0, HUT_H / 2.0, HUT_S - 0.2), "wall")
-	arena._box(Vector3(door_w, HUT_H - 2.15, 0.4), Vector3(HUT_DOOR_X, 2.15 + (HUT_H - 2.15) / 2.0, HUT_S - 0.2), "wall")
-	arena._box(Vector3(w + 0.3, ROOF_TOP - HUT_H, d + 0.3), Vector3(cx, (HUT_H + ROOF_TOP) / 2.0, cz), "roof")
+	arena.box(Vector3(a - HUT_X0, HUT_H, 0.4), Vector3((HUT_X0 + a) / 2.0, HUT_H / 2.0, HUT_S - 0.2), "wall")
+	arena.box(Vector3(X1 - b, HUT_H, 0.4), Vector3((b + X1) / 2.0, HUT_H / 2.0, HUT_S - 0.2), "wall")
+	arena.box(Vector3(door_w, HUT_H - 2.15, 0.4), Vector3(HUT_DOOR_X, 2.15 + (HUT_H - 2.15) / 2.0, HUT_S - 0.2), "wall")
+	arena.box(Vector3(w + 0.3, ROOF_TOP - HUT_H, d + 0.3), Vector3(cx, (HUT_H + ROOF_TOP) / 2.0, cz), "roof")
 	# Roof parapet, open on the west side where the stair lands.
 	var low := 0.6
-	arena._box(Vector3(w, low, 0.25), Vector3(cx, ROOF_TOP + low / 2.0, HUT_S - 0.12), "wall")
-	arena._box(Vector3(0.25, low, d), Vector3(X1 - 0.12, ROOF_TOP + low / 2.0, cz), "wall")
-	arena._box(Vector3(0.25, low, HUT_S - STAIR_TOP_Z - 0.1), Vector3(HUT_X0 + 0.12, ROOF_TOP + low / 2.0, (HUT_S + STAIR_TOP_Z + 0.1) / 2.0), "wall")
+	arena.box(Vector3(w, low, 0.25), Vector3(cx, ROOF_TOP + low / 2.0, HUT_S - 0.12), "wall")
+	arena.box(Vector3(0.25, low, d), Vector3(X1 - 0.12, ROOF_TOP + low / 2.0, cz), "wall")
+	arena.box(Vector3(0.25, low, HUT_S - STAIR_TOP_Z - 0.1), Vector3(HUT_X0 + 0.12, ROOF_TOP + low / 2.0, (HUT_S + STAIR_TOP_Z + 0.1) / 2.0), "wall")
 	# Steel stair against the west face, landing level with the roof.
 	_stair(arena)
 	# A window to the pit, the house's lamp over the door.
 	# A paraffin-warm window (the lab's windows are clinical cyan).
-	var pane := arena._box(Vector3(0.9, 0.7, 0.05), Vector3(32.0, 1.7, HUT_S + 0.03), "window", 0.0, false) as MeshInstance3D
+	var pane := arena.box(Vector3(0.9, 0.7, 0.05), Vector3(32.0, 1.7, HUT_S + 0.03), "window", 0.0, false) as MeshInstance3D
 	var warm := StandardMaterial3D.new()
 	warm.albedo_color = Color(0.25, 0.16, 0.06)
 	warm.emission_enabled = true
@@ -272,20 +272,20 @@ func _hut(arena: StationArena) -> void:
 	lamp.position = Vector3(HUT_DOOR_X, 2.3, HUT_S + 0.8)
 	arena.add_child(lamp)
 	arena.lamps.append(lamp)
-	QuayZone._model(arena, "industrial_wall_lamp", Vector3(HUT_DOOR_X, 2.3, HUT_S + 0.03), Basis.IDENTITY, false)
+	QuayZone.model(arena, "industrial_wall_lamp", Vector3(HUT_DOOR_X, 2.3, HUT_S + 0.03), Basis.IDENTITY, false)
 	# The sluice wheel on the north wall inside (the trap's control).
 	var wheel := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.34
 	torus.outer_radius = 0.4
 	wheel.mesh = torus
-	wheel.material_override = arena._mats["copper"]
+	wheel.material_override = arena.mats["copper"]
 	wheel.position = SLUICE + Vector3(0, 1.3, 0.2)
 	wheel.rotation.x = PI / 2.0
 	arena.add_child(wheel)
-	arena._box(Vector3(0.08, 0.7, 0.04), SLUICE + Vector3(0, 1.3, 0.2), "copper", 0.0, false)
-	arena._box(Vector3(0.7, 0.08, 0.04), SLUICE + Vector3(0, 1.3, 0.2), "copper", 0.0, false)
-	arena._box(Vector3(0.3, 1.2, 0.3), SLUICE + Vector3(0, 0.6, 0.15), "metal")
+	arena.box(Vector3(0.08, 0.7, 0.04), SLUICE + Vector3(0, 1.3, 0.2), "copper", 0.0, false)
+	arena.box(Vector3(0.7, 0.08, 0.04), SLUICE + Vector3(0, 1.3, 0.2), "copper", 0.0, false)
+	arena.box(Vector3(0.3, 1.2, 0.3), SLUICE + Vector3(0, 0.6, 0.15), "metal")
 
 
 func _stair(arena: StationArena) -> void:
@@ -296,16 +296,16 @@ func _stair(arena: StationArena) -> void:
 	var count := int(round(ROOF_TOP / 0.2))
 	for k in count:
 		var t := (k + 0.5) / count
-		arena._box(Vector3(1.1, 0.05, run / count + 0.04), Vector3(STAIR_X, ROOF_TOP * (1.0 - t) - 0.03, STAIR_TOP_Z + run * t), "metal", 0.0, false)
+		arena.box(Vector3(1.1, 0.05, run / count + 0.04), Vector3(STAIR_X, ROOF_TOP * (1.0 - t) - 0.03, STAIR_TOP_Z + run * t), "metal", 0.0, false)
 	# Landing at the top, then the roof.
 	var deep := STAIR_TOP_Z - (NORTH + 0.4)
-	arena._box(Vector3(HUT_X0 - (STAIR_X - 0.6), 0.2, deep), Vector3((STAIR_X - 0.6 + HUT_X0) / 2.0, ROOF_TOP - 0.1, STAIR_TOP_Z - deep / 2.0), "metal")
+	arena.box(Vector3(HUT_X0 - (STAIR_X - 0.6), 0.2, deep), Vector3((STAIR_X - 0.6 + HUT_X0) / 2.0, ROOF_TOP - 0.1, STAIR_TOP_Z - deep / 2.0), "metal")
 	# Outer hand rail.
-	var rail := arena._box(Vector3(0.05, 0.05, Vector2(run, ROOF_TOP).length()), Vector3(STAIR_X - 0.6, ROOF_TOP / 2.0 + 0.95, (STAIR_FOOT_Z + STAIR_TOP_Z) / 2.0), "metal", 0.0, false)
+	var rail := arena.box(Vector3(0.05, 0.05, Vector2(run, ROOF_TOP).length()), Vector3(STAIR_X - 0.6, ROOF_TOP / 2.0 + 0.95, (STAIR_FOOT_Z + STAIR_TOP_Z) / 2.0), "metal", 0.0, false)
 	rail.rotation.x = atan2(ROOF_TOP, run)
 	for k in 4:
 		var t := (k + 0.5) / 4.0
-		arena._box(Vector3(0.05, 0.95, 0.05), Vector3(STAIR_X - 0.6, ROOF_TOP * (1.0 - t) + 0.47, STAIR_TOP_Z + run * t), "metal", 0.0, false)
+		arena.box(Vector3(0.05, 0.95, 0.05), Vector3(STAIR_X - 0.6, ROOF_TOP * (1.0 - t) + 0.47, STAIR_TOP_Z + run * t), "metal", 0.0, false)
 
 
 ## What a working dry dock leaves behind: a fishing boat's wreck on the
@@ -357,10 +357,10 @@ func _dressing(arena: StationArena) -> void:
 	for spot: Vector3 in [Vector3(15.0, 0, -22.0), Vector3(27.0, 0, -37.5)]:
 		arena.add_puddle(spot, Vector2(3.5, 2.5), spot.z)
 	# Cast-iron bollards along the pit edges, chains hanging into it.
-	var chain_mat: Material = arena._mats["metal"]
+	var chain_mat: Material = arena.mats["metal"]
 	for spot: Vector3 in [Vector3(23.0, 0, PIT_S + 0.45), Vector3(28.0, 0, PIT_S + 0.45), Vector3(PIT_X0 - 0.45, 0, -24.0),
 			Vector3(PIT_X0 - 0.45, 0, -30.5), Vector3(23.5, 0, PIT_N - 0.45), Vector3(28.5, 0, PIT_N - 0.45)]:
-		arena._cylinder(0.17, 0.55, spot + Vector3(0, 0.27, 0), "metal")
+		arena.cylinder(0.17, 0.55, spot + Vector3(0, 0.27, 0), "metal")
 		var cap := MeshInstance3D.new()
 		var head := CylinderMesh.new()
 		head.top_radius = 0.24
@@ -396,16 +396,16 @@ func _dressing(arena: StationArena) -> void:
 			coil.position = spot + Vector3(0, k * 0.07, 0)
 			arena.add_child(coil)
 	# Stores along the north quay and the west wall, leaving the lanes free.
-	QuayZone._model(arena, "old_military_crate", Vector3(12.0, 0, -39.0), Basis(Vector3.UP, 0.1), true)
-	QuayZone._model(arena, "wooden_crate_02", Vector3(13.4, 0, -39.1), Basis(Vector3.UP, -0.05), true)
-	QuayZone._model(arena, "wooden_crate_02", Vector3(13.4, 0.53, -39.1), Basis(Vector3.UP, 0.2), false)
+	QuayZone.model(arena, "old_military_crate", Vector3(12.0, 0, -39.0), Basis(Vector3.UP, 0.1), true)
+	QuayZone.model(arena, "wooden_crate_02", Vector3(13.4, 0, -39.1), Basis(Vector3.UP, -0.05), true)
+	QuayZone.model(arena, "wooden_crate_02", Vector3(13.4, 0.53, -39.1), Basis(Vector3.UP, 0.2), false)
 	for spot: Vector3 in [Vector3(10.9, 0, -33.0), Vector3(11.0, 0, -33.8), Vector3(10.9, 0, -24.5)]:
-		QuayZone._model(arena, "barrel_03", spot, Basis(Vector3.UP, spot.z), true)
+		QuayZone.model(arena, "barrel_03", spot, Basis(Vector3.UP, spot.z), true)
 	for spot: Vector3 in [Vector3(30.6, 0, -21.6), Vector3(35.2, 0, -21.7)]:
-		QuayZone._model(arena, "metal_jerrycan", spot, Basis(Vector3.UP, spot.x), false)
+		QuayZone.model(arena, "metal_jerrycan", spot, Basis(Vector3.UP, spot.x), false)
 	# Life jackets and a lifebuoy hung by the lock-keeper's door.
 	for x: float in [34.8, 35.5]:
-		QuayZone._model(arena, "life_jacket", Vector3(x, 1.3, HUT_S + 0.1), Basis.IDENTITY, false)
+		QuayZone.model(arena, "life_jacket", Vector3(x, 1.3, HUT_S + 0.1), Basis.IDENTITY, false)
 
 
 ## A fishing boat left to rot on the mud: keel, stem, ribs, a few planks
@@ -415,7 +415,7 @@ func _wreck(arena: StationArena, at: Vector3, yaw: float) -> void:
 	boat.position = at
 	boat.rotation = Vector3(0, yaw, 0.18)
 	arena.add_child(boat)
-	var wood: Material = arena._mats["planks"]
+	var wood: Material = arena.mats["planks"]
 	var length := 6.0
 	_part(boat, Vector3(0.22, 0.25, length), Vector3(0, 0.12, 0), wood)
 	var stem := _part(boat, Vector3(0.18, 1.6, 0.22), Vector3(0, 0.75, -length / 2.0 - 0.1), wood)
@@ -464,9 +464,9 @@ func _lights(arena: StationArena) -> void:
 			[Vector3(33.6, 0, -24.0), -PI / 2.0, true], [Vector3(18.0, 0, -38.6), 0.0, false]]:
 		var base: Vector3 = spec[0]
 		var yaw: float = spec[1]
-		arena._box(Vector3(0.14, 4.2, 0.14), base + Vector3(0, 2.1, 0), "metal")
+		arena.box(Vector3(0.14, 4.2, 0.14), base + Vector3(0, 2.1, 0), "metal")
 		var reach := Basis(Vector3.UP, yaw) * Vector3(0, 0, 0.55)
-		QuayZone._model(arena, "street_lamp_02", base + Vector3(0, 3.0, 0), Basis(Vector3.UP, yaw), false)
+		QuayZone.model(arena, "street_lamp_02", base + Vector3(0, 3.0, 0), Basis(Vector3.UP, yaw), false)
 		var light := OmniLight3D.new()
 		light.light_color = StationArena.SODIUM
 		light.light_energy = 2.6
@@ -489,7 +489,7 @@ func _water(arena: StationArena) -> void:
 	plane.subdivide_width = 16
 	plane.subdivide_depth = 12
 	water.mesh = plane
-	water.material_override = arena._mats["sea"]
+	water.material_override = arena.mats["sea"]
 	water.position = Vector3((PIT_X0 + SEA_GATE_X) / 2.0, WATER_LOW, (PIT_S + PIT_N) / 2.0)
 	arena.add_child(water)
 	# Water dripping from the gates and the pit walls.
@@ -575,7 +575,7 @@ func _door(arena: StationArena, x: float) -> PaidDoor:
 	var box := BoxMesh.new()
 	box.size = Vector3(DOOR_WIDTH - 0.1, DOOR_HEIGHT - 0.1, 0.12)
 	plate.mesh = box
-	plate.material_override = arena._mats["metal"]
+	plate.material_override = arena.mats["metal"]
 	plate.position = Vector3(0, DOOR_HEIGHT / 2.0, 0)
 	door.add_child(plate)
 	for y: float in [0.5, 1.2, 1.9]:
@@ -583,7 +583,7 @@ func _door(arena: StationArena, x: float) -> PaidDoor:
 		var rib_box := BoxMesh.new()
 		rib_box.size = Vector3(DOOR_WIDTH - 0.2, 0.08, 0.2)
 		rib.mesh = rib_box
-		rib.material_override = arena._mats["metal"]
+		rib.material_override = arena.mats["metal"]
 		rib.position = Vector3(0, y, 0)
 		door.add_child(rib)
 	for side: float in [-1.0, 1.0]:
@@ -592,10 +592,10 @@ func _door(arena: StationArena, x: float) -> PaidDoor:
 		torus.inner_radius = 0.16
 		torus.outer_radius = 0.2
 		wheel.mesh = torus
-		wheel.material_override = arena._mats["copper"]
+		wheel.material_override = arena.mats["copper"]
 		wheel.position = Vector3(0, 1.25, side * 0.14)
 		wheel.rotation.x = PI / 2.0
 		door.add_child(wheel)
 	# Lintel over the opening.
-	arena._box(Vector3(DOOR_WIDTH, StationArena.WALL_H - DOOR_HEIGHT, 0.6), Vector3(x, DOOR_HEIGHT + (StationArena.WALL_H - DOOR_HEIGHT) / 2.0, SOUTH), "wall")
+	arena.box(Vector3(DOOR_WIDTH, StationArena.WALL_H - DOOR_HEIGHT, 0.6), Vector3(x, DOOR_HEIGHT + (StationArena.WALL_H - DOOR_HEIGHT) / 2.0, SOUTH), "wall")
 	return door

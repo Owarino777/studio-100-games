@@ -41,7 +41,7 @@ func setup(price: int, zone: String, width: float, height: float, model: String 
 	_visual = scene.instantiate() as Node3D
 	add_child(_visual)
 	# Fit the CC0 gate model into the opening, standing on the ground.
-	var bounds := _bounds(_visual)
+	var bounds := bounds(_visual)
 	if bounds.size.x > 0.01:
 		var s := minf(width / bounds.size.x, height / bounds.size.y)
 		_visual.scale = Vector3.ONE * s
@@ -76,7 +76,7 @@ func open() -> void:
 	opened.emit(self)
 
 
-static func _bounds(node: Node) -> AABB:
+static func bounds(node: Node) -> AABB:
 	var result := AABB()
 	var first := true
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):

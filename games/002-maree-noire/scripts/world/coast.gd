@@ -42,7 +42,7 @@ static func build(arena: StationArena) -> void:
 ## Rough rock ground beyond the station's concrete, so the land does not
 ## end in a straight edge in the fog.
 static func _ground(arena: StationArena) -> void:
-	var rock := arena._pbr("seaside_rock", 0.12, Color(0.55, 0.55, 0.55))
+	var rock := arena.pbr("seaside_rock", 0.12, Color(0.55, 0.55, 0.55))
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(150, 70)
@@ -97,7 +97,7 @@ void fragment() {
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("ripples", normal)
-	arena._mats["sea"] = mat
+	arena.mats["sea"] = mat
 	# The bay spans x -170..250, z -270..30; it is cut around the tide
 	# basin's pit and lock (dry at low tide, below sea level behind the
 	# outer gates). The swell is computed in world space: seams match.

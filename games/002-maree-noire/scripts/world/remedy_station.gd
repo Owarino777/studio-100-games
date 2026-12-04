@@ -28,7 +28,7 @@ func setup(remedy_id: String, remedy_title: String, price: int, colour: Color) -
 		var visual := scene.instantiate() as Node3D
 		visual.scale = Vector3.ONE * 0.75
 		add_child(visual)
-		var bounds := PaidDoor._bounds(visual)
+		var bounds := PaidDoor.bounds(visual)
 		size = bounds.size * 0.75
 		visual.position = Vector3(-bounds.get_center().x, -bounds.position.y, -bounds.get_center().z) * 0.75
 	var shape := CollisionShape3D.new()

@@ -43,7 +43,7 @@ func _ready() -> void:
 	shape.position = Vector3(0, 0.3, 0)
 	add_child(shape)
 	var paint := _material(Color(0.1, 0.16, 0.24), 0.75)
-	var brass: Material = WeaponModels._palette().brass
+	var brass: Material = WeaponModels.palette().brass
 	var rope := _material(Color(0.55, 0.45, 0.3), 0.95)
 	_part(self, Vector3(1.1, 0.5, 0.6), Vector3(0, 0.25, 0), paint)
 	for x: float in [-0.53, 0.53]:
@@ -116,7 +116,7 @@ func prompt(points: int) -> String:
 				return "Caisse de bord  ·  %d points (il vous en manque %d)" % [Economy.SEA_CHEST, Economy.SEA_CHEST - points]
 			return "[E]  Ouvrir la caisse de bord  ·  %d points" % Economy.SEA_CHEST
 		State.OFFERING:
-			return "[E]  Prendre : %s" % _title(result)
+			return "[E]  Prendre : %s" % title(result)
 	return ""
 
 
@@ -210,7 +210,7 @@ func _close() -> void:
 	tween.parallel().tween_property(_glow, "light_energy", 0.0, 0.6)
 
 
-static func _title(id: String) -> String:
+static func title(id: String) -> String:
 	return {"pistol": "Pistolet de service", "rifle": "Fusil de bord", "shotgun": "Fusil de chasse", "smg": "Pistolet-mitrailleur"}.get(id, id)
 
 

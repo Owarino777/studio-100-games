@@ -41,8 +41,8 @@ func setup(arena: StationArena, breach_centre: Vector3, breach_along: Vector3, b
 	shape.shape = box
 	clip.add_child(shape)
 	arena.add_child(clip)
-	var wood: Material = arena._mats["wood"]
-	var metal: Material = arena._mats["metal"]
+	var wood: Material = arena.mats["wood"]
+	var metal: Material = arena.mats["metal"]
 	for side: float in [-1.0, 1.0]:
 		_mesh(arena, Vector3(0.12, 1.7, 0.12), centre + along * side * (width / 2.0 - 0.1) + Vector3(0, 0.85, 0), yaw, metal)
 	var rng := RandomNumberGenerator.new()

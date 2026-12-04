@@ -85,6 +85,14 @@ static func owned(id: String, achievements: Achievements) -> bool:
 	return not pack.is_empty() and Platform.owns_dlc(int(pack.steam_dlc))
 
 
+## The Steam DLC that sells this finish (0: earned, or no store page yet).
+static func store_app(id: String) -> int:
+	var source: String = spec(id).get("source", "")
+	if not source.begins_with("pack:"):
+		return 0
+	return int(catalog().packs.get(source.trim_prefix("pack:"), {}).get("steam_dlc", 0))
+
+
 ## How a locked finish is obtained, in words.
 static func how_to_get(id: String) -> String:
 	var source: String = spec(id).get("source", "")

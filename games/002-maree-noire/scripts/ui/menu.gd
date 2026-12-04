@@ -185,7 +185,8 @@ func show_locker(rows: Array) -> void:
 		elif not row.owned:
 			label += "   ·   " + String(row.how)
 		var b := _button(label, finish_chosen.emit.bind(String(row.id)))
-		b.disabled = not row.owned or row.worn
+		# A pack on sale stays clickable (it opens its store page).
+		b.disabled = row.worn or (not row.owned and not row.get("buyable", false))
 	_button("Retour", show_extras, true)
 
 

@@ -54,7 +54,7 @@ func setup(owner_game: MareeGame) -> void:
 		note.setup(spec[0], spec[1], spec[2])
 		notes.append(note)
 	# Lockers in the tank room: a third cabinet and chalked numbers.
-	LabZone._casier(arena, CASIERS_X[2])
+	LabZone.casier(arena, CASIERS_X[2])
 	for i in CASIERS_X.size():
 		var number := Label3D.new()
 		number.text = ["I", "II", "III"][i]
@@ -106,7 +106,7 @@ func restore(data: Dictionary) -> void:
 func _light_at_peace() -> void:
 	var arena := game.arena
 	arena.lighthouse_beam.light_color = Color(1.0, 0.92, 0.75)
-	arena.lighthouse_lantern.material_override = arena._mats["lamp"]
+	arena.lighthouse_lantern.material_override = arena.mats["lamp"]
 
 
 func set_stage(value: int) -> void:

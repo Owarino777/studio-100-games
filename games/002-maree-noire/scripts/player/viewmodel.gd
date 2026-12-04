@@ -145,7 +145,7 @@ var _finish_materials := {}
 func apply_finish(finish: Dictionary) -> void:
 	if finish.is_empty():
 		return
-	var palette: Dictionary = WeaponModels._palette()
+	var palette: Dictionary = WeaponModels.palette()
 	if _finish_materials.is_empty():
 		for key: String in ["blued", "parkerized", "wood"]:
 			_finish_materials[palette[key]] = (palette[key] as Material).duplicate()

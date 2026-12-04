@@ -65,7 +65,7 @@ var lighthouse: Lighthouse
 var environment: Environment
 var lamps: Array[OmniLight3D] = []
 
-var _mats: Dictionary = {}
+var mats: Dictionary = {}
 var _puddle_albedo: Texture2D
 var _puddle_orm: Texture2D
 
@@ -205,54 +205,54 @@ func _make_materials() -> void:
 	floor_mat.roughness = 1.0
 	floor_mat.uv1_triplanar = true
 	floor_mat.uv1_scale = Vector3(0.15, 0.15, 0.15)
-	_mats["floor"] = floor_mat
-	_mats["wall"] = _concrete(Color(0.32, 0.32, 0.31), grain)
-	_mats["lab"] = _concrete(Color(0.45, 0.44, 0.41), grain)
-	_mats["wood"] = _flat(Color(0.33, 0.22, 0.13), 0.8)
-	_mats["rust"] = _flat(Color(0.38, 0.14, 0.08), 0.6, 0.4)
-	_mats["metal"] = _flat(Color(0.16, 0.17, 0.18), 0.45, 0.7)
+	mats["floor"] = floor_mat
+	mats["wall"] = _concrete(Color(0.32, 0.32, 0.31), grain)
+	mats["lab"] = _concrete(Color(0.45, 0.44, 0.41), grain)
+	mats["wood"] = _flat(Color(0.33, 0.22, 0.13), 0.8)
+	mats["rust"] = _flat(Color(0.38, 0.14, 0.08), 0.6, 0.4)
+	mats["metal"] = _flat(Color(0.16, 0.17, 0.18), 0.45, 0.7)
 	var window := StandardMaterial3D.new()
 	window.albedo_color = Color(0.03, 0.06, 0.07)
 	window.roughness = 0.1
 	window.emission_enabled = true
 	window.emission = Color(0.35, 0.62, 0.6)
 	window.emission_energy_multiplier = 0.22
-	_mats["window"] = window
+	mats["window"] = window
 	var lamp := StandardMaterial3D.new()
 	lamp.albedo_color = Color(1, 0.8, 0.5)
 	lamp.emission_enabled = true
 	lamp.emission = SODIUM
 	lamp.emission_energy_multiplier = 6.0
-	_mats["lamp"] = lamp
+	mats["lamp"] = lamp
 	var sea := StandardMaterial3D.new()
 	sea.albedo_color = Color(0.02, 0.05, 0.07)
 	sea.roughness = 0.08
 	sea.metallic = 0.3
-	_mats["sea"] = sea
+	mats["sea"] = sea
 	# Real PBR surfaces (Poly Haven, CC0) replace the procedural placeholders.
-	_mats["floor"] = _pbr("damaged_concrete_floor_02", 0.3, Color(0.78, 0.78, 0.78))
+	mats["floor"] = pbr("damaged_concrete_floor_02", 0.3, Color(0.78, 0.78, 0.78))
 	# The perimeter is the old coastal fort's granite (story: docs/STORY.md);
 	# the 1960s station buildings stay concrete.
-	_mats["wall"] = _pbr("stone_wall_04", 0.3, Color(0.62, 0.64, 0.66))
-	_mats["lab"] = _pbr("concrete_wall_006", 0.33, Color(1.0, 0.98, 0.94))
-	_mats["metal"] = _pbr("rusty_metal_02", 0.5, Color(0.85, 0.85, 0.85))
-	_mats["rust"] = _mats["metal"]
-	_mats["wood"] = _pbr("rusty_metal_02", 0.7, Color(0.55, 0.62, 0.68))
-	_mats["shutter"] = _pbr("painted_metal_shutter", 0.4, Color(1, 1, 1))
+	mats["wall"] = pbr("stone_wall_04", 0.3, Color(0.62, 0.64, 0.66))
+	mats["lab"] = pbr("concrete_wall_006", 0.33, Color(1.0, 0.98, 0.94))
+	mats["metal"] = pbr("rusty_metal_02", 0.5, Color(0.85, 0.85, 0.85))
+	mats["rust"] = mats["metal"]
+	mats["wood"] = pbr("rusty_metal_02", 0.7, Color(0.55, 0.62, 0.68))
+	mats["shutter"] = pbr("painted_metal_shutter", 0.4, Color(1, 1, 1))
 	# Flat concrete roofs, dark with tar and rain.
-	_mats["roof"] = _pbr("damaged_concrete_floor_02", 0.35, Color(0.34, 0.34, 0.35))
+	mats["roof"] = pbr("damaged_concrete_floor_02", 0.35, Color(0.34, 0.34, 0.35))
 	# Tide basin: wet granite, old harbour setts, timber, mud.
-	_mats["mossy"] = _pbr("mossy_stone_wall", 0.35, Color(0.7, 0.72, 0.72))
-	_mats["setts"] = _pbr("cobblestone_large_01", 0.35, Color(0.62, 0.62, 0.62))
-	_mats["planks"] = _pbr("weathered_planks", 0.5, Color(0.7, 0.66, 0.6))
-	_mats["mud"] = _pbr("brown_mud_rocks_01", 0.3, Color(0.45, 0.42, 0.38))
+	mats["mossy"] = pbr("mossy_stone_wall", 0.35, Color(0.7, 0.72, 0.72))
+	mats["setts"] = pbr("cobblestone_large_01", 0.35, Color(0.62, 0.62, 0.62))
+	mats["planks"] = pbr("weathered_planks", 0.5, Color(0.7, 0.66, 0.6))
+	mats["mud"] = pbr("brown_mud_rocks_01", 0.3, Color(0.45, 0.42, 0.38))
 	# Switchboard parts: slate panel, glazed porcelain, bare copper.
-	_mats["slate"] = _flat(Color(0.09, 0.1, 0.11), 0.75)
-	_mats["porcelain"] = _flat(Color(0.82, 0.8, 0.74), 0.25)
-	_mats["copper"] = _flat(Color(0.55, 0.3, 0.16), 0.35, 0.9)
+	mats["slate"] = _flat(Color(0.09, 0.1, 0.11), 0.75)
+	mats["porcelain"] = _flat(Color(0.82, 0.8, 0.74), 0.25)
+	mats["copper"] = _flat(Color(0.55, 0.3, 0.16), 0.35, 0.9)
 
 
-func _pbr(texture_id: String, scale: float, tint: Color) -> StandardMaterial3D:
+func pbr(texture_id: String, scale: float, tint: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	var base := PH + "textures/" + texture_id + "/"
 	m.albedo_texture = load(base + "albedo.jpg")
@@ -329,12 +329,12 @@ func _build_environment() -> void:
 
 # ---------------------------------------------------------------- geometry
 
-func _box(size: Vector3, pos: Vector3, mat: String, rot_y: float = 0.0, collide: bool = true) -> Node3D:
+func box(size: Vector3, pos: Vector3, mat: String, rot_y: float = 0.0, collide: bool = true) -> Node3D:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
-	mesh.material_override = _mats[mat]
+	mesh.material_override = mats[mat]
 	if not collide:
 		mesh.position = pos
 		mesh.rotation.y = rot_y
@@ -354,7 +354,7 @@ func _box(size: Vector3, pos: Vector3, mat: String, rot_y: float = 0.0, collide:
 	return body
 
 
-func _cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
+func cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = LAYER_WORLD
 	body.position = pos
@@ -369,7 +369,7 @@ func _cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
 	cyl.bottom_radius = radius
 	cyl.height = height
 	mesh.mesh = cyl
-	mesh.material_override = _mats[mat]
+	mesh.material_override = mats[mat]
 	body.add_child(shape)
 	body.add_child(mesh)
 	nav_region.add_child(body)
@@ -378,8 +378,8 @@ func _cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
 func _build_ground() -> void:
 	# Courtyard, quay and lab; the foreshore north of the courtyard. The
 	# tide basin (north-east) builds its own quays around its pit.
-	_box(Vector3(64, 0.4, 48), Vector3(0, -0.2, 8), "floor")
-	_box(Vector3(42, 0.4, 16), Vector3(-11, -0.2, -24), "floor")
+	box(Vector3(64, 0.4, 48), Vector3(0, -0.2, 8), "floor")
+	box(Vector3(42, 0.4, 16), Vector3(-11, -0.2, -24), "floor")
 
 
 ## Perimeter with four breaches facing the spawn points.
@@ -388,31 +388,31 @@ func _build_walls() -> void:
 	var y := WALL_H / 2.0
 	# North wall (z = -HALF), breach centred on x = 0, the basin's
 	# watertight door at x = 11..13.
-	_box(Vector3(HALF - 1.5, WALL_H, t), Vector3(-(HALF + 1.5) / 2.0, y, -HALF), "wall")
+	box(Vector3(HALF - 1.5, WALL_H, t), Vector3(-(HALF + 1.5) / 2.0, y, -HALF), "wall")
 	var door_a := BasinZone.COURT_DOOR_X - BasinZone.DOOR_WIDTH / 2.0
 	var door_b := BasinZone.COURT_DOOR_X + BasinZone.DOOR_WIDTH / 2.0
-	_box(Vector3(door_a - 1.5, WALL_H, t), Vector3((1.5 + door_a) / 2.0, y, -HALF), "wall")
-	_box(Vector3(HALF - door_b, WALL_H, t), Vector3((door_b + HALF) / 2.0, y, -HALF), "wall")
+	box(Vector3(door_a - 1.5, WALL_H, t), Vector3((1.5 + door_a) / 2.0, y, -HALF), "wall")
+	box(Vector3(HALF - door_b, WALL_H, t), Vector3((door_b + HALF) / 2.0, y, -HALF), "wall")
 	# South wall (z = +HALF), breach at x = 11..14.
-	_box(Vector3(HALF + 11.0, WALL_H, t), Vector3((-HALF + 11.0) / 2.0, y, HALF), "wall")
-	_box(Vector3(2.0, WALL_H, t), Vector3(15.0, y, HALF), "wall")
+	box(Vector3(HALF + 11.0, WALL_H, t), Vector3((-HALF + 11.0) / 2.0, y, HALF), "wall")
+	box(Vector3(2.0, WALL_H, t), Vector3(15.0, y, HALF), "wall")
 	# East wall (x = +HALF): quay gate at z = -10.5..-7.5, breach at z = 0.5..3.5.
 	var gate_a := QuayZone.GATE_Z - QuayZone.GATE_WIDTH / 2.0
 	var gate_b := QuayZone.GATE_Z + QuayZone.GATE_WIDTH / 2.0
-	_box(Vector3(t, WALL_H, gate_a + HALF), Vector3(HALF, y, (-HALF + gate_a) / 2.0), "wall")
-	_box(Vector3(t, WALL_H, 0.5 - gate_b), Vector3(HALF, y, (gate_b + 0.5) / 2.0), "wall")
-	_box(Vector3(t, WALL_H, HALF - 3.5), Vector3(HALF, y, (HALF + 3.5) / 2.0), "wall")
+	box(Vector3(t, WALL_H, gate_a + HALF), Vector3(HALF, y, (-HALF + gate_a) / 2.0), "wall")
+	box(Vector3(t, WALL_H, 0.5 - gate_b), Vector3(HALF, y, (gate_b + 0.5) / 2.0), "wall")
+	box(Vector3(t, WALL_H, HALF - 3.5), Vector3(HALF, y, (HALF + 3.5) / 2.0), "wall")
 	# West wall (x = -HALF), breach at z = -4.5..-1.5.
-	_box(Vector3(t, WALL_H, HALF - 4.5), Vector3(-HALF, y, (-HALF - 4.5) / 2.0), "wall")
+	box(Vector3(t, WALL_H, HALF - 4.5), Vector3(-HALF, y, (-HALF - 4.5) / 2.0), "wall")
 	# West wall, south part: lab shutter at z = 6.5..9.5.
 	var lab_a := LabZone.DOOR_Z - LabZone.DOOR_WIDTH / 2.0
 	var lab_b := LabZone.DOOR_Z + LabZone.DOOR_WIDTH / 2.0
-	_box(Vector3(t, WALL_H, lab_a + 1.5), Vector3(-HALF, y, (-1.5 + lab_a) / 2.0), "wall")
-	_box(Vector3(t, WALL_H, HALF - lab_b), Vector3(-HALF, y, (lab_b + HALF) / 2.0), "wall")
+	box(Vector3(t, WALL_H, lab_a + 1.5), Vector3(-HALF, y, (-1.5 + lab_a) / 2.0), "wall")
+	box(Vector3(t, WALL_H, HALF - lab_b), Vector3(-HALF, y, (lab_b + HALF) / 2.0), "wall")
 	_build_barricades()
 	# Rubble at the breaches.
 	for p: Vector3 in [Vector3(-2.2, 0.3, -16.8), Vector3(2.4, 0.25, -17.2), Vector3(16.9, 0.3, 4.4), Vector3(-16.8, 0.3, -5.3)]:
-		_box(Vector3(0.9, 0.6, 0.8), p, "wall", p.x * 0.7)
+		box(Vector3(0.9, 0.6, 0.8), p, "wall", p.x * 0.7)
 
 
 ## Boarded breaches the Drowned tear open and the player repairs.
@@ -467,14 +467,14 @@ func spawn_open(point: Vector3) -> bool:
 
 
 func _build_lab() -> void:
-	_box(Vector3(10, 5, 7), Vector3(0, 2.5, -6), "lab")
-	_box(Vector3(10.6, 0.4, 7.6), Vector3(0, 5.2, -6), "roof")
+	box(Vector3(10, 5, 7), Vector3(0, 2.5, -6), "lab")
+	box(Vector3(10.6, 0.4, 7.6), Vector3(0, 5.2, -6), "roof")
 	for x: float in [-3.5, -1.2, 1.2, 3.5]:
-		_box(Vector3(1.4, 1.1, 0.06), Vector3(x, 2.8, -2.47), "window", 0.0, false)
-		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 3.37, -2.45), "metal", 0.0, false)
-		_box(Vector3(1.56, 0.08, 0.1), Vector3(x, 2.23, -2.45), "metal", 0.0, false)
-		_box(Vector3(0.06, 1.1, 0.1), Vector3(x, 2.8, -2.45), "metal", 0.0, false)
-	_box(Vector3(1.8, 2.6, 0.08), Vector3(0, 1.3, -2.46), "shutter", 0.0, false)
+		box(Vector3(1.4, 1.1, 0.06), Vector3(x, 2.8, -2.47), "window", 0.0, false)
+		box(Vector3(1.56, 0.08, 0.1), Vector3(x, 3.37, -2.45), "metal", 0.0, false)
+		box(Vector3(1.56, 0.08, 0.1), Vector3(x, 2.23, -2.45), "metal", 0.0, false)
+		box(Vector3(0.06, 1.1, 0.1), Vector3(x, 2.8, -2.45), "metal", 0.0, false)
+	box(Vector3(1.8, 2.6, 0.08), Vector3(0, 1.3, -2.46), "shutter", 0.0, false)
 	# Clinical cyan over the lab door: the light has a visible source
 	# (a caged bulkhead lamp, as fitted to ships and stations then).
 	_prop("industrial_wall_lamp", Vector3(0, 3.25, -2.45), 0.0, false)
@@ -484,13 +484,13 @@ func _build_lab() -> void:
 	door_light.omni_range = 6.0
 	door_light.position = Vector3(0, 3.0, -1.9)
 	add_child(door_light)
-	_box(Vector3(2.4, 0.15, 1.2), Vector3(0, 2.8, -2.0), "metal", 0.0, false)
+	box(Vector3(2.4, 0.15, 1.2), Vector3(0, 2.8, -2.0), "metal", 0.0, false)
 
 
 func _build_cover() -> void:
 	# Steel cargo boxes (station supplies).
 	for p: Vector3 in [Vector3(-8, 0.6, 3), Vector3(-6.8, 0.6, 3.4), Vector3(-7.4, 1.8, 3.2), Vector3(9, 0.6, -1), Vector3(7.5, 0.6, 9)]:
-		_box(Vector3(1.2, 1.2, 1.2), p, "wood", p.x)
+		box(Vector3(1.2, 1.2, 1.2), p, "wood", p.x)
 	# Concrete road barriers in short rows (low cover, keeps the centre open).
 	for row: Array in [[Vector3(-4, 0, 11), -0.3], [Vector3(5, 0, 4), 0.4], [Vector3(-11, 0, -9), -0.3]]:
 		var basis := Basis(Vector3.UP, row[1])
@@ -585,8 +585,8 @@ func _build_lamps() -> void:
 	var spots: Array[Vector3] = [Vector3(-10, 0, -12), Vector3(10, 0, -12), Vector3(-12, 0, 4), Vector3(12, 0, 5), Vector3(-3, 0, 13), Vector3(8, 0, 13)]
 	for i in spots.size():
 		var base := spots[i]
-		_cylinder(0.08, 4.2, base + Vector3(0, 2.1, 0), "metal")
-		_box(Vector3(0.6, 0.15, 0.35), base + Vector3(0.25, 4.25, 0), "lamp", 0.0, false)
+		cylinder(0.08, 4.2, base + Vector3(0, 2.1, 0), "metal")
+		box(Vector3(0.6, 0.15, 0.35), base + Vector3(0.25, 4.25, 0), "lamp", 0.0, false)
 		var light := OmniLight3D.new()
 		light.light_color = SODIUM
 		light.light_energy = 3.4
@@ -620,7 +620,7 @@ func _build_backdrop() -> void:
 	sphere.radius = 0.22
 	sphere.height = 0.44
 	lantern.mesh = sphere
-	lantern.material_override = _mats["lamp"]
+	lantern.material_override = mats["lamp"]
 	lantern.position = pivot.position
 	lighthouse_lantern = lantern
 	add_child(lantern)

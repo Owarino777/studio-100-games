@@ -34,7 +34,7 @@ static func build(arena: StationArena) -> PaidDoor:
 	arena.nav_region.add_child(door)
 	door.setup(Economy.DOOR_QUAY, "Le Quai", GATE_WIDTH, GATE_HEIGHT)
 	# Lintel over the gate, so the opening reads as a doorway in the wall.
-	arena._box(Vector3(0.6, StationArena.WALL_H - GATE_HEIGHT, GATE_WIDTH),
+	arena.box(Vector3(0.6, StationArena.WALL_H - GATE_HEIGHT, GATE_WIDTH),
 		Vector3(StationArena.HALF, GATE_HEIGHT + (StationArena.WALL_H - GATE_HEIGHT) / 2.0, GATE_Z), "wall")
 	return door
 
@@ -44,17 +44,17 @@ static func build(arena: StationArena) -> PaidDoor:
 static func _bounds_and_edge(arena: StationArena) -> void:
 	var length := EDGE - X0
 	var mid := (X0 + EDGE) / 2.0
-	arena._box(Vector3(length, StationArena.WALL_H, 0.6), Vector3(mid, StationArena.WALL_H / 2.0, SOUTH), "wall")
+	arena.box(Vector3(length, StationArena.WALL_H, 0.6), Vector3(mid, StationArena.WALL_H / 2.0, SOUTH), "wall")
 	# North wall, with the tide basin's watertight door.
 	var door_a := BasinZone.QUAY_DOOR_X - BasinZone.DOOR_WIDTH / 2.0
 	var door_b := BasinZone.QUAY_DOOR_X + BasinZone.DOOR_WIDTH / 2.0
-	arena._box(Vector3(door_a - X0, StationArena.WALL_H, 0.6), Vector3((X0 + door_a) / 2.0, StationArena.WALL_H / 2.0, NORTH), "wall")
-	arena._box(Vector3(EDGE - door_b, StationArena.WALL_H, 0.6), Vector3((door_b + EDGE) / 2.0, StationArena.WALL_H / 2.0, NORTH), "wall")
-	arena._box(Vector3(0.8, 3.0, SOUTH - NORTH), Vector3(EDGE + 0.4, -1.5, 0), "wall")
-	arena._box(Vector3(0.7, 0.14, SOUTH - NORTH), Vector3(EDGE + 0.2, 0.07, 0), "lab", 0.0, false)
+	arena.box(Vector3(door_a - X0, StationArena.WALL_H, 0.6), Vector3((X0 + door_a) / 2.0, StationArena.WALL_H / 2.0, NORTH), "wall")
+	arena.box(Vector3(EDGE - door_b, StationArena.WALL_H, 0.6), Vector3((door_b + EDGE) / 2.0, StationArena.WALL_H / 2.0, NORTH), "wall")
+	arena.box(Vector3(0.8, 3.0, SOUTH - NORTH), Vector3(EDGE + 0.4, -1.5, 0), "wall")
+	arena.box(Vector3(0.7, 0.14, SOUTH - NORTH), Vector3(EDGE + 0.2, 0.07, 0), "lab", 0.0, false)
 	var z := NORTH + 2.0
 	while z < SOUTH - 1.0:
-		arena._cylinder(0.17, 0.55, Vector3(EDGE + 0.15, 0.27, z), "metal")
+		arena.cylinder(0.17, 0.55, Vector3(EDGE + 0.15, 0.27, z), "metal")
 		if z + 4.0 < SOUTH - 1.0:
 			var chain := MeshInstance3D.new()
 			var link := CylinderMesh.new()
@@ -63,7 +63,7 @@ static func _bounds_and_edge(arena: StationArena) -> void:
 			link.height = 4.0
 			link.radial_segments = 6
 			chain.mesh = link
-			chain.material_override = arena._mats["metal"]
+			chain.material_override = arena.mats["metal"]
 			chain.position = Vector3(EDGE + 0.15, 0.42, z + 2.0)
 			chain.rotation.x = PI / 2.0
 			arena.add_child(chain)
@@ -84,9 +84,9 @@ static func _bounds_and_edge(arena: StationArena) -> void:
 ## Net store on the south side: cover in the middle of the quay, shutter
 ## facing the sea.
 static func _hangar(arena: StationArena) -> void:
-	arena._box(Vector3(8.0, 3.6, 5.0), Vector3(23.5, 1.8, 12.5), "wall")
-	arena._box(Vector3(8.6, 0.25, 5.6), Vector3(23.5, 3.72, 12.5), "metal")
-	arena._box(Vector3(0.05, 2.6, 3.2), Vector3(27.53, 1.3, 12.5), "shutter", 0.0, false)
+	arena.box(Vector3(8.0, 3.6, 5.0), Vector3(23.5, 1.8, 12.5), "wall")
+	arena.box(Vector3(8.6, 0.25, 5.6), Vector3(23.5, 3.72, 12.5), "metal")
+	arena.box(Vector3(0.05, 2.6, 3.2), Vector3(27.53, 1.3, 12.5), "shutter", 0.0, false)
 
 
 static func _props(arena: StationArena, rng: RandomNumberGenerator) -> void:
@@ -94,25 +94,25 @@ static func _props(arena: StationArena, rng: RandomNumberGenerator) -> void:
 	# two stiles and rungs on the face of the wall (face at EDGE + 0.8).
 	for top: Vector3 in LADDERS:
 		for side: float in [-0.25, 0.25]:
-			arena._box(Vector3(0.06, 1.6, 0.06), Vector3(EDGE + 0.9, -0.6, top.z + side), "metal", 0.0, false)
+			arena.box(Vector3(0.06, 1.6, 0.06), Vector3(EDGE + 0.9, -0.6, top.z + side), "metal", 0.0, false)
 		for k in 5:
-			arena._box(Vector3(0.04, 0.04, 0.5), Vector3(EDGE + 0.92, -1.1 + k * 0.3, top.z), "metal", 0.0, false)
+			arena.box(Vector3(0.04, 0.04, 0.5), Vector3(EDGE + 0.92, -1.1 + k * 0.3, top.z), "metal", 0.0, false)
 	# Old tyres hung along the quay face as fenders.
 	for z: float in [-13.0, -6.0, 1.0, 6.0, 13.0]:
 		var hang := Basis(Vector3.UP, PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0)
-		_model(arena, "old_tyre", Vector3(EDGE + 0.85, -0.45, z), hang, false)
+		model(arena, "old_tyre", Vector3(EDGE + 0.85, -0.45, z), hang, false)
 	# Fish crates and drums by the warehouse, leaving lanes to walk.
 	for spot: Vector3 in [Vector3(29.4, 0, -12.6), Vector3(29.4, 0, -11.3), Vector3(29.4, 0.53, -12.0), Vector3(27.5, 0, -14.5), Vector3(28.8, 0, -14.3)]:
-		_model(arena, "wooden_crate_02", spot, Basis(Vector3.UP, rng.randf_range(-0.1, 0.1)), spot.y < 0.1)
+		model(arena, "wooden_crate_02", spot, Basis(Vector3.UP, rng.randf_range(-0.1, 0.1)), spot.y < 0.1)
 	for spot: Vector3 in [Vector3(17.4, 0, -14.8), Vector3(17.5, 0, -13.9), Vector3(18.0, 0, 2.5), Vector3(29.6, 0, 5.2)]:
-		_model(arena, "barrel_03", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
+		model(arena, "barrel_03", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
 	# More stacks across the quay: cover and lanes, not an empty slab.
 	for spot: Vector3 in [Vector3(21.5, 0, -4.0), Vector3(22.8, 0, -4.2), Vector3(22.1, 0.53, -4.1), Vector3(27.8, 0, 3.0), Vector3(27.8, 0, 4.3), Vector3(19.0, 0, 8.5), Vector3(19.0, 0.53, 8.5)]:
-		_model(arena, "wooden_crate_02", spot, Basis(Vector3.UP, PI / 2.0 + rng.randf_range(-0.15, 0.15)), spot.y < 0.1)
+		model(arena, "wooden_crate_02", spot, Basis(Vector3.UP, PI / 2.0 + rng.randf_range(-0.15, 0.15)), spot.y < 0.1)
 	for spot: Vector3 in [Vector3(24.2, 0, -5.0), Vector3(24.8, 0, -4.4), Vector3(30.2, 0, -7.5), Vector3(17.5, 0, 14.5), Vector3(18.2, 0, 14.6)]:
-		_model(arena, "barrel_03", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
+		model(arena, "barrel_03", spot, Basis(Vector3.UP, rng.randf() * TAU), true)
 	# A buoy hauled out for repairs, lying on the quay.
-	_model(arena, "ocean_buoy", Vector3(26.0, 0.48, -3.5), Basis(Vector3.FORWARD, PI / 2.0) * Basis(Vector3.UP, 0.4), true)
+	model(arena, "ocean_buoy", Vector3(26.0, 0.48, -3.5), Basis(Vector3.FORWARD, PI / 2.0) * Basis(Vector3.UP, 0.4), true)
 
 
 ## Café de Quart cabinet against the net store, facing the gate.
@@ -197,7 +197,7 @@ static func _texture_trawler(arena: StationArena, node: Node) -> void:
 				continue
 			if not cache.has(original.resource_name):
 				var skin: Array = TRAWLER_SKINS[original.resource_name]
-				var mat := arena._pbr(skin[0], skin[1], skin[2])
+				var mat := arena.pbr(skin[0], skin[1], skin[2])
 				mat.uv1_world_triplanar = false
 				mat.cull_mode = original.cull_mode
 				cache[original.resource_name] = mat
@@ -231,8 +231,8 @@ static func _part(parent: Node3D, mesh: PrimitiveMesh, size: Vector3, pos: Vecto
 static func _lights(arena: StationArena) -> void:
 	for z: float in [-12.0, 0.0, 12.0]:
 		var base := Vector3(30.4, 0, z)
-		arena._box(Vector3(0.14, 4.2, 0.14), base + Vector3(0, 2.1, 0), "metal", 0.0, false)
-		_model(arena, "street_lamp_02", base + Vector3(-0.07, 3.0, 0), Basis(Vector3.UP, -PI / 2.0), false)
+		arena.box(Vector3(0.14, 4.2, 0.14), base + Vector3(0, 2.1, 0), "metal", 0.0, false)
+		model(arena, "street_lamp_02", base + Vector3(-0.07, 3.0, 0), Basis(Vector3.UP, -PI / 2.0), false)
 		var light := OmniLight3D.new()
 		light.light_color = StationArena.SODIUM
 		light.light_energy = 3.0
@@ -249,7 +249,7 @@ static func _lights(arena: StationArena) -> void:
 	beacon.omni_range = 7.0
 	beacon.position = Vector3(31.4, 2.2, NORTH + 0.8)
 	arena.add_child(beacon)
-	arena._cylinder(0.12, 2.0, Vector3(31.4, 1.0, NORTH + 0.8), "metal")
+	arena.cylinder(0.12, 2.0, Vector3(31.4, 1.0, NORTH + 0.8), "metal")
 	var glass := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.16
@@ -267,7 +267,7 @@ static func _lights(arena: StationArena) -> void:
 
 ## Places a Poly Haven model; `collide` adds a box from its bounds that the
 ## navigation bake sees.
-static func _model(arena: StationArena, id: String, pos: Vector3, basis: Basis, collide: bool) -> Node3D:
+static func model(arena: StationArena, id: String, pos: Vector3, basis: Basis, collide: bool) -> Node3D:
 	var scene := load(M % [id, id]) as PackedScene
 	if scene == null:
 		push_warning("missing model %s" % id)
@@ -278,7 +278,7 @@ static func _model(arena: StationArena, id: String, pos: Vector3, basis: Basis, 
 	holder.add_child(visual)
 	if collide:
 		(holder as StaticBody3D).collision_layer = StationArena.LAYER_WORLD
-		var bounds := PaidDoor._bounds(visual)
+		var bounds := PaidDoor.bounds(visual)
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = bounds.size

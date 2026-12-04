@@ -1065,7 +1065,7 @@ func _test_achievements() -> void:
 	var finish_before := GameSettings.finish
 	game.show_locker()
 	_expect(game.menu.mode == "locker" and game.menu.buttons.get_child_count() == Cosmetics.ids().size() + 1, "the Vestiaire lists every finish")
-	var rack_material: Material = WeaponModels._palette().blued
+	var rack_material: Material = WeaponModels.palette().blued
 	game.menu.finish_chosen.emit("scaphandrier")
 	var held := game.player.viewmodel._finish_materials.get(rack_material) as StandardMaterial3D
 	_expect(held != null and held.albedo_color.is_equal_approx(Cosmetics.spec("scaphandrier").metal), "the held weapons wear the brass finish")

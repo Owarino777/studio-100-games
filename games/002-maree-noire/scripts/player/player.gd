@@ -113,8 +113,8 @@ func _ready() -> void:
 	_yaw = rotation.y
 	viewmodel.show_weapon(weapons[current].data.id)
 	weapon_changed.emit(weapons[current])
-	get_viewport().size_changed.connect(_update_fov)
-	_update_fov()
+	get_viewport().size_changed.connect(update_fov)
+	update_fov()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -423,7 +423,7 @@ func wall_block() -> float:
 	return clampf(1.0 - (distance - 0.25) / (Viewmodel.TUCK_RANGE - 0.25), 0.0, 1.0)
 
 
-func _update_fov() -> void:
+func update_fov() -> void:
 	camera.fov = _vertical_fov(hip_fov)
 
 

@@ -57,7 +57,7 @@ var lens_mounted := false
 
 static func build(arena: StationArena) -> Lighthouse:
 	var light := Lighthouse.new()
-	var granite: Material = arena._mats["wall"]
+	var granite: Material = arena.mats["wall"]
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color(0.12, 0.14, 0.13)
 	paint.roughness = 0.55
@@ -285,9 +285,9 @@ static func _stair(arena: StationArena, granite: Material) -> void:
 	# An iron rail where the landing drops into the stairwell.
 	var rail_mid := (NEWEL_R + INNER_R) / 2.0
 	for y: float in [GALLERY_Y + 0.5, GALLERY_Y + 1.0]:
-		arena._box(Vector3(0.05, 0.05, INNER_R - NEWEL_R), _p(edge - 0.03, rail_mid, y), "metal", edge, false)
+		arena.box(Vector3(0.05, 0.05, INNER_R - NEWEL_R), _p(edge - 0.03, rail_mid, y), "metal", edge, false)
 	for r: float in [NEWEL_R + 0.25, rail_mid, INNER_R - 0.2]:
-		arena._box(Vector3(0.05, 1.0, 0.05), _p(edge - 0.03, r, GALLERY_Y + 0.5), "metal", 0.0, false)
+		arena.box(Vector3(0.05, 1.0, 0.05), _p(edge - 0.03, r, GALLERY_Y + 0.5), "metal", 0.0, false)
 
 
 ## The door through the plinth: granite jambs, a lintel stone with the
@@ -304,14 +304,14 @@ static func _door(arena: StationArena) -> void:
 		_flat(st, [AT + dir * inner + at, AT + dir * outer + at, AT + dir * outer + at + Vector3(0, DOOR_H, 0), AT + dir * inner + at + Vector3(0, DOOR_H, 0)], -side * s)
 	var up := Vector3(0, DOOR_H, 0)
 	_flat(st, [AT + dir * inner - side * DOOR_HALF + up, AT + dir * outer - side * DOOR_HALF + up, AT + dir * outer + side * DOOR_HALF + up, AT + dir * inner + side * DOOR_HALF + up], Vector3.DOWN)
-	_mesh(arena, st, arena._mats["wall"])
+	_mesh(arena, st, arena.mats["wall"])
 	# Lintel stone proud of the wall.
-	arena._box(Vector3(DOOR_HALF * 2.0 + 0.6, 0.35, 0.3), AT + dir * 3.85 + Vector3(0, DOOR_H + 0.15, 0), "wall", DOOR_ANGLE, false)
+	arena.box(Vector3(DOOR_HALF * 2.0 + 0.6, 0.35, 0.3), AT + dir * 3.85 + Vector3(0, DOOR_H + 0.15, 0), "wall", DOOR_ANGLE, false)
 	var leaf := MeshInstance3D.new()
 	var plank := BoxMesh.new()
 	plank.size = Vector3(1.75, DOOR_H - 0.1, 0.07)
 	leaf.mesh = plank
-	leaf.material_override = arena._mats["planks"]
+	leaf.material_override = arena.mats["planks"]
 	leaf.position = AT + dir * 2.95 + side * (DOOR_HALF - 0.05) + Vector3(0, DOOR_H / 2.0, 0)
 	leaf.rotation.y = DOOR_ANGLE + PI / 2.0
 	arena.add_child(leaf)
@@ -338,13 +338,13 @@ static func _windows(arena: StationArena, paint: Material) -> void:
 		var a := STAIR_START + (k + 0.5) * TREAD
 		var y := RISE * (k + 1) + 1.5
 		var outer := lerpf(SHAFT_R, SHAFT_R_TOP, (y - PLINTH_TOP) / (SHAFT_TOP - PLINTH_TOP))
-		arena._box(Vector3(0.5, 0.85, 0.12), _p(a, outer - 0.03, y), "metal", a, false)
-		var pane := arena._box(Vector3(0.36, 0.7, 0.04), _p(a, outer + 0.01, y), "window", a, false) as MeshInstance3D
+		arena.box(Vector3(0.5, 0.85, 0.12), _p(a, outer - 0.03, y), "metal", a, false)
+		var pane := arena.box(Vector3(0.36, 0.7, 0.04), _p(a, outer + 0.01, y), "window", a, false) as MeshInstance3D
 		pane.material_override = paint
-		var inside := arena._box(Vector3(0.4, 0.75, 0.04), _p(a, INNER_R - 0.01, y), "window", a, false) as MeshInstance3D
+		var inside := arena.box(Vector3(0.4, 0.75, 0.04), _p(a, INNER_R - 0.01, y), "window", a, false) as MeshInstance3D
 		inside.material_override = moon
 		# Deep embrasure: the sill and the reveal.
-		arena._box(Vector3(0.56, 0.06, 0.3), _p(a, INNER_R - 0.05, y - 0.42), "wall", a, false)
+		arena.box(Vector3(0.56, 0.06, 0.3), _p(a, INNER_R - 0.05, y - 0.42), "wall", a, false)
 
 
 ## The lantern room: a low iron wall, glazing in sixteen panes, mullions,
@@ -627,7 +627,7 @@ func _lights(arena: StationArena) -> void:
 		var a := STAIR_START + (k + 0.5) * TREAD
 		var y := RISE * (k + 1) + 1.9
 		_part(arena, Vector3(0.14, 0.22, 0.14), _p(a, INNER_R - 0.12, y), a, flame)
-		_part(arena, Vector3(0.2, 0.04, 0.2), _p(a, INNER_R - 0.12, y - 0.13), a, arena._mats["metal"])
+		_part(arena, Vector3(0.2, 0.04, 0.2), _p(a, INNER_R - 0.12, y - 0.13), a, arena.mats["metal"])
 		var lamp := OmniLight3D.new()
 		lamp.light_color = Color(1.0, 0.68, 0.38)
 		lamp.light_energy = 1.5
