@@ -26,6 +26,8 @@ var _spring_bell := AudioStreamPlayer.new()
 var _sluice_sound := AudioStreamPlayer3D.new()
 var _wave_sound := AudioStreamPlayer.new()
 var _flush_hurt := 0.0
+## The last input came from a gamepad (prompts show its buttons).
+var using_pad := false
 ## Drowned drowned by the current flush (achievement "Chasse d'eau").
 var _flush_kills := 0
 ## Succès, lifetime counters, Steam when present.
@@ -200,6 +202,10 @@ func apply_settings() -> void:
 	Quality.apply(GameSettings.quality, get_viewport(), arena.environment, arena.lamps)
 	arena.environment.tonemap_exposure = StationArena.EXPOSURE * GameSettings.brightness
 	player.sensitivity = Player.BASE_SENSITIVITY * GameSettings.sensitivity
+	player.pad_sensitivity = GameSettings.pad_sensitivity
+	player.reduced_motion = GameSettings.reduced_motion
+	player.hip_fov = GameSettings.fov
+	player._update_fov()
 	hud.fps_label.visible = GameSettings.show_fps
 	Engine.max_fps = GameSettings.FPS_CAPS[GameSettings.fps_cap]
 	# A finish no longer owned (a pack refunded) falls back to the original.
@@ -557,6 +563,19 @@ func _notification(what: int) -> void:
 		save_run()
 
 
+## Prompts show the button of the device in hand (Steam Deck: glyphs must
+## match the input in use).
+func prompt(text: String) -> String:
+	return text.replace("[E]", "[B]") if using_pad else text
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4):
+		using_pad = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		using_pad = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
 		GameSettings.show_fps = not GameSettings.show_fps
@@ -603,7 +622,7 @@ func _process(delta: float) -> void:
 	hud.bonus_label.text = "DOUBLE PRIME  %d" % ceili(double_time) if double_time > 0.0 else ""
 	_update_basin(delta)
 	var action: Array = _interaction()
-	hud.interact_label.text = "" if action.is_empty() else action[0]
+	hud.interact_label.text = "" if action.is_empty() else prompt(action[0])
 	_update_objective()
 	# Holding [E] at a breach keeps nailing planks back.
 	_repair_cooldown = maxf(_repair_cooldown - delta, 0.0)
@@ -884,6 +903,34 @@ func _on_player_died() -> void:
 	print("MAREE_DEAD round=%d kills=%d" % [round_number, player.kills])
 
 
+## Gamepad, console shooter layout (docs/STANDARDS.md: Steam Deck needs the
+## whole game playable with the default controller layout).
+static func _setup_gamepad() -> void:
+	var axes := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
+		"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
+		"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
+		"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
+		"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "aim": [JOY_AXIS_TRIGGER_LEFT, 1.0]}
+	for action: String in axes:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.2)
+		var motion := InputEventJoypadMotion.new()
+		motion.axis = axes[action][0]
+		motion.axis_value = axes[action][1]
+		if not InputMap.action_has_event(action, motion):
+			InputMap.action_add_event(action, motion)
+	var buttons := {"jump": JOY_BUTTON_A, "reload": JOY_BUTTON_X, "weapon_swap": JOY_BUTTON_Y, "interact": JOY_BUTTON_B,
+		"weapon_prev": JOY_BUTTON_LEFT_SHOULDER, "weapon_next": JOY_BUTTON_RIGHT_SHOULDER, "sprint": JOY_BUTTON_LEFT_STICK,
+		"pause": JOY_BUTTON_START, "controls": JOY_BUTTON_BACK}
+	for action: String in buttons:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		var button := InputEventJoypadButton.new()
+		button.button_index = buttons[action]
+		if not InputMap.action_has_event(action, button):
+			InputMap.action_add_event(action, button)
+
+
 static func _roman(n: int) -> String:
 	var values := [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
 	var out := ""
@@ -920,3 +967,4 @@ static func _setup_input() -> void:
 		var button := InputEventMouseButton.new()
 		button.button_index = pair[1]
 		InputMap.action_add_event(pair[0], button)
+	_setup_gamepad()

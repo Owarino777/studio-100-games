@@ -16,6 +16,14 @@ static var show_fps := false
 static var brightness := 1.0
 const BRIGHTNESS_MIN := 0.6
 const BRIGHTNESS_MAX := 2.0
+## Horizontal field of view (shooters let players widen it; motion sickness).
+static var fov := 90.0
+const FOV_MIN := 70.0
+const FOV_MAX := 110.0
+## Less camera motion: head bob, shake and the sprint FOV kick toned down.
+static var reduced_motion := false
+## Gamepad look speed factor.
+static var pad_sensitivity := 1.0
 ## Weapon finish worn (Cosmetics), "Vestiaire" in Extras.
 static var finish := "origine"
 static var _loaded := false
@@ -34,6 +42,9 @@ static func load_once(path: String = PATH) -> void:
 	show_fps = bool(cfg.get_value("video", "show_fps", false))
 	brightness = clampf(float(cfg.get_value("video", "brightness", 1.0)), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
 	finish = str(cfg.get_value("profile", "finish", "origine"))
+	fov = clampf(float(cfg.get_value("video", "fov", 90.0)), FOV_MIN, FOV_MAX)
+	reduced_motion = bool(cfg.get_value("video", "reduced_motion", false))
+	pad_sensitivity = clampf(float(cfg.get_value("controls", "pad_sensitivity", 1.0)), 0.3, 3.0)
 
 
 static func fps_cap_label() -> String:
@@ -50,15 +61,15 @@ static func key_label(physical: Key) -> String:
 	return OS.get_keycode_string(shown if shown != KEY_NONE else physical)
 
 
-## Every control as [keys, action], labelled for the player's keyboard.
+## Every control as [keys, action, gamepad], labelled for the player's keyboard.
 static func controls() -> Array:
 	var use := key_label(KEY_E)
 	var move := "%s %s %s %s" % [key_label(KEY_W), key_label(KEY_A), key_label(KEY_S), key_label(KEY_D)]
 	return [
-		[move, "Se déplacer"], ["Maj", "Sprinter"], ["Espace", "Sauter"],
-		["Clic gauche", "Tirer"], ["Clic droit", "Viser"], ["R", "Recharger"],
-		[use, "Ouvrir une porte"], ["Molette · 1 · 2", "Changer d'arme"], [key_label(KEY_Q), "Arme précédente"],
-		["Tab (maintenir)", "Voir les commandes"], ["Échap", "Pause"], ["F3", "Images par seconde"],
+		[move, "Se déplacer", "Stick G"], ["Maj", "Sprinter", "L3"], ["Espace", "Sauter", "A"],
+		["Clic gauche", "Tirer", "RT"], ["Clic droit", "Viser", "LT"], ["R", "Recharger", "X"],
+		[use, "Utiliser, acheter", "B"], ["Molette · 1 · 2", "Changer d'arme", "LB · RB"], [key_label(KEY_Q), "Arme précédente", "Y"],
+		["Tab (maintenir)", "Voir les commandes", "Select"], ["Échap", "Pause", "Start"], ["F3", "Images par seconde", "—"],
 	]
 
 
@@ -66,7 +77,7 @@ static func controls() -> Array:
 static func controls_text() -> String:
 	var parts: PackedStringArray = []
 	for row: Array in controls():
-		parts.append("%s : %s" % row)
+		parts.append("%s : %s" % [row[0], row[1]])
 	return " · ".join(parts)
 
 
@@ -77,5 +88,8 @@ static func save(path: String = PATH) -> void:
 	cfg.set_value("video", "fps_cap", fps_cap)
 	cfg.set_value("video", "brightness", brightness)
 	cfg.set_value("profile", "finish", finish)
+	cfg.set_value("video", "fov", fov)
+	cfg.set_value("video", "reduced_motion", reduced_motion)
+	cfg.set_value("controls", "pad_sensitivity", pad_sensitivity)
 	cfg.set_value("controls", "sensitivity", sensitivity)
 	cfg.save(path)

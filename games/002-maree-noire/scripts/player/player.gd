@@ -71,6 +71,12 @@ var _rng := RandomNumberGenerator.new()
 var _audio: Array[AudioStreamPlayer] = []
 var _audio_next := 0
 var _shake := 0.0
+## Horizontal field of view at the hip (Options), and the accessibility switch.
+var hip_fov := HIP_FOV_H
+var reduced_motion := false
+## Gamepad look: degrees a second at full deflection, times the setting.
+const PAD_LOOK := 200.0
+var pad_sensitivity := 1.0
 
 
 func _ready() -> void:
@@ -111,7 +117,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		var scale := WeaponState.ads_sensitivity_ratio(HIP_FOV_H, weapons[current].data.ads_fov) if aiming else 1.0
+		var scale := WeaponState.ads_sensitivity_ratio(hip_fov, weapons[current].data.ads_fov) if aiming else 1.0
 		scale = lerpf(1.0, scale, aim_blend)
 		_yaw -= motion.relative.x * sensitivity * scale
 		_pitch = clampf(_pitch - motion.relative.y * sensitivity * scale, deg_to_rad(-89), deg_to_rad(89))
@@ -240,6 +246,7 @@ func _physics_process(delta: float) -> void:
 	var wish := Vector2.ZERO
 	var sprinting := false
 	if alive and input_enabled:
+		_pad_look(delta)
 		wish = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		sprinting = Input.is_action_pressed("sprint") and wish.y < 0.0 and not aiming
 		if Input.is_action_just_pressed("jump") and is_on_floor():
@@ -356,12 +363,15 @@ func _update_view(delta: float, moving: bool, sprinting: bool) -> void:
 			_step_timer = 0.32 if sprinting else 0.45
 			_play("step", _rng.randf_range(0.93, 1.05), -9.0)
 	var bob_amount := 0.0 if not moving else (0.012 if aim_blend > 0.5 else 0.035)
+	if reduced_motion:
+		bob_amount *= 0.25
+		_shake = 0.0
 	head.position.y = 1.62 + sin(_bob) * bob_amount
 	_shake = maxf(_shake - delta, 0.0)
 	camera.h_offset = randf_range(-1, 1) * _shake * 0.05
 	camera.v_offset = randf_range(-1, 1) * _shake * 0.05
 	var ads_v := _vertical_fov(weapon.data.ads_fov)
-	camera.fov = lerpf(_vertical_fov(HIP_FOV_H), ads_v, aim_blend) + (4.0 if sprinting else 0.0)
+	camera.fov = lerpf(_vertical_fov(hip_fov), ads_v, aim_blend) + (4.0 if sprinting and not reduced_motion else 0.0)
 	viewmodel.update_pose(delta, aim_blend, moving, sprinting, _bob, wall_block())
 
 
@@ -379,7 +389,20 @@ func wall_block() -> float:
 
 
 func _update_fov() -> void:
-	camera.fov = _vertical_fov(HIP_FOV_H)
+	camera.fov = _vertical_fov(hip_fov)
+
+
+## Right stick: a squared response curve (fine aim near the centre, fast
+## turns at full tilt), slowed while aiming like the mouse.
+func _pad_look(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if stick == Vector2.ZERO:
+		return
+	var curve := stick * stick.length()
+	var scale := lerpf(1.0, WeaponState.ads_sensitivity_ratio(hip_fov, weapons[current].data.ads_fov), aim_blend)
+	var speed := deg_to_rad(PAD_LOOK) * pad_sensitivity * scale * delta
+	_yaw -= curve.x * speed
+	_pitch = clampf(_pitch - curve.y * speed * 0.75, deg_to_rad(-89), deg_to_rad(89))
 
 
 ## Horizontal FOV setting -> Camera3D vertical FOV at the current aspect.

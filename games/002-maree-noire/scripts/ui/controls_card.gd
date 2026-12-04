@@ -27,13 +27,14 @@ func _ready() -> void:
 	heading.add_theme_color_override("font_color", SODIUM)
 	column.add_child(heading)
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 3
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 7)
 	column.add_child(grid)
 	for row: Array in GameSettings.controls():
 		grid.add_child(_keycap(row[0]))
+		grid.add_child(_keycap(row[2]))
 		var action := Label.new()
 		action.text = row[1]
 		action.add_theme_font_override("font", UiTheme.TYPE)

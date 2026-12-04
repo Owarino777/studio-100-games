@@ -88,9 +88,9 @@ func show_options(back: Callable = Callable()) -> void:
 		_options_back = back
 	back = _options_back
 	_open("options", "OPTIONS", "")
-	_button("Commandes", show_controls)
-	_settings_buttons()
-	_button("Retour", back, true)
+	_button("Image", show_video, true)
+	_button("Contrôles", show_input)
+	_button("Retour", back)
 
 
 ## Past nights and credits.
@@ -192,7 +192,7 @@ func show_locker(rows: Array) -> void:
 func show_controls() -> void:
 	_open("controls", "COMMANDES", "")
 	controls_card.visible = true
-	_button("Retour", show_options, true)
+	_button("Retour", show_input, true)
 
 
 func show_death(round_number: int, kills: int, headshots: int) -> void:
@@ -221,35 +221,25 @@ func _open(new_mode: String, heading: String, text: String) -> void:
 		child.queue_free()
 
 
-func _settings_buttons() -> void:
-	var quality := _button("Qualité : %s" % GameSettings.QUALITIES[GameSettings.quality], func() -> void: pass)
+## Picture and comfort: quality, brightness, field of view, motion.
+func show_video() -> void:
+	_open("video", "IMAGE", "")
+	var quality := _button("Qualité : %s" % GameSettings.QUALITIES[GameSettings.quality], func() -> void: pass, true)
 	quality.pressed.connect(func() -> void:
 		GameSettings.quality = (GameSettings.quality + 1) % GameSettings.QUALITIES.size()
 		quality.text = "Qualité : %s" % GameSettings.QUALITIES[GameSettings.quality]
 		_changed())
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	buttons.add_child(row)
-	var label := Label.new()
-	_style(label, 20, PAPER)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.text = "Sensibilité : %.1f" % GameSettings.sensitivity
-	for step: float in [-0.1, 0.1]:
-		var b := Button.new()
-		b.text = "−" if step < 0.0 else "+"
-		b.custom_minimum_size = Vector2(56, 48)
-		_skin(b)
-		b.pressed.connect(func() -> void:
-			GameSettings.sensitivity = clampf(snappedf(GameSettings.sensitivity + step, 0.1), 0.2, 3.0)
-			label.text = "Sensibilité : %.1f" % GameSettings.sensitivity
-			_changed())
-		row.add_child(b)
-		if step < 0.0:
-			row.add_child(label)
 	_stepper(func() -> String: return "Luminosité : %d %%" % roundi(GameSettings.brightness * 100.0),
 		func(step: float) -> void:
 			GameSettings.brightness = clampf(snappedf(GameSettings.brightness + step, 0.1), GameSettings.BRIGHTNESS_MIN, GameSettings.BRIGHTNESS_MAX))
+	_stepper(func() -> String: return "Champ de vision : %d°" % roundi(GameSettings.fov),
+		func(step: float) -> void:
+			GameSettings.fov = clampf(GameSettings.fov + step * 50.0, GameSettings.FOV_MIN, GameSettings.FOV_MAX))
+	var motion := _button("Mouvements réduits : %s" % ("oui" if GameSettings.reduced_motion else "non"), func() -> void: pass)
+	motion.pressed.connect(func() -> void:
+		GameSettings.reduced_motion = not GameSettings.reduced_motion
+		motion.text = "Mouvements réduits : %s" % ("oui" if GameSettings.reduced_motion else "non")
+		_changed())
 	var cap := _button("Limite d'images/s : %s" % GameSettings.fps_cap_label(), func() -> void: pass)
 	cap.pressed.connect(func() -> void:
 		GameSettings.fps_cap = (GameSettings.fps_cap + 1) % GameSettings.FPS_CAPS.size()
@@ -260,6 +250,20 @@ func _settings_buttons() -> void:
 		GameSettings.show_fps = not GameSettings.show_fps
 		fps.text = "Compteur d'images/s : %s" % ("oui" if GameSettings.show_fps else "non")
 		_changed())
+	_button("Retour", show_options)
+
+
+## Mouse and gamepad, and the key card.
+func show_input() -> void:
+	_open("input", "CONTRÔLES", "")
+	_button("Voir les commandes", show_controls, true)
+	_stepper(func() -> String: return "Sensibilité souris : %.1f" % GameSettings.sensitivity,
+		func(step: float) -> void:
+			GameSettings.sensitivity = clampf(snappedf(GameSettings.sensitivity + step, 0.1), 0.2, 3.0))
+	_stepper(func() -> String: return "Visée manette : %.1f" % GameSettings.pad_sensitivity,
+		func(step: float) -> void:
+			GameSettings.pad_sensitivity = clampf(snappedf(GameSettings.pad_sensitivity + step, 0.1), 0.3, 3.0))
+	_button("Retour", show_options)
 
 
 ## A "label  −  +" row: `text` reads the value, `apply` steps it by ±0.1.

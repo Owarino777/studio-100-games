@@ -72,8 +72,22 @@ func _test_overlay_lets_clicks_through() -> void:
 		"title menu is short: Jouer, Options, Extras, Quitter (%s)" % ", ".join(title_labels))
 	game.menu.show_options(game.menu.show_title)
 	var option_labels: PackedStringArray = labels.call()
-	_expect(option_labels.has("Commandes") and option_labels.has("Retour") and option_labels.size() >= 5,
-		"Options holds the key card and the settings (%s)" % ", ".join(option_labels))
+	_expect(option_labels.has("Image") and option_labels.has("Contrôles") and option_labels.has("Retour"),
+		"Options groups the settings: Image, Contrôles (%s)" % ", ".join(option_labels))
+	# Steam Deck (1280x800): every settings page fits on the screen.
+	root.size = Vector2i(1280, 800)
+	var fits := true
+	for page: Callable in [game.menu.show_video, game.menu.show_input, game.menu.show_options, game.menu.show_extras, game.menu.show_pause]:
+		page.call()
+		await process_frame
+		await process_frame
+		var last := game.menu.buttons.get_child(game.menu.buttons.get_child_count() - 1) as Control
+		if last.get_global_rect().end.y > 800.0:
+			fits = false
+			print("  overflows: %s (%.0f)" % [game.menu.mode, last.get_global_rect().end.y])
+	_expect(fits, "every menu page fits a 1280x800 screen (Steam Deck)")
+	root.size = Vector2i(1600, 900)
+	await process_frame
 	game.menu.show_extras()
 	var has_credits := (labels.call() as PackedStringArray).has("Crédits") and (labels.call() as PackedStringArray).has("Historique")
 	game.menu.show_pause()
@@ -144,6 +158,46 @@ func _test_overlay_lets_clicks_through() -> void:
 	GameSettings._loaded = false
 	GameSettings.load_once(cfg_path)
 	_expect(is_equal_approx(GameSettings.brightness, 1.3), "Luminosité is saved and read back")
+	# Gamepad: every action has a pad binding; the right stick turns the view.
+	var unbound: PackedStringArray = []
+	for action: String in ["move_forward", "move_left", "look_left", "look_up", "fire", "aim", "jump", "reload", "interact", "weapon_swap", "weapon_next", "pause", "sprint"]:
+		var pad := false
+		for ev in InputMap.action_get_events(action):
+			pad = pad or ev is InputEventJoypadButton or ev is InputEventJoypadMotion
+		if not pad:
+			unbound.append(action)
+	_expect(unbound.is_empty(), "every gameplay action works on a gamepad (%s)" % ", ".join(unbound))
+	var mouse_fire := false
+	for ev in InputMap.action_get_events("fire"):
+		mouse_fire = mouse_fire or ev is InputEventMouseButton
+	_expect(mouse_fire, "the mouse still fires")
+	var player := game.player
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var yaw := player._yaw
+	Input.action_press("look_right", 1.0)
+	player._pad_look(0.1)
+	Input.action_release("look_right")
+	_expect(player._yaw < yaw - 0.1, "the right stick turns the view")
+	var pad_press := InputEventJoypadButton.new()
+	pad_press.button_index = JOY_BUTTON_B
+	pad_press.pressed = true
+	game._input(pad_press)
+	_expect(game.prompt("[E]  Ouvrir") == "[B]  Ouvrir", "prompts show the gamepad's button once it is used")
+	var key_press := InputEventKey.new()
+	key_press.physical_keycode = KEY_W
+	key_press.pressed = true
+	game._input(key_press)
+	_expect(game.prompt("[E]  Ouvrir") == "[E]  Ouvrir", "and the key again on the keyboard")
+	# Field of view and reduced motion from Options.
+	var fov_before := GameSettings.fov
+	GameSettings.fov = 110.0
+	GameSettings.reduced_motion = true
+	game.apply_settings()
+	_expect(is_equal_approx(player.hip_fov, 110.0) and player.camera.fov > player._vertical_fov(90.0), "the field of view setting widens the view")
+	_expect(player.reduced_motion, "reduced motion reaches the camera")
+	GameSettings.fov = fov_before
+	GameSettings.reduced_motion = false
+	game.apply_settings()
 	GameSettings.brightness = brightness
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))
 
