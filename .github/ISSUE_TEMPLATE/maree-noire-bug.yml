@@ -1,0 +1,59 @@
+name: "MARÉE NOIRE : bug"
+description: Un problème dans le jeu 002 (MARÉE NOIRE).
+title: "[002] "
+labels: ["maree-noire", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Le plus utile : le **rapport du jeu** (Pause > Signaler un bug : il est copié dans le presse-papiers), puis une capture si c'est visuel.
+  - type: textarea
+    id: report
+    attributes:
+      label: Rapport du jeu
+      description: Collez ici le texte copié par « Signaler un bug » (version, système, manche, zone, derniers événements).
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui s'est passé
+      description: Étapes pour le reproduire, si possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ce que vous attendiez
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Visuel (décalage, objet qui traverse, trou)
+        - Son
+        - Blocage (coincé, porte, chemin)
+        - Plantage ou gel
+        - Performance (saccades, images par seconde)
+        - Équilibrage ou règle
+        - Autre
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Gravité
+      options:
+        - Bloquant (la partie ne peut pas continuer)
+        - Gênant
+        - Mineur
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Version (si pas de rapport)
+      description: Écrite sous le titre du menu principal, par exemple « 0.15.0 (1a2b3c4) ».

@@ -6,6 +6,8 @@ var arena: StationArena
 ## The night (rounds, spawning, drops, bonuses): see RoundDirector. The
 ## properties below keep the game's API for the quest, tests and tools.
 var rounds: RoundDirector
+## The session's events, kept locally (Telemetry); bug reports.
+var telemetry := Telemetry.new()
 var round_number: int:
 	get: return rounds.number
 	set(value): rounds.number = value
@@ -129,7 +131,9 @@ func _ready() -> void:
 	menu.journal_pressed.connect(func() -> void: menu.show_journal(quest.journal()))
 	menu.quit_pressed.connect(func() -> void:
 		save_run()
+		telemetry.close()
 		get_tree().quit())
+	menu.report_pressed.connect(write_bug_report)
 	menu.continue_pressed.connect(continue_saved)
 	menu.history_pressed.connect(func() -> void: menu.show_history(RunHistory.load_all()))
 	menu.locker_pressed.connect(show_locker)
@@ -161,6 +165,8 @@ func _ready() -> void:
 	apply_settings()
 	audio = GameAudio.new()
 	add_child(audio)
+	add_child(telemetry)
+	telemetry.setup(self, save_enabled)
 	quest = QuestDirector.new()
 	add_child(quest)
 	quest.setup(self)
@@ -235,6 +241,14 @@ func _play() -> void:
 			_start_film()
 		else:
 			hud.show_intro(INTRO)
+
+
+## Pause > Signaler un bug (BugReport).
+func write_bug_report() -> String:
+	var path := BugReport.write(self)
+	menu.subtitle.text = Lang.t("Rapport copié dans le presse-papiers et enregistré dans %s") % ProjectSettings.globalize_path(BugReport.dir)
+	menu.subtitle.visible = true
+	return path
 
 
 ## A new night opens on the film; the night starts when it ends.
@@ -473,6 +487,7 @@ func _notification(what: int) -> void:
 	# Closing the window keeps the night: "Continuer" picks it up later.
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and player != null:
 		save_run()
+		telemetry.close()
 
 
 ## Prompts show the button of the device in hand (Steam Deck: glyphs must
@@ -491,6 +506,12 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if film != null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F8:
+		# A bug report at the very moment (BugReport), without leaving the game.
+		write_bug_report()
+		hud.show_banner(Lang.t("Rapport de bug copié"))
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
 		GameSettings.show_fps = not GameSettings.show_fps
@@ -545,6 +566,7 @@ func _process(delta: float) -> void:
 	if breach != null and Input.is_action_pressed("interact"):
 		shop.repair_once(breach)
 	rounds.update(delta)
+	telemetry.frame(delta, rounds.alive.size())
 	var guardian := false
 	for drowned: Drowned in rounds.alive:
 		guardian = guardian or drowned.guardian
@@ -685,6 +707,7 @@ func _on_player_died() -> void:
 	if save_enabled:
 		SaveGame.erase()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	telemetry.died(round_number)
 	menu.show_death(round_number, player.kills, player.headshots)
 	audio.music.play("end", 1.5)
 	print("MAREE_DEAD round=%d kills=%d" % [round_number, player.kills])

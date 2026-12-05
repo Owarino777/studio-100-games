@@ -49,3 +49,9 @@ jobs:
           ./godot --headless --path "$GAME" --audio-driver Dummy --script res://tests/scene_runner.gd 2>&1 | tee scene.log
           grep -qE "SCENE_TESTS passed=[0-9]+ failed=0" scene.log
           ! grep -q "SCRIPT ERROR" scene.log
+
+      - name: Autopilot tour
+        run: |
+          ./godot --headless --fixed-fps 60 --path "$GAME" --audio-driver Dummy --script res://tests/bot_tour.gd 2>&1 | tee bot.log
+          grep -qE "BOT_TOUR passed=[0-9]+ failed=0" bot.log
+          ! grep -q "SCRIPT ERROR" bot.log

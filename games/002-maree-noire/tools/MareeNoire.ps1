@@ -20,9 +20,17 @@ try {
                 $result = Invoke-StudioProcess -FilePath $paths.Godot -Arguments @('--headless', '--path', $gameRoot, '--audio-driver', 'Dummy', '--script', ('res://tests/' + $suite[0])) -LogPath (Join-Path $logs ($suite[0] + '.log'))
                 if ($result.Output -match '(?m)SCRIPT ERROR:' -or $result.Output -notmatch ($suite[1] + ' passed=\d+ failed=0')) { throw "Tests failed: $($suite[0])" }
             }
+            # Autopilot: the real player walks the whole map (fixed frame rate: as fast as the CPU allows).
+            $bot = Invoke-StudioProcess -FilePath $paths.Godot -Arguments @('--headless', '--fixed-fps', '60', '--path', $gameRoot, '--audio-driver', 'Dummy', '--script', 'res://tests/bot_tour.gd') -LogPath (Join-Path $logs 'bot_tour.log')
+            if ($bot.Output -match '(?m)SCRIPT ERROR:' -or $bot.Output -notmatch 'BOT_TOUR passed=\d+ failed=0') { throw 'Autopilot tour failed (artifacts/commands/bot_tour.log).' }
             Write-Host 'All MAREE NOIRE tests passed.'
         }
         'Export' {
+            # The build names its commit (BuildInfo: title menu, bug reports, telemetry).
+            $commit = (& git -C $gameRoot rev-parse --short=12 HEAD).Trim()
+            $dirty = if ((& git -C $gameRoot status --porcelain -- .).Length -gt 0) { '+local' } else { '' }
+            $info = @{ commit = $commit + $dirty; date = (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssK') } | ConvertTo-Json -Compress
+            [System.IO.File]::WriteAllText((Join-Path $gameRoot 'data/build_info.json'), $info)
             foreach ($preset in @(@('Windows', 'build\windows\MareeNoire.exe'), @('Linux', 'build\linux\MareeNoire.x86_64'))) {
                 $target = Join-Path $gameRoot $preset[1]
                 [void][System.IO.Directory]::CreateDirectory((Split-Path -Parent $target))

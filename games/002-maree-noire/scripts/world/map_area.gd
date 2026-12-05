@@ -24,6 +24,14 @@ const ZONES := [
 ]
 
 
+## The zone a point is in ("Hors zones" outside them all).
+static func zone_at(at: Vector3) -> String:
+	for zone: Array in ZONES:
+		if at.x >= zone[1] and at.x < zone[2] and at.z >= zone[3] and at.z < zone[4]:
+			return zone[0]
+	return "Hors zones"
+
+
 ## {"total": m2, "zones": {name: m2}, "outside": m2}
 static func measure(arena: StationArena) -> Dictionary:
 	var space := arena.get_world_3d().direct_space_state

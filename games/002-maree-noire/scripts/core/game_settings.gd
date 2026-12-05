@@ -107,7 +107,7 @@ static func controls() -> Array:
 		[keys.call("fire"), "Tirer", "RT"], [keys.call("aim"), "Viser", "LT"], [keys.call("reload"), "Recharger", "X"],
 		[keys.call("interact"), "Utiliser, acheter", "B"], ["%s · %s · %s" % [Lang.t("Molette"), keys.call("weapon_1"), keys.call("weapon_2")], "Changer d'arme", "LB · RB"],
 		[keys.call("weapon_swap"), "Arme précédente", "Y"], [keys.call("controls"), "Voir les commandes", "Select"],
-		["Échap", "Pause", "Start"], ["F3", "Images par seconde", "—"],
+		["Échap", "Pause", "Start"], ["F3", "Images par seconde", "—"], ["F8", "Signaler un bug", "—"],
 	]
 
 

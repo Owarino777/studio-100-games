@@ -29,6 +29,7 @@ func _init(owner_game: MareeGame) -> void:
 
 func start_round(round_number: int) -> void:
 	number = round_number
+	game.telemetry.round_started(round_number)
 	for at: int in [2, 5, 10, 20]:
 		if round_number >= at:
 			game.achievements.unlock("ROUND_1" if at == 2 else "ROUND_%d" % at)

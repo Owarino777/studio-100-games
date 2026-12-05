@@ -16,6 +16,7 @@ signal continue_pressed
 signal history_pressed
 signal achievements_pressed
 signal locker_pressed
+signal report_pressed
 ## A key or mouse button chosen for an action (InputSetup code).
 signal binding_chosen(action: String, code: String)
 signal bindings_reset
@@ -75,7 +76,7 @@ func _ready() -> void:
 
 
 func show_title() -> void:
-	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.")
+	_open("title", "MARÉE NOIRE", Lang.t("Kerlann, 1974. À chaque marée, les Noyés remontent.") + "\n" + BuildInfo.label())
 	var saved := SaveGame.read() if offer_continue else {}
 	if not saved.is_empty():
 		_button(Lang.t("Continuer  ·  manche %d") % int(saved.round), continue_pressed.emit, true)
@@ -110,6 +111,7 @@ func show_extras() -> void:
 	_button("Succès", achievements_pressed.emit, true)
 	_button("Vestiaire", locker_pressed.emit)
 	_button("Historique", history_pressed.emit)
+	_button("Signaler un bug", report_pressed.emit)
 	_button("Crédits", show_credits)
 	_button("Retour", show_title)
 

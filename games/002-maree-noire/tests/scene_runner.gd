@@ -57,6 +57,7 @@ func _run() -> void:
 	await _test_map_area()
 	await _test_sounds_music_film()
 	await _test_dressing_clear()
+	_test_telemetry_and_report()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -1479,6 +1480,54 @@ func _test_dressing_clear() -> void:
 			[AbriZone.SPAWNS[0], Vector3(61.0, 0, 30.0)], [AbriZone.SPAWNS[1], Vector3(46.0, 0, 50.0)]]:
 		var path := NavigationServer3D.map_get_path(map, spec[0], spec[1], true)
 		_expect(path.size() > 1 and path[path.size() - 1].distance_to(spec[1]) < 1.0, "through the dressing: Drowned path from %s to %s" % [str(spec[0]), str(spec[1])])
+
+
+## The session journal (local only) and the bug report: written where the
+## tests say, valid JSON lines, a perf line per round, an unclean session
+## noticed at the next start, a report naming the build and the place.
+func _test_telemetry_and_report() -> void:
+	Telemetry.dir = "user://tests_telemetry/"
+	BugReport.dir = "user://tests_reports/"
+	for folder: String in [Telemetry.dir, BugReport.dir]:
+		if DirAccess.dir_exists_absolute(folder):
+			for f: String in DirAccess.get_files_at(folder):
+				DirAccess.remove_absolute(folder + f)
+	var first := Telemetry.new()
+	get_root().add_child(first)
+	first.setup(game, true)
+	first.round_started(1)
+	for k in 120:
+		first.frame(1.0 / 60.0 if k % 40 else 0.05, 3)
+	first.round_started(2)
+	first.died(2)
+	var lines := FileAccess.get_file_as_string(first.path).strip_edges().split("\n")
+	var kinds: Array[String] = []
+	var valid := true
+	for line: String in lines:
+		var data: Variant = JSON.parse_string(line)
+		valid = valid and data is Dictionary
+		if data is Dictionary:
+			kinds.append(str((data as Dictionary).get("event")))
+	_expect(valid and kinds.has("session") and kinds.has("round") and kinds.has("perf") and kinds.has("death"), "the journal writes valid lines: session, rounds, frame times, death (%s)" % ", ".join(kinds))
+	var perf: Dictionary = JSON.parse_string(lines[kinds.find("perf")])
+	_expect(float(perf["p99_ms"]) >= 50.0 and float(perf["avg_ms"]) > 16.0, "a round's slowest frames are kept (p99 %.1f ms)" % float(perf["p99_ms"]))
+	# Not closed (a crash): the next session says so; closed: it does not.
+	var second := Telemetry.new()
+	get_root().add_child(second)
+	second.setup(game, true)
+	_expect(second.recent.any(func(l: String) -> bool: return l.contains("previous_session_unclean")), "a session that did not close is noticed at the next start")
+	second.close()
+	var third := Telemetry.new()
+	get_root().add_child(third)
+	third.setup(game, true)
+	_expect(not third.recent.any(func(l: String) -> bool: return l.contains("previous_session_unclean")), "a closed session is not reported as a crash")
+	third.close()
+	_expect(MapArea.zone_at(Vector3(0, 0, 0)) == "Cour" and MapArea.zone_at(Vector3(1, 0, 79)) == "Place et café" and MapArea.zone_at(Vector3(500, 0, 0)) == "Hors zones", "zones by position")
+	var report := BugReport.write(game)
+	var text := FileAccess.get_file_as_string(report)
+	_expect(report.begins_with(BugReport.dir) and text.contains("Version : " + BuildInfo.VERSION) and text.contains("zone ") and text.contains("Derniers événements"), "a bug report names the build, the place and the last events")
+	for node: Telemetry in [first, second, third]:
+		node.queue_free()
 
 
 func _world_bounds(node: Node3D) -> AABB:

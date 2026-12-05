@@ -47,3 +47,6 @@ local.properties
 .vs/
 .DS_Store
 Thumbs.db
+
+# MAREE NOIRE: written by tools/MareeNoire.ps1 -Action Export (commit and date of the build)
+games/002-maree-noire/data/build_info.json

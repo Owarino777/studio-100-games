@@ -26,7 +26,7 @@ IGNORE = {
 }
 # Files whose literals are developer messages (data validation) or the
 # zones' in-world signs, notices and epitaphs (*_dressing.gd, kept in French), not UI.
-SKIP_FILES = ("arms_rig", "drowned.gd", "weapon_data.gd", "platform.gd", "map_area.gd", "_dressing.gd")
+SKIP_FILES = ("arms_rig", "drowned.gd", "weapon_data.gd", "platform.gd", "map_area.gd", "_dressing.gd", "bug_report.gd")
 
 
 def literals():

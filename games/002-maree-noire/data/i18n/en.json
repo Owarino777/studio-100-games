@@ -336,6 +336,9 @@
 		"Volume général : %d %%": "Master volume: %d %%",
 		"Musique : %d %%": "Music: %d %%",
 		"Son": "Sound",
-		"SON": "SOUND"
+		"SON": "SOUND",
+		"Signaler un bug": "Report a bug",
+		"Rapport copié dans le presse-papiers et enregistré dans %s": "Report copied to the clipboard and saved in %s",
+		"Rapport de bug copié": "Bug report copied"
 	}
 }
