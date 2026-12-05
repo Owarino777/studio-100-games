@@ -411,26 +411,25 @@ func _update_casings(delta: float) -> void:
 		(_casings.pop_front().node as Node3D).queue_free()
 
 
-## Wooden handle and a dark steel head; the pivot is the hand, off screen.
+## A cross-pein hammer (Poly Haven, CC0); the pivot is the hand, off
+## screen, the handle up and the head pointing ahead. Blocks if missing.
+const HAMMER_MODEL := "res://assets/polyhaven/models/cross_pein_hammer/cross_pein_hammer_1k.gltf"
+
+
 func _build_hammer() -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.36, 0.24, 0.14)
-	wood.roughness = 0.75
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.42, 0.42, 0.44)
-	steel.metallic = 0.5
-	steel.roughness = 0.45
-	# Handle, head, striking face and the split claw behind.
-	for spec: Array in [[Vector3(0.022, 0.28, 0.018), Vector3(0, 0.14, 0), wood],
-			[Vector3(0.026, 0.03, 0.075), Vector3(0, 0.285, -0.01), steel],
-			[Vector3(0.022, 0.022, 0.025), Vector3(0, 0.285, -0.055), steel],
-			[Vector3(0.024, 0.016, 0.05), Vector3(0, 0.29, 0.045), steel]]:
+	var scene := load(HAMMER_MODEL) as PackedScene
+	if scene != null:
+		var model := scene.instantiate() as Node3D
+		# Handle along Y from -0.12 to 0.18 m: the grip end on the pivot.
+		model.position = Vector3(0, 0.12, 0)
+		model.rotation.y = PI / 2.0
+		_hammer.add_child(model)
+	else:
 		var part := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = spec[0]
+		box.size = Vector3(0.022, 0.28, 0.018)
 		part.mesh = box
-		part.position = spec[1]
-		part.material_override = spec[2]
+		part.position = Vector3(0, 0.14, 0)
 		_hammer.add_child(part)
 	_set_layer(_hammer)
 	_hammer.visible = false
