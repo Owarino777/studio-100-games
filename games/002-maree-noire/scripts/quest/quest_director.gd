@@ -126,7 +126,7 @@ func is_spring_tide(round_number: int) -> bool:
 ## Called at each round start: the marked Drowned walks again.
 func on_round(round_number: int) -> void:
 	if stage == 2 and not has_vial and not is_instance_valid(marked):
-		var at := game.arena.pick_spawn(game.player.camera.global_position, game._rng)
+		var at := game.arena.pick_spawn(game.player.camera.global_position, game.rng)
 		marked = game.spawn_drowned(at)
 		marked.make_marked(MARKED_HEALTH)
 		marked.died.connect(_on_marked_died, CONNECT_ONE_SHOT)

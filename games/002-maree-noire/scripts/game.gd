@@ -3,10 +3,19 @@ extends Node3D
 ## Root of the prototype: arena, player, HUD, round spawner, pause and death.
 
 var arena: StationArena
+## The night (rounds, spawning, drops, bonuses): see RoundDirector. The
+## properties below keep the game's API for the quest, tests and tools.
+var rounds: RoundDirector
+var round_number: int:
+	get: return rounds.number
+	set(value): rounds.number = value
+var drowned_alive: Array[Drowned]:
+	get: return rounds.alive
+var fog_night: bool:
+	get: return rounds.fog_night
+	set(value): rounds.fog_night = value
 var player: Player
 var hud: Hud
-var round_number := 0
-var drowned_alive: Array[Drowned] = []
 var auto_start := true
 var menu: GameMenu
 ## Who the player is and why they are here (story: docs/STORY.md).
@@ -16,10 +25,7 @@ La mer monte. Quelque chose monte avec elle."
 ## Set by "Rejouer" so the reloaded scene starts playing without the title.
 static var skip_title := false
 
-var _to_spawn := 0
-var _spawn_timer := 0.0
-var _intermission := 0.0
-var _rng := RandomNumberGenerator.new()
+var rng := RandomNumberGenerator.new()
 var _flush_hurt := 0.0
 ## The last input came from a gamepad (prompts show its buttons).
 var using_pad := false
@@ -32,7 +38,6 @@ var audio: GameAudio
 ## Doors, racks, bench, chest, remedies, sluice, planks: every transaction.
 var shop: Shop
 ## The lighthouse's foghorn, far out in the fog, now and then.
-var _foghorn_timer := 40.0
 ## Seconds before the next plank can go back on. It keeps running when [E]
 ## is released, so tapping [E] is never faster than holding it (playtest 7).
 var repair_cooldown := 0.0
@@ -57,19 +62,10 @@ var quest_stage: int:
 			quest.set_stage(value)
 ## Seconds actually played (paused time excluded), for the ending.
 var play_time := 0.0
-var _final_pending := 0
 var _reading: QuestNote
 var _radio_next := 1
 ## A plank has been nailed back at least once (the consigne moves on).
 var repaired_once := false
-## At most one full-refill crate per round.
-var _crate_available := true
-## One "Lame de fond" per round at most.
-var _wave_available := true
-## This round is a fog night (every fifth).
-var fog_night := false
-## The Guardian of the Fosse is due this round (every tenth).
-var _guardian_pending := false
 
 
 func _ready() -> void:
@@ -77,8 +73,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputSetup.apply()
 	shop = Shop.new(self)
+	rounds = RoundDirector.new(self)
 	GameSettings.load_once()
-	_rng.randomize()
+	rng.randomize()
 	arena = StationArena.new()
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(arena)
@@ -141,7 +138,7 @@ func _ready() -> void:
 			if stage >= at:
 				achievements.unlock(Achievements.QUEST[at]))
 	if auto_start:
-		_intermission = 2.5
+		rounds.intermission = 2.5
 	if skip_title:
 		skip_title = false
 		_play()
@@ -322,14 +319,6 @@ func tune_radio(radio: RadioSet) -> void:
 	print("MAREE_QUEST 2")
 
 
-## Final wave of the quest: a flood of Drowned on top of the round.
-func start_final_wave(count: int) -> void:
-	_final_pending += count
-	_to_spawn += count
-	_spawn_timer = 0.5
-	_intermission = 0.0
-
-
 ## The quest is over: ending screen, then keep playing or leave.
 func show_ending() -> void:
 	get_tree().paused = true
@@ -342,24 +331,6 @@ func show_ending() -> void:
 
 func read_note(note: QuestNote) -> void:
 	_reading = note
-
-
-## "Lame de fond": a wave sweeps every Drowned standing; a flat bounty.
-func sweep_wave() -> void:
-	for drowned: Drowned in drowned_alive.duplicate():
-		drowned.take_hit(1000000.0, false, Vector3.LEFT)
-	player.earn(Economy.WAVE_BOUNTY, "wave")
-	audio.wave.play()
-	hud.show_banner("Lame de fond")
-	achievements.unlock("WAVE")
-	print("MAREE_WAVE")
-
-
-func start_double_prime() -> void:
-	double_time = Economy.DOUBLE_TIME
-	player.point_scale = 2
-	hud.show_banner("Double prime")
-	print("MAREE_DOUBLE on")
 
 
 ## Back to the title screen: a fresh station, the title menu on top.
@@ -429,10 +400,6 @@ func _process(delta: float) -> void:
 	play_time += delta
 	if not achievements.is_done("LANTERN") and Lighthouse.in_lantern(player.global_position):
 		achievements.unlock("LANTERN")
-	_foghorn_timer -= delta
-	if _foghorn_timer <= 0.0:
-		_foghorn_timer = _rng.randf_range(18.0, 30.0) if fog_night else _rng.randf_range(70.0, 130.0)
-		audio.foghorn.play()
 	# A page closes by itself once the player walks away from it.
 	if hud.note_panel.visible and (_reading == null or not _reading.can_reach(player.global_position)):
 		hud.hide_note()
@@ -450,36 +417,7 @@ func _process(delta: float) -> void:
 	var breach := _repair_target()
 	if breach != null and Input.is_action_pressed("interact"):
 		shop.repair_once(breach)
-	if _intermission > 0.0:
-		_intermission -= delta
-		if _intermission <= 0.0:
-			start_round(round_number + 1)
-		return
-	if _to_spawn > 0:
-		_spawn_timer -= delta
-		if _spawn_timer <= 0.0 and drowned_alive.size() < RoundRules.MAX_ALIVE:
-			_spawn_timer = RoundRules.spawn_interval(round_number)
-			if _guardian_pending:
-				_guardian_pending = false
-				spawn_guardian(arena.pick_spawn(player.camera.global_position, _rng))
-			var at := arena.pick_spawn(player.camera.global_position, _rng)
-			# The final: every other one climbs the tower to the gallery.
-			if _final_pending > 0 and _final_pending % 2 == 0 and Lighthouse.is_up(player.global_position):
-				at = Lighthouse.climb_spawn(player.global_position)
-			var spawned := spawn_drowned(at)
-			if _final_pending > 0:
-				_final_pending -= 1
-				spawned.set_meta("final", true)
-				_spawn_timer = 0.5
-			_to_spawn -= 1
-	elif drowned_alive.is_empty() and round_number > 0:
-		_intermission = 6.0
-		arena.basin.set_tide(false)
-		if fog_night:
-			fog_night = false
-			arena.set_fog_night(false)
-			achievements.unlock("FOG")
-		hud.show_banner("Marée basse")
+	rounds.update(delta)
 
 
 func objective_state() -> Dictionary:
@@ -583,8 +521,8 @@ func resume(data: Dictionary) -> void:
 			station.set_powered(true)
 	quest.restore(data.get("quest", {}))
 	round_number = int(data.round) - 1
-	hud.round_label.text = _roman(maxi(round_number, 1))
-	_intermission = 3.0
+	hud.round_label.text = roman(maxi(round_number, 1))
+	rounds.intermission = 3.0
 	_intro_shown = true
 	print("MAREE_RESUME round=%d points=%d" % [int(data.round), player.points])
 
@@ -605,116 +543,6 @@ func record_run(end: String) -> void:
 	RunHistory.add(RunHistory.entry(end, round_number, player.kills, player.headshots, play_time, quest_stage))
 
 
-func start_round(number: int) -> void:
-	round_number = number
-	for at: int in [2, 5, 10, 20]:
-		if number >= at:
-			achievements.unlock("ROUND_1" if at == 2 else "ROUND_%d" % at)
-	achievements.save()
-	_to_spawn = RoundRules.drowned_count(number)
-	_crate_available = true
-	_wave_available = true
-	repair_points_round = 0
-	_spawn_timer = 1.0
-	hud.round_label.text = _roman(number)
-	# Spring tide floods the basin's pit for the whole round.
-	arena.basin.set_tide(quest.is_spring_tide(number))
-	_guardian_pending = RoundRules.is_guardian_round(number)
-	fog_night = RoundRules.is_fog_night(number)
-	arena.set_fog_night(fog_night)
-	if fog_night:
-		# Fog night: the foghorn sounds all night long.
-		_foghorn_timer = 4.0
-		hud.show_banner("Nuit de brume · Manche %d" % number)
-		audio.bell.play()
-	elif quest.is_spring_tide(number):
-		# Spring tide: the harbour bell rings three times (quest hint).
-		hud.show_banner("Grande marée · Manche %d" % number)
-		audio.spring_bell.play()
-	else:
-		hud.show_banner("Manche %d" % number)
-		audio.bell.play()
-	quest.on_round(number)
-	save_run()
-	print("MAREE_ROUND %d" % number)
-
-
-func spawn_drowned(at: Vector3) -> Drowned:
-	var drowned := Drowned.new()
-	drowned.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(drowned)
-	drowned.global_position = at + Vector3(_rng.randf_range(-1.5, 1.5), 0, _rng.randf_range(-1.5, 1.5))
-	var speed := RoundRules.drowned_speed(max(round_number, 1), _rng.randf()) * (RoundRules.FOG_SPEED if fog_night else 1.0)
-	drowned.setup(RoundRules.drowned_health(max(round_number, 1)), speed, player)
-	drowned.barricades = arena.barricades
-	drowned.died.connect(_on_drowned_died)
-	drowned_alive.append(drowned)
-	return drowned
-
-
-## The boss: one big Drowned, announced by the foghorn.
-func spawn_guardian(at: Vector3) -> Drowned:
-	var guardian := spawn_drowned(at)
-	guardian.make_guardian(RoundRules.GUARDIAN_HEALTH)
-	guardian.speed = RoundRules.GUARDIAN_SPEED
-	audio.foghorn.play()
-	hud.show_banner("Le Gardien de la Fosse")
-	print("MAREE_GUARDIAN up")
-	return guardian
-
-
-func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:
-	drowned_alive.erase(drowned)
-	print("MAREE_KILL head=%s" % headshot)
-	achievements.add("kills")
-	if headshot:
-		achievements.add("headshots")
-	if drowned.guardian:
-		player.earn(Economy.GUARDIAN_BOUNTY * player.point_scale, "guardian")
-		hud.show_banner("Le Gardien retourne à la Fosse")
-		achievements.unlock("GUARDIAN")
-		_crate_available = true
-		drop_ammo("crate", drowned.global_position)
-		print("MAREE_GUARDIAN down")
-		return
-	if drowned.has_meta("final"):
-		quest.on_final_kill()
-	var kind := AmmoRules.roll(_rng.randf(), _rng.randf(), AmmoRules.ammo_fraction(player.weapons), _crate_available)
-	if double_time <= 0.0 and _rng.randf() < Economy.DOUBLE_CHANCE:
-		kind = "double"
-	elif round_number >= 2 and _wave_available and _rng.randf() < Economy.WAVE_CHANCE:
-		kind = "wave"
-		_wave_available = false
-	# The last Drowned of a fog night leaves a full crate behind.
-	if fog_night and _to_spawn == 0 and drowned_alive.is_empty():
-		_crate_available = true
-		kind = "crate"
-	if not kind.is_empty():
-		drop_ammo(kind, drowned.global_position)
-
-
-func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
-	if kind == "crate":
-		_crate_available = false
-	var pickup := AmmoPickup.new()
-	pickup.kind = kind
-	pickup.player = player
-	pickup.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(pickup)
-	# On the quays never below the ground; in the basin's pit, on its floor.
-	pickup.global_position = Vector3(at.x, at.y if BasinZone.in_pit(at) else maxf(at.y, 0.0), at.z)
-	pickup.collected.connect(func(p: AmmoPickup) -> void:
-		audio.pickup.play()
-		if p.kind == "double":
-			start_double_prime()
-			return
-		if p.kind == "wave":
-			sweep_wave()
-			return
-		hud.show_pickup("CAISSE DE LA MARINE · MUNITIONS PLEINES" if p.kind == "crate" else "+ MUNITIONS"))
-	return pickup
-
-
 func _on_player_died() -> void:
 	record_run("englouti")
 	if save_enabled:
@@ -724,7 +552,7 @@ func _on_player_died() -> void:
 	print("MAREE_DEAD round=%d kills=%d" % [round_number, player.kills])
 
 
-static func _roman(n: int) -> String:
+static func roman(n: int) -> String:
 	var values := [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
 	var out := ""
 	var rest := n
@@ -733,3 +561,27 @@ static func _roman(n: int) -> String:
 			out += pair[1]
 			rest -= pair[0]
 	return out
+
+
+func start_round(number: int) -> void:
+	rounds.start_round(number)
+
+
+func start_final_wave(count: int) -> void:
+	rounds.start_final_wave(count)
+
+
+func spawn_drowned(at: Vector3) -> Drowned:
+	return rounds.spawn_drowned(at)
+
+
+func spawn_guardian(at: Vector3) -> Drowned:
+	return rounds.spawn_guardian(at)
+
+
+func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
+	return rounds.drop_ammo(kind, at)
+
+
+func sweep_wave() -> void:
+	rounds.sweep_wave()

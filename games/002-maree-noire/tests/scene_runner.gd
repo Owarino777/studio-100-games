@@ -337,7 +337,7 @@ func _test_save_and_resume() -> void:
 	_expect(held == had and second.player.points == game.player.points, "resume gives back weapons %s and %d points" % [str(held), second.player.points])
 	_expect(second.arena.quay_door.is_open == game.arena.quay_door.is_open and second.arena.lab.powered == game.arena.lab.powered, "resume reopens doors and power")
 	_expect(second.quest.stage == mini(game.quest.stage, 5) or (game.quest.stage == 7 and second.quest.stage == 7), "resume keeps the secret quest stage (%d)" % second.quest.stage)
-	_expect(second.round_number == data.round - 1 and second._intermission > 0.0, "resume rings the saved round again")
+	_expect(second.round_number == data.round - 1 and second.rounds.intermission > 0.0, "resume rings the saved round again")
 	second.queue_free()
 	SaveGame.erase(path)
 	_expect(not SaveGame.exists(path), "the save is deleted")
@@ -730,7 +730,7 @@ func _test_fog_night_and_wave() -> void:
 	var other := game.spawn_drowned(Vector3(8, 0.2, -22.5))
 	_expect(fast.speed > RoundRules.drowned_speed(5, 1.0) * 1.2, "fog night: the Drowned walk faster (%.2f m/s)" % fast.speed)
 	var points := player.points
-	game._to_spawn = 0
+	game.rounds.to_spawn = 0
 	game.sweep_wave()
 	await _frames(5)
 	_expect(fast.dead and other.dead and player.points == points + Economy.WAVE_BOUNTY, "Lame de fond: every Drowned swept away, %d points" % Economy.WAVE_BOUNTY)
