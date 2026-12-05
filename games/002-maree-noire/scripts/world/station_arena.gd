@@ -71,6 +71,9 @@ var lighthouse_lantern: MeshInstance3D
 var lighthouse: Lighthouse
 var environment: Environment
 var lamps: Array[OmniLight3D] = []
+## Every doorway of a room (BourgZone.room), as the box a person walks
+## through: set dressing never reaches into one (tests).
+var doorways: Array[AABB] = []
 
 var mats: Dictionary = {}
 ## Drizzle on fog nights (drops, rain sound, soaked ground).

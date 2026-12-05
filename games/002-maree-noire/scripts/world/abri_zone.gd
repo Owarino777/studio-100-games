@@ -37,6 +37,7 @@ static func build(arena: StationArena) -> AbriZone:
 	abri._ground(arena)
 	abri._walls(arena)
 	abri._boathouse(arena)
+	AbriDressing.build(arena)
 	abri.glacis_gate = abri._gate(arena, GLACIS_GATE_Z)
 	abri.lane_gate = abri._gate(arena, LANE_GATE_Z)
 	var slip := Barricade.new()
@@ -113,29 +114,44 @@ func _boathouse(arena: StationArena) -> void:
 	for z: float in [29.5, 36.5]:
 		for side: float in [-1.0, 1.0]:
 			arena.cylinder(0.35, 0.25, Vector3(cx + side * 1.3, 0.35, z), "metal")
-	var hull := MeshInstance3D.new()
-	var prism := PrismMesh.new()
-	prism.size = Vector3(2.8, 1.6, 9.6)
-	hull.mesh = prism
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.82, 0.8, 0.74)
-	paint.roughness = 0.6
-	hull.material_override = paint
-	hull.rotation.z = PI
-	hull.position = Vector3(cx, 1.5, 33.0)
-	arena.add_child(hull)
-	var gunwale := StandardMaterial3D.new()
-	gunwale.albedo_color = Color(0.12, 0.22, 0.4)
-	gunwale.roughness = 0.6
+	# The hull, lofted (BoatHull: it was an upturned prism that read as a
+	# white wedge): white topsides, a navy band, red antifouling.
+	var hull := BoatHull.build(arena, Vector3(cx, 0.7, 33.0), 9.6, 2.8, 1.6, 0.0,
+		Color(0.84, 0.82, 0.77), Color(0.1, 0.18, 0.36), Color(0.45, 0.12, 0.08))
+	hull.name = "Lifeboat"
+	# Her name on both bows, on the hull's own surface (BoatHull's section).
 	for side: float in [-1.0, 1.0]:
-		var rail := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.12, 0.25, 9.6)
-		rail.mesh = box
-		rail.material_override = gunwale
-		rail.position = Vector3(cx + side * 1.38, 2.35, 33.0)
-		arena.add_child(rail)
-	arena.box(Vector3(1.6, 1.1, 2.2), Vector3(cx, 2.85, 34.5), "plaster", 0.0, false)
+		var name_plate := Label3D.new()
+		name_plate.text = "VILLE DE KERLANN"
+		name_plate.font = UiTheme.STENCIL
+		name_plate.font_size = 40
+		name_plate.pixel_size = 0.004
+		name_plate.modulate = Color(0.1, 0.18, 0.36)
+		name_plate.shaded = true
+		name_plate.double_sided = false
+		# Amidships forward, where the side is nearly flat; just outside
+		# the planking at the name's top and bottom edges.
+		var t := -0.4
+		var y := 1.25
+		var x := maxf(BoatHull.inner_half(t, y + 0.08, 2.8, 1.6), BoatHull.inner_half(t - 0.1, y + 0.08, 2.8, 1.6))
+		name_plate.font_size = 32
+		name_plate.position = Vector3(cx + side * (x + 0.04), 0.7 + y, 33.0 + t * 4.8)
+		name_plate.rotation.y = side * PI / 2.0
+		arena.add_child(name_plate)
+	# The wheelhouse: white, a band of dark windows.
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.84, 0.82, 0.77)
+	white.roughness = 0.6
+	var house := arena.box(Vector3(1.6, 1.1, 2.2), Vector3(cx, 2.85, 34.5), "plaster", 0.0, false) as MeshInstance3D
+	house.material_override = white
+	var pane := StandardMaterial3D.new()
+	pane.albedo_color = Color(0.05, 0.07, 0.09)
+	pane.roughness = 0.1
+	for side: float in [-1.0, 1.0]:
+		var glass := arena.box(Vector3(0.02, 0.35, 1.7), Vector3(cx + side * 0.81, 3.05, 34.5), "plaster", 0.0, false) as MeshInstance3D
+		glass.material_override = pane
+	var front := arena.box(Vector3(1.3, 0.35, 0.02), Vector3(cx, 3.05, 33.39), "plaster", 0.0, false) as MeshInstance3D
+	front.material_override = pane
 	# The boat and trolley are solid (a loop round them).
 	var solid := StaticBody3D.new()
 	solid.collision_layer = StationArena.LAYER_WORLD
@@ -147,9 +163,10 @@ func _boathouse(arena: StationArena) -> void:
 	solid.add_child(shape)
 	arena.nav_region.add_child(solid)
 	# The crew's gear by the side door.
-	for z: float in [36.0, 37.4]:
-		QuayZone.model(arena, "life_jacket", Vector3(HOUSE_X0 + 0.3, 1.4, z), Basis(Vector3.UP, PI / 2.0), false)
-	QuayZone.model(arena, "lifebuoy", Vector3(HOUSE_X0 + 0.3, 1.9, 40.0), Basis(Vector3.UP, PI / 2.0), false)
+	# Clear of the side door (z 36.9 to 39.1; a jacket hung in its opening).
+	for z: float in [34.0, 35.4]:
+		BourgZone.prop(arena, "life_jacket", Vector3(HOUSE_X0 + 0.3, 1.4, z), PI / 2.0, false)
+	BourgZone.prop(arena, "lifebuoy", Vector3(HOUSE_X0 + 0.3, 1.9, 40.0), PI / 2.0, false)
 	arena.add_wall_buy("rifle", "Fusil de bord", Economy.WALL_RIFLE, Vector3(HOUSE_X1 - 0.28, 1.45, 30.0), -PI / 2.0)
 	QuayZone.model(arena, "hanging_industrial_lamp", Vector3(cx, HOUSE_H - 0.6, 33.0), Basis.IDENTITY, false)
 	var lamp := OmniLight3D.new()

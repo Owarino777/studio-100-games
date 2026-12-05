@@ -113,6 +113,14 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | models/vintage_suitcase | Maximilian Schuster (Poly Haven) | https://polyhaven.com/a/vintage_suitcase | CC0 | valises abandonnées de l'évacuation, textures 512 px ; téléchargé le 05/12/2026 |
 | models/wicker_basket_02 | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/wicker_basket_02 | CC0 | paniers du jour de marché, textures 512 px ; téléchargé le 05/12/2026 |
 | models/wooden_military_crate | Prabhjinder Singh (Poly Haven) | https://polyhaven.com/a/wooden_military_crate | CC0 | caisses de munitions des gendarmes, textures 512 px ; téléchargé le 05/12/2026 |
+| models/gothic_statue | Benny Weimer (Poly Haven) | https://polyhaven.com/a/gothic_statue | CC0 | statue du saint près de l'autel (chapelle de l'Enclos), textures 512 px ; téléchargé le 05/12/2026 |
+| models/brass_candleholders | Tina (Poly Haven) | https://polyhaven.com/a/brass_candleholders | CC0 | chandeliers de l'autel, textures 512 px ; téléchargé le 05/12/2026 |
+| models/rusted_spade_01 | Blemonade (Poly Haven) | https://polyhaven.com/a/rusted_spade_01 | CC0 | pelle du fossoyeur (Enclos), textures 512 px ; téléchargé le 05/12/2026 |
+| models/picke_dirty_01 | Dennis Halbeck (Poly Haven) | https://polyhaven.com/a/picke_dirty_01 | CC0 | pioche du fossoyeur (Enclos), textures 512 px ; téléchargé le 05/12/2026 |
+| models/lantern_chandelier_01 | Kirill Sannikov (Poly Haven) | https://polyhaven.com/a/lantern_chandelier_01 | CC0 | lanterne suspendue de la nef, textures 512 px ; téléchargé le 05/12/2026 |
+| models/vintage_telephone_wall_clock | Adrian C (Poly Haven) | https://polyhaven.com/a/vintage_telephone_wall_clock | CC0 | pointeuse de la conserverie, textures 512 px ; téléchargé le 05/12/2026 |
+| models/bench_vice_01 | Yann Kervran, Antanas Kep (Poly Haven) | https://polyhaven.com/a/bench_vice_01 | CC0 | étau de l'établi de l'Abri du canot, textures 512 px ; téléchargé le 05/12/2026 |
+| models/metal_toolbox | Mateusz Sadek (Poly Haven) | https://polyhaven.com/a/metal_toolbox | CC0 | caisse à outils de l'Abri du canot, textures 512 px ; téléchargé le 05/12/2026 |
 | models/wicker_basket_01 | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/wicker_basket_01 | CC0 | paniers à sardines de la conserverie, textures 512 px ; téléchargé le 05/12/2026 |
 | textures/roof_slates_02 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/roof_slates_02 | CC0 | toits d'ardoise du bourg, 1K ; téléchargé le 05/12/2026 |
 | textures/white_plaster_rough_01 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/white_plaster_rough_01 | CC0 | façades chaulées du bourg, 1K ; téléchargé le 05/12/2026 |

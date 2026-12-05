@@ -39,6 +39,11 @@ var arch: PaidDoor
 var lane_gate: PaidDoor
 ## Wax crosses laid on the ossuary's shelves (one per cross brought).
 var crosses_shelf: Node3D
+## Each cenotaph: {"at": foot of its headstone row, "lean": radians,
+## "open": its slab pushed aside} (EnclosDressing engraves and dresses them).
+var graves: Array[Dictionary] = []
+## Cenotaphs whose slab the absent pushed aside on their way out.
+const OPENED := [3, 12, 30]
 
 
 static func build(arena: StationArena) -> EnclosZone:
@@ -48,6 +53,7 @@ static func build(arena: StationArena) -> EnclosZone:
 	enclos._chapel(arena)
 	enclos._ossuary(arena)
 	enclos._graves(arena)
+	EnclosDressing.build(arena, enclos)
 	enclos.arch = PaidDoor.new()
 	enclos.arch.position = Vector3(X0, 0, ARCH_Z)
 	enclos.arch.rotation.y = PI / 2.0
@@ -174,7 +180,14 @@ func _graves(arena: StationArena) -> void:
 
 func _grave(arena: StationArena, at: Vector3, rng: RandomNumberGenerator) -> void:
 	var lean := rng.randf_range(-0.08, 0.08)
-	arena.box(Vector3(0.9, 0.25, 1.8), at + Vector3(0, 0.125, 0), "granite", lean * 0.3)
+	var opened := OPENED.has(graves.size())
+	graves.append({"at": at, "lean": lean, "open": opened})
+	if opened:
+		# The slab slid off to one side, the dark pit of an empty grave.
+		arena.box(Vector3(0.8, 0.02, 1.6), at + Vector3(0, 0.01, 0.05), "slate", 0.0, false)
+		arena.box(Vector3(0.9, 0.25, 1.8), at + Vector3(0.75, 0.125, 0.25), "granite", 0.32)
+	else:
+		arena.box(Vector3(0.9, 0.25, 1.8), at + Vector3(0, 0.125, 0), "granite", lean * 0.3)
 	var stone := arena.box(Vector3(0.75, 1.0, 0.18), at + Vector3(0, 0.6, -0.85), "granite", lean, false)
 	stone.rotation.x = lean
 	if rng.randf() < 0.6:

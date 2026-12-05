@@ -56,6 +56,7 @@ func _run() -> void:
 	await _test_achievements()
 	await _test_map_area()
 	await _test_sounds_music_film()
+	await _test_dressing_clear()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -1447,6 +1448,52 @@ func _test_sounds_music_film() -> void:
 	await create_timer(1.2).timeout
 	_expect(game.film == null and get_root().get_viewport().get_camera_3d() == game.player.camera and game.hud.visible
 		and game.player.process_mode == Node.PROCESS_MODE_PAUSABLE and game.round_number == round_before, "a key skips the film back to the player's eyes")
+
+
+## Playtest 15: "des incohérences": no piece of set dressing reaches into
+## a doorway (a shelf stood in the cannery's west door, a life jacket hung
+## in the lifeboat house's side door), and the dressed zones keep their
+## Drowned paths from every gap to the heart of the zone.
+func _test_dressing_clear() -> void:
+	var arena := game.arena
+	_expect(arena.doorways.size() >= 10, "every room's doorways are known (%d)" % arena.doorways.size())
+	var blocked: Array[String] = []
+	for node: Node in get_root().get_tree().get_nodes_in_group("dressing"):
+		var box := _world_bounds(node as Node3D)
+		if box.size == Vector3.ZERO:
+			continue
+		box = box.grow(-0.02)
+		for door: AABB in arena.doorways:
+			if box.intersects(door):
+				blocked.append("%s at %s" % [node.name, str(box.get_center().snapped(Vector3.ONE * 0.1))])
+	_expect(blocked.is_empty(), "no dressing in a doorway%s" % ("" if blocked.is_empty() else ": " + ", ".join(blocked.slice(0, 6))))
+	for door: PaidDoor in [arena.enclos.arch, arena.cannery.shutter, arena.abri.glacis_gate, arena.bourg.gate]:
+		if not door.is_open:
+			door.open()
+	arena.rebake_navigation()
+	await _rebaked()
+	var map := arena.nav_region.get_navigation_map()
+	for spec: Array in [
+			[EnclosZone.SPAWNS[0], EnclosZone.OSSUARY + Vector3(0, 0, 3.6)], [EnclosZone.SPAWNS[1], Vector3(35.0, 0, 80.0)],
+			[CanneryZone.SPAWNS[0], Vector3(-48.0, 0, 88.0)], [CanneryZone.SPAWNS[1], CanneryZone.VALVE + Vector3(-1.0, 0, 0)],
+			[AbriZone.SPAWNS[0], Vector3(61.0, 0, 30.0)], [AbriZone.SPAWNS[1], Vector3(46.0, 0, 50.0)]]:
+		var path := NavigationServer3D.map_get_path(map, spec[0], spec[1], true)
+		_expect(path.size() > 1 and path[path.size() - 1].distance_to(spec[1]) < 1.0, "through the dressing: Drowned path from %s to %s" % [str(spec[0]), str(spec[1])])
+
+
+func _world_bounds(node: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for mesh: Node in [node] + node.find_children("*", "VisualInstance3D", true, false):
+		if not mesh is VisualInstance3D or mesh is Light3D or not (mesh as VisualInstance3D).is_visible_in_tree():
+			continue
+		var visual := mesh as VisualInstance3D
+		var box := visual.global_transform * visual.get_aabb()
+		if box.size == Vector3.ZERO:
+			continue
+		out = box if first else out.merge(box)
+		first = false
+	return out
 
 func _frames(count: int) -> void:
 	for i in count:

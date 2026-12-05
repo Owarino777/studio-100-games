@@ -31,10 +31,46 @@ static var _trail_albedo: ImageTexture
 static var _trail_orm: ImageTexture
 
 
-static func build(on: StationArena) -> BourgDressing:
+## The builders alone, for the other zones' dressing (EnclosDressing...):
+## call finish() once done (it commits the wires).
+static func helper(on: StationArena) -> BourgDressing:
 	var d := BourgDressing.new()
 	d.arena = on
 	d._cables.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return d
+
+
+func finish() -> void:
+	_finish_cables()
+
+
+## A Poly Haven model as dressing (BourgZone.prop).
+func put(id: String, pos: Vector3, yaw: float, collide: bool, scale: float = 1.0) -> Node3D:
+	return _m(id, pos, yaw, collide, scale)
+
+
+## A plain box of `mat`, visual only.
+func piece(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	return _box(size, pos, mat)
+
+
+## Dark weathered wood (poles, frames, oars).
+static func wood() -> StandardMaterial3D:
+	return _pole_mat()
+
+
+## Many small flat things (one multimesh).
+func scatter(xforms: Array[Transform3D], size: Vector3, material: Material, copies: int = 1) -> void:
+	_scatter(xforms, size, material, copies)
+
+
+## Hessian (sandbags, sacks of salt).
+static func hessian() -> StandardMaterial3D:
+	return _burlap()
+
+
+static func build(on: StationArena) -> BourgDressing:
+	var d := helper(on)
 	d._glacis()
 	d._street()
 	d._square()
@@ -447,34 +483,42 @@ func lobster_pot(at: Vector3) -> void:
 ## or "festnoz" (the dance that never took place). `yaw` turns the paper's
 ## face (+Z) away from the wall.
 func notice(at: Vector3, yaw: float, kind: String) -> void:
+	if kind == "avis":
+		poster(at, yaw, "RÉPUBLIQUE FRANÇAISE\nPRÉFECTURE DU FINISTÈRE\n\nAVIS À LA POPULATION\n\nPar ordre du préfet, la population de Kerlann est évacuée sans délai. Rassemblement au fort à 19 h. Emportez le strict nécessaire.\n\nBrest, le 13 novembre 1974",
+			Color(0.78, 0.74, 0.62), 22, 0.03)
+	else:
+		poster(at, yaw, "GRAND\nFEST-NOZ\n\nSamedi 16 novembre\nSalle du Café du Port\n\nsonneurs de Kerlann", Color(0.72, 0.55, 0.38), 26, -0.05)
+
+
+## A sheet of paper pasted on a wall with typed text; `yaw` turns its face
+## (+Z) away from the wall.
+func poster(at: Vector3, yaw: float, body: String, paper_colour: Color, font_size: int, tilt: float = 0.0, size: Vector2 = Vector2(0.62, 0.86)) -> MeshInstance3D:
 	var paper := MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.62, 0.86)
+	quad.size = size
 	paper.mesh = quad
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.78, 0.74, 0.62) if kind == "avis" else Color(0.72, 0.55, 0.38)
+	mat.albedo_color = paper_colour
 	mat.roughness = 0.95
 	paper.material_override = mat
 	paper.position = at
-	paper.rotation = Vector3(0, yaw, 0.03 if kind == "avis" else -0.05)
+	paper.rotation = Vector3(0, yaw, tilt)
 	paper.name = "Notice%d" % arena.get_child_count()
 	arena.add_child(paper)
+	paper.add_to_group("dressing")
 	var text := Label3D.new()
 	text.font = UiTheme.TYPE
 	text.shaded = true
 	text.modulate = Color(0.08, 0.07, 0.06)
 	text.outline_size = 0
 	text.pixel_size = 0.0021
-	text.width = 270.0
+	text.width = (size.x - 0.08) / 0.0021
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD
-	if kind == "avis":
-		text.font_size = 22
-		text.text = "RÉPUBLIQUE FRANÇAISE\nPRÉFECTURE DU FINISTÈRE\n\nAVIS À LA POPULATION\n\nPar ordre du préfet, la population de Kerlann est évacuée sans délai. Rassemblement au fort à 19 h. Emportez le strict nécessaire.\n\nBrest, le 13 novembre 1974"
-	else:
-		text.font_size = 26
-		text.text = "GRAND\nFEST-NOZ\n\nSamedi 17 novembre\nSalle du Café du Port\n\nsonneurs de Kerlann"
+	text.font_size = font_size
+	text.text = body
 	text.position = Vector3(0, 0, 0.005)
 	paper.add_child(text)
+	return paper
 
 
 ## A wet drag mark on the cobbles, `length` metres long from `at` towards
@@ -658,6 +702,7 @@ func _box(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	node.material_override = mat
 	node.position = pos
 	arena.add_child(node)
+	node.add_to_group("dressing")
 	return node
 
 

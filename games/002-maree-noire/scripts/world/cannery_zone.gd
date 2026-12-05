@@ -53,6 +53,7 @@ static func build(arena: StationArena) -> CanneryZone:
 	cannery._walls(arena)
 	cannery._hall(arena)
 	cannery._steam_line(arena)
+	CanneryDressing.build(arena)
 	cannery.shutter = PaidDoor.new()
 	cannery.shutter.position = Vector3(X1, 0, SHUTTER_Z)
 	cannery.shutter.rotation.y = PI / 2.0
@@ -164,8 +165,9 @@ func _hall(arena: StationArena) -> void:
 	# A steam pipe from the autoclaves down the aisle, the nozzles under it.
 	arena.box(Vector3(0.2, 0.2, STEAM_BOX.size.z), Vector3(STEAM_BOX.get_center().x, 3.4, STEAM_BOX.get_center().z), "zinc", 0.0, false)
 	# Shelves of empty tins, barrels, and the office's racks.
+	# On the west wall north of its door (one stood in the doorway, playtest 15).
 	for k in 3:
-		BourgZone.prop(arena, "wooden_bookshelf_worn", Vector3(HALL_X0 + 0.5, 0, 74.0 + k * 1.6), PI / 2.0, true)
+		BourgZone.prop(arena, "wooden_bookshelf_worn", Vector3(HALL_X0 + 0.5, 0, 69.5 + k * 1.6), PI / 2.0, true)
 	for spec: Array in [[Vector3(-30.0, 0, 66.0), 0.2], [Vector3(-29.0, 0, 66.8), 1.0], [Vector3(-63.0, 0, 93.0), 0.5]]:
 		BourgZone.prop(arena, "wine_barrel_01", spec[0], spec[1], true)
 	arena.add_wall_buy("smg", "Pistolet-mitrailleur", Economy.WALL_SMG, Vector3(-48.0, 1.45, HALL_S - 0.28), PI)

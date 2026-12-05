@@ -248,6 +248,10 @@ static func room(arena: StationArena, x0: float, x1: float, z0: float, z1: float
 				# Lintel over the doorway.
 				var width := float(cut[1]) - float(cut[0])
 				var over := a + dir * ((float(cut[0]) + float(cut[1])) / 2.0)
+				# From 12 cm up (rails and runners may cross a threshold), 0.8 m
+				# either side of the wall.
+				var span := Vector3(width, 2.43, 1.6) if absf(dir.x) > 0.5 else Vector3(1.6, 2.43, width)
+				arena.doorways.append(AABB(over - Vector3(span.x / 2.0, 0.0, span.z / 2.0) + Vector3(0, 0.12, 0), span))
 				var lintel := Vector3(width, h - 2.6, t) if absf(dir.x) > 0.5 else Vector3(t, h - 2.6, width)
 				arena.box(lintel, over + Vector3(0, 2.6 + (h - 2.6) / 2.0, 0), mat, 0.0, false)
 			start = float(cut[1])
@@ -258,6 +262,8 @@ static func room(arena: StationArena, x0: float, x1: float, z0: float, z1: float
 
 static func prop(arena: StationArena, id: String, pos: Vector3, yaw: float, collide: bool, scale: float = 1.0) -> Node3D:
 	var node := QuayZone.model(arena, id, pos, Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale), collide)
+	if node != null:
+		node.add_to_group("dressing")
 	return node
 
 
