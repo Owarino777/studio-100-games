@@ -21,6 +21,8 @@ IGNORE = {
     "Français", "English", "hors ligne",
     # Painted signs in the village (part of the place, kept in French).
     "CAFÉ DU PORT", "CONSERVERIE KERDREUX & FILS", "CANOT DE SAUVETAGE",
+    # The absent sailors' names (WaxCrosses).
+    "Yann Calvez", "Jeanne Le Ru", "Corentin Abgrall", "Hervé Kerdreux", "Soizic Morvan",
 }
 # Files whose literals are developer messages (data validation), not UI.
 SKIP_FILES = ("arms_rig", "drowned.gd", "weapon_data.gd", "platform.gd", "map_area.gd")

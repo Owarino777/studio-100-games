@@ -802,8 +802,51 @@ func _test_village() -> void:
 	arena.cannery.steaming = 0.0
 	arena.cannery.update(0.0)
 	player.health = player.max_health
+	await _test_wax_crosses()
 	_place_player(Vector3(0, 0.1, 9))
 	await _frames(30)
+
+
+## "Les absents": each wax cross lies on a real surface the player can walk
+## to; laid at the ossuary they give their names, all six a second chance
+## every round; the state goes in the save.
+func _test_wax_crosses() -> void:
+	var crosses := game.crosses
+	var space := game.arena.get_world_3d().direct_space_state
+	var map := game.arena.nav_region.get_navigation_map()
+	for i in WaxCrosses.ABSENTS.size():
+		var p: Vector3 = WaxCrosses.ABSENTS[i][2]
+		var ray := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, 1.0, 0), StationArena.LAYER_WORLD)
+		var hit := space.intersect_ray(ray)
+		var near := NavigationServer3D.map_get_closest_point(map, Vector3(p.x, 0.0, p.z))
+		_expect(not hit.is_empty() and absf(hit.position.y - p.y) < 0.15 and Vector2(near.x - p.x, near.z - p.z).length() < 1.5,
+			"the cross of %s lies on something, within reach" % WaxCrosses.ABSENTS[i][0])
+	_place_player(WaxCrosses.ABSENTS[0][2] + Vector3(0.6, 0.1, 0.6))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("croix de cire"), "a wax cross can be picked up")
+	game.pick_cross(0)
+	for i in range(1, WaxCrosses.ABSENTS.size()):
+		crosses.pick(i)
+	_expect(crosses.carried.size() == 6 and not crosses.pick(0), "six crosses carried, none twice")
+	_place_player(EnclosZone.OSSUARY + Vector3(0, 0.1, 2.2))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Déposer"), "at the ossuary, the crosses are laid")
+	game.lay_crosses()
+	_expect(crosses.is_done() and game.hud.note_panel.visible and game.hud._note_text.text.contains("Yann Calvez"), "their names and stories are read at the ossuary")
+	_expect(game.player.blessed and game.achievements.done.has("ABSENTS"), "all six: the last sacrament of the sea, and the achievement")
+	game.player.take_damage(game.player.health + 50.0, game.player.global_position + Vector3.FORWARD)
+	_expect(game.player.alive and not game.player.blessing_ready, "a killing blow: the absent get the player back up")
+	await _frames(10)
+	_expect(game.hud.note_panel.visible, "the ossuary's page stays open while the player stands there")
+	var saved: Dictionary = game.snapshot()
+	_expect((saved.crosses.laid as Array).size() == 6 and not SaveGame.validate(saved).is_empty(), "the crosses go in the save")
+	await _frames(200)
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(4)
+	_expect(not game.hud.note_panel.visible, "the page closes when leaving the ossuary")
+	game.player.blessed = false
+	game.player.blessing_ready = false
+	game.player.health = game.player.max_health
 
 
 ## The map grew at least four-fold with lot 6 (MapArea, every door open).

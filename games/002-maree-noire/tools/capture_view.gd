@@ -2,7 +2,8 @@ extends SceneTree
 ## Renders the real scene from free viewpoints (map dressing checks).
 ## Usage: godot --path . --resolution 1600x900 --script res://tools/capture_view.gd -- <out_dir> name:x,y,z:tx,ty,tz ...
 ## A "rain" spec turns on a fog night with its drizzle, already soaked, for
-## the views after it. A "repair" spec shoots the player nailing a plank back
+## the views after it. "absents": a wax cross, then the ossuary (WaxCrosses).
+## A "repair" spec shoots the player nailing a plank back
 ## at the north breach, through the player's own camera (repair_a: the
 ## plank laid and the hammer raised, repair_b: the second blow).
 
@@ -43,6 +44,9 @@ func _run() -> void:
 			for k in 420:
 				await process_frame
 			continue
+		if spec == "absents":
+			await _absents_shots(out_dir, cam)
+			continue
 		if spec == "repair":
 			await _repair_shots(out_dir, cam)
 			continue
@@ -74,6 +78,36 @@ func _repair_shots(out_dir: String, cam: Camera3D) -> void:
 		await create_timer(spec[1]).timeout
 		root.get_texture().get_image().save_png(out_dir.path_join(String(spec[0]) + ".png"))
 		print("VIEW %s" % spec[0])
+	game.hud.visible = false
+	cam.make_current()
+
+
+## "absents": a wax cross on the courtyard's ground, then the ossuary's
+## page once the six are laid, with a radio message typed over it.
+func _absents_shots(out_dir: String, cam: Camera3D) -> void:
+	game.hud.visible = true
+	game.player.camera.make_current()
+	for door: PaidDoor in game.arena.doors.values():
+		door.open()
+	var p: Vector3 = WaxCrosses.ABSENTS[0][2]
+	game.player.global_position = p + Vector3(0.9, 0.1, 1.2)
+	game.player._yaw = atan2(0.9, 1.2)
+	game.player._pitch = deg_to_rad(-38)
+	for k in 60:
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join("absents_croix.png"))
+	print("VIEW absents_croix")
+	for i in WaxCrosses.ABSENTS.size():
+		game.crosses.pick(i)
+	game.player.global_position = EnclosZone.OSSUARY + Vector3(0, 0.1, 2.4)
+	game.player._yaw = 0.0
+	game.player._pitch = deg_to_rad(-5)
+	game.lay_crosses()
+	game.hud.show_intro(Lang.t(StoryRadio.message(6)))
+	for k in 240:
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join("absents_ossuaire.png"))
+	print("VIEW absents_ossuaire")
 	game.hud.visible = false
 	cam.make_current()
 

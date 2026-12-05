@@ -37,6 +37,13 @@ func start_round(round_number: int) -> void:
 	crate_available = true
 	wave_available = true
 	game.repair_points_round = 0
+	game.player.blessing_ready = game.player.blessed
+	var news := StoryRadio.message(round_number)
+	if not news.is_empty() and game.is_inside_tree():
+		game.get_tree().create_timer(StoryRadio.delay(round_number)).timeout.connect(func() -> void:
+			game.audio.play_radio("static")
+			game.hud.show_intro(Lang.t(news))
+			print("MAREE_RADIO %d" % round_number))
 	spawn_timer = 1.0
 	game.hud.round_label.text = MareeGame.roman(round_number)
 	# Spring tide floods the basin's pit for the whole round.

@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_test_cosmetics()
 	_test_lang()
 	_test_targeting()
+	_test_story_radio()
 	_test_rules_reference()
 	_expect(RoundRules.is_guardian_round(10) and RoundRules.is_guardian_round(20) and not RoundRules.is_guardian_round(5), "the Guardian every tenth round")
 	_expect(RoundRules.is_fog_night(5) and RoundRules.is_fog_night(10) and not RoundRules.is_fog_night(3) and not RoundRules.is_fog_night(0), "a fog night every fifth round")
@@ -274,6 +275,17 @@ func _test_rules_reference() -> void:
 
 ## Languages: the English table loads whole, placeholders kept.
 ## Co-op prep: which player a Drowned goes for (pure rule, same on a server).
+## The Brest radio speaks at its rounds only, after the intro on round 1;
+## the six absent have a name, a line and a place each.
+func _test_story_radio() -> void:
+	_expect(StoryRadio.message(1).begins_with("RADIO") and StoryRadio.message(3).is_empty(), "the Brest radio speaks at round 1, not round 3")
+	_expect(StoryRadio.delay(1) > StoryRadio.delay(2), "round 1's message waits for the intro")
+	var ok := WaxCrosses.ABSENTS.size() == 6
+	for spec: Array in WaxCrosses.ABSENTS:
+		ok = ok and not str(spec[0]).is_empty() and str(spec[1]).length() > 20 and spec[2] is Vector3
+	_expect(ok, "six absent, each with a name, a story and a place")
+
+
 func _test_targeting() -> void:
 	var at := Vector3.ZERO
 	var positions: Array[Vector3] = [Vector3(10, 0, 0), Vector3(4, 0, 0), Vector3(-3, 0, 0)]

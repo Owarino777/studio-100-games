@@ -59,6 +59,9 @@ var repair_points_round := 0
 var double_time := 0.0
 ## The secret quest ("Ce que le phare appelle"), see QuestDirector.
 var quest: QuestDirector
+## Side quest "Les absents": the wax crosses (docs/STORY.md).
+var crosses := WaxCrosses.new()
+var _cross_note := false
 ## Mirrors quest.stage (1 power, 2 radios, ... 7 done).
 var quest_stage: int:
 	get:
@@ -98,10 +101,14 @@ func _ready() -> void:
 	# Tests and capture tools never touch the player's own achievements.
 	achievements.persist = save_enabled
 	add_child(achievements)
-	player.second_chance.connect(func() -> void:
+	player.second_chance.connect(func(source: String) -> void:
+		audio.foghorn.play()
+		if source == "absents":
+			hud.show_banner("Les absents vous relèvent")
+			print("MAREE_BLESSING")
+			return
 		achievements.unlock("RHUM")
 		hud.show_banner("Le rhum vous relève")
-		audio.foghorn.play()
 		print("MAREE_RHUM"))
 	player.died.connect(_on_player_died)
 	hud = Hud.new()
@@ -154,6 +161,8 @@ func _ready() -> void:
 	quest = QuestDirector.new()
 	add_child(quest)
 	quest.setup(self)
+	arena.add_child(crosses)
+	crosses.setup(arena.enclos.crosses_shelf)
 	quest.stage_changed.connect(func(stage: int) -> void:
 		for at: int in Achievements.QUEST:
 			if stage >= at:
@@ -245,6 +254,13 @@ func _interaction() -> Array:
 	if at.y > REACH_MAX_HEIGHT:
 		# Up there, only what is in the lighthouse's lantern room.
 		return quest.interaction(at) if Lighthouse.in_lantern(at) else []
+	var cross := crosses.cross_near(at)
+	if cross >= 0:
+		return ["[E]  Ramasser la croix de cire", pick_cross.bind(cross)]
+	if not crosses.carried.is_empty() and crosses.at_ossuary(at):
+		return [Lang.t("[E]  Déposer les croix de cire (%d)") % crosses.carried.size(), lay_crosses]
+	if _cross_note:
+		return ["[E]  Ranger la page", close_cross_note]
 	var quest_action := quest.interaction(at)
 	if not quest_action.is_empty():
 		return quest_action
@@ -284,6 +300,34 @@ func _interaction() -> Array:
 
 ## The basin's water: the player wades (the Drowned do not), and the
 ## flushing sluice drowns whatever stands in the pit, the player included.
+func pick_cross(i: int) -> void:
+	if crosses.pick(i):
+		audio.pickup.play()
+		hud.show_pickup(Lang.t("CROIX DE CIRE  ·  %s  (%d/%d)") % [Lang.t(WaxCrosses.ABSENTS[i][0]), crosses.carried.size() + crosses.laid.size(), WaxCrosses.ABSENTS.size()])
+		print("MAREE_CROSS %d" % i)
+
+
+## At the ossuary: the crosses carried are laid, their names read out;
+## all six bring the last sacrament of the sea.
+func lay_crosses() -> void:
+	var lines := crosses.lay()
+	if lines.is_empty():
+		return
+	hud.show_note("Ossuaire des absents", "\n\n".join(lines), "[E] ranger")
+	_cross_note = true
+	print("MAREE_CROSSES_LAID %d" % crosses.laid.size())
+	if crosses.is_done() and not player.blessed:
+		player.blessed = true
+		player.blessing_ready = true
+		achievements.unlock("ABSENTS")
+		hud.show_banner(Lang.t("Les absents reposent"))
+
+
+func close_cross_note() -> void:
+	_cross_note = false
+	hud.hide_note()
+
+
 ## The cannery's steam: scalds the Drowned in the aisle, and the player.
 func _update_steam(delta: float) -> void:
 	var cannery := arena.cannery
@@ -449,7 +493,7 @@ func _process(delta: float) -> void:
 	if not achievements.is_done("LANTERN") and Lighthouse.in_lantern(player.global_position):
 		achievements.unlock("LANTERN")
 	# A page closes by itself once the player walks away from it.
-	if hud.note_panel.visible and (_reading == null or not _reading.can_reach(player.global_position)):
+	if hud.note_panel.visible and not _cross_note and (_reading == null or not _reading.can_reach(player.global_position)):
 		hud.hide_note()
 	if double_time > 0.0:
 		double_time -= delta
@@ -458,6 +502,9 @@ func _process(delta: float) -> void:
 	hud.bonus_label.text = Lang.t("DOUBLE PRIME  %d") % ceili(double_time) if double_time > 0.0 else ""
 	_update_basin(delta)
 	_update_steam(delta)
+	if _cross_note and not crosses.at_ossuary(player.global_position):
+		_cross_note = false
+		hud.hide_note()
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else prompt(action[0])
 	_update_objective()
@@ -528,7 +575,8 @@ func snapshot() -> Dictionary:
 	return {"version": SaveGame.VERSION, "saved_at": Time.get_datetime_string_from_system(false, true),
 		"round": maxi(round_number, 1), "points": player.points, "kills": player.kills, "headshots": player.headshots,
 		"play_time": play_time, "weapons": weapons, "current": player.current, "remedies": player.remedies.duplicate(),
-		"doors": doors, "powered": arena.lab.powered, "repaired_once": repaired_once, "quest": quest.to_dict()}
+		"doors": doors, "powered": arena.lab.powered, "repaired_once": repaired_once, "quest": quest.to_dict(),
+		"crosses": crosses.to_dict()}
 
 
 ## Autosave: only a living player in a running night is worth keeping.
@@ -540,6 +588,9 @@ func save_run() -> void:
 
 ## Rebuilds a saved run in this fresh station, then rings its round again.
 func resume(data: Dictionary) -> void:
+	# Remedies first: the Lambig gives the third hand the weapons go in.
+	for remedy: Variant in data.get("remedies", []):
+		player.apply_remedy(str(remedy))
 	player.weapons.clear()
 	player.current = 0
 	for weapon: Dictionary in data.weapons:
@@ -551,8 +602,6 @@ func resume(data: Dictionary) -> void:
 		held.reserve = mini(int(weapon.reserve), held.data.reserve)
 	player._switching = 0.0
 	player.switch_to(clampi(int(data.get("current", 0)), 0, player.weapons.size() - 1))
-	for remedy: Variant in data.get("remedies", []):
-		player.apply_remedy(str(remedy))
 	player.points = int(data.points)
 	player.kills = int(data.get("kills", 0))
 	player.headshots = int(data.get("headshots", 0))
@@ -569,6 +618,10 @@ func resume(data: Dictionary) -> void:
 		for station: RemedyStation in arena.remedies:
 			station.set_powered(true)
 	quest.restore(data.get("quest", {}))
+	crosses.restore(data.get("crosses", {}))
+	if crosses.is_done():
+		player.blessed = true
+		player.blessing_ready = true
 	round_number = int(data.round) - 1
 	hud.round_label.text = roman(maxi(round_number, 1))
 	rounds.intermission = 3.0

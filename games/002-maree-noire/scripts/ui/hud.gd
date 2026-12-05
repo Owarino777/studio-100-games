@@ -32,6 +32,8 @@ var _objective_caption := Label.new()
 var note_panel := PanelContainer.new()
 var _note_title := Label.new()
 var _note_text := Label.new()
+var _note_footer := Label.new()
+const NOTE_FOOTER := "[E] ranger  ·  retrouvé dans le carnet (Échap)"
 var _slot_labels: Array[Label] = []
 var kills_label := Label.new()
 var banner := Label.new()
@@ -331,7 +333,10 @@ func show_pickup(text: String) -> void:
 	tween.tween_property(pickup_label, "modulate:a", 0.0, 0.6)
 
 
-func show_note(title: String, text: String) -> void:
+## `footer`: what the player can do with the page (a quest page goes in
+## the notebook; the ossuary's does not).
+func show_note(title: String, text: String, footer: String = NOTE_FOOTER) -> void:
+	_note_footer.text = Lang.t(footer)
 	_note_title.text = Lang.t(title).to_upper()
 	_note_text.text = text
 	note_panel.visible = true
@@ -372,12 +377,11 @@ func _build_note() -> void:
 	_note_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note_text.custom_minimum_size = Vector2(500, 0)
 	column.add_child(_note_text)
-	var close := Label.new()
-	_style(close, 13, Color(UiTheme.INK, 0.6))
-	UiTheme.no_halo(close)
-	close.text = "[E] ranger  ·  retrouvé dans le carnet (Échap)"
-	close.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	column.add_child(close)
+	_style(_note_footer, 13, Color(UiTheme.INK, 0.6))
+	UiTheme.no_halo(_note_footer)
+	_note_footer.text = NOTE_FOOTER
+	_note_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	column.add_child(_note_footer)
 
 
 func show_overlay(title: String, text: String) -> void:

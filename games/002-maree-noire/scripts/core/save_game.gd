@@ -53,7 +53,7 @@ static func validate(data: Dictionary) -> Dictionary:
 	if int(data.get("points", -1)) < 0 or int(data.get("points", 0)) > 10000000:
 		return {}
 	var weapons: Variant = data.get("weapons", [])
-	if not weapons is Array or (weapons as Array).is_empty() or (weapons as Array).size() > 2:
+	if not weapons is Array or (weapons as Array).is_empty() or (weapons as Array).size() > Economy.LAMBIG_WEAPONS:
 		return {}
 	for weapon: Variant in weapons:
 		if not weapon is Dictionary or not WEAPON_IDS.has(str(weapon.get("id", ""))):
@@ -66,4 +66,6 @@ static func validate(data: Dictionary) -> Dictionary:
 	for key in ["remedies", "doors"]:
 		if not data.get(key, []) is Array:
 			return {}
+	if not data.get("crosses", {}) is Dictionary:
+		return {}
 	return data

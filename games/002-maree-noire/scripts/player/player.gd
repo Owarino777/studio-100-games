@@ -4,7 +4,8 @@ extends CharacterBody3D
 ## recoil is a separate offset that decays (fps-shooter skill rules).
 
 ## The Rhum de l'Écluse saved the player from a killing blow.
-signal second_chance
+## Back on your feet: "rhum" (Rhum de l'Écluse) or "absents" (the crosses).
+signal second_chance(source: String)
 signal shot_hit(headshot: bool, killed: bool)
 signal hurt(amount: float, from: Vector3)
 signal died
@@ -42,6 +43,9 @@ var regen_rate := REGEN_RATE
 var sprint_speed := SPRINT
 ## Seconds of grace after the Rhum de l'Écluse got the player back up.
 var _spared := 0.0
+## The six wax crosses laid (WaxCrosses): back on your feet once a round.
+var blessed := false
+var blessing_ready := false
 ## Remedies drunk this life (ids).
 var remedies: Array[String] = []
 var alive := true
@@ -269,7 +273,14 @@ func take_damage(amount: float, from: Vector3) -> void:
 		remedies.erase("rhum")
 		health = max_health * 0.6
 		_spared = 2.5
-		second_chance.emit()
+		second_chance.emit("rhum")
+		return
+	if health <= 0.0 and blessed and blessing_ready:
+		# The last sacrament of the sea: once a round, it comes back.
+		blessing_ready = false
+		health = max_health * 0.6
+		_spared = 2.5
+		second_chance.emit("absents")
 		return
 	if health <= 0.0:
 		health = 0.0
