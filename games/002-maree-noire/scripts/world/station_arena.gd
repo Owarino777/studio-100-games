@@ -66,6 +66,8 @@ var environment: Environment
 var lamps: Array[OmniLight3D] = []
 
 var mats: Dictionary = {}
+## Drizzle on fog nights (drops, rain sound, soaked ground).
+var drizzle := Drizzle.new()
 var _puddle_albedo: Texture2D
 var _puddle_orm: Texture2D
 
@@ -73,6 +75,8 @@ var _puddle_orm: Texture2D
 func _ready() -> void:
 	_make_materials()
 	_build_environment()
+	add_child(drizzle)
+	drizzle.soak([mats["yard"], mats["roof"], mats["setts"], mats["mossy"], mats["planks"], mats["mud"]])
 	add_child(nav_region)
 	var nav := NavigationMesh.new()
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
@@ -151,12 +155,13 @@ func lighthouse_red() -> void:
 
 
 ## After a door opens: rebake in the background so the Drowned use it too.
-## Fog night: the sea fog thickens (both the volumetric and the cheap fog,
+## Fog night: the drizzle sets in and the sea fog thickens (both the volumetric and the cheap fog,
 ## whichever the quality preset uses), then clears.
 func set_fog_night(on: bool) -> void:
 	var tween := create_tween().set_parallel()
 	tween.tween_property(environment, "volumetric_fog_density", FOG_THICK if on else FOG_CLEAR, 6.0)
 	tween.tween_property(environment, "fog_density", DEPTH_FOG_THICK if on else DEPTH_FOG_CLEAR, 6.0)
+	drizzle.set_raining(on)
 
 
 func rebake_navigation() -> void:
@@ -231,6 +236,8 @@ func _make_materials() -> void:
 	mats["sea"] = sea
 	# Real PBR surfaces (Poly Haven, CC0) replace the procedural placeholders.
 	mats["floor"] = pbr("damaged_concrete_floor_02", 0.3, Color(0.78, 0.78, 0.78))
+	# The same concrete out in the open: it soaks on drizzle nights.
+	mats["yard"] = pbr("damaged_concrete_floor_02", 0.3, Color(0.78, 0.78, 0.78))
 	# The perimeter is the old coastal fort's granite (story: docs/STORY.md);
 	# the 1960s station buildings stay concrete.
 	mats["wall"] = pbr("stone_wall_04", 0.3, Color(0.62, 0.64, 0.66))
@@ -378,8 +385,8 @@ func cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
 func _build_ground() -> void:
 	# Courtyard, quay and lab; the foreshore north of the courtyard. The
 	# tide basin (north-east) builds its own quays around its pit.
-	box(Vector3(64, 0.4, 48), Vector3(0, -0.2, 8), "floor")
-	box(Vector3(42, 0.4, 16), Vector3(-11, -0.2, -24), "floor")
+	box(Vector3(64, 0.4, 48), Vector3(0, -0.2, 8), "yard")
+	box(Vector3(42, 0.4, 16), Vector3(-11, -0.2, -24), "yard")
 
 
 ## Perimeter with four breaches facing the spawn points.

@@ -43,6 +43,9 @@ const FILES := {
 	"drips": ["res://assets/sounds/basin_drips.ogg"],
 	# Real surf on a pebble beach (Commons, public domain), looped.
 	"ambience": ["res://assets/sounds/surf_pebbles.ogg"],
+	# Steady rain (ezwa, PDSounds via Commons, public domain), looped: the
+	# drizzle of fog nights.
+	"rain": ["res://assets/sounds/rain_loop.ogg"],
 	"groan": ["res://assets/sounds/zombie_1.ogg", "res://assets/sounds/zombie_2.ogg", "res://assets/sounds/zombie_3.ogg",
 		"res://assets/sounds/zombie_4.ogg", "res://assets/sounds/zombie_5.ogg", "res://assets/sounds/zombie_6.ogg"],
 }
@@ -52,7 +55,7 @@ static func get_stream(sound: String) -> AudioStream:
 	if FILES.has(sound):
 		var variants: Array = FILES[sound]
 		var stream: AudioStream = load(variants[randi() % variants.size()])
-		if sound in ["ambience", "engine_room", "drips"] and stream is AudioStreamOggVorbis:
+		if sound in ["ambience", "engine_room", "drips", "rain"] and stream is AudioStreamOggVorbis:
 			(stream as AudioStreamOggVorbis).loop = true
 		return stream
 	if _bank.is_empty():

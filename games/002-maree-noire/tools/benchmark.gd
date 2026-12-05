@@ -4,11 +4,14 @@ extends SceneTree
 ## Usage: godot --path . --resolution 1600x900 --script res://tools/benchmark.gd [-- lab]
 ## "lab": inside the powered laboratory, looking at the tanks.
 ## "phare": on the lighthouse's gallery, the whole station in view.
+## "pluie": a fog night with its drizzle (any scene).
 
 var game: MareeGame
 
 
 func _initialize() -> void:
+	# Never the player's own settings file.
+	GameSettings.file = "user://tests_settings.cfg"
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
 	game.auto_start = false
 	game.save_enabled = false
@@ -42,10 +45,17 @@ func _run() -> void:
 		var d := Vector3(10.0, 0.0, -10.0) - at
 		game.player._yaw = atan2(-d.x, -d.z)
 		game.player._pitch = atan2(d.y, Vector2(d.x, d.z).length())
+	var rain := OS.get_cmdline_user_args().has("pluie")
+	if rain:
+		game.arena.set_fog_night(true)
+		game.arena.drizzle.follow = game.player.camera
+		await create_timer(6.5).timeout
+	print("BENCH rain=%s" % rain)
 	print("BENCH scene=%s" % ("laboratoire" if lab else ("phare" if tower else "cour")))
 	print("BENCH GPU=%s" % RenderingServer.get_video_adapter_name())
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
+		game.arena.drizzle.set_quality(level)
 		await create_timer(1.0).timeout
 		var samples: Array[float] = []
 		var start := Time.get_ticks_usec()

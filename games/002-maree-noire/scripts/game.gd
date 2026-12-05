@@ -176,6 +176,8 @@ func show_locker() -> void:
 func apply_settings() -> void:
 	Quality.apply(GameSettings.quality, get_viewport(), arena.environment, arena.lamps)
 	arena.environment.tonemap_exposure = StationArena.EXPOSURE * GameSettings.brightness
+	arena.drizzle.set_quality(GameSettings.quality)
+	arena.drizzle.follow = player.camera
 	player.sensitivity = Player.BASE_SENSITIVITY * GameSettings.sensitivity
 	player.pad_sensitivity = GameSettings.pad_sensitivity
 	player.reduced_motion = GameSettings.reduced_motion

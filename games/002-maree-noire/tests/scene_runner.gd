@@ -762,6 +762,12 @@ func _test_fog_night_and_wave() -> void:
 	var round_before := game.round_number
 	game.start_round(5)
 	_expect(game.fog_night, "round 5 is a fog night")
+	var drizzle := game.arena.drizzle
+	_expect(drizzle.raining and drizzle.particles.emitting and drizzle.sound.playing, "fog night: the drizzle sets in (drops and rain sound)")
+	_expect(drizzle.follow == player.camera and drizzle.particles.amount == Drizzle.AMOUNTS[GameSettings.quality], "the drops follow the camera, as many as the quality allows")
+	_expect(drizzle.is_covered(LabZone.BREAKER + Vector3(0, 0.5, 0)) and not drizzle.is_covered(Vector3(0, 1.0, 9)), "under the lab roof it is dry, the courtyard is open to the sky")
+	drizzle._process(10.0)
+	_expect((game.arena.mats["yard"] as StandardMaterial3D).roughness < 1.0 and is_equal_approx((game.arena.mats["floor"] as StandardMaterial3D).roughness, 1.0), "the courtyard soaks, the lab floor stays dry")
 	var fast := game.spawn_drowned(Vector3(0, 0.2, -23))
 	var other := game.spawn_drowned(Vector3(8, 0.2, -22.5))
 	_expect(fast.speed > RoundRules.drowned_speed(5, 1.0) * 1.2, "fog night: the Drowned walk faster (%.2f m/s)" % fast.speed)
@@ -783,6 +789,8 @@ func _test_fog_night_and_wave() -> void:
 	_expect(player.points >= bounty + Economy.GUARDIAN_BOUNTY, "the Guardian pays a bounty when he falls")
 	game.fog_night = false
 	game.arena.set_fog_night(false)
+	drizzle._process(Drizzle.SOAK_TIME + 6.0)
+	_expect(not drizzle.particles.emitting and not drizzle.sound.playing and is_equal_approx((game.arena.mats["yard"] as StandardMaterial3D).roughness, 1.0), "dawn: the drizzle stops and the ground dries")
 	game.round_number = round_before
 	await _frames(30)
 

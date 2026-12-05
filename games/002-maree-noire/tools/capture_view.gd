@@ -1,11 +1,15 @@
 extends SceneTree
 ## Renders the real scene from free viewpoints (map dressing checks).
 ## Usage: godot --path . --resolution 1600x900 --script res://tools/capture_view.gd -- <out_dir> name:x,y,z:tx,ty,tz ...
+## A "rain" spec turns on a fog night with its drizzle, already soaked, for
+## the views after it.
 
 var game: MareeGame
 
 
 func _initialize() -> void:
+	# Never the player's own settings file.
+	GameSettings.file = "user://tests_settings.cfg"
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
 	game.auto_start = false
 	game.save_enabled = false
@@ -29,6 +33,14 @@ func _run() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	for spec in args.slice(1):
+		if spec == "rain":
+			game.arena.set_fog_night(true)
+			game.arena.drizzle.follow = cam
+			game.arena.drizzle._process(Drizzle.SOAK_TIME)
+			# The fog thickens over 6 seconds.
+			for k in 420:
+				await process_frame
+			continue
 		var parts: PackedStringArray = spec.split(":")
 		var at := _vec(parts[1])
 		cam.global_position = at
