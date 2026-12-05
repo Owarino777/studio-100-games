@@ -3,6 +3,8 @@ extends SceneTree
 ## Usage: godot --path . --resolution 1600x900 --script res://tools/capture_view.gd -- <out_dir> name:x,y,z:tx,ty,tz ...
 ## A "rain" spec turns on a fog night with its drizzle, already soaked, for
 ## the views after it. "absents": a wax cross, then the ossuary (WaxCrosses).
+## "job": Job Le Bihan's quest step by step through the player's eyes
+## (JobQuest), then his punt seen from the slip.
 ## A "repair" spec shoots the player nailing a plank back
 ## at the north breach, through the player's own camera (repair_a: the
 ## plank laid and the hammer raised, repair_b: the second blow).
@@ -46,6 +48,9 @@ func _run() -> void:
 			continue
 		if spec == "absents":
 			await _absents_shots(out_dir, cam)
+			continue
+		if spec == "job":
+			await _job_shots(out_dir, cam)
 			continue
 		if spec == "repair":
 			await _repair_shots(out_dir, cam)
@@ -148,6 +153,60 @@ func _absents_shots(out_dir: String, cam: Camera3D) -> void:
 	print("VIEW absents_ossuaire")
 	game.hud.visible = false
 	cam.make_current()
+
+
+## "job": the voice in the street, a cold fire, the oil can, a fire lit
+## again, Yves's lantern, Job's corner, then his punt leaving the slip.
+func _job_shots(out_dir: String, cam: Camera3D) -> void:
+	game.hud.visible = true
+	game.player.camera.make_current()
+	for door: PaidDoor in game.arena.doors.values():
+		door.open()
+	var job := game.job
+	var shots := [
+		["job_voix", Vector3(3.0, 0.1, 38.0), Vector3(8.3, 0.8, 46.0), 260],
+		["job_froid", JobQuest.FIRES[1] + Vector3(1.3, 0.1, -1.1), JobQuest.FIRES[1] + Vector3(0, 0.6, 0), 40],
+		["job_bidon", JobQuest.CAN_AT + Vector3(1.0, 0.1, 1.2), JobQuest.CAN_AT + Vector3(0, 0.2, 0), 40],
+		["job_feu", JobQuest.FIRES[1] + Vector3(4.5, 0.1, -3.5), BourgZone.CALVARY + Vector3(0, 1.0, 0), 90],
+		["job_lanterne", BourgZone.CALVARY + Vector3(2.0, 0.1, -3.4), JobQuest.LANTERN_AT, 200],
+		["job_coin", JobQuest.CORNER + Vector3(1.9, 0.1, 2.6), JobQuest.CORNER + Vector3(0.2, 0.2, 0.6), 40],
+	]
+	for shot: Array in shots:
+		match shot[0]:
+			"job_bidon":
+				pass
+			"job_feu":
+				job.take_can()
+				for i in JobQuest.FIRES.size():
+					job.light_fire(i)
+			"job_lanterne":
+				job.light_lantern()
+		var from: Vector3 = shot[1]
+		var to: Vector3 = shot[2]
+		var eye := from + Vector3(0, 1.6, 0)
+		game.player.global_position = from
+		game.player._yaw = atan2(-(to - eye).x, -(to - eye).z)
+		game.player._pitch = atan2(to.y - eye.y, Vector2(to.x - eye.x, to.z - eye.z).length())
+		for k in int(shot[3]):
+			await process_frame
+		root.get_texture().get_image().save_png(out_dir.path_join(str(shot[0]) + ".png"))
+		print("VIEW %s" % shot[0])
+	job.read_book()
+	for k in 120:
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join("job_livre.png"))
+	print("VIEW job_livre")
+	game.hud.hide_note()
+	game.hud.visible = false
+	# Out of the free views that follow.
+	game.player.global_position = Vector3(0, 0.1, 9)
+	cam.make_current()
+	cam.global_position = AbriZone.SLIP + Vector3(1.5, 1.7, -3.0)
+	for k in 360:
+		cam.look_at(job.boat.global_position + Vector3(0, 0.6, 0) if job.boat != null else Vector3(50, 0, -10), Vector3.UP)
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join("job_barque.png"))
+	print("VIEW job_barque")
 
 
 func _vec(text: String) -> Vector3:

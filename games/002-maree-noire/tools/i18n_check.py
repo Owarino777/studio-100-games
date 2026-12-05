@@ -20,7 +20,7 @@ IGNORE = {
     "door ", "rack ", "remedy ", "Ultra", "Options", "Extras", "Pause", "OPTIONS", "EXTRAS", "PAUSE",
     "Français", "English", "hors ligne",
     # Painted signs in the village (part of the place, kept in French).
-    "CAFÉ DU PORT", "CONSERVERIE KERDREUX & FILS", "CANOT DE SAUVETAGE", "VILLE DE KERLANN",
+    "CAFÉ DU PORT", "CONSERVERIE KERDREUX & FILS", "CANOT DE SAUVETAGE", "VILLE DE KERLANN", "Place et café",
     # The absent sailors' names (WaxCrosses).
     "Yann Calvez", "Jeanne Le Ru", "Corentin Abgrall", "Hervé Kerdreux", "Soizic Morvan",
 }

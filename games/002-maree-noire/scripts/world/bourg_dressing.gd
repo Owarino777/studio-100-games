@@ -146,6 +146,9 @@ func _street() -> void:
 	washing_line(Vector3(-20.0, 3.4, ROW_GAP.x), Vector3(-20.0, 3.4, ROW_GAP.y))
 	washing_line(Vector3(21.5, 3.6, ROW_GAP.x), Vector3(21.5, 3.6, ROW_GAP.y))
 	notice(Vector3(-2.96, 1.7, 34.25), PI / 2.0, "avis")
+	# Job's fire at the alley's mouth (JobQuest: it starts cold).
+	var fire := Brazier.new()
+	fire.setup(arena, JobQuest.FIRES[0])
 	notice(Vector3(9.96, 1.75, 51.25), -PI / 2.0, "festnoz")
 
 

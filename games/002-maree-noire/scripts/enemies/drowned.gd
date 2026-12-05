@@ -116,6 +116,8 @@ const OUTFITS := {
 var health := 150.0
 var max_health := 150.0
 var speed := 1.5
+## Seconds left walking slowly: near one of Job's fires (JobQuest).
+var fire_slow := 0.0
 var target: Node3D
 ## Every player this Drowned may go for (the game's list, shared): it picks
 ## its prey by Targeting.choose and looks again twice a second.
@@ -239,6 +241,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_stagger = maxf(_stagger - delta, 0.0)
+	fire_slow = maxf(fire_slow - delta, 0.0)
 	if not targets.is_empty():
 		_rethink -= delta
 		if _rethink <= 0.0:
@@ -282,7 +285,7 @@ func _physics_process(delta: float) -> void:
 		flat.y = 0.0
 		if flat.length() < 0.05 or _agent.is_navigation_finished():
 			flat = to_target
-		desired = flat.normalized() * speed * (0.25 if _stagger > 0.0 else 1.0)
+		desired = flat.normalized() * speed * (0.25 if _stagger > 0.0 else 1.0) * (JobQuest.FIRE_SLOW if fire_slow > 0.0 else 1.0)
 	var horizontal := Vector3(velocity.x, 0, velocity.z).lerp(desired, minf(delta * 6.0, 1.0))
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z

@@ -864,6 +864,7 @@ func _test_village() -> void:
 	arena.cannery.update(0.0)
 	player.health = player.max_health
 	await _test_wax_crosses()
+	await _test_job_quest()
 	_place_player(Vector3(0, 0.1, 9))
 	await _frames(30)
 
@@ -908,6 +909,77 @@ func _test_wax_crosses() -> void:
 	game.player.blessed = false
 	game.player.blessing_ready = false
 	game.player.health = game.player.max_health
+
+
+## "Les feux de Job": he calls out in the village; three cold fires and
+## Yves's lantern, lit with the cannery's oil; a lit fire slows the
+## Drowned by it; his book at the lifeboat house; his punt rows away over
+## open water; the state goes in the save and his lines in the notebook.
+func _test_job_quest() -> void:
+	var job := game.job
+	var space := game.arena.get_world_3d().direct_space_state
+	var map := game.arena.nav_region.get_navigation_map()
+	_expect(job.fires.size() == 3 and not job.fires.has(null) and job.lantern != null, "Job's three fires and Yves's lantern are found")
+	var cold := true
+	for fire in job.fires:
+		cold = cold and not fire.lit and not fire.light.visible
+	_expect(cold and not job.lantern.lit, "they start cold")
+	for at: Vector3 in JobQuest.FIRES + [JobQuest.CAN_AT, JobQuest.CORNER]:
+		var near := NavigationServer3D.map_get_closest_point(map, at)
+		_expect(Vector2(near.x - at.x, near.z - at.z).length() < 1.6, "%s is within reach of the walkable ground" % at)
+	_place_player(Vector3(3.0, 0.1, 40.0))
+	await _frames(4)
+	_expect(job.stage >= JobQuest.MET and job.heard.has("meet"), "entering the village, Job calls out")
+	_place_player(JobQuest.FIRES[1] + Vector3(1.0, 0.1, 0.8))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("pétrole"), "a cold fire asks for lamp oil")
+	_place_player(JobQuest.CAN_AT + Vector3(0.9, 0.1, 0.6))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("bidon"), "the oil can is by the boiler")
+	job.take_can()
+	_expect(job.fuel and not job.can.visible and job.stage == JobQuest.FUEL, "the can is carried")
+	for i in JobQuest.FIRES.size():
+		_place_player(JobQuest.FIRES[i] + Vector3(1.0, 0.1, 0.8))
+		await _frames(4)
+		_expect(game.hud.interact_label.text.contains("Rallumer"), "fire %d can be lit again" % i)
+		job.light_fire(i)
+	var all_lit := true
+	for fire in job.fires:
+		all_lit = all_lit and fire.lit and fire.light.visible
+	_expect(all_lit and job.stage == JobQuest.LANTERN and job.heard.has("fire3"), "the three fires burn; he speaks of Yves's lantern")
+	var slow := game.spawn_drowned(JobQuest.FIRES[1] + Vector3(1.5, 0.1, 0.0))
+	slow.global_position = JobQuest.FIRES[1] + Vector3(1.5, 0.1, 0.0)
+	slow.hold()
+	await _frames(3)
+	_expect(slow.fire_slow > 0.0, "a Drowned by a lit fire hesitates")
+	slow.take_hit(99999.0, false, Vector3.FORWARD)
+	_place_player(BourgZone.CALVARY + Vector3(1.6, 0.1, -2.9))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Yves"), "Yves's lantern can be lit from the foot of the calvary")
+	job.light_lantern()
+	_expect(job.lantern.lit and job.stage == JobQuest.BOOK, "the lantern burns; his book is at the lifeboat house")
+	_place_player(Vector3(JobQuest.BOOK_AT.x + 0.9, 0.1, JobQuest.BOOK_AT.z + 0.2))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Job Le Bihan"), "his book can be read in his corner")
+	job.read_book()
+	_expect(job.stage == JobQuest.DONE and game.hud.note_panel.visible and game.achievements.done.has("JOB"), "the book is read: the achievement")
+	_expect(job.boat != null and job.boat.global_position.y < -0.5, "his punt is on the water")
+	var wet: Array[String] = []
+	for k in JobQuest.ROW.size() - 1:
+		for step in 11:
+			var p := (JobQuest.ROW[k] as Vector3).lerp(JobQuest.ROW[k + 1], step / 10.0)
+			for side: float in [-1.0, 1.0]:
+				var q := p + Vector3(side * 0.9, 0, 0)
+				var ray := PhysicsRayQueryParameters3D.create(q + Vector3(0, 6.0, 0), q + Vector3(0, -0.6, 0), StationArena.LAYER_WORLD)
+				var hit := space.intersect_ray(ray)
+				if not hit.is_empty():
+					wet.append("%s (%s)" % [str(q.snapped(Vector3.ONE * 0.5)), (hit.collider as Node).name])
+	_expect(wet.is_empty(), "the punt's way to the lighthouse crosses no land %s" % ", ".join(wet.slice(0, 5)))
+	var pages: Array = job.journal()
+	_expect(pages.size() == 6, "his five lines and his book go in the notebook (%d)" % pages.size())
+	var saved: Dictionary = game.snapshot()
+	_expect(int(saved.job.stage) == JobQuest.DONE and (saved.job.lit as Array).size() == 3 and not SaveGame.validate(saved).is_empty(), "Job's quest goes in the save")
+	game.hud.hide_note()
 
 
 ## The map grew at least four-fold with lot 6 (MapArea, every door open).
@@ -1463,7 +1535,9 @@ func _test_dressing_clear() -> void:
 		var box := _world_bounds(node as Node3D)
 		if box.size == Vector3.ZERO:
 			continue
-		box = box.grow(-0.02)
+		# A little slack, except on thin things (a tin, a page).
+		if box.size[box.get_shortest_axis_index()] > 0.05:
+			box = box.grow(-0.02)
 		for door: AABB in arena.doorways:
 			if box.intersects(door):
 				blocked.append("%s at %s" % [node.name, str(box.get_center().snapped(Vector3.ONE * 0.1))])

@@ -339,6 +339,23 @@
 		"SON": "SOUND",
 		"Signaler un bug": "Report a bug",
 		"Rapport copié dans le presse-papiers et enregistré dans %s": "Report copied to the clipboard and saved in %s",
-		"Rapport de bug copié": "Bug report copied"
+		"Rapport de bug copié": "Bug report copied",
+		"Les feux de Job": "Job's Fires",
+		"Rallumer les feux de Job Le Bihan et lire son livre.": "Light Job Le Bihan's fires again and read his book.",
+		"Job, dans le noir": "Job, in the dark",
+		"Hé, le gendarme ! Non, ne me cherche pas. Mes feux meurent et ma jambe ne me porte plus. Il y a un bidon de pétrole à la conserverie, contre la chaudière. Rallume-les, sinon ils remontent jusqu'ici.": "Hey, gendarme! No, don't look for me. My fires are dying and my leg won't carry me. There's a can of lamp oil at the cannery, against the boiler. Light them again, or they'll come up this far.",
+		"Voilà. Le feu, ils n'aiment pas : ils hésitent, ils tournent autour. Ça te laisse le temps.": "There. They don't like fire: they hesitate, they circle round it. That gives you time.",
+		"Encore un. En 51, j'ai allumé toute la grève pour mon frère René. Il n'est jamais rentré.": "Another one. In '51 I lit the whole shore for my brother René. He never came home.",
+		"Il reste une lanterne sur le calvaire, la mienne. Elle est pour Yves, mon fils. Il est de quart au phare depuis le 12.": "There's one lantern left on the calvary, mine. It's for Yves, my son. He's been on watch at the lighthouse since the 12th.",
+		"Merci, petit. Maintenant je peux aller le chercher : les feux tiendront sans moi. Mon livre est à l'abri du canot. Lis-le, tu comprendras.": "Thank you, lad. Now I can go and fetch him: the fires will hold without me. My book is at the lifeboat house. Read it, you'll understand.",
+		"Livre de Job Le Bihan": "Job Le Bihan's book",
+		"13 novembre. Le car est parti à six heures. Je suis resté : il faut quelqu'un pour les feux, et Yves est là-bas sur sa roche avec Quéméneur.\nOn a toujours allumé la grève pour ceux qui rentrent de nuit. Ceux de la Fosse ne rentrent pas : ils suivent le phare. Le feu les fait hésiter. Ce n'est pas de la peur, c'est qu'ils reconnaissent quelque chose.\nLa croix sans nom du scaphandrier, c'est moi qui l'ai taillée. Personne ne savait son nom. Je l'ai posée au labo, là où il est descendu.\n14 novembre. Le phare a viré au rouge et Yves ne répond plus. Je prends la plate.\nSi le gendarme lit ceci : garde les feux.\n— Job Le Bihan, patron du Bel-Espoir": "13 November. The bus left at six. I stayed: someone has to keep the fires, and Yves is out there on his rock with Quéméneur.\nWe have always lit the shore for those coming home at night. The ones from the Fosse don't come home: they follow the lighthouse. Fire makes them hesitate. It isn't fear; they recognise something.\nThe nameless cross for the diver, I carved it. Nobody knew his name. I laid it in the lab, where he went down.\n14 November. The lighthouse turned red and Yves no longer answers. I'm taking the punt.\nIf the gendarme reads this: keep the fires.\n— Job Le Bihan, skipper of the Bel-Espoir",
+		"[E]  Prendre le bidon de pétrole": "[E]  Take the can of lamp oil",
+		"[E]  Rallumer le brasero": "[E]  Light the brazier again",
+		"Brasero éteint  ·  il faut du pétrole": "Brazier gone out  ·  needs lamp oil",
+		"[E]  Rallumer la lanterne d'Yves": "[E]  Light Yves's lantern again",
+		"BIDON DE PÉTROLE": "CAN OF LAMP OIL",
+		"Une lanterne s'éloigne sur l'eau": "A lantern moves away over the water",
+		"Du pétrole : à la conserverie, contre la chaudière": "Lamp oil: at the cannery, against the boiler"
 	}
 }
