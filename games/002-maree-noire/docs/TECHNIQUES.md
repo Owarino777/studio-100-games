@@ -158,3 +158,13 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Matériaux** : vérifier en capture ce qu'une texture donne sur un mur entier. `granite_wall` (Poly Haven) faisait des rayures de rondins ; la pierre du fort (`stone_wall_04`) sert donc partout. Vérifier aussi les vieilles clés : `mats["wood"]` est du métal rouillé.
 - **Ouvrir un mur existant** : vérifier ce qui est posé au même endroit (poste radio, chemin de ronde et ses poteaux, contreforts générés automatiquement), refermer le mur au-dessus de la porte, ne rien faire dépasser du côté d'un passage, et donner à l'ouverture la taille du modèle de porte (un modèle mis à l'échelle de façon uniforme laisse des fentes). Ces trois points sont maintenant testés.
 - **Tour visuel avant de livrer** : passer aux jonctions (portes, ruelles, bouts de zone, passerelles) avec `capture_view.gd`. C'est là que se cachent les objets qui se traversent.
+
+## Décor qui raconte, sons d'action, musique, cinématique (quinzième demande)
+
+- **Habiller une zone** : écrire d'abord les histoires (ici trois), puis poser les objets qui les racontent ; placer chaque objet en calculant les portes et fenêtres des façades (`BourgZone.house` les répartit : `count = span / 3.2`), jamais au jugé. Mesurer les modèles avant (`tools/model_bounds.gd -- id ...` : taille et centre). Un test garde les passages (boucle, chemins).
+- **Beaucoup de petits objets** : un `MultiMeshInstance3D` par famille (sacs, ardoises, papiers, goémon), un seul maillage pour tous les fils (`SurfaceTool`, un tube à 4 faces par segment de chaînette).
+- **Matières sans texture téléchargée** : tissage (motif dessus-dessous, normale tirée de la hauteur), filet (losanges et découpe alpha), traînée mouillée (décalque avec rugosité basse : la réflexion d'écran la fait briller).
+- **Relief sans tangentes** (bras skinnés) : perturber la normale avec les dérivées d'écran de la hauteur, en mètres (environ 0,001), sinon c'est du bruit ; centrer chaque texture sur sa moyenne pour éviter une marche aux coutures ; pas de motif plus fin que 2 pixels (il scintille).
+- **Sons** : un son par action, nommé par ce qu'il représente (`Sfx.FILES`) ; découper avec `-ss` avant `-i` (sinon les fondus tombent à côté et le clip est muet), normaliser au pic.
+- **Musique** : deux lecteurs en fondu enchaîné sur un bus dédié ; une humeur avec hystérésis (sinon les fondus s'enchaînent quand le nombre de Noyés oscille).
+- **Cinématique** : une caméra à soi, plans interpolés (lissage), le monde continue de tourner mais `_process` du jeu attend ; la touche passée est consommée pour ne pas ouvrir la pause.

@@ -47,8 +47,18 @@ Les sources et licences de chaque fichier sont tenues à jour dans `assets/CREDI
 - Bas gauche : santé et état ; bas droit : arme et munitions ; haut gauche : manche ; centre : réticule et marqueurs de touche.
 - L'information de combat (marqueur de touche, dégâts) reste au centre ; tout le reste sur les bords.
 
+## Le bourg (quinzième demande)
+
+- **Ce qu'on vise** : la densité et la lecture des cartes Zombies de Black Ops 3 (chaque recoin raconte quelque chose, des flaques de lumière chaude dans une nuit bleue, des feux, de la brume basse), sans rien en recopier : un bourg breton de 1974, granit, chaux, ardoise.
+- **Trois histoires par les objets** : l'évacuation (valises, voiture bâchée, terrasse renversée), la veille (barrage des gendarmes, sacs de sable contre la marée), la mer dans les rues (traînées mouillées, goémon, filets, flaques). Plus la vie du bourg (fils, gouttières, linge, affiches, réclames peintes fictives).
+- **Lumière** : sodium des réverbères et feu orangé des fûts contre le bleu de lune ; les lanternes du calvaire, petites et nombreuses, attirent l'œil vers le centre de la boucle.
+- **Règles** : rien dans une porte, une entrée de ruelle, l'approche d'une barricade ou la boucle du calvaire (test) ; les petits objets ne gênent pas les pieds (pas de collision) ; les gros servent de couvert ; chaque objet a une raison d'être là.
+- **Matières faites en code** : toile de jute tissée (sacs), filets taillés en losanges, traînées mouillées (décalques qui brillent).
+
 ## Son
 
 - Tirs : attaque sèche, corps grave, queue de réverbération courte, avec 3 variantes par arme.
 - Noyés : râles humides et bulles, et un cri d'alerte quand ils repèrent le joueur.
 - Ambiance : ressac et vent en continu, sirène de brume (début de manche), grincements métalliques au hasard.
+- **Chaque action a le son de ce qu'on fait** (quinzième demande) : on boit, on arme, une porte de bois grince, un télégraphe de navire sonne l'établi, une page se tourne pour un succès. Pas de son « de jeu » (carillons, boîte à musique) pour une action physique.
+- **Musique** : sous les effets, jamais devant ; une humeur calme et une tendue, fondus de 3 s, une fin. Volumes réglables (général, musique).

@@ -2,6 +2,23 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Quinzième demande (05/12/2026) — fait, à valider en jouant
+
+Fait : bourg habillé (`BourgDressing`), mains en cuir et laine, bruitages remplacés, musique (`MusicDirector`), Options > Son, cinématique d'ouverture (`IntroFilm`).
+
+Questions pour la prochaine partie :
+- Le bourg paraît-il encore vide quelque part ? Où (capture) ?
+- La musique : trop présente, pas assez, bon moment pour « Gathering Darkness » ?
+- Le film : trop long, bon rythme, envie de le revoir à chaque nouvelle partie ?
+- Les mains : la forme des doigts gêne-t-elle encore ?
+
+Reste à faire :
+- **Doigts** : la silhouette reste celle du mannequin Quaternius (doigts épais). Il faudrait un vrai modèle de bras à la première personne (sculpté, ou modélisé dans Blender) ; aucun modèle libre d'usage trouvé chez les sources qui acceptent les robots.
+- **Job Le Bihan** : en faire une quête (où se cache-t-il ? une voix, des traces, des feux qu'il rallume).
+- Musique de manche : une courte ritournelle à chaque nouvelle manche, en plus de la cloche (à composer ou à trouver sous licence libre).
+- Le même soin de décor pour l'Enclos, la Conserverie et l'Abri (même méthode : histoire, objets, revue des jonctions).
+- Intérieurs des maisons : aujourd'hui pleines ; en ouvrir une ou deux (traverses, cachettes).
+
 ## Quatorzième demande (05/12/2026) — fait, à valider en jouant
 
 Fait : barricade logique (planche de la pile, marteau, coups secs depuis la brèche, plus de « musique »), carte ×4 (lot 6 : Bourg, Enclos, Conserverie, Abri du canot), Lambig (trois armes), piège à vapeur, quête des croix de cire, radio de Brest, `GAMEPLAY.md`, histoire enrichie.

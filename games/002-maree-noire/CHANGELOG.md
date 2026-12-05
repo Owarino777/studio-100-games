@@ -1,5 +1,31 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-05 — Quinzième demande : bourg habillé, mains, sons, musique, cinématique
+
+- **Le bourg n'est plus vide** (« ça fait vide, garde une vraie DA ») : un décor qui raconte trois histoires sans texte, d'après les conventions des cartes Zombies de Black Ops 3 (densité d'objets, flaques de lumière chaude dans la nuit froide, feux, narration par le décor), avec des objets à nous (`BourgDressing`, `docs/ART_BIBLE.md` « Le bourg ») :
+  - **l'évacuation du 13 novembre 1974** : valises sur la route du fort, voiture sous sa bâche, diable renversé, terrasse du Café du Port renversée, papiers dans la rue ;
+  - **la veille** : barrage des gendarmes devant la Porte du fort (barrières de police rayées, caisses, un feu), sacs de sable contre la marée autour du calvaire ;
+  - **la mer dans les rues** : traînées mouillées qui brillent et goémon depuis les portails de jardin, filets qui sèchent et casiers, flaques, brume basse dans les chemins creux ;
+  - **la vie du bourg** : poteaux et fils qui pendent, gouttières et descentes, seuils de granite, jardinières, fenêtres condamnées, linge aux fils des venelles, avis du préfet, affiche du fest-noz du 17, réclames peintes sur les pignons (fictives), bordures, ardoises tombées des toits, ardoise du café, bouteilles et lampe à pétrole au comptoir, la fourche de Jeanne Le Ru au mur du café ;
+  - **les feux** : braseros dans des fûts (flammes, braises, fumée) et lanternes posées sur les marches du calvaire pour les absents, entretenus par **Job Le Bihan**, le seul qui a refusé le car (`docs/STORY.md`) ;
+  - 23 modèles Poly Haven (CC0), chacun vérifié sur sa vignette (époque) ; le reste est construit en code (sacs de toile tissée, filets, traînées, poteaux, barrières).
+- **Mains** (« on dirait de la pâte à modeler ») : gants en vrai cuir brun usé et manches de caban en laine à chevrons teinte marine (textures Poly Haven CC0), relief tiré des textures, reflet du cuir, ourlet au poignet.
+- **Bruitages qui vont avec l'action** :
+  - l'établi de la Grande Marée sonne un télégraphe d'ordres de machine de navire (il grinçait comme une grille) ;
+  - un remède : le bouchon, puis une gorgée (c'était un cliquetis) ;
+  - une arme prise au mur : la culasse armée ;
+  - la porte de chêne grince, un rideau métallique roule, une grille racle ;
+  - la caisse de bord : le couvercle grince (plus de boîte à musique) ;
+  - un succès : une page du carnet tournée (c'était la boîte à musique) ;
+  - une croix de cire : un froissement ;
+  - le gendarme blessé : un cri (c'était un bruit sourd synthétique) ;
+  - les munitions : deux chocs sourds au lieu d'un carillon.
+- **Bande sonore** (Kevin MacLeod, CC BY 4.0, créditée) : « Myst on the Moor » au titre et pendant le film ; « Dark Fog » basse sous les manches calmes ; « Gathering Darkness » quand les Noyés pressent (nuit de brume, manche 12 et plus, Gardien, foule) ; « Lightless Dawn » quand le joueur est englouti. Fondus enchaînés sur un bus Musique. **Options > Son** : volume général et musique.
+- **Cinématique d'ouverture** (`IntroFilm`, 27 s, toute touche la passe) : la pointe et son phare depuis la mer, la rue évacuée, les lanternes du calvaire, puis par-dessus le mur du fort jusqu'aux yeux du joueur ; bandes noires, texte à la machine à écrire. « Rejouer » la saute.
+- **Revue en images** avant livraison : bande claire au poignet (points de couture trop fins), bûches qui s'éclairaient en blanc, cordes à linge à 25 cm des murs, affiche datée de 1973 au lieu de 1974 : corrigés.
+- **Mesures** : Bourg en Ultra 3,28 ms (2,93 ms avant l'habillage), RTX 4060 Laptop, 1600×900. Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=314` (boucle du calvaire dégagée, chemins de la porte au café et aux portails, décor présent, sons de chaque action, humeurs de la musique, volumes, film qui retient la nuit et rend la caméra).
+- **Preuves** : `docs/evidence/34-bourg-habille.jpg`, `35-mains-cuir-laine.jpg`, `36-film-ouverture.jpg`.
+
 ## 2026-12-05 — Quatorzième demande : carte ×4, gameplay, histoire, barricades logiques
 
 - **Barricades** (« le son de reconstruction n'est pas logique », puis « une musique horrible ») :
