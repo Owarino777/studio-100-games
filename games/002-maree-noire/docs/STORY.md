@@ -19,9 +19,62 @@ Document de référence pour tous les textes du jeu (intro, pages, noms, sons). 
 4. Depuis, à chaque marée, les noyés de la côte (marins, gardiens, techniciens) remontent par l'estran, les échelles du quai et les cuves brisées : **les Noyés**. Ils portent encore leurs habits : ciré et suroît, bleu de chauffe, marinière, pull de laine.
 5. **La marée noire** du titre, ce n'est pas le pétrole : c'est l'eau de la Fosse qui se répand avec la marée.
 
+## Ce qu'il y a au fond (le cœur du mystère)
+
+- **Lanvor**, « le monastère de la mer » : une paroisse de la pointe, engloutie pendant la tempête de la Saint-Michel 1703 (légende locale, fictive). Ses fondations sont au fond de la Fosse. Les anciens disent qu'on entend sa cloche aux grandes marées.
+- Depuis, **la Fosse garde ceux que la mer ne rend pas** : les marins perdus dont on n'a jamais retrouvé le corps. Ils ne sont pas morts « comme il faut », personne ne les a veillés.
+- À Kerlann comme sur d'autres îles du Ponant, quand un marin disparaissait, on veillait une **croix de cire** à sa place, puis on la portait à l'**ossuaire des absents** de la chapelle (librement inspiré de la proëlla d'Ouessant ; la coutume de Kerlann est inventée). L'abbé Guivarc'h en tient le registre depuis 1931.
+- En 1973, les pompes de la station ont tiré l'eau de la Fosse jusqu'aux cuves : elles ont **tiré les absents avec elle**. Chaque marée en ramène davantage. Ce ne sont pas des monstres : ce sont les marins de la côte qui rentrent au port, et qui ne reconnaissent plus personne.
+- Le phare « appelle » parce que sa lentille, taillée en 1861 avec le verre des vitraux de Lanvor repêchés par les pêcheurs, était la seule lumière qu'ils suivaient pour ne pas remonter. La tempête l'a brisée.
+
+## Les gens de Kerlann
+
+| Personne | Rôle | Où on la croise |
+|---|---|---|
+| Dr Anne Kerhervé | biologiste, cuves de l'eau de la Fosse | notes du labo ; elle a compris trop tard |
+| R. Le Goff | chef mécanicien | rapport du disjoncteur |
+| J. Morvan | éclusier, registre des marées | maison de l'éclusier |
+| Fañch Quéméneur | gardien du phare | livre de quart, maison du gardien |
+| L'abbé Guivarc'h | recteur de Kerlann | registre de l'ossuaire, chapelle |
+| Maryvonne Le Bihan | patronne du Café du Port | ardoise du café, le Lambig de son grand-père |
+| Famille Kerdreux | conserverie de sardines, fermée en 1971 | hall et bureau de la conserverie |
+
+## Les six absents (quête des croix de cire)
+
+Chaque croix porte un nom gravé ; portée à l'ossuaire, elle laisse lire une ligne de leur histoire. Toutes sont fictives.
+
+1. **Yann Calvez**, mousse du *Notre-Dame-de-Rumengol*, 1911, quinze ans. « Il avait promis de rapporter un coquillage rose. »
+2. **Jeanne Le Ru**, goémonière, emportée par une lame à la grève en 1928. « Sa fourche est encore pendue au mur du café. »
+3. **Corentin Abgrall**, patron du *Saint-Yves*, perdu corps et biens en 1947 avec ses cinq hommes. « Le seul à ne pas être revenu. »
+4. **Hervé Kerdreux**, fils de la conserverie, 1959. « On dit qu'il est parti chercher la sardine plus loin, là où elle était allée. »
+5. **Soizic Morvan**, sœur de l'éclusier, 1966, tombée de la digue un soir de brume. « Le registre de la marée s'arrête ce soir-là pendant trois jours. »
+6. **Le scaphandrier**, 1973, dont personne n'a osé graver le nom. « Il est descendu chercher l'eau de la Fosse. Il est le seul à remonter tous les dix marées. »
+
+Récompense des six : l'abbé (dans son registre) parle d'un « dernier sacrement de mer » : le joueur reçoit une **seconde chance permanente** pour la partie (comme le Rhum de l'Écluse) et le succès « Les absents ».
+
+## La radio de Brest
+
+Le poste du gendarme grésille entre les manches. Ce sont les seules voix vivantes de la nuit ; elles donnent le temps qui passe et l'issue.
+
+| Manche | Message (résumé) |
+|---|---|
+| 1 | Brest à Kerlann Un : la station ne répond plus depuis le 12 ; constatez et rendez compte. |
+| 2 | Brest : la vedette ne peut pas sortir, coefficient 112, mer forte ; tenez jusqu'à l'aube. |
+| 4 | Brest : le sémaphore signale des « silhouettes sur l'estran » ; restez à l'abri du fort. |
+| 6 | Brest : on a retrouvé le registre de l'abbé Guivarc'h dans les archives de l'évêché ; il parle d'un rite pour les disparus. |
+| 8 | Brest : le Dr Kerhervé a envoyé un télex le 13 au soir : « ne laissez pas le phare s'éteindre ». |
+| 10 | Brest : le sémaphore voit un homme en scaphandre marcher sur la digue. |
+| 13 | Brest : la tempête faiblit ; la vedette sortira à la marée du matin. |
+| 16 | Brest : Kerlann Un, si vous nous recevez… nous ne recevons plus que la cloche. |
+| 20 | (Seule la cloche répond.) |
+
+## Le bourg (lot 6, `BOURG_PLAN.md`)
+
+Au sud du fort, au fond de l'anse : la rue de la Cale qui descend vers la place du calvaire, le Café du Port, l'enclos paroissial (chapelle Notre-Dame-des-Flots, cimetière des disparus où les tombes sont des cénotaphes, ossuaire des absents), et la conserverie Kerdreux, fermée depuis la crise de la sardine. Le bourg a été évacué le 13 novembre au soir par le car de la préfecture ; on a tout laissé : les verres sur le comptoir, la craie sur l'ardoise, les paniers de sardines vides.
+
 ## Le joueur
 
-Un **gendarme maritime** de la brigade de Brest, envoyé le 14 novembre à 23 h 10 parce que la station ne répond plus. Il arrive avec son seul **pistolet de service**. Tout le reste, il le trouve sur place : le fusil de bord, le fusil de chasse du gardien, le pistolet-mitrailleur de l'armurerie, la caisse de bord, l'établi.
+Un **gendarme maritime** de la brigade de Brest, indicatif radio « Kerlann Un », envoyé le 14 novembre à 23 h 10 parce que la station ne répond plus. Il arrive avec son seul **pistolet de service**. Tout le reste, il le trouve sur place : le fusil de bord, le fusil de chasse du gardien, le pistolet-mitrailleur de l'armurerie, la caisse de bord, l'établi.
 
 ## La quête « Ce que le phare appelle »
 
