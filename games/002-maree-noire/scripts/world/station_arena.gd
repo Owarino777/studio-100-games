@@ -32,7 +32,9 @@ const PH := "res://assets/polyhaven/"
 ## inside a room. See pick_spawn().
 var spawn_points: Array[Vector3] = [Vector3(0, 0.2, -23), Vector3(8, 0.2, -22.5), Vector3(12.5, 0.2, 23), Vector3(2, 0.2, 23.5),
 	QuayZone.LADDERS[0], QuayZone.LADDERS[1], Vector3(LabZone.OUTSIDE_X, 0.2, -8), Vector3(LabZone.OUTSIDE_X, 0.2, 8),
-	BasinZone.SPAWNS[0], BasinZone.SPAWNS[1], BasinZone.SPAWNS[2], DikeZone.SPAWNS[0], DikeZone.SPAWNS[1]]
+	BasinZone.SPAWNS[0], BasinZone.SPAWNS[1], BasinZone.SPAWNS[2], DikeZone.SPAWNS[0], DikeZone.SPAWNS[1],
+	BourgZone.SPAWNS[0], BourgZone.SPAWNS[1], EnclosZone.SPAWNS[0], EnclosZone.SPAWNS[1], CanneryZone.SPAWNS[0], CanneryZone.SPAWNS[1],
+	AbriZone.SPAWNS[0], AbriZone.SPAWNS[1]]
 const SPAWN_MIN_DISTANCE := 12.0
 ## Gate to zone 2 (le Quai), bought with points.
 var quay_door: PaidDoor
@@ -42,6 +44,11 @@ var lab: LabZone
 var basin: BasinZone
 ## Zone 5 (la Digue et le Phare): gate, rock terrace, Rhum de l'Écluse.
 var dike: DikeZone
+## Lot 6 (docs/BOURG_PLAN.md): the village, the parish close, the cannery.
+var bourg: BourgZone
+var enclos: EnclosZone
+var cannery: CanneryZone
+var abri: AbriZone
 ## Every paid door by id (saved and restored by these ids).
 var doors: Dictionary = {}
 ## Every remedy cabinet (they all need the power).
@@ -76,7 +83,7 @@ func _ready() -> void:
 	_make_materials()
 	_build_environment()
 	add_child(drizzle)
-	drizzle.soak([mats["yard"], mats["roof"], mats["setts"], mats["mossy"], mats["planks"], mats["mud"]])
+	drizzle.soak([mats["yard"], mats["roof"], mats["setts"], mats["mossy"], mats["planks"], mats["mud"], mats["grass"], mats["slates"]])
 	add_child(nav_region)
 	var nav := NavigationMesh.new()
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
@@ -103,8 +110,15 @@ func _ready() -> void:
 	lab = LabZone.build(self)
 	basin = BasinZone.build(self)
 	dike = DikeZone.build(self)
-	doors = {"quay": quay_door, "lab": lab.door, "basin_quay": basin.quay_door, "basin_court": basin.court_door, "dike": dike.gate}
-	remedies = [lab.tonique, cafe, basin.sel, dike.rhum]
+	bourg = BourgZone.build(self)
+	enclos = EnclosZone.build(self)
+	cannery = CanneryZone.build(self)
+	abri = AbriZone.build(self)
+	doors = {"quay": quay_door, "lab": lab.door, "basin_quay": basin.quay_door, "basin_court": basin.court_door, "dike": dike.gate,
+		"fort": bourg.gate, "enclos_arch": enclos.arch, "enclos_lane": enclos.lane_gate,
+		"cannery_shutter": cannery.shutter, "cannery_lane": cannery.lane_gate,
+		"abri_glacis": abri.glacis_gate, "abri_lane": abri.lane_gate}
+	remedies = [lab.tonique, cafe, basin.sel, dike.rhum, bourg.lambig]
 	_build_lab_windows()
 	Dressing.build(self)
 	# Racks: rifle on the courtyard building, shotgun on the quay warehouse,
@@ -120,6 +134,8 @@ func _ready() -> void:
 		[Vector3(9.0, 0, 15.3), PI, null],
 		[Vector3(16.75, 0, 6.5), PI / 2.0, quay_door],
 		[Vector3(-31.2, 0, -3.6), PI / 2.0, lab.door],
+		[Vector3(-21.0, 0, 86.0), PI / 2.0, bourg.gate],
+		[CanneryZone.CHEST_SPOT, PI, cannery.shutter],
 	]
 	sea_chest.moved.connect(func(_c: SeaChest) -> void: rebake_navigation())
 	for spec: Array in [[1, Vector3(-31.55, 1.1, 2.6), PI / 2.0], [2, Vector3(-6.0, 1.1, 15.55), PI], [3, Vector3(29.8, 1.1, -15.55), 0.0]]:
@@ -171,6 +187,8 @@ func rebake_navigation() -> void:
 func _process(delta: float) -> void:
 	if basin != null:
 		basin.update(delta)
+	if cannery != null:
+		cannery.update(delta)
 	if lighthouse_beam != null and not lighthouse_beam.get_parent().has_meta("stopped"):
 		lighthouse_beam.get_parent().rotate_y(delta * 0.6)
 
@@ -253,6 +271,16 @@ func _make_materials() -> void:
 	mats["setts"] = pbr("cobblestone_large_01", 0.35, Color(0.62, 0.62, 0.62))
 	mats["planks"] = pbr("weathered_planks", 0.5, Color(0.7, 0.66, 0.6))
 	mats["mud"] = pbr("brown_mud_rocks_01", 0.3, Color(0.45, 0.42, 0.38))
+	# The village (lot 6): slate roofs, granite and whitewashed houses,
+	# short grass, painted wooden shutters.
+	mats["slates"] = pbr("roof_slates_02", 0.35, Color(0.62, 0.64, 0.68))
+	# Village granite: the fort's own stone (one quarry for the whole point).
+	mats["granite"] = pbr("stone_wall_04", 0.3, Color(0.66, 0.67, 0.69))
+	mats["plaster"] = pbr("white_plaster_rough_01", 0.3, Color(0.86, 0.85, 0.8))
+	# Zinc-topped packing tables and steel autoclaves (the cannery).
+	mats["zinc"] = _flat(Color(0.42, 0.44, 0.46), 0.42, 0.65)
+	mats["grass"] = pbr("sparse_grass", 0.2, Color(0.62, 0.66, 0.58))
+	mats["shutter_wood"] = _flat(Color(0.16, 0.27, 0.32), 0.7)
 	# Switchboard parts: slate panel, glazed porcelain, bare copper.
 	mats["slate"] = _flat(Color(0.09, 0.1, 0.11), 0.75)
 	mats["porcelain"] = _flat(Color(0.82, 0.8, 0.74), 0.25)
@@ -385,7 +413,8 @@ func cylinder(radius: float, height: float, pos: Vector3, mat: String) -> void:
 func _build_ground() -> void:
 	# Courtyard, quay and lab; the foreshore north of the courtyard. The
 	# tide basin (north-east) builds its own quays around its pit.
-	box(Vector3(64, 0.4, 48), Vector3(0, -0.2, 8), "yard")
+	# Up to the fort's south wall: the glacis beyond is BourgZone's.
+	box(Vector3(64, 0.4, 32.3), Vector3(0, -0.2, 0.15), "yard")
 	box(Vector3(42, 0.4, 16), Vector3(-11, -0.2, -24), "yard")
 
 
@@ -400,8 +429,12 @@ func _build_walls() -> void:
 	var door_b := BasinZone.COURT_DOOR_X + BasinZone.DOOR_WIDTH / 2.0
 	box(Vector3(door_a - 1.5, WALL_H, t), Vector3((1.5 + door_a) / 2.0, y, -HALF), "wall")
 	box(Vector3(HALF - door_b, WALL_H, t), Vector3((door_b + HALF) / 2.0, y, -HALF), "wall")
-	# South wall (z = +HALF), breach at x = 11..14.
-	box(Vector3(HALF + 11.0, WALL_H, t), Vector3((-HALF + 11.0) / 2.0, y, HALF), "wall")
+	# South wall (z = +HALF): the fort's main gate to the village
+	# (BourgZone, x = 1.7..4.3), breach at x = 11..14.
+	var fort_a := BourgZone.GATE_X - BourgZone.GATE_WIDTH / 2.0
+	var fort_b := BourgZone.GATE_X + BourgZone.GATE_WIDTH / 2.0
+	box(Vector3(fort_a + HALF, WALL_H, t), Vector3((-HALF + fort_a) / 2.0, y, HALF), "wall")
+	box(Vector3(11.0 - fort_b, WALL_H, t), Vector3((fort_b + 11.0) / 2.0, y, HALF), "wall")
 	box(Vector3(2.0, WALL_H, t), Vector3(15.0, y, HALF), "wall")
 	# East wall (x = +HALF): quay gate at z = -10.5..-7.5, breach at z = 0.5..3.5.
 	var gate_a := QuayZone.GATE_Z - QuayZone.GATE_WIDTH / 2.0
@@ -464,12 +497,23 @@ func pick_spawn(player_eye: Vector3, rng: RandomNumberGenerator) -> Vector3:
 	return hidden[rng.randi_range(0, mini(2, hidden.size() - 1))]
 
 
-## The basin's and the dike's entries are live only once their zone is open.
+## A zone's own entries are live only once the zone is open; the glacis
+## ones (below the courtyard's south breach) only while the village is shut.
 func spawn_open(point: Vector3) -> bool:
 	if BasinZone.SPAWNS.has(point):
 		return basin.is_open()
 	if DikeZone.SPAWNS.has(point):
 		return dike.is_open()
+	if BourgZone.SPAWNS.has(point):
+		return bourg.is_open()
+	if BourgZone.GLACIS_SPAWNS.has(point):
+		return not bourg.is_open()
+	if EnclosZone.SPAWNS.has(point):
+		return enclos.is_open()
+	if CanneryZone.SPAWNS.has(point):
+		return cannery.is_open()
+	if AbriZone.SPAWNS.has(point):
+		return abri.is_open()
 	return true
 
 

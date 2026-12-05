@@ -70,3 +70,17 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | models/vintage_radio_transceiver | Mateusz Sadek (Poly Haven) | https://polyhaven.com/a/vintage_radio_transceiver | CC0 | postes radio de la quête, textures 512 px ; téléchargé le 02/12/2026 |
 | models/life_jacket | PierreB3D (Poly Haven) | https://polyhaven.com/a/life_jacket | CC0 | gilets de sauvetage de la maison de l'éclusier, textures 512 px ; téléchargé le 02/12/2026 |
 | models/trawler/trawler.glb | MARÉE NOIRE (modèle original, `tools/model_trawler.py`, Blender) | — | CC0 | chalutier latéral breton des années 60 du Quai ; 02/12/2026 |
+| models/cross_pein_hammer | Tics (Poly Haven) | https://polyhaven.com/a/cross_pein_hammer | CC0 | marteau des barricades (vue à la première personne), textures 512 px ; téléchargé le 05/12/2026 |
+| models/WoodenTable_01 | Ethan Place (Poly Haven) | https://polyhaven.com/a/WoodenTable_01 | CC0 | tables de la conserverie et du café, textures 512 px ; téléchargé le 05/12/2026 |
+| models/WoodenChair_01 | Jake Mobley (Poly Haven) | https://polyhaven.com/a/WoodenChair_01 | CC0 | chaise du chœur de la chapelle, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wine_barrel_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/wine_barrel_01 | CC0 | tonneaux du café et de la conserverie, textures 512 px ; téléchargé le 05/12/2026 |
+| models/painted_wooden_bench | Kirill Sannikov (Poly Haven) | https://polyhaven.com/a/painted_wooden_bench | CC0 | bancs du bourg et de la chapelle, textures 512 px ; téléchargé le 05/12/2026 |
+| models/large_castle_door | Tina (Poly Haven) | https://polyhaven.com/a/large_castle_door | CC0 | portes de la chapelle et du fort, textures 512 px ; téléchargé le 05/12/2026 |
+| models/cannon_01 | Yann Kervran, James Ray Cock (Poly Haven) | https://polyhaven.com/a/cannon_01 | CC0 | canon désarmé du glacis du fort, textures 512 px ; téléchargé le 05/12/2026 |
+| models/street_lamp_01 | Josh Dean (Poly Haven) | https://polyhaven.com/a/street_lamp_01 | CC0 | réverbères en fonte du bourg, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wooden_bookshelf_worn | Ulan Cabanilla (Poly Haven) | https://polyhaven.com/a/wooden_bookshelf_worn | CC0 | étagères de la conserverie, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wooden_bucket_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/wooden_bucket_01 | CC0 | seaux du bourg, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wicker_basket_01 | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/wicker_basket_01 | CC0 | paniers à sardines de la conserverie, textures 512 px ; téléchargé le 05/12/2026 |
+| textures/roof_slates_02 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/roof_slates_02 | CC0 | toits d'ardoise du bourg, 1K ; téléchargé le 05/12/2026 |
+| textures/white_plaster_rough_01 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/white_plaster_rough_01 | CC0 | façades chaulées du bourg, 1K ; téléchargé le 05/12/2026 |
+| textures/sparse_grass | Amal Kumar (Poly Haven) | https://polyhaven.com/a/sparse_grass | CC0 | herbe rase de la lande et du cimetière, 1K ; téléchargé le 05/12/2026 |

@@ -134,6 +134,13 @@ static func _build() -> void:
 		return out * 0.5)
 	# Sea chest: a slow, rising and falling minor arpeggio, like a music box
 	# heard underwater (low register, soft attack, no shrill tones).
+	# Cannery steam trap: a broadband hiss (noise with its lows taken out),
+	# fluttering a little, looped while the valve is open.
+	var lp_steam: Array[float] = [0.0]
+	_bank["steam"] = _make(2.0, func(t: float) -> float:
+		var n := rng.randf_range(-1, 1)
+		lp_steam[0] = lerpf(lp_steam[0], n, 0.08)
+		return (n - lp_steam[0]) * 0.5 * (0.85 + 0.15 * sin(TAU * 3.0 * t)), true)
 	_bank["chest"] = _make(3.4, func(t: float) -> float:
 		var notes := [220.0, 261.6, 329.6, 392.0, 329.6, 261.6, 220.0, 196.0]
 		var step := 3.2 / notes.size()

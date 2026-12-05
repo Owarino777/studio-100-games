@@ -291,6 +291,17 @@
 		"Grognement": "Groan",
 		"Planche arrachée": "Plank torn off",
 		"Corne de brume": "Foghorn",
-		"Vanne de chasse": "Flushing sluice"
+		"Vanne de chasse": "Flushing sluice",
+		"VAPEUR DES AUTOCLAVES": "AUTOCLAVE STEAM",
+		"Vanne des autoclaves  ·  %d points (il vous en manque %d)": "Autoclave valve  ·  %d points (%d short)",
+		"Vanne des autoclaves  ·  il faut le courant": "Autoclave valve  ·  needs power",
+		"Vanne des autoclaves  ·  la pression remonte (%d s)": "Autoclave valve  ·  pressure building (%d s)",
+		"[E]  Ouvrir la vanne des autoclaves  ·  %d points": "[E]  Open the autoclave valve  ·  %d points",
+		"Vapeur": "Steam",
+		"L'Abri du canot": "The Lifeboat House",
+		"Lambig de l'Aïeul": "Grandfather's Lambig",
+		"Le Bourg": "The Village",
+		"La Conserverie": "The Cannery",
+		"L'Enclos": "The Parish Close"
 	}
 }

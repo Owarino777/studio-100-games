@@ -25,6 +25,8 @@ const REGEN_DELAY := 4.0
 const REGEN_RATE := 40.0
 ## Two weapons in hand; buying a third replaces the one held.
 const MAX_WEAPONS := 2
+## Weapons carried: two, three with the Lambig de l'Aïeul.
+var max_weapons := MAX_WEAPONS
 const START_WEAPON := "pistol"
 
 const BASE_SENSITIVITY := 0.0022
@@ -193,6 +195,8 @@ func apply_remedy(remedy_id: String) -> void:
 			regen_delay = Economy.SEL_REGEN_DELAY
 			regen_rate = Economy.SEL_REGEN_RATE
 			sprint_speed = Economy.SEL_SPRINT
+		"lambig":
+			max_weapons = Economy.LAMBIG_WEAPONS
 
 
 func owns(id: String) -> bool:
@@ -214,7 +218,7 @@ func give_weapon(id: String) -> void:
 	if remedies.has("cafe"):
 		state.reload_scale = Economy.CAFE_RELOAD
 	var index := weapons.size()
-	if weapons.size() < MAX_WEAPONS:
+	if weapons.size() < max_weapons:
 		weapons.append(state)
 	else:
 		index = current

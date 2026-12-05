@@ -43,6 +43,22 @@ const GUARDIAN_BOUNTY := 1000
 const UPGRADE := 2500
 const UPGRADE_DAMAGE := 1.7
 const UPGRADE_AMMO := 1.5
+## Lot 6, the village (docs/BOURG_PLAN.md): the fort's main gate, then
+## either entry of the parish close and of the cannery.
+const DOOR_FORT := 1000
+const DOOR_ENCLOS := 1250
+const DOOR_CANNERY := 1250
+## Either gate of the lifeboat house (zone 9), off the glacis or the venelle.
+const DOOR_ABRI := 1000
+## Lambig de l'Aïeul (Café du Port): a third weapon carried.
+const LAMBIG := 2000
+const LAMBIG_WEAPONS := 3
+## The cannery's steam trap (autoclaves): price, seconds of steam, damage
+## per second to the Drowned in the line and to a player caught in it.
+const STEAM := 1000
+const STEAM_TIME := 25.0
+const STEAM_DPS := 900.0
+const STEAM_PLAYER_DPS := 30.0
 ## The sea chest: a random weapon.
 const SEA_CHEST := 950
 ## Wall racks (ammunition at half price).

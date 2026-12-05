@@ -259,6 +259,8 @@ func _interaction() -> Array:
 			return ["Poste radio  ·  muet" if not arena.lab.powered else "[E]  Tourner le bouton", tune_radio.bind(radio)]
 	if arena.basin.is_open() and Vector2(at.x - BasinZone.SLUICE.x, at.z - BasinZone.SLUICE.z).length() < 1.8:
 		return [shop.sluice_prompt(), shop.try_flush]
+	if arena.cannery.is_open() and Vector2(at.x - CanneryZone.VALVE.x, at.z - CanneryZone.VALVE.z).length() < 1.8:
+		return [shop.steam_prompt(), shop.try_steam]
 	if arena.lab.bench.can_reach(at):
 		return [arena.lab.bench.prompt(player, arena.lab.powered), shop.try_upgrade]
 	var chest := arena.sea_chest
@@ -282,6 +284,18 @@ func _interaction() -> Array:
 
 ## The basin's water: the player wades (the Drowned do not), and the
 ## flushing sluice drowns whatever stands in the pit, the player included.
+## The cannery's steam: scalds the Drowned in the aisle, and the player.
+func _update_steam(delta: float) -> void:
+	var cannery := arena.cannery
+	if cannery.steaming <= 0.0:
+		return
+	for drowned: Drowned in drowned_alive.duplicate():
+		if cannery.in_steam(drowned.global_position):
+			drowned.take_hit(Economy.STEAM_DPS * delta, false, Vector3.UP)
+	if cannery.in_steam(player.global_position):
+		player.take_damage(Economy.STEAM_PLAYER_DPS * delta, player.global_position + Vector3.UP)
+
+
 func _update_basin(delta: float) -> void:
 	var basin := arena.basin
 	player.speed_scale = 0.5 if basin.depth_at(player.global_position) > 0.35 else 1.0
@@ -443,6 +457,7 @@ func _process(delta: float) -> void:
 			player.point_scale = 1
 	hud.bonus_label.text = Lang.t("DOUBLE PRIME  %d") % ceili(double_time) if double_time > 0.0 else ""
 	_update_basin(delta)
+	_update_steam(delta)
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else prompt(action[0])
 	_update_objective()

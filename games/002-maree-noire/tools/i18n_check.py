@@ -19,9 +19,11 @@ IGNORE = {
     "Galvanised steel", "Trawl net", "KERLANN\\n1868", "III", "MARÉE NOIRE", "Select", "Start",
     "door ", "rack ", "remedy ", "Ultra", "Options", "Extras", "Pause", "OPTIONS", "EXTRAS", "PAUSE",
     "Français", "English", "hors ligne",
+    # Painted signs in the village (part of the place, kept in French).
+    "CAFÉ DU PORT", "CONSERVERIE KERDREUX & FILS", "CANOT DE SAUVETAGE",
 }
 # Files whose literals are developer messages (data validation), not UI.
-SKIP_FILES = ("arms_rig", "drowned.gd", "weapon_data.gd", "platform.gd")
+SKIP_FILES = ("arms_rig", "drowned.gd", "weapon_data.gd", "platform.gd", "map_area.gd")
 
 
 def literals():

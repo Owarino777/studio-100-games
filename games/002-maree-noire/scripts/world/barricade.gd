@@ -32,12 +32,15 @@ var _rest: Array[Transform3D] = []
 var sound := AudioStreamPlayer3D.new()
 
 
-func setup(arena: StationArena, breach_centre: Vector3, breach_along: Vector3, breach_width: float, seed_value: int) -> void:
+## `out`: the side the Drowned come from; by default away from the fort's
+## centre (right for the fort and the village, not for a wall facing it).
+func setup(arena: StationArena, breach_centre: Vector3, breach_along: Vector3, breach_width: float, seed_value: int, out: Vector3 = Vector3.ZERO) -> void:
 	centre = breach_centre
 	along = breach_along
 	width = breach_width
 	outward = Vector3(along.z, 0, -along.x)
-	if outward.dot(Vector3(centre.x, 0, centre.z)) < 0.0:
+	var away := out if out != Vector3.ZERO else Vector3(centre.x, 0, centre.z)
+	if outward.dot(away) < 0.0:
 		outward = -outward
 	var yaw := atan2(along.z, -along.x) + PI
 	sound.position = centre + Vector3(0, 1.2, 0)

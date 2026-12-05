@@ -57,6 +57,28 @@ func try_flush() -> bool:
 	return true
 
 
+func steam_prompt() -> String:
+	var cannery := game.arena.cannery
+	if not game.arena.lab.powered:
+		return "Vanne des autoclaves  ·  il faut le courant"
+	if cannery.steaming > 0.0 or cannery.steam_ready_in > 0.0:
+		return Lang.t("Vanne des autoclaves  ·  la pression remonte (%d s)") % ceili(cannery.steam_ready_in)
+	if game.player.points < Economy.STEAM:
+		return Lang.t("Vanne des autoclaves  ·  %d points (il vous en manque %d)") % [Economy.STEAM, Economy.STEAM - game.player.points]
+	return Lang.t("[E]  Ouvrir la vanne des autoclaves  ·  %d points") % Economy.STEAM
+
+
+## Trap: scalding steam down the cannery's middle aisle.
+func try_steam() -> bool:
+	if not game.arena.lab.powered or not game.player.can_afford(Economy.STEAM) or not game.arena.cannery.vent():
+		return false
+	game.player.spend(Economy.STEAM, "steam")
+	game.hud.sound_cue("Vapeur", CanneryZone.VALVE)
+	game.hud.show_pickup("VAPEUR DES AUTOCLAVES")
+	print("MAREE_STEAM")
+	return true
+
+
 ## One plank back on; pays until the round's repair cap.
 func repair_once(barricade: Barricade) -> bool:
 	if game.repair_cooldown > 0.0 or not barricade.repair():

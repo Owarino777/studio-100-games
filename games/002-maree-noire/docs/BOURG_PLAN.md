@@ -23,8 +23,8 @@ Au sud du fort, au fond de l'anse. Tout est au niveau 0 (le bourg est au pied de
 | Zone | Emprise | Accès (prix) | Sorties |
 |---|---|---|---|
 | 6. Le Bourg | glacis z 16–30, x −40–44 ; rue x −7–7, z 30–62 ; venelles z 44–48 ; chemin creux x −40–−32 ; venelle du calvaire x 34–42 ; place x −24–26, z 62–96 | Porte du fort (1 000), mur sud de la Cour, x = −6 | Cour ; Conserverie (2) ; Enclos (2) |
-| 7. L'Enclos | x 26–54, z 56–104 | porte triomphale sur la place (x = 26, z = 79) ou grille au bout de la venelle (z = 56), 1 250 | Bourg (2) |
-| 8. La Conserverie | x −66–−24, z 46–96 | rideau sur la place (x = −24, z = 79) ou portail du chemin creux (z = 56), 1 250 | Bourg (2) |
+| 7. L'Enclos | x 26–54, z 62–104 | porte triomphale sur la place (x = 26, z = 79) ou grille au bout de la venelle (x = 37,5, z = 62), 1 250 | Bourg (2) |
+| 8. La Conserverie | x −66–−24, z 62–96 | rideau sur la place (x = −24, z = 79) ou portail au bout du chemin creux (x = −35,5, z = 62), 1 250 | Bourg (2) |
 
 Ouvrir une des deux entrées ouvre la zone (comme le Bassin).
 

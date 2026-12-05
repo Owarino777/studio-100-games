@@ -43,6 +43,7 @@ func _run() -> void:
 	await _test_basin()
 	await _test_dike()
 	await _test_lighthouse()
+	await _test_village()
 	await _test_fog_night_and_wave()
 	await _test_players_and_ids()
 	await _test_wall_buys()
@@ -53,6 +54,7 @@ func _run() -> void:
 	await _test_quest_full()
 	await _test_save_and_resume()
 	await _test_achievements()
+	await _test_map_area()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -149,7 +151,9 @@ func _test_overlay_lets_clicks_through() -> void:
 	paused = false
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
-	_expect(game.arena.lamps.size() == 15, "quality presets apply to all fifteen lamps (courtyard, quay, basin, lighthouse)")
+	# 15 in the station, 14 in the village (café, street lamps, chapel,
+	# ossuary, cannery, lifeboat house).
+	_expect(game.arena.lamps.size() == 29, "quality presets apply to all 29 lamps (station and village)")
 	# "Luminosité": the option scales the exposure, and survives a preset change.
 	var brightness := GameSettings.brightness
 	GameSettings.brightness = 1.5
@@ -734,6 +738,85 @@ func _test_dike() -> void:
 	await _frames(30)
 
 
+## Lot 6, the village (docs/BOURG_PLAN.md): the fort's gate, the spawn
+## points that move from the glacis to the village, the Drowned's ways in
+## (boarded garden gates, the shore, the slip), the Lambig's third weapon,
+## the cannery's steam, the lifeboat house.
+func _test_village() -> void:
+	var arena := game.arena
+	var player := game.player
+	var rng := RandomNumberGenerator.new()
+	var picked := false
+	for k in 40:
+		picked = picked or BourgZone.SPAWNS.has(arena.pick_spawn(Vector3(0, 1.6, 80), rng))
+	_expect(not picked and arena.spawn_open(BourgZone.GLACIS_SPAWNS[0]), "shut village: no Drowned from its gardens, the glacis feeds the south breach")
+	_place_player(Vector3(BourgZone.GATE_X, 0.1, StationArena.HALF - 1.6))
+	player.points = Economy.DOOR_FORT
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Le Bourg"), "the fort's gate shows its price")
+	_expect(game.shop.try_open(arena.bourg.gate) and arena.bourg.is_open(), "the fort's gate opens the village")
+	_expect(not arena.spawn_open(BourgZone.GLACIS_SPAWNS[0]) and arena.spawn_open(BourgZone.SPAWNS[0]), "the Drowned now come from the village's gardens, not the glacis")
+	for door: PaidDoor in [arena.enclos.arch, arena.cannery.shutter, arena.abri.glacis_gate]:
+		player.points = door.cost
+		_expect(game.shop.try_open(door), "%s opens (%d)" % [door.zone_name, door.cost])
+	_expect(arena.enclos.is_open() and arena.cannery.is_open() and arena.abri.is_open(), "the parish close, the cannery and the lifeboat house are open")
+	await _frames(240)
+	var map := arena.nav_region.get_navigation_map()
+	for spec: Array in [[BourgZone.SPAWNS[0], BourgZone.CALVARY + Vector3(0, 0, -4)], [EnclosZone.SPAWNS[0], Vector3(35.0, 0, 86.0)],
+			[CanneryZone.SPAWNS[0], Vector3(-48.0, 0, 78.0)], [AbriZone.SPAWNS[0], Vector3(53.0, 0, 33.0)],
+			[Vector3(0, 0, 9), BourgZone.CALVARY + Vector3(0, 0, -4)]]:
+		var path := NavigationServer3D.map_get_path(map, spec[0], spec[1], true)
+		_expect(path.size() > 1 and path[path.size() - 1].distance_to(spec[1]) < 1.0, "Drowned path from %s to %s" % [str(spec[0]), str(spec[1])])
+	# The Lambig: a third weapon (the inventory is put back afterwards).
+	var kept := player.weapons.duplicate()
+	var held := player.current
+	game.restore_power()
+	_place_player(BourgZone.LAMBIG_AT + Vector3(0.8, 0.1, -1.6))
+	player.points = Economy.LAMBIG
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Lambig"), "the Lambig de l'Aïeul is sold at the end of the bar")
+	_expect(game.shop.try_drink(arena.bourg.lambig) and player.max_weapons == 3, "the Lambig is drunk: three weapons carried")
+	for id: String in ["pistol", "rifle", "shotgun"]:
+		player.give_weapon(id)
+	player.give_weapon("smg")
+	_expect(player.weapons.size() == 3, "a third weapon goes in a third hand, a fourth replaces the one held")
+	player.weapons.assign(kept)
+	player.current = held
+	player.max_weapons = Player.MAX_WEAPONS
+	player.remedies.erase("lambig")
+	# The cannery's steam: the Drowned in the aisle are scalded, so is the player.
+	_place_player(CanneryZone.VALVE + Vector3(0.6, 0.1, 0.8))
+	player.points = Economy.STEAM
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("autoclaves"), "the autoclaves' valve shows its price")
+	var victim := game.spawn_drowned(Vector3(-48.0, 0.1, 80.0))
+	victim.global_position = Vector3(-48.0, 0.1, 80.0)
+	victim.hold()
+	_expect(game.shop.try_steam() and arena.cannery.steaming > 0.0, "the valve lets the steam out")
+	await _frames(150)
+	_expect(victim.dead, "a Drowned in the aisle is scalded to death")
+	var before := player.health
+	_place_player(Vector3(-48.0, 0.1, 74.0))
+	await _frames(30)
+	_expect(player.health < before, "the steam burns the player too (%.0f -> %.0f)" % [before, player.health])
+	arena.cannery.steaming = 0.0
+	arena.cannery.update(0.0)
+	player.health = player.max_health
+	_place_player(Vector3(0, 0.1, 9))
+	await _frames(30)
+
+
+## The map grew at least four-fold with lot 6 (MapArea, every door open).
+func _test_map_area() -> void:
+	for door: PaidDoor in game.arena.doors.values():
+		door.open()
+	await _frames(4)
+	game.arena.nav_region.bake_navigation_mesh(false)
+	await _frames(4)
+	var area := MapArea.measure(game.arena)
+	_expect(float(area.total) >= 4.0 * MapArea.BEFORE_LOT_6, "the walkable map is %d m2, x%.2f the map before the village" % [roundi(area.total), area.total / MapArea.BEFORE_LOT_6])
+
+
 ## The lighthouse: climbed from the door to the lantern by its spiral
 ## stair; the Drowned's paths up to the landing and the gallery; the
 ## lantern's page and the lens only from up there.
@@ -933,9 +1016,9 @@ func _test_wall_buys() -> void:
 	var player := game.player
 	var shotgun_rack: WallBuy = null
 	for rack in game.arena.wall_buys:
-		if rack.weapon_id == "shotgun":
+		if rack.weapon_id == "shotgun" and shotgun_rack == null:
 			shotgun_rack = rack
-	_expect(game.arena.wall_buys.size() == 3 and shotgun_rack != null, "three weapon racks in the station")
+	_expect(game.arena.wall_buys.size() == 6 and shotgun_rack != null, "six weapon racks (three in the station, café, cannery, lifeboat house)")
 	_place_player(shotgun_rack.global_position + Vector3(0, -1.35, 1.2))
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Fusil de chasse"), "near a rack, the HUD shows the weapon and price")
