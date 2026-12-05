@@ -330,5 +330,10 @@
 			"walker_speed": 3.2
 		}
 	],
+	"targeting": {
+		"rethink": 0.5,
+		"rule": "nearest standing player, flat distance",
+		"stickiness": 2.0
+	},
 	"version": 1
 }

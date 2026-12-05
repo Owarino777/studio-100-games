@@ -136,3 +136,14 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Touches** : codées `k:<code physique>` ou `m:<bouton>` (AZERTY et QWERTY pareils), validées à la lecture ; on ne remplace que les événements clavier et souris d'une action, la manette et la molette restent.
 - **Tests et fichiers du joueur** : les suites partagent le dossier utilisateur du jeu ; `GameSettings.file`, la sauvegarde et les succès pointent ailleurs pendant les tests.
 - **Règles de référence** : `tools/export_rules.gd` écrit ce que calculent les règles ; un test compare. Changer l'équilibrage = modifier la règle, régénérer, faire le commit des deux.
+
+## Crachin, interface, cibles des Noyés
+
+- **Pluie qui respecte les toits** : `GPUParticles3D` en coordonnées du monde, émis dans une boîte au-dessus de la caméra et décalé contre le vent ; `GPUParticlesCollisionHeightField3D` qui suit la caméra (`follow_camera_enabled`) et ne se recalcule que quand elle bouge ; les gouttes disparaissent au contact (`COLLISION_HIDE_ON_CONTACT`). Le masque exclut la couche des bras et de l'arme, sinon le joueur s'abrite sous sa propre main. Gouttes : boîtes très fines alignées sur leur vitesse (`particle_flag_align_y`), visibles sous tous les angles sans shader. `amount_ratio` fait monter et descendre l'averse sans recréer les particules.
+- **Sol mouillé** : multiplier la rugosité (le scalaire multiplie la texture) par 0,3 et foncer la couleur (× 0,72) ; avec les réflexions en espace écran, les lampes se reflètent. Seuls les matériaux du dehors se mouillent : le sol de la cour a son propre matériau (`yard`), distinct de celui du labo.
+- **Son de pluie à l'abri** : un rayon vers le ciel toutes les 0,4 s ; sous un toit, −9 dB.
+- **SMAA et débandage** (Godot 4.5+) : `Viewport.screen_space_aa = SMAA` quand le MSAA est coupé, `use_debanding` partout ; coût non mesurable sur la machine de référence.
+- **Indicateurs sonores** : tout ce qui joue un son important appelle le groupe `sound_cues` (`call_group`), sans connaître le HUD. Le HUD filtre (réglage, distance, hors du champ de vision) et fusionne un même son proche. Placer les étiquettes loin du centre, sinon elles cachent les invites.
+- **Cible des Noyés** : règle pure `Targeting.choose` (positions, debout, cible actuelle) testée sans scène ; une hystérésis de 2 m évite qu'un Noyé hésite entre deux joueurs côte à côte. Les tests qui figent un Noyé appellent `hold()` (vider la cible ne suffit plus : il la rechoisirait).
+- **Identifiants** : `game.register(node, "Drowned")` donne un numéro et un nom unique (`Drowned_12`) ; la réplication de Godot désigne les nœuds par leur chemin, les deux machines doivent donc les nommer pareil.
+

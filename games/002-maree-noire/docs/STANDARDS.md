@@ -15,9 +15,9 @@ Recherche du 05/12/2026 condensée en règles. Chaque règle dit ce qu'on fait i
 - **Un seul propriétaire par donnée qui compte.** Les points ne changent que par `Player.earn()` et `Player.spend()`, qui vérifient et journalisent. En réseau, ce sera le serveur qui les exécute.
 - **Les données entrent validées.** Tout fichier lu (`data/*.json`, sauvegardes, réglages, succès) est vérifié et borné à la lecture. Une entrée invalide est écartée avec un avertissement, jamais utilisée à moitié (`Cosmetics.parse`, `SaveGame`, `GameSettings.load_once`).
 - **Pas d'accès aux fonctions privées d'une autre classe.** Une fonction en `_` appelée ailleurs doit devenir publique ou être remplacée par une API (dette actuelle : `arena._box`, voir l'audit).
-- **Taille des fichiers** : au-delà de 500 lignes, on découpe par responsabilité. `game.gd` (≈ 950 lignes) est la priorité.
+- **Taille des fichiers** : au-delà de 500 lignes, on découpe par responsabilité. `game.gd` (≈ 620 lignes, une façade) reste le premier à surveiller.
 - **Signaux plutôt qu'interrogation** pour ce qui arrive rarement (succès, points, étapes de quête) ; `_process` seulement pour ce qui change à chaque image.
-- **Hasard de jeu avec un générateur à graine** (`_rng`) ; le hasard purement visuel peut rester global. Condition pour rejouer une partie, déboguer, et synchroniser en réseau.
+- **Hasard de jeu avec un générateur à graine** (`rng`) ; le hasard purement visuel peut rester global. Condition pour rejouer une partie, déboguer, et synchroniser en réseau.
 - **Sauvegardes versionnées** : `SaveGame.VERSION` monte à chaque changement de format, avec une migration ou un refus propre, jamais un crash.
 - **Plateformes isolées** : seul `Platform` parle à Steam (succès, DLC, boutique). Le jeu tourne sans Steam.
 
@@ -54,8 +54,8 @@ Pour MARÉE NOIRE : **coopération à 4 en hôte-serveur** (un joueur héberge),
 Règles dès maintenant, même en solo :
 1. Toute modification de l'état de jeu passe par une fonction qu'un serveur pourrait exécuter seul : points (fait), portes, achats, manches, apparitions, dégâts aux Noyés.
 2. Pas d'état de jeu caché dans l'interface ; l'interface lit l'état et écoute des signaux.
-3. Le joueur n'est pas unique : tout nouveau code qui vise « le joueur » prévoit une liste de joueurs (les Noyés choisissent leur cible).
-4. Les entités ont un identifiant stable (pour les répliquer par réseau).
+3. Le joueur n'est pas unique : tout nouveau code qui vise « le joueur » passe par `game.players`. Les Noyés choisissent leur cible par `Targeting` (fait).
+4. Les entités ont un identifiant stable et un nom unique, donnés par `game.register` (fait pour les Noyés et les caisses).
 5. Hasard de jeu à graine, tiré par le serveur.
 
 ## 6. Monétisation
@@ -80,9 +80,18 @@ D'après les [Game Accessibility Guidelines](https://gameaccessibilityguidelines
 - de l'information qui ne passe pas par la couleur seule ;
 - la possibilité de couper secousses et flou de mouvement ;
 - un champ de vision réglable dans un jeu 3D ;
-- une taille de texte réglable.
+- une taille de texte réglable ;
+- des indications visuelles pour les sons importants (Fortnite affiche ainsi les sons autour du réticule, avec leur direction : [Epic](https://www.epicgames.com/help/fortnite-battle-royale-c-202300000001636/a202300000009892)).
 
 État dans `AUDIT.md`.
+
+## 9. Rendu et assets (recherche du 05/12/2026, suite)
+
+- **Godot 4.6 et 4.7** ([4.6](https://godotengine.org/releases/4.6/), [4.7](https://godotengine.org/releases/4.7/)) : réflexions en espace écran refaites (4.6), réglages du tonemapper AgX, lueur mélangée avant le tonemapper, sondes de réflexion octaédriques, IK en 3D (4.6) ; lumières rectangulaires `AreaLight3D`, sortie HDR, vernis (clearcoat) corrigé (4.7). Le jeu utilise déjà AgX, la lueur, SSR, SSAO et le brouillard volumétrique.
+- **`AreaLight3D`** : ombres douces réalistes, mais dès qu'une seule est dans le champ, toutes les surfaces coûtent plus cher en Forward+ ; la doc la réserve aux cinématiques et aux machines puissantes ([doc Godot](https://docs.godotengine.org/en/4.7/classes/class_arealight3d.html)). Règle : seulement en Ultra, et après une mesure avec `tools/benchmark.gd`.
+- **Sources d'assets** : Poly Haven (déjà utilisé), [ambientCG](https://docs.ambientcg.com/license) (plus de 2 000 matériaux, tout en CC0, usage commercial et redistribution permis) ; sons : Wikimedia Commons par son API (licence lue fichier par fichier). OpenGameArt refuse les robots : on ne le contourne pas, il faut un téléchargement fait par le propriétaire.
+- **Météo** : une nuit sur cinq a son crachin (pluie qui respecte les toits, sol mouillé). C'est visuel seulement : les règles ne changent pas avec la météo.
+- **Personnalisation** : réticule (forme, couleur) ; on garde la règle de `MONETIZATION.md` : tout ce qui touche à la lisibilité ou au confort est gratuit, jamais vendu.
 
 ## 8. Page Steam et lancement
 

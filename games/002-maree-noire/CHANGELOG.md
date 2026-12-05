@@ -1,5 +1,15 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-05 — Treizième demande : rendu, personnalisation, accessibilité, coopération
+
+- **Crachin les nuits de brume** : des gouttes tombent en biais avec le vent de mer autour du joueur. Les toits les arrêtent (labo, abris et phare restent au sec), grâce à une carte des hauteurs de la scène vue d'en haut. Une vraie pluie enregistrée (domaine public) s'étouffe sous un toit. Dehors, le sol fonce et se met à briller en une vingtaine de secondes : les lampes s'y reflètent. Il sèche à l'aube. Coût mesuré : Ultra de 4,00 à 4,04 ms par image. Luminosité moyenne des vues inchangée (36 sec, 39 et 32 mouillé).
+- **Rendu** : anticrénelage SMAA quand le MSAA est coupé (Basse, Moyenne) ; débandage partout, contre les marches visibles dans les dégradés sombres du brouillard.
+- **Options > Interface** : forme du réticule (croix, point, cercle, croix et point) et couleur (blanc, jaune, cyan, vert, magenta), enregistrées.
+- **Indicateurs sonores** (accessibilité, désactivés par défaut) : la corne de brume, la vanne, une planche arrachée et un Noyé qui grogne dans ton dos (à moins de 14 m, hors du champ de vision) s'affichent avec un chevron dans leur direction, pendant 2,5 secondes.
+- **Préparation de la coopération** (phase B, étape 5) : le jeu tient une liste de joueurs. Chaque Noyé choisit sa proie dans cette liste par une règle pure (`Targeting`) : le joueur debout le plus proche ; il garde sa proie si un autre n'est que légèrement plus près (2 m) et réévalue deux fois par seconde. Chaque Noyé et chaque caisse ont un identifiant stable et un nom unique, ce que la réplication réseau demande. La règle entre dans `data/rules_reference.json`, le contrat qu'un portage Roblox devra respecter.
+- Les menus ne donnent plus le focus à un bouton d'une page déjà remplacée (12 erreurs en fin de test disparues).
+- Tests : 112 de règles, 237 de scène.
+
 ## 2026-12-06 — Douzième demande : Roblox, langues, touches, fin de l'assainissement
 
 - **Roblox** étudié (`docs/ROBLOX.md`) : possible comme second jeu en coopération, pas comme export ; ce qui se réutilise (conception, équilibrage, histoire, modèles CC0 allégés), classification « Restricted » réservée aux 18 ans et plus, monétisation, outils (Rojo, Lune), plan en 4 lots, et ce qui bloque (Studio non installé, installation de Lune à valider par le propriétaire).

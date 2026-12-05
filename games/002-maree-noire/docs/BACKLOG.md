@@ -34,7 +34,13 @@ Fait ensuite (douzième demande, 06/12) : `RoundDirector`, anglais, touches réa
 
 À valider en jouant : le jeu en anglais, la page Touches, la taille du texte.
 
-Prochain (phase B de l'audit) : la liste de joueurs et les commandes d'entrée, puis un prototype de coopération à 2. En parallèle, si tu le souhaites : une démo sur itch.io ; le lot 1 de Roblox (après l'installation de Lune).
+Fait ensuite (treizième demande) : crachin des nuits de brume, SMAA et débandage, Options > Interface (réticule, indicateurs sonores), liste de joueurs et cible des Noyés, identifiants.
+
+À valider en jouant : le crachin (trop dense ? gêne la visée ?), le sol mouillé, le son de pluie ; les réticules ; les indicateurs sonores (utiles ? trop nombreux ?).
+
+Pistes ensuite (recherche du 05/12) : mode daltonien des marqueurs de touche ; éclairs lointains les nuits de brume ; `AreaLight3D` pour les néons du labo en Ultra seulement, après mesure ; matériaux ambientCG (CC0) pour varier les murs ; phase B étape 6 (entrées en commandes).
+
+Prochain (phase B de l'audit) : les commandes d'entrée (la liste de joueurs est faite), puis un prototype de coopération à 2. En parallèle, si tu le souhaites : une démo sur itch.io ; le lot 1 de Roblox (après l'installation de Lune).
 Petits restes : lumière dehors au sud pour voir arriver les Noyés depuis le chemin de ronde ; le chalutier en couleurs unies (pas de textures) ; la page d'intro trouvée au départ.
 
 ## Retours de la septième partie (01/12/2026) — traités

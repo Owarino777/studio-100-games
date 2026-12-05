@@ -1,4 +1,4 @@
-# MARÉE NOIRE — audit structurel (05/12/2026, mis à jour le 06/12)
+# MARÉE NOIRE — audit structurel (05/12/2026, mis à jour avec la treizième demande)
 
 But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour qu'il ne parte pas à la dérive. On refait cet audit à chaque grand lot, avec les mêmes mesures.
 
@@ -6,15 +6,15 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 
 | Mesure | Valeur | Repère |
 |---|---|---|
-| Code du jeu | 49 scripts, 9 888 lignes | — |
-| Plus gros fichiers | `lighthouse.gd` et `station_arena.gd` (≈ 630 à 650 lignes, du décor) ; `game.gd` 603 (965 au début de l'audit) | ≤ 500 lignes |
+| Code du jeu | 51 scripts, 10 235 lignes | — |
+| Plus gros fichiers | `lighthouse.gd` et `station_arena.gd` (≈ 630 à 650 lignes, du décor) ; `game.gd` 621 (965 au début de l'audit), `hud.gd` 576 | ≤ 500 lignes |
 | Appels de fonctions privées d'autres classes | 0 (152 au début de l'audit) | 0 |
-| Tests | 105 de règles, 221 de scène, plus le contrôle des traductions, sur GitHub Actions | tous verts |
-| Performance (RTX 4060 Laptop, Ultra, 16 Noyés) | cour 5,7 ms ; galerie du phare 6,6 ms | ≤ 8,3 ms |
+| Tests | 112 de règles, 237 de scène, plus le contrôle des traductions, sur GitHub Actions | tous verts |
+| Performance (RTX 4060 Laptop, Ultra, 16 Noyés) | cour 4,0 ms, sous le crachin 4,04 ms (05/12, sur secteur) ; galerie du phare 6,6 ms | ≤ 8,3 ms |
 | Build | Windows et Linux, test de fumée | reproductible |
 | Pack exporté | 205 Mo (textures BPTC 2k, roches photogrammétriques) | à surveiller |
 | Données validées à l'entrée | armes, cosmétiques, traductions, touches, sauvegarde, réglages, succès | toutes |
-| Règles de référence | `data/rules_reference.json` (manches 1 à 30, prix, récompenses), vérifié par les tests | tout écart est voulu |
+| Règles de référence | `data/rules_reference.json` (manches 1 à 30, prix, récompenses, choix de la cible), vérifié par les tests | tout écart est voulu |
 
 ## Tableau de bord
 
@@ -33,10 +33,10 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 | Performance | ✅ | Dans le budget ; mesure sur batterie peu fiable. |
 | Manette, Steam Deck | ⚠️ | Manette complète, invites [B], pages en 1280×800, taille du texte. Pas testé sur un vrai Deck ni sous Proton. |
 | Langues | ✅ | Français et anglais (`data/i18n/en.json`, 272 messages), langue du système au premier lancement, contrôle automatique en intégration continue. Les panneaux du décor restent en français (choix : le monde est breton) et ne changent qu'au prochain lancement. |
-| Accessibilité | ⚠️ | Champ de vision, mouvements réduits, luminosité, sensibilités, réassignation des touches, taille du texte : faits. Indications visuelles des sons importants (corne de brume, Gardien) : à faire. Pas de dialogue parlé, donc pas de sous-titres requis. |
+| Accessibilité | ✅ | Champ de vision, mouvements réduits, luminosité, sensibilités, réassignation des touches, taille du texte, réticule (forme, couleur), indicateurs sonores avec direction. Pas de dialogue parlé, donc pas de sous-titres requis. Reste possible : mode daltonien pour les marqueurs de touche (blanc, jaune, rouge). |
 | Plateformes, boutique | ✅ | `Platform` isole Steam (succès, DLC, page boutique) ; le jeu tourne sans Steam. |
 | Monétisation | ✅ | Apparences cosmétiques gagnées ou en pack DLC ; aucune boîte à butin, monnaie, minuterie ni avantage payant. |
-| Réseau | ❌ | Un seul joueur partout (les Noyés ciblent `player`, les points sont sur le joueur, les entités n'ont pas d'identifiant). Base posée : registre des points, hasard à graine pour le jeu. |
+| Réseau | ⚠️ | Liste de joueurs, cible choisie par une règle pure (`Targeting`), identifiants et noms uniques (Noyés, caisses), registre des points, hasard à graine. Restent : entrées en commandes, portes et achats exécutés « par le serveur », un vrai second joueur. |
 | Sauvegarde, vie privée | ✅ | Fichiers locaux, aucune donnée envoyée, rien de personnel. |
 | Documentation | ✅ | GDD, carte, histoire, techniques, passation, journal, standards, audit. |
 
@@ -52,13 +52,19 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 Faite le 06/12/2026 : `Shop`, `RoundDirector`, API publique du décor, français et anglais, réassignation des touches, taille du texte.
 
 **Phase B — préparer le réseau** :
-5. Une liste de joueurs (`players`) à la place de `player` ; les Noyés choisissent leur cible ; un identifiant stable par entité.
+5. ~~Une liste de joueurs (`players`) ; les Noyés choisissent leur cible ; un identifiant stable par entité.~~ Fait (treizième demande). Restent les ramassages et la caméra, encore liés au joueur local.
 6. Les entrées du joueur deviennent des commandes (mouvement, tir, interaction), exécutées par la simulation au lieu d'être lues directement au clavier.
 7. Prototype de coopération à 2 en local (deux instances), hôte faisant autorité, Noyés et portes répliqués par `MultiplayerSynchronizer` et `MultiplayerSpawner`.
 
 **Phase C — sortie** :
 8. Page Steamworks (décision et frais du propriétaire), GodotSteam, succès et pack de soutien branchés, icônes des succès.
 9. Test sur Steam Deck et sous Proton, capsule, bande-annonce montrant le jeu dès les 5 premières secondes, captures du vrai jeu.
+
+## Fait avec la treizième demande (05/12/2026)
+
+- Liste de joueurs, règle `Targeting`, identifiants stables (phase B, étape 5).
+- Indicateurs sonores, réticule personnalisable.
+- Crachin, SMAA, débandage, mesurés.
 
 ## Fait le 06/12/2026
 

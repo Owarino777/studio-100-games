@@ -25,6 +25,7 @@ static func build() -> Dictionary:
 			"UPGRADE", "SEA_CHEST", "WALL_RIFLE", "WALL_SHOTGUN", "WALL_SMG"]:
 		prices[key] = _const(Economy, key)
 	return {"version": 1, "max_alive": RoundRules.MAX_ALIVE, "fog_speed": RoundRules.FOG_SPEED,
+		"targeting": {"rule": "nearest standing player, flat distance", "stickiness": Targeting.STICKINESS, "rethink": Targeting.RETHINK},
 		"guardian_health_factor": RoundRules.GUARDIAN_HEALTH, "guardian_speed": RoundRules.GUARDIAN_SPEED,
 		"rewards": {"hit": Economy.reward(false, false), "kill": Economy.reward(true, false), "head_kill": Economy.reward(true, true),
 			"repair": Economy.REPAIR, "repair_cap": Economy.REPAIR_CAP, "wave_bounty": Economy.WAVE_BOUNTY,

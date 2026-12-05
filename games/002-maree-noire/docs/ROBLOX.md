@@ -11,7 +11,7 @@ Recommandation : **sortir d'abord le jeu PC sur Steam**, puis lancer l'adaptatio
 | Élément | Réutilisable ? | Comment |
 |---|---|---|
 | Design (manches, portes, armes au mur, établi, quête) | Oui | Le genre « survie par vagues » existe et marche sur Roblox ; les règles sont décrites dans `GDD.md` et `MAP_PLAN.md`. |
-| Équilibrage | Oui, vérifiable | `data/rules_reference.json` : manches 1 à 30, prix et récompenses, calculés par le jeu. Un portage en Luau devra reproduire exactement ce fichier ; les tests Godot vérifient déjà que le jeu PC y correspond. |
+| Équilibrage | Oui, vérifiable | `data/rules_reference.json` : manches 1 à 30, prix, récompenses et choix de la cible des Noyés (le joueur debout le plus proche, avec 2 m d'hystérésis), calculés par le jeu. Un portage en Luau devra reproduire exactement ce fichier ; les tests Godot vérifient déjà que le jeu PC y correspond. |
 | Textures et modèles Poly Haven (CC0) | Oui, après réduction | Roblox importe le glTF et le FBX, mais limite chaque maillage à environ 20 000 triangles et simplifie au-delà ([Roblox](https://create.roblox.com/docs/en-us/art/modeling/3d-importer.md)). Les rochers photogrammétriques seraient à alléger avec `tools/decimate_rocks.py`. |
 | Chalutier, phare (modélisés par script) | Oui | Exportables en glTF depuis Blender ou Godot, puis importés. |
 | Sons CC0 et CC-BY | Oui | À téléverser sur Roblox, avec les crédits CC-BY affichés dans le jeu. |
@@ -33,6 +33,8 @@ Recommandation : **sortir d'abord le jeu PC sur Steam**, puis lancer l'adaptatio
 ## Outils et méthode
 
 **Rojo** synchronise des fichiers Luau versionnés avec Studio. **Lune** exécute le Luau hors de Studio, pour les tests et l'intégration continue. **Rokit** fixe les versions de ces outils. La documentation de Roblox cite Rojo 7.6.1 et Lune 0.10.4 ([Roblox](https://create.roblox.com/docs/projects/external-tools)).
+
+Ce qui se prépare dès maintenant dans le jeu PC et servira tel quel : les règles pures de `scripts/core/` (dont `Targeting`, la cible des Noyés en coopération), les identifiants d'entités, les indicateurs sonores (sur Roblox, une interface au-dessus du jeu), le crachin (Roblox a sa propre météo : on reprendrait l'intention, pas le code).
 
 Le principe éprouvé est le même qu'ici : des règles pures, testées sans le moteur (`src/shared`), puis des scripts serveur et client.
 
