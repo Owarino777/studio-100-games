@@ -50,8 +50,8 @@ func setup(price: int, zone: String, width: float, height: float, model: String 
 
 func prompt(points: int) -> String:
 	if points >= cost:
-		return "[E]  Ouvrir : %s  ·  %d points" % [zone_name, cost]
-	return "%s  ·  %d points (il vous en manque %d)" % [zone_name, cost, cost - points]
+		return Lang.t("[E]  Ouvrir : %s  ·  %d points") % [Lang.t(zone_name), cost]
+	return Lang.t("%s  ·  %d points (il vous en manque %d)") % [Lang.t(zone_name), cost, cost - points]
 
 
 func can_reach(at: Vector3) -> bool:

@@ -75,6 +75,9 @@ func _ready() -> void:
 	shop = Shop.new(self)
 	rounds = RoundDirector.new(self)
 	GameSettings.load_once()
+	if GameSettings.language.is_empty():
+		GameSettings.language = Lang.default_locale()
+	Lang.apply(GameSettings.language)
 	rng.randomize()
 	arena = StationArena.new()
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -358,7 +361,8 @@ func _notification(what: int) -> void:
 ## Prompts show the button of the device in hand (Steam Deck: glyphs must
 ## match the input in use).
 func prompt(text: String) -> String:
-	return text.replace("[E]", "[B]") if using_pad else text
+	var shown := Lang.t(text)
+	return shown.replace("[E]", "[B]") if using_pad else shown
 
 
 func _input(event: InputEvent) -> void:
@@ -407,7 +411,7 @@ func _process(delta: float) -> void:
 		double_time -= delta
 		if double_time <= 0.0:
 			player.point_scale = 1
-	hud.bonus_label.text = "DOUBLE PRIME  %d" % ceili(double_time) if double_time > 0.0 else ""
+	hud.bonus_label.text = Lang.t("DOUBLE PRIME  %d") % ceili(double_time) if double_time > 0.0 else ""
 	_update_basin(delta)
 	var action: Array = _interaction()
 	hud.interact_label.text = "" if action.is_empty() else prompt(action[0])
@@ -436,13 +440,13 @@ func _update_objective() -> void:
 	if goal.is_empty():
 		hud.set_objective("")
 		return
-	var text: String = goal.text
+	var text := Lang.t(goal.text)
 	var target := _objective_place(goal.target)
 	if target != Vector3.INF:
 		var to := target - player.global_position
 		var metres := Vector2(to.x, to.z).length()
 		if metres > 3.0:
-			text += "  ·  %d m %s" % [roundi(metres), Objectives.bearing(-player.camera.global_basis.z, to)]
+			text += "  ·  %d m %s" % [roundi(metres), Lang.t(Objectives.bearing(-player.camera.global_basis.z, to))]
 	hud.set_objective(text)
 
 

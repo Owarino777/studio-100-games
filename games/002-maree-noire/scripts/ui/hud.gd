@@ -95,7 +95,7 @@ void fragment() {
 	bottom.add_child(weapon_slots)
 	_style(switch_hint, 14, Color(FONT_COLOR, 0.5))
 	switch_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	switch_hint.text = "Molette ou %s : changer d'arme" % GameSettings.key_label(KEY_Q)
+	switch_hint.text = Lang.t("Molette ou %s : changer d'arme") % GameSettings.key_label(KEY_Q)
 	bottom.add_child(switch_hint)
 	var ammo_row := HBoxContainer.new()
 	ammo_row.alignment = BoxContainer.ALIGNMENT_END
@@ -233,7 +233,7 @@ func _rebuild_slots() -> void:
 		var slot := Label.new()
 		_style(slot, 20, FONT_COLOR)
 		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		slot.text = "%s   %d" % [player.weapons[i].data.display_name.to_upper(), i + 1]
+		slot.text = "%s   %d" % [player.weapons[i].data.shown_name().to_upper(), i + 1]
 		weapon_slots.add_child(slot)
 		_slot_labels.append(slot)
 
@@ -288,7 +288,7 @@ func _next_achievement() -> void:
 		achievement_label.offset_top = 56
 		achievement_label.offset_right = -28
 		add_child(achievement_label)
-	achievement_label.text = "SUCCÈS\n%s" % _achievements_queue[0]
+	achievement_label.text = Lang.t("SUCCÈS\n%s") % Lang.t(_achievements_queue[0])
 	achievement_label.modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(achievement_label, "modulate:a", 1.0, 0.4)
@@ -308,7 +308,7 @@ func show_pickup(text: String) -> void:
 
 
 func show_note(title: String, text: String) -> void:
-	_note_title.text = title.to_upper()
+	_note_title.text = Lang.t(title).to_upper()
 	_note_text.text = text
 	note_panel.visible = true
 
@@ -395,7 +395,7 @@ func _process(delta: float) -> void:
 	remedies_label.text = "  ·  ".join(tags)
 	for i in _slot_labels.size():
 		_slot_labels[i].modulate.a = 1.0 if i == player.current else 0.38
-	kills_label.text = "%d Noyés · %d à la tête" % [player.kills, player.headshots]
+	kills_label.text = Lang.t("%d Noyés · %d à la tête") % [player.kills, player.headshots]
 	if fps_label.visible:
 		fps_label.text = "%d i/s · %.1f ms" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0)]
 	_hurt = move_toward(_hurt, 0.0, delta * 0.8)
@@ -497,7 +497,7 @@ class HealthBar extends Control:
 		var ratio := clampf(player.health / player.max_health, 0.0, 1.0)
 		var font: Font = UiTheme.TYPE
 		var colour := Color(0.92, 0.9, 0.84) if ratio > 0.4 else Color(1.0, 0.3, 0.25)
-		draw_string(font, Vector2(0, 14), "SANTÉ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(colour, 0.75))
+		draw_string(font, Vector2(0, 14), Lang.t("SANTÉ"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(colour, 0.75))
 		# A thin bar with a dark hairline: no filled black slab behind it.
 		var bar := Rect2(0, 26, size.x, 8)
 		draw_rect(bar.grow(1.0), Color(0, 0, 0, 0.35), false, 2.0)

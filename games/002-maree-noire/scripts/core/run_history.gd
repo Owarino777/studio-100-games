@@ -43,7 +43,7 @@ static func best_round(runs: Array) -> int:
 static func describe(run: Dictionary) -> String:
 	var seconds := int(run.get("seconds", 0))
 	var quest := int(run.get("quest", 0))
-	return "%s  ·  %s  ·  manche %d  ·  %d Noyés (%d tête)  ·  %d min%s" % [
-		str(run.get("date", "")).substr(0, 16), ENDS.get(str(run.get("end", "")), "?"), int(run.get("round", 0)),
+	return Lang.t("%s  ·  %s  ·  manche %d  ·  %d Noyés (%d tête)  ·  %d min%s") % [
+		str(run.get("date", "")).substr(0, 16), Lang.t(ENDS.get(str(run.get("end", "")), "?")), int(run.get("round", 0)),
 		int(run.get("kills", 0)), int(run.get("headshots", 0)), seconds / 60,
-		"  ·  secret %d/7" % quest if quest > 0 else ""]
+		Lang.t("  ·  secret %d/7") % quest if quest > 0 else ""]

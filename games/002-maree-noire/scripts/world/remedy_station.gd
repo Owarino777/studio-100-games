@@ -55,7 +55,7 @@ func setup(remedy_id: String, remedy_title: String, price: int, colour: Color) -
 		bottle.position = Vector3(-0.4 + k * 0.2, size.y * 0.55, size.z / 2.0 + 0.08)
 		add_child(bottle)
 	var sign := Label3D.new()
-	sign.text = title.to_upper()
+	sign.text = Lang.t(title).to_upper()
 	sign.font_size = 48
 	sign.pixel_size = 0.004
 	sign.modulate = Color(0.95, 0.9, 0.78)
@@ -82,7 +82,7 @@ func prompt(points: int, powered: bool, owned: bool) -> String:
 	if owned:
 		return ""
 	if not powered:
-		return "%s  ·  il faut le courant" % title
+		return Lang.t("%s  ·  il faut le courant") % Lang.t(title)
 	if points < cost:
-		return "%s  ·  %d points (il vous en manque %d)" % [title, cost, cost - points]
-	return "[E]  Boire : %s  ·  %d points" % [title, cost]
+		return Lang.t("%s  ·  %d points (il vous en manque %d)") % [Lang.t(title), cost, cost - points]
+	return Lang.t("[E]  Boire : %s  ·  %d points") % [Lang.t(title), cost]

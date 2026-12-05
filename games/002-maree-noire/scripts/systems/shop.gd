@@ -38,10 +38,10 @@ func sluice_prompt() -> String:
 	if not game.arena.lab.powered:
 		return "Vanne de chasse  ·  il faut le courant"
 	if basin.flushing > 0.0 or basin.flush_ready_in > 0.0:
-		return "Vanne de chasse  ·  le bassin se remplit (%d s)" % ceili(basin.flush_ready_in)
+		return Lang.t("Vanne de chasse  ·  le bassin se remplit (%d s)") % ceili(basin.flush_ready_in)
 	if game.player.points < Economy.SLUICE:
-		return "Vanne de chasse  ·  %d points (il vous en manque %d)" % [Economy.SLUICE, Economy.SLUICE - game.player.points]
-	return "[E]  Ouvrir la vanne de chasse  ·  %d points" % Economy.SLUICE
+		return Lang.t("Vanne de chasse  ·  %d points (il vous en manque %d)") % [Economy.SLUICE, Economy.SLUICE - game.player.points]
+	return Lang.t("[E]  Ouvrir la vanne de chasse  ·  %d points") % Economy.SLUICE
 
 
 ## Trap: the sea through the pit for a few seconds.
@@ -94,7 +94,7 @@ func try_chest() -> bool:
 	if chest.state == SeaChest.State.OFFERING:
 		var id := chest.take()
 		game.player.give_weapon(id)
-		game.hud.show_pickup(SeaChest.title(id).to_upper())
+		game.hud.show_pickup(Lang.t(SeaChest.title(id)).to_upper())
 		game.achievements.unlock("CHEST")
 		print("MAREE_CHEST took %s" % id)
 		return true
@@ -127,7 +127,7 @@ func try_buy(rack: WallBuy) -> bool:
 		return false
 	game.player.give_weapon(rack.weapon_id)
 	game.audio.pickup.play()
-	game.hud.show_pickup(("MUNITIONS : " if owned else "") + rack.title.to_upper())
+	game.hud.show_pickup((Lang.t("MUNITIONS : ") if owned else "") + Lang.t(rack.title).to_upper())
 	print("MAREE_BUY %s %s" % [rack.weapon_id, "ammo" if owned else "weapon"])
 	return true
 
@@ -140,6 +140,6 @@ func try_drink(station: RemedyStation) -> bool:
 		return false
 	game.player.apply_remedy(station.id)
 	game.audio.pickup.play()
-	game.hud.show_pickup(station.title.to_upper())
+	game.hud.show_pickup(Lang.t(station.title).to_upper())
 	print("MAREE_REMEDY %s" % station.id)
 	return true

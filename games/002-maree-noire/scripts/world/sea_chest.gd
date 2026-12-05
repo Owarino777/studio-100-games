@@ -65,7 +65,7 @@ func _ready() -> void:
 	_part(_lid, Vector3(1.12, 0.1, 0.62), Vector3(0, 0.05, 0.3), paint)
 	_part(_lid, Vector3(1.14, 0.03, 0.06), Vector3(0, 0.1, 0.58), brass)
 	var sign := Label3D.new()
-	sign.text = "CAISSE DE BORD\n%d" % Economy.SEA_CHEST
+	sign.text = Lang.t("CAISSE DE BORD\n%d") % Economy.SEA_CHEST
 	sign.font_size = 36
 	sign.pixel_size = 0.0035
 	sign.modulate = Color(0.95, 0.88, 0.7)
@@ -113,10 +113,10 @@ func prompt(points: int) -> String:
 	match state:
 		State.CLOSED:
 			if points < Economy.SEA_CHEST:
-				return "Caisse de bord  ·  %d points (il vous en manque %d)" % [Economy.SEA_CHEST, Economy.SEA_CHEST - points]
-			return "[E]  Ouvrir la caisse de bord  ·  %d points" % Economy.SEA_CHEST
+				return Lang.t("Caisse de bord  ·  %d points (il vous en manque %d)") % [Economy.SEA_CHEST, Economy.SEA_CHEST - points]
+			return Lang.t("[E]  Ouvrir la caisse de bord  ·  %d points") % Economy.SEA_CHEST
 		State.OFFERING:
-			return "[E]  Prendre : %s" % title(result)
+			return Lang.t("[E]  Prendre : %s") % Lang.t(title(result))
 	return ""
 
 

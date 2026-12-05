@@ -29,7 +29,7 @@ func setup(note_id: String, note_title: String, note_text: String) -> void:
 	add_child(page)
 	# Typed lines, too small to read from afar: an invitation to come closer.
 	var lines := Label3D.new()
-	lines.text = "%s\n\n%s" % [title.to_upper(), text.substr(0, 120) + "…"]
+	lines.text = "%s\n\n%s" % [Lang.t(title).to_upper(), Lang.t(text).substr(0, 120) + "…"]
 	lines.font = UiTheme.TYPE
 	lines.font_size = 14
 	lines.pixel_size = 0.0007

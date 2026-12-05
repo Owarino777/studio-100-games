@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_test_economy_curve(weapons)
 	_test_objectives()
 	_test_cosmetics()
+	_test_lang()
 	_expect(RoundRules.is_guardian_round(10) and RoundRules.is_guardian_round(20) and not RoundRules.is_guardian_round(5), "the Guardian every tenth round")
 	_expect(RoundRules.is_fog_night(5) and RoundRules.is_fog_night(10) and not RoundRules.is_fog_night(3) and not RoundRules.is_fog_night(0), "a fog night every fifth round")
 	if OS.get_cmdline_user_args().has("--force-failure"):
@@ -258,6 +259,14 @@ func _test_economy_curve(weapons: Array[WeaponData]) -> void:
 	var everything := Economy.WALL_RIFLE + Economy.WALL_SHOTGUN + Economy.WALL_SMG + Economy.DOOR_QUAY + Economy.DOOR_LAB \
 		+ Economy.TONIQUE + Economy.CAFE + Economy.SEA_CHEST
 	_expect(totals[2] < everything, "round 3 cannot buy everything: choices matter (%d < %d)" % [totals[2], everything])
+
+
+## Languages: the English table loads whole, placeholders kept.
+func _test_lang() -> void:
+	_expect(Lang.same_placeholders("Gagnez %d points (%d / %d)", "Earn %d points (%d / %d)") and not Lang.same_placeholders("%d min %02d s", "%d min"), "placeholders are compared in order")
+	var table := Lang.load_table("res://data/i18n/en.json", "en")
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/i18n/en.json")).messages
+	_expect(table != null and table.get_message_count() == raw.size(), "the English table loads whole (%d / %d)" % [table.get_message_count() if table != null else 0, raw.size()])
 
 
 ## Cosmetics: data validated at the boundary; a bad finish is dropped.

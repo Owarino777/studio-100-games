@@ -14,6 +14,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The suite reads French text: same language on every machine (CI is English).
+	GameSettings.load_once()
+	GameSettings.language = "fr"
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
 	game.auto_start = false
 	game.save_enabled = false
@@ -1076,6 +1079,33 @@ func _test_achievements() -> void:
 	game.apply_settings()
 	game.menu.show_achievements(ach.describe(), ach.done.size(), Achievements.LIST.size())
 	_expect(game.menu.mode == "achievements" and game.menu.subtitle.text.contains("/ %d" % Achievements.LIST.size()), "the Succès page lists them all")
+	# English: menus, banners, prompts, pages and achievements switch over.
+	Lang.apply("en")
+	game.menu.show_title()
+	var english: PackedStringArray = []
+	for b in game.menu.buttons.get_children():
+		if b is Button:
+			english.append((b as Button).atr((b as Button).text))
+	_expect(english.has("Options") and (english.has("Play") or english.has("New game")) and english.has("Quit"), "the title menu in English (%s)" % ", ".join(english))
+	_expect(Lang.t("Manche %d") % 3 == "Round 3" and game.prompt("[E]  Réarmer le disjoncteur") == "[E]  Reset the breaker", "banners and prompts in English")
+	var untranslated: PackedStringArray = []
+	for note in game.quest.notes:
+		for text: String in [note.title, note.text]:
+			if Lang.t(text) == text:
+				untranslated.append(text.substr(0, 30))
+	for id: String in Achievements.LIST:
+		for text: String in [Achievements.LIST[id][0], Achievements.LIST[id][1]]:
+			if Lang.t(text) == text and text != "Ultra":
+				untranslated.append(text.substr(0, 30))
+	for id: String in Cosmetics.ids():
+		if Lang.t(Cosmetics.spec(id).title) == Cosmetics.spec(id).title:
+			untranslated.append(Cosmetics.spec(id).title)
+	for weapon in game.player.arsenal.values():
+		if Lang.t(weapon.base_name) == weapon.base_name:
+			untranslated.append(weapon.base_name)
+	_expect(untranslated.is_empty(), "every page, achievement, finish and weapon has its English text (%s)" % ", ".join(untranslated))
+	Lang.apply("fr")
+	_expect(Lang.t("Manche %d") % 3 == "Manche 3", "and back to French")
 	game.menu.close()
 	paused = false
 

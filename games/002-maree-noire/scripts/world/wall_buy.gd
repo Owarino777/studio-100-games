@@ -31,7 +31,7 @@ func setup(id: String, weapon_title: String, price: int) -> void:
 	model.position = Vector3(0.18 if id == "pistol" else 0.05, -0.02, 0.06)
 	add_child(model)
 	var sign := Label3D.new()
-	sign.text = "%s\n%d" % [title.to_upper(), cost]
+	sign.text = "%s\n%d" % [Lang.t(title).to_upper(), cost]
 	sign.font_size = 40
 	sign.pixel_size = 0.0035
 	sign.modulate = Color(0.95, 0.88, 0.7)
@@ -63,9 +63,9 @@ func prompt(player: Player) -> String:
 	if owned:
 		for weapon in player.weapons:
 			if weapon.data.id == weapon_id and weapon.reserve >= weapon.data.reserve and weapon.ammo >= weapon.data.mag:
-				return "%s  ·  munitions pleines" % title
+				return Lang.t("%s  ·  munitions pleines") % Lang.t(title)
 	var price := price_for(player)
 	var verb := "Munitions" if owned else "Acheter"
 	if player.points < price:
-		return "%s : %s  ·  %d points (il vous en manque %d)" % [verb, title, price, price - player.points]
-	return "[E]  %s : %s  ·  %d points" % [verb, title, price]
+		return Lang.t("%s : %s  ·  %d points (il vous en manque %d)") % [Lang.t(verb), Lang.t(title), price, price - player.points]
+	return Lang.t("[E]  %s : %s  ·  %d points") % [Lang.t(verb), Lang.t(title), price]

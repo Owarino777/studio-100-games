@@ -44,7 +44,7 @@ func _ready() -> void:
 		ring.position = Vector3(0.65, 1.0 + k * 0.045, -0.15)
 		add_child(ring)
 	var sign := Label3D.new()
-	sign.text = "ÉTABLI DE LA MARÉE\n%d" % Economy.UPGRADE
+	sign.text = Lang.t("ÉTABLI DE LA MARÉE\n%d") % Economy.UPGRADE
 	sign.font_size = 36
 	sign.pixel_size = 0.0035
 	sign.modulate = Color(0.85, 0.97, 0.95)
@@ -79,10 +79,10 @@ func prompt(player: Player, powered: bool) -> String:
 		return "Établi de la marée  ·  il faut le courant"
 	var weapon := player.weapons[player.current]
 	if weapon.data.upgraded:
-		return "%s  ·  déjà amélioré" % weapon.data.display_name
+		return Lang.t("%s  ·  déjà amélioré") % weapon.data.shown_name()
 	if player.points < Economy.UPGRADE:
-		return "Améliorer  ·  %d points (il vous en manque %d)" % [Economy.UPGRADE, Economy.UPGRADE - player.points]
-	return "[E]  Améliorer : %s  ·  %d points" % [weapon.data.display_name, Economy.UPGRADE]
+		return Lang.t("Améliorer  ·  %d points (il vous en manque %d)") % [Economy.UPGRADE, Economy.UPGRADE - player.points]
+	return Lang.t("[E]  Améliorer : %s  ·  %d points") % [weapon.data.shown_name(), Economy.UPGRADE]
 
 
 func _part(size: Vector3, pos: Vector3, mat: Material) -> void:

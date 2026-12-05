@@ -98,7 +98,7 @@ static func how_to_get(id: String) -> String:
 	var source: String = spec(id).get("source", "")
 	if source.begins_with("achievement:"):
 		var ach: Array = Achievements.LIST.get(source.trim_prefix("achievement:"), [])
-		return "Succès « %s »" % ach[0] if not ach.is_empty() and not ach[2] else "Succès secret"
+		return Lang.t("Succès « %s »") % Lang.t(ach[0]) if not ach.is_empty() and not ach[2] else Lang.t("Succès secret")
 	if source.begins_with("pack:"):
-		return String(catalog().packs.get(source.trim_prefix("pack:"), {}).get("title", "Pack de soutien"))
+		return Lang.t(String(catalog().packs.get(source.trim_prefix("pack:"), {}).get("title", "Pack de soutien")))
 	return ""

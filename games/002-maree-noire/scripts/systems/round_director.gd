@@ -48,14 +48,14 @@ func start_round(round_number: int) -> void:
 	if fog_night:
 		# Fog night: the foghorn sounds all night long.
 		foghorn_timer = 4.0
-		game.hud.show_banner("Nuit de brume · Manche %d" % round_number)
+		game.hud.show_banner(Lang.t("Nuit de brume · Manche %d") % round_number)
 		game.audio.bell.play()
 	elif spring:
 		# Spring tide: the harbour bell rings three times (quest hint).
-		game.hud.show_banner("Grande marée · Manche %d" % round_number)
+		game.hud.show_banner(Lang.t("Grande marée · Manche %d") % round_number)
 		game.audio.spring_bell.play()
 	else:
-		game.hud.show_banner("Manche %d" % round_number)
+		game.hud.show_banner(Lang.t("Manche %d") % round_number)
 		game.audio.bell.play()
 	game.quest.on_round(round_number)
 	game.save_run()

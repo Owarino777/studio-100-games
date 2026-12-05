@@ -26,6 +26,8 @@ static var reduced_motion := false
 static var pad_sensitivity := 1.0
 ## Weapon finish worn (Cosmetics), "Vestiaire" in Extras.
 static var finish := "origine"
+## Language (Lang): French or English; the system's on first launch.
+static var language := ""
 static var _loaded := false
 
 
@@ -42,6 +44,7 @@ static func load_once(path: String = PATH) -> void:
 	show_fps = bool(cfg.get_value("video", "show_fps", false))
 	brightness = clampf(float(cfg.get_value("video", "brightness", 1.0)), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
 	finish = str(cfg.get_value("profile", "finish", "origine"))
+	language = str(cfg.get_value("profile", "language", ""))
 	fov = clampf(float(cfg.get_value("video", "fov", 90.0)), FOV_MIN, FOV_MAX)
 	reduced_motion = bool(cfg.get_value("video", "reduced_motion", false))
 	pad_sensitivity = clampf(float(cfg.get_value("controls", "pad_sensitivity", 1.0)), 0.3, 3.0)
@@ -49,7 +52,7 @@ static func load_once(path: String = PATH) -> void:
 
 static func fps_cap_label() -> String:
 	var cap: int = FPS_CAPS[fps_cap]
-	return "illimité" if cap == 0 else str(cap)
+	return Lang.t("illimité") if cap == 0 else str(cap)
 
 
 ## Label printed on the player's own keyboard for a physical key
@@ -88,6 +91,7 @@ static func save(path: String = PATH) -> void:
 	cfg.set_value("video", "fps_cap", fps_cap)
 	cfg.set_value("video", "brightness", brightness)
 	cfg.set_value("profile", "finish", finish)
+	cfg.set_value("profile", "language", language)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "reduced_motion", reduced_motion)
 	cfg.set_value("controls", "pad_sensitivity", pad_sensitivity)

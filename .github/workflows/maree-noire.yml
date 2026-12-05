@@ -24,6 +24,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Translations
+        working-directory: ${{ env.GAME }}
+        run: python3 tools/i18n_check.py
+
       - name: Godot ${{ env.GODOT }}
         run: |
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT}/Godot_v${GODOT}_linux.x86_64.zip"

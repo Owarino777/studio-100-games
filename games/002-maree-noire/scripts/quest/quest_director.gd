@@ -151,7 +151,7 @@ func interaction(at: Vector3) -> Array:
 		return ["[E]  Monter la lentille de secours", light_beacon]
 	for note in notes:
 		if note.can_reach(at):
-			return ["[E]  Lire : %s" % note.title, read.bind(note)]
+			return [Lang.t("[E]  Lire : %s") % Lang.t(note.title), read.bind(note)]
 	var bench := game.arena.lab.bench
 	if has_vial and bench.can_reach(at):
 		return ["[E]  Déposer la fiole", use_vial]
@@ -164,7 +164,7 @@ func interaction(at: Vector3) -> Array:
 			if absf(at.x - CASIERS_X[i]) < absf(at.x - CASIERS_X[nearest]):
 				nearest = i
 		if not searched.has(nearest + 1) and not shards.has("casier"):
-			return ["[E]  Fouiller le casier %s" % ["I", "II", "III"][nearest], search.bind(nearest + 1)]
+			return [Lang.t("[E]  Fouiller le casier %s") % ["I", "II", "III"][nearest], search.bind(nearest + 1)]
 	return []
 
 
@@ -235,7 +235,7 @@ func _add_shard(shard_id: String) -> void:
 	if shards.has(shard_id):
 		return
 	shards.append(shard_id)
-	game.hud.show_pickup("ÉCLAT DE LENTILLE  %d / 3" % shards.size())
+	game.hud.show_pickup(Lang.t("ÉCLAT DE LENTILLE  %d / 3") % shards.size())
 	if shards.size() == 3:
 		set_stage(5)
 

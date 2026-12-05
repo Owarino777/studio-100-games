@@ -4,6 +4,8 @@ extends RefCounted
 
 var id := ""
 var display_name := ""
+## The weapon's name in the data (French), before any "Grande Marée".
+var base_name := ""
 var damage := 0.0
 var head := 1.0
 var rate := 1.0
@@ -56,6 +58,7 @@ static func from_dict(d: Dictionary) -> WeaponData:
 	var w := WeaponData.new()
 	w.id = str(d.get("id", ""))
 	w.display_name = str(d.get("name", w.id))
+	w.base_name = w.display_name
 	w.damage = float(d.get("damage", 0))
 	w.head = float(d.get("head", 1.0))
 	w.rate = float(d.get("rate", 0))
@@ -124,3 +127,9 @@ func damage_at(distance: float) -> float:
 static func ttk(hp: float, per_shot: float, rounds_per_second: float) -> Vector2:
 	var shots := ceili(hp / per_shot)
 	return Vector2(shots, (shots - 1) / rounds_per_second)
+
+
+## The name the player reads, in their language.
+func shown_name() -> String:
+	var name := Lang.t(base_name if not base_name.is_empty() else display_name)
+	return Lang.t("%s « Grande Marée »") % name if upgraded else name

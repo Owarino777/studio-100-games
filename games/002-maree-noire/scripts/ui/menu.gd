@@ -75,7 +75,7 @@ func show_title() -> void:
 	_open("title", "MARÉE NOIRE", "Kerlann, 1974. À chaque marée, les Noyés remontent.")
 	var saved := SaveGame.read() if offer_continue else {}
 	if not saved.is_empty():
-		_button("Continuer  ·  manche %d" % int(saved.round), continue_pressed.emit, true)
+		_button(Lang.t("Continuer  ·  manche %d") % int(saved.round), continue_pressed.emit, true)
 	_button("Nouvelle partie" if not saved.is_empty() else "Jouer", play_pressed.emit, saved.is_empty())
 	_button("Options", show_options.bind(show_title))
 	_button("Extras", show_extras)
@@ -90,6 +90,12 @@ func show_options(back: Callable = Callable()) -> void:
 	_open("options", "OPTIONS", "")
 	_button("Image", show_video, true)
 	_button("Contrôles", show_input)
+	var language := _button(Lang.t("Langue : %s") % Lang.NAMES[GameSettings.language], func() -> void: pass)
+	language.pressed.connect(func() -> void:
+		GameSettings.language = Lang.LOCALES[(Lang.LOCALES.find(GameSettings.language) + 1) % Lang.LOCALES.size()]
+		Lang.apply(GameSettings.language)
+		_changed()
+		show_options())
 	_button("Retour", back)
 
 
@@ -138,7 +144,7 @@ func show_journal(pages: Array) -> void:
 	if not pages.is_empty():
 		var parts: PackedStringArray = []
 		for page: Array in pages:
-			parts.append("%s\n%s" % [str(page[0]).to_upper(), page[1]])
+			parts.append("%s\n%s" % [Lang.t(str(page[0])).to_upper(), Lang.t(page[1])])
 		text = "\n\n".join(parts)
 	_open("journal", "CARNET", text)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -147,7 +153,7 @@ func show_journal(pages: Array) -> void:
 
 ## End of the secret quest.
 func show_ending(seconds: float, round_number: int, kills: int, headshots: int) -> void:
-	_open("ending", "LE PHARE S'ÉTEINT", "La lentille brille, puis se tait. La mer se retire de Kerlann, pour cette nuit.\n\nTemps : %d min %02d s  ·  Manche %d  ·  %d Noyés  ·  %d à la tête" % [int(seconds) / 60, int(seconds) % 60, round_number, kills, headshots])
+	_open("ending", "LE PHARE S'ÉTEINT", Lang.t("La lentille brille, puis se tait. La mer se retire de Kerlann, pour cette nuit.\n\nTemps : %d min %02d s  ·  Manche %d  ·  %d Noyés  ·  %d à la tête") % [int(seconds) / 60, int(seconds) % 60, round_number, kills, headshots])
 	_button("Continuer la nuit", resume_pressed.emit, true)
 	_button("Menu principal", title_pressed.emit)
 
@@ -156,7 +162,7 @@ func show_ending(seconds: float, round_number: int, kills: int, headshots: int) 
 func show_history(runs: Array) -> void:
 	var text := "Aucune nuit terminée pour l'instant."
 	if not runs.is_empty():
-		var lines: PackedStringArray = ["Record : manche %d  ·  %d nuits" % [RunHistory.best_round(runs), runs.size()], ""]
+		var lines: PackedStringArray = [Lang.t("Record : manche %d  ·  %d nuits") % [RunHistory.best_round(runs), runs.size()], ""]
 		for run: Dictionary in runs.slice(0, 12):
 			lines.append(RunHistory.describe(run))
 		text = "\n".join(lines)
@@ -179,9 +185,9 @@ func show_achievements(lines: Array, got: int, total: int) -> void:
 func show_locker(rows: Array) -> void:
 	_open("locker", "VESTIAIRE", "Finitions d'armes : purement cosmétiques.")
 	for row: Dictionary in rows:
-		var label: String = row.title
+		var label := Lang.t(row.title)
 		if row.worn:
-			label += "   ·   portée"
+			label += Lang.t("   ·   portée")
 		elif not row.owned:
 			label += "   ·   " + String(row.how)
 		var b := _button(label, finish_chosen.emit.bind(String(row.id)))
@@ -197,7 +203,7 @@ func show_controls() -> void:
 
 
 func show_death(round_number: int, kills: int, headshots: int) -> void:
-	_open("death", "ENGLOUTI", "Manche %d  ·  %d Noyés  ·  %d à la tête" % [round_number, kills, headshots])
+	_open("death", "ENGLOUTI", Lang.t("Manche %d  ·  %d Noyés  ·  %d à la tête") % [round_number, kills, headshots])
 	_button("Rejouer", restart_pressed.emit, true)
 	_button("Menu principal", title_pressed.emit)
 	_button("Quitter", quit_pressed.emit)
@@ -225,31 +231,31 @@ func _open(new_mode: String, heading: String, text: String) -> void:
 ## Picture and comfort: quality, brightness, field of view, motion.
 func show_video() -> void:
 	_open("video", "IMAGE", "")
-	var quality := _button("Qualité : %s" % GameSettings.QUALITIES[GameSettings.quality], func() -> void: pass, true)
+	var quality := _button(Lang.t("Qualité : %s") % Lang.t(GameSettings.QUALITIES[GameSettings.quality]), func() -> void: pass, true)
 	quality.pressed.connect(func() -> void:
 		GameSettings.quality = (GameSettings.quality + 1) % GameSettings.QUALITIES.size()
-		quality.text = "Qualité : %s" % GameSettings.QUALITIES[GameSettings.quality]
+		quality.text = Lang.t("Qualité : %s") % Lang.t(GameSettings.QUALITIES[GameSettings.quality])
 		_changed())
-	_stepper(func() -> String: return "Luminosité : %d %%" % roundi(GameSettings.brightness * 100.0),
+	_stepper(func() -> String: return Lang.t("Luminosité : %d %%") % roundi(GameSettings.brightness * 100.0),
 		func(step: float) -> void:
 			GameSettings.brightness = clampf(snappedf(GameSettings.brightness + step, 0.1), GameSettings.BRIGHTNESS_MIN, GameSettings.BRIGHTNESS_MAX))
-	_stepper(func() -> String: return "Champ de vision : %d°" % roundi(GameSettings.fov),
+	_stepper(func() -> String: return Lang.t("Champ de vision : %d°") % roundi(GameSettings.fov),
 		func(step: float) -> void:
 			GameSettings.fov = clampf(GameSettings.fov + step * 50.0, GameSettings.FOV_MIN, GameSettings.FOV_MAX))
-	var motion := _button("Mouvements réduits : %s" % ("oui" if GameSettings.reduced_motion else "non"), func() -> void: pass)
+	var motion := _button(Lang.t("Mouvements réduits : %s") % Lang.t("oui" if GameSettings.reduced_motion else "non"), func() -> void: pass)
 	motion.pressed.connect(func() -> void:
 		GameSettings.reduced_motion = not GameSettings.reduced_motion
-		motion.text = "Mouvements réduits : %s" % ("oui" if GameSettings.reduced_motion else "non")
+		motion.text = Lang.t("Mouvements réduits : %s") % Lang.t("oui" if GameSettings.reduced_motion else "non")
 		_changed())
-	var cap := _button("Limite d'images/s : %s" % GameSettings.fps_cap_label(), func() -> void: pass)
+	var cap := _button(Lang.t("Limite d'images/s : %s") % GameSettings.fps_cap_label(), func() -> void: pass)
 	cap.pressed.connect(func() -> void:
 		GameSettings.fps_cap = (GameSettings.fps_cap + 1) % GameSettings.FPS_CAPS.size()
-		cap.text = "Limite d'images/s : %s" % GameSettings.fps_cap_label()
+		cap.text = Lang.t("Limite d'images/s : %s") % GameSettings.fps_cap_label()
 		_changed())
-	var fps := _button("Compteur d'images/s : %s" % ("oui" if GameSettings.show_fps else "non"), func() -> void: pass)
+	var fps := _button(Lang.t("Compteur d'images/s : %s") % Lang.t("oui" if GameSettings.show_fps else "non"), func() -> void: pass)
 	fps.pressed.connect(func() -> void:
 		GameSettings.show_fps = not GameSettings.show_fps
-		fps.text = "Compteur d'images/s : %s" % ("oui" if GameSettings.show_fps else "non")
+		fps.text = Lang.t("Compteur d'images/s : %s") % Lang.t("oui" if GameSettings.show_fps else "non")
 		_changed())
 	_button("Retour", show_options)
 
@@ -258,10 +264,10 @@ func show_video() -> void:
 func show_input() -> void:
 	_open("input", "CONTRÔLES", "")
 	_button("Voir les commandes", show_controls, true)
-	_stepper(func() -> String: return "Sensibilité souris : %.1f" % GameSettings.sensitivity,
+	_stepper(func() -> String: return Lang.t("Sensibilité souris : %.1f") % GameSettings.sensitivity,
 		func(step: float) -> void:
 			GameSettings.sensitivity = clampf(snappedf(GameSettings.sensitivity + step, 0.1), 0.2, 3.0))
-	_stepper(func() -> String: return "Visée manette : %.1f" % GameSettings.pad_sensitivity,
+	_stepper(func() -> String: return Lang.t("Visée manette : %.1f") % GameSettings.pad_sensitivity,
 		func(step: float) -> void:
 			GameSettings.pad_sensitivity = clampf(snappedf(GameSettings.pad_sensitivity + step, 0.1), 0.3, 3.0))
 	_button("Retour", show_options)

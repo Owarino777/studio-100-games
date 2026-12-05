@@ -118,16 +118,16 @@ func describe() -> Array:
 	for id: String in LIST:
 		var spec: Array = LIST[id]
 		var got := done.has(id)
-		var name: String = spec[0] if got or not spec[2] else "Succès secret"
-		var text: String = spec[1] if got or not spec[2] else "Quelque chose, au bout de la nuit."
+		var name := Lang.t(spec[0] if got or not spec[2] else "Succès secret")
+		var text := Lang.t(spec[1] if got or not spec[2] else "Quelque chose, au bout de la nuit.")
 		var extra := progress(id)
 		(earned if got else rest).append("%s — %s%s" % [name, text, ("  %s" % extra) if not extra.is_empty() else ""])
 	var lines := []
 	if not earned.is_empty():
-		lines.append("OBTENUS")
+		lines.append(Lang.t("OBTENUS"))
 		lines.append_array(earned)
 		lines.append("")
 	if not rest.is_empty():
-		lines.append("À OBTENIR")
+		lines.append(Lang.t("À OBTENIR"))
 		lines.append_array(rest)
 	return lines
