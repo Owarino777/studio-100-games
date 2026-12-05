@@ -1,4 +1,4 @@
-# MARÉE NOIRE — audit structurel (05/12/2026)
+# MARÉE NOIRE — audit structurel (05/12/2026, mis à jour le 06/12)
 
 But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour qu'il ne parte pas à la dérive. On refait cet audit à chaque grand lot, avec les mêmes mesures.
 
@@ -6,14 +6,15 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 
 | Mesure | Valeur | Repère |
 |---|---|---|
-| Code du jeu | 47 scripts, 9 534 lignes | — |
-| Plus gros fichier | `game.gd`, 735 lignes (965 au début de l'audit) | ≤ 500 lignes |
+| Code du jeu | 49 scripts, 9 888 lignes | — |
+| Plus gros fichiers | `lighthouse.gd` et `station_arena.gd` (≈ 630 à 650 lignes, du décor) ; `game.gd` 603 (965 au début de l'audit) | ≤ 500 lignes |
 | Appels de fonctions privées d'autres classes | 0 (152 au début de l'audit) | 0 |
-| Tests | 101 de règles, 209 de scène, sur GitHub Actions | tous verts |
+| Tests | 105 de règles, 221 de scène, plus le contrôle des traductions, sur GitHub Actions | tous verts |
 | Performance (RTX 4060 Laptop, Ultra, 16 Noyés) | cour 5,7 ms ; galerie du phare 6,6 ms | ≤ 8,3 ms |
 | Build | Windows et Linux, test de fumée | reproductible |
 | Pack exporté | 205 Mo (textures BPTC 2k, roches photogrammétriques) | à surveiller |
-| Données validées à l'entrée | armes, cosmétiques, sauvegarde, réglages, succès | toutes |
+| Données validées à l'entrée | armes, cosmétiques, traductions, touches, sauvegarde, réglages, succès | toutes |
+| Règles de référence | `data/rules_reference.json` (manches 1 à 30, prix, récompenses), vérifié par les tests | tout écart est voulu |
 
 ## Tableau de bord
 
@@ -25,14 +26,14 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 | Lisibilité, ambiance | ✅ | Netteté et nuit corrigées, mesurées sur captures. Option Luminosité. |
 | Règles séparées et testées | ✅ | `scripts/core/` sans scène ; 101 tests. |
 | Propriété des données | ⚠️ | Points centralisés (`earn`/`spend`, journal) ; portes, manches, apparitions et dégâts encore modifiés depuis plusieurs endroits. |
-| Découpage du code | ⚠️ | Achats sortis dans `Shop`, sons dans `GameAudio`, commandes dans `InputSetup` ; plus aucun appel privé croisé. Reste dans `game.gd` : manches et apparitions, interactions, sauvegarde, branchements d'interface. |
+| Découpage du code | ✅ | `Shop` (achats), `RoundDirector` (la nuit), `GameAudio`, `InputSetup`, `Lang` ; plus aucun appel privé croisé. `game.gd` garde les interactions, la sauvegarde et les branchements d'interface (603 lignes, une façade pour le reste). |
 | Données validées | ✅ | Armes, cosmétiques (testé avec des données cassées), sauvegarde versionnée. |
 | Tests, CI | ✅ | Deux suites en local et sur GitHub Actions. `scene_runner.gd` est long (1 094 lignes) mais fiable. |
 | Build reproductible | ✅ | `-Action Export` + test de fumée de l'exécutable. Signature de code et icône à faire. |
 | Performance | ✅ | Dans le budget ; mesure sur batterie peu fiable. |
-| Manette, Steam Deck | ⚠️ | Manette complète, invites [B], pages en 1280×800. Pas testé sur un vrai Deck ni sous Proton. Taille de texte non réglable. |
-| Langues | ❌ | Tout le texte est en français, écrit en dur dans le code. |
-| Accessibilité | ⚠️ | Champ de vision, mouvements réduits, luminosité, sensibilités : faits. Réassignation des touches, taille du texte, indications sonores visuelles : absents. Le jeu n'a pas de dialogue parlé, donc pas de sous-titres requis. |
+| Manette, Steam Deck | ⚠️ | Manette complète, invites [B], pages en 1280×800, taille du texte. Pas testé sur un vrai Deck ni sous Proton. |
+| Langues | ✅ | Français et anglais (`data/i18n/en.json`, 272 messages), langue du système au premier lancement, contrôle automatique en intégration continue. Les panneaux du décor restent en français (choix : le monde est breton) et ne changent qu'au prochain lancement. |
+| Accessibilité | ⚠️ | Champ de vision, mouvements réduits, luminosité, sensibilités, réassignation des touches, taille du texte : faits. Indications visuelles des sons importants (corne de brume, Gardien) : à faire. Pas de dialogue parlé, donc pas de sous-titres requis. |
 | Plateformes, boutique | ✅ | `Platform` isole Steam (succès, DLC, page boutique) ; le jeu tourne sans Steam. |
 | Monétisation | ✅ | Apparences cosmétiques gagnées ou en pack DLC ; aucune boîte à butin, monnaie, minuterie ni avantage payant. |
 | Réseau | ❌ | Un seul joueur partout (les Noyés ciblent `player`, les points sont sur le joueur, les entités n'ont pas d'identifiant). Base posée : registre des points, hasard à graine pour le jeu. |
@@ -41,18 +42,14 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 
 ## Risques, du plus grave au moins grave
 
-1. **`game.gd` encore gros** (735 lignes). Les manches et les apparitions doivent en sortir (`RoundDirector`) avant le réseau, puisqu'un serveur doit pouvoir faire tourner les règles sans l'interface.
-2. **Pas de traduction possible.** Plus on ajoute de texte en dur, plus la reprise est longue ; c'est bloquant pour la page Steam.
-3. **Un seul joueur dans le code.** Plus on attend, plus il y a d'endroits à reprendre.
-4. **Pas de partie humaine sur les lots 4 et 5.** Des systèmes entiers (phare, Gardien, brume, succès) ne sont validés que par les tests.
+1. **Pas de partie humaine sur les lots 4 et 5.** Des systèmes entiers (phare, Gardien, brume, succès, Vestiaire, manette, langues) ne sont validés que par les tests.
+2. **Un seul joueur dans le code.** Plus on attend, plus il y a d'endroits à reprendre.
+3. **Tout nouveau texte doit entrer dans `en.json`** (le contrôle en CI le rappelle).
 
 ## Feuille de route
 
 **Phase A — assainir** (avant tout nouveau contenu) :
-1. ~~`Shop`~~ (fait). Sortir de `game.gd` un `RoundDirector` (manches, apparitions, brume, Gardien, vague finale).
-2. ~~API publique du bâtisseur de décor~~ (fait : `arena.box()`, `QuayZone.model()`…).
-3. Faire passer tous les textes par `tr()` avec une table française, puis anglaise.
-4. Ajouter la réassignation des touches et la taille du texte.
+Faite le 06/12/2026 : `Shop`, `RoundDirector`, API publique du décor, français et anglais, réassignation des touches, taille du texte.
 
 **Phase B — préparer le réseau** :
 5. Une liste de joueurs (`players`) à la place de `player` ; les Noyés choisissent leur cible ; un identifiant stable par entité.
@@ -62,6 +59,14 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 **Phase C — sortie** :
 8. Page Steamworks (décision et frais du propriétaire), GodotSteam, succès et pack de soutien branchés, icônes des succès.
 9. Test sur Steam Deck et sous Proton, capsule, bande-annonce montrant le jeu dès les 5 premières secondes, captures du vrai jeu.
+
+## Fait le 06/12/2026
+
+- `RoundDirector` sorti de `game.gd` (735 → 603 lignes avec la façade).
+- Français et anglais, réglage Langue, contrôle des traductions en CI, outil de captures par langue.
+- Réassignation des touches (échange en cas de conflit, réinitialisation), taille du texte.
+- Les tests n'écrivent plus jamais le fichier de réglages du joueur.
+- `data/rules_reference.json` : le contrat des règles pour tout portage (Roblox : `ROBLOX.md`).
 
 ## Fait le 05/12/2026 à la suite de cet audit
 

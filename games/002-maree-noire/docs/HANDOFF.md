@@ -1,4 +1,4 @@
-# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, onze demandes)
+# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, douze demandes)
 
 À lire pour reprendre le travail dans une nouvelle session.
 
@@ -11,7 +11,8 @@
 - Histoire de référence : `docs/STORY.md` (le fort de Kerlann, la station de 1961, la Fosse, le gendarme maritime).
 - Dixième retour traité : nuit moins sombre (lune, ambiance, hublots allumés, option Luminosité), 23 succès prêts pour Steam (`docs/PUBLISHING.md`), chalutier texturé.
 - Onzième demande (05/12) : règles du projet `docs/STANDARDS.md`, audit `docs/AUDIT.md` (à relire avant tout lot), monétisation `docs/MONETIZATION.md` ; exports et CI ; Vestiaire ; manette ; `Shop`, `GameAudio`, `InputSetup`.
-- Tests : `CORE_TESTS passed=101`, `SCENE_TESTS passed=209` ; aussi sur GitHub Actions (`.github/workflows/maree-noire.yml`). (`tools/MareeNoire.ps1 -Action Test`).
+- Douzième demande (06/12) : `RoundDirector`, anglais (`data/i18n/en.json` ; tout nouveau texte y entre, `tools/i18n_check.py`), touches, taille du texte, `data/rules_reference.json` (regénérer avec `tools/export_rules.gd` après un changement d'équilibrage voulu), étude Roblox `docs/ROBLOX.md`.
+- Tests : `CORE_TESTS passed=105`, `SCENE_TESTS passed=221` ; aussi sur GitHub Actions (`.github/workflows/maree-noire.yml`). (`tools/MareeNoire.ps1 -Action Test`).
 - Build : `-Action Export` (Windows et Linux, test de fumée).
 - Captures du vrai rendu : `-Action Capture` (toutes les zones, le Gardien) ; `tools/capture_guardian.gd` pour le boss seul ; points de vue libres : `tools/capture_view.gd -- <dossier> nom:x,y,z:cx,cy,cz` ; performance : `tools/benchmark.gd` (fenêtre au premier plan, sur secteur ; `-- lab` ou `-- phare` pour d'autres scènes).
 - Assets : `python tools/fetch_polyhaven.py --list|--models|--textures` (API Poly Haven) ; rochers lourds : sources dans `build/asset_sources/` (PH_ROOT), puis `tools/decimate_rocks.py` dans Blender 5.3 (installé sur ce poste).
@@ -22,7 +23,7 @@ Voir `BACKLOG.md`, « Après le lot 4 » : le Bassin, la fosse inondée, la vann
 
 ## Prochain lot
 
-Suivre la feuille de route de `docs/AUDIT.md` (phase A : `RoundDirector`, `tr()`, réassignation) ; décision Steamworks du propriétaire. Liste complète : `BACKLOG.md`.
+Phase B de `docs/AUDIT.md` (liste de joueurs, commandes d'entrée, prototype de coopération) ; décisions du propriétaire : Steamworks, Roblox (Lune, Studio), démo itch.io. Liste complète : `BACKLOG.md`.
 
 ## Règles de travail
 

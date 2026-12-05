@@ -128,3 +128,11 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Succès** : un seul catalogue (noms d'API Steam), débloqué dans le jeu et transmis à Steam seulement si l'extension est présente (`Engine.has_singleton`) ; aucune dépendance obligatoire. Les tests et outils n'écrivent jamais le fichier du joueur (`persist = save_enabled`).
 - **Textures sur un modèle sans UV** : remplacer les matériaux par leur nom après chargement, en triplanaire ; dans l'espace de l'objet (`uv1_world_triplanar = false`) s'il bouge, sinon la texture glisse. Choisir des textures dont le sens des lames convient à la face (bordés de coque dans la longueur).
 - **Inscription sur une coque courbe** : calculer la largeur de la coque à l'endroit voulu depuis le script de modélisation, et tourner le `Label3D` selon l'évasement ; `double_sided = false` pour ne pas la lire en miroir à travers la coque.
+
+## Langues, touches, règles de référence
+
+- **Traduire sans réécrire** : le texte français sert de clé. Les `Label` et `Button` traduisent seuls un texte qui est exactement une clé ; une phrase assemblée passe par `Lang.t("…%d…") % valeur` **avant** le formatage, et un texte passé en majuscules se traduit avant `to_upper()`. La langue de secours du projet doit être le français, sinon Godot retombe sur l'anglais quand il n'y a pas de table française. Lire `atr(button.text)` pour tester le texte affiché (`text` rend la clé).
+- **Contrôle** : `python tools/i18n_check.py` liste les textes non traduits et les clés périmées (échec en intégration continue sur une clé périmée). Les noms de touches donnés par le système sont en anglais : les touches courantes ont un nom français, traduit comme le reste.
+- **Touches** : codées `k:<code physique>` ou `m:<bouton>` (AZERTY et QWERTY pareils), validées à la lecture ; on ne remplace que les événements clavier et souris d'une action, la manette et la molette restent.
+- **Tests et fichiers du joueur** : les suites partagent le dossier utilisateur du jeu ; `GameSettings.file`, la sauvegarde et les succès pointent ailleurs pendant les tests.
+- **Règles de référence** : `tools/export_rules.gd` écrit ce que calculent les règles ; un test compare. Changer l'équilibrage = modifier la règle, régénérer, faire le commit des deux.

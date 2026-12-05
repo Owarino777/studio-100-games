@@ -12,14 +12,15 @@ Le jeu est fait avec Godot, qui exporte pour Windows, Linux et macOS : c'est exa
 - **Licences** : tout est CC0 ou CC-BY crédité, donc vendable ; garder `assets/CREDITS.md` à jour et l'écran Crédits.
 - **Accès anticipé** possible pour sortir tôt avec deux ou trois zones et faire évoluer le jeu avec les joueurs.
 
-## Roblox : un autre jeu, pas un portage
+## Roblox : un second jeu, pas un portage
 
-Roblox n'accepte pas de jeu Godot : tout se refait dans Roblox Studio, en langage Luau, avec les outils, les modèles et les règles de Roblox.
+Étude détaillée : `ROBLOX.md`. En bref : tout le code est à réécrire en Luau, mais la conception, l'équilibrage (`data/rules_reference.json`), l'histoire et une partie des modèles se réutilisent. Il faut choisir entre une violence modérée (public large) et le label « Restricted », réservé aux 18 ans et plus.
 
-À savoir :
-- **Rien ne se réutilise directement** : ni le code, ni les scènes, ni les shaders. Seules les idées, la carte et une partie des modèles 3D (après conversion) peuvent servir.
-- **Public plus jeune** et règles de contenu strictes : le sang et l'horreur sont limités, ce qui change le ton de MARÉE NOIRE.
-- **Multijoueur et économie Robux** natifs : un mode zombies coopératif y a sa place, mais c'est un projet à part.
+## Faire tester et diffuser, sans attendre Steam
+
+- **itch.io, dès maintenant** : gratuit, et la part du site est réglable (10 % par défaut, de 0 à 100 %) ([itch.io](https://itch.io/updates/introducing-open-revenue-sharing)). Idéal pour une démo gratuite et des retours de joueurs ; `-Action Export` produit les builds.
+- **Steam Playtest**, une fois la page Steam créée : une application de test gratuite, rattachée au jeu. Les joueurs s'inscrivent depuis la page du jeu (et peuvent l'ajouter à leur liste de souhaits), on admet le nombre voulu, sans clés ([Steamworks](https://partner.steamgames.com/doc/features/playtest)).
+- **Steam Next Fest** : l'édition de février 2027 a été annulée ; la prochaine est en **juin 2027 (14 au 21)**, avec des inscriptions jusqu'au **25 avril 2027**, puis octobre 2027 ([Steamworks](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027)). Il faut une page Steam publiée et une démo.
 
 ## Recommandation
 

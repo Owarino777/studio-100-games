@@ -35,7 +35,8 @@ Recherche du 05/12/2026 condensée en règles. Chaque règle dit ce qu'on fait i
 - **PC d'abord** : Windows et Linux (Linux = Steam Deck et Proton).
 - **Manette complète** : tout le jeu se joue avec la disposition par défaut, et les invites montrent les boutons du périphérique utilisé. C'est une exigence de la vérification Steam Deck ([Valve](https://partner.steamgames.com/doc/steamdeck/compat)).
 - **Écran 1280×800** : toutes les pages de menu y tiennent (testé). Le texte doit rester lisible à 30 cm : 12 px visés, 9 px au minimum selon Valve.
-- **Langues** : plus de 60 % des utilisateurs de Steam ne l'utilisent pas en anglais ([source](https://presskit.gg/field-guides/steam-page-optimization-guide)). Avant la page Steam, tous les textes doivent passer par une table de traduction (français et anglais au minimum).
+- **Langues** : plus de 60 % des utilisateurs de Steam ne l'utilisent pas en anglais ([source](https://presskit.gg/field-guides/steam-page-optimization-guide)). Tout texte du joueur entre dans `data/i18n/en.json` (français et anglais aujourd'hui ; d'autres langues = un fichier de plus).
+- **Roblox** : un second jeu en coopération, pas un portage (`ROBLOX.md`) ; l'équilibrage commun est `data/rules_reference.json`.
 - **Mobile et consoles** : pas avant un PC solide. Un FPS souris-clavier ne se porte pas tel quel sur un téléphone.
 
 ## 5. Réseau (préparation de la coopération)

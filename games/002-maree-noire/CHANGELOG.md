@@ -1,5 +1,16 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-06 — Douzième demande : Roblox, langues, touches, fin de l'assainissement
+
+- **Roblox** étudié (`docs/ROBLOX.md`) : possible comme second jeu en coopération, pas comme export ; ce qui se réutilise (conception, équilibrage, histoire, modèles CC0 allégés), classification « Restricted » réservée aux 18 ans et plus, monétisation, outils (Rojo, Lune), plan en 4 lots, et ce qui bloque (Studio non installé, installation de Lune à valider par le propriétaire).
+- **Diffusion** (`docs/PUBLISHING.md`) : itch.io tout de suite, Steam Playtest, Next Fest de juin 2027 (inscriptions jusqu'au 25 avril 2027 ; celui de février 2027 est annulé).
+- **Anglais** : tout le texte du jeu se traduit (`data/i18n/en.json`, 272 messages ; le français reste la clé), réglage Langue (celle du système au premier lancement), langue de secours française, contrôle `tools/i18n_check.py` en intégration continue, captures par langue (`tools/capture_lang.gd`).
+- **Touches réassignables** (Contrôles > Touches : on clique, on appuie ; un conflit échange les touches ; enregistré ; réinitialisation ; la manette garde sa disposition). Les invites et la carte des commandes montrent les vraies touches. **Taille du texte** 100, 115 ou 130 %.
+- **`RoundDirector`** : la nuit (manches, apparitions, brume, Gardien, vague finale, butin, bonus) sort de `game.gd` (603 lignes avec la façade).
+- **Règles de référence** : `data/rules_reference.json` (manches 1 à 30, prix, récompenses) écrit par `tools/export_rules.gd` et vérifié par les tests. Un changement d'équilibrage est toujours voulu, et tout portage a un contrat à respecter.
+- Les tests et outils n'écrivent plus jamais le fichier de réglages du joueur.
+- Tests : 105 de règles, 221 de scène.
+
 ## 2026-12-05 — Onzième demande : recherche, audit et assainissement
 
 - **Recherche** condensée en règles du projet (`docs/STANDARDS.md`, avec sources) : architecture, tests, plateformes et Steam Deck, préparation du réseau (modèle à serveur faisant autorité), monétisation éthique et lois européennes, accessibilité, page Steam.

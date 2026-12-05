@@ -30,7 +30,11 @@ Fait ensuite (dixième retour) : nuit moins sombre et option Luminosité ; 23 su
 
 Fait ensuite (onzième demande, 05/12) : recherche et règles (`STANDARDS.md`), audit (`AUDIT.md`), exports reproductibles, intégration continue, Vestiaire et monétisation cosmétique (`MONETIZATION.md`), manette, champ de vision, mouvements réduits, points centralisés, `game.gd` découpé.
 
-Prochain, dans l'ordre de l'audit : `RoundDirector` ; toutes les phrases par `tr()` (français puis anglais) ; réassignation des touches et taille du texte ; puis la liste de joueurs et les commandes d'entrée (préparation de la coopération).
+Fait ensuite (douzième demande, 06/12) : `RoundDirector`, anglais, touches réassignables, taille du texte, règles de référence, étude Roblox (`ROBLOX.md`), diffusion (itch.io, Steam Playtest, Next Fest de juin 2027).
+
+À valider en jouant : le jeu en anglais, la page Touches, la taille du texte.
+
+Prochain (phase B de l'audit) : la liste de joueurs et les commandes d'entrée, puis un prototype de coopération à 2. En parallèle, si tu le souhaites : une démo sur itch.io ; le lot 1 de Roblox (après l'installation de Lune).
 Petits restes : lumière dehors au sud pour voir arriver les Noyés depuis le chemin de ronde ; le chalutier en couleurs unies (pas de textures) ; la page d'intro trouvée au départ.
 
 ## Retours de la septième partie (01/12/2026) — traités
