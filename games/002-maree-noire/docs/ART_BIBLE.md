@@ -55,6 +55,12 @@ Les sources et licences de chaque fichier sont tenues à jour dans `assets/CREDI
 - **Règles** : rien dans une porte, une entrée de ruelle, l'approche d'une barricade ou la boucle du calvaire (test) ; les petits objets ne gênent pas les pieds (pas de collision) ; les gros servent de couvert ; chaque objet a une raison d'être là.
 - **Matières faites en code** : toile de jute tissée (sacs), filets taillés en losanges, traînées mouillées (décalques qui brillent).
 
+## Les trois zones (quinzième demande, suite)
+
+- **Une histoire par zone**, racontée par les objets : l'Enclos (les morts que la mer a gardés, la Toussaint passée, les absents sortis de leurs tombes vides), la Conserverie (la dernière équipe de 1971, les sardinières, la machine arrêtée), l'Abri du canot (l'équipage appelé le 13 qui n'est jamais venu, la mémoire des sauvetages, la tempête).
+- **Détails d'époque vérifiés** : chrysanthèmes de novembre, ex-voto marin suspendu dans la nef (tradition des chapelles de marins), coiffes et tabliers des sardinières, cônes de tempête au mât des signaux, canot pointu aux deux bouts.
+- **Les dates se vérifient** : un jour de la semaine se calcule (le 14 novembre 1974 était un jeudi).
+
 ## Son
 
 - Tirs : attaque sèche, corps grave, queue de réverbération courte, avec 3 variantes par arme.

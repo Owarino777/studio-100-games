@@ -1,12 +1,26 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-05 — Quinzième demande (suite) : les trois autres zones habillées, chaîne qualité
+
+- **L'Enclos** (« habille les trois autres zones pareil ») : cénotaphes gravés « péri en mer » (dont la famille Abgrall du Saint-Yves), chrysanthèmes de la Toussaint, croix celtique, maquette de chalutier suspendue en ex-voto dans la nef, saint et chandeliers à l'autel, cierges, bannière de la paroisse, lancettes éclairées par la lune, tapis rouge ; trois dalles poussées sur des tombes vides et les traînées depuis la grève (les absents sont sortis), le tas de terre et les outils du fossoyeur, brume entre les rangs, une barque retournée sur la grève.
+- **La Conserverie** : la chaudière et sa cheminée de granit (visible depuis la place), sacs de sel, caisses, paniers empilés, l'avis de fermeture (30 juin 1971) et l'affiche du cinquantenaire de la grève des Penn Sardin (Douarnenez, 1924), tabliers et coiffes aux patères, la pointeuse, des boîtes de sardines sur les tables et par terre, des grilles de séchage, une verrière cassée avec un rayon de lune et de la saumure au sol, les traînées depuis la cale.
+- **L'Abri du canot** : le canot a une vraie coque (`BoatHull` : pointue aux deux bouts, peinte dehors, bois dedans ; c'était un prisme blanc), son nom et sa timonerie ; les rails jusqu'à la cale, le câble du treuil, les cirés jaunes et les suroîts, les avirons, les glènes, l'établi, le tableau des sauvetages (le Saint-Yves en 1947, les recherches à la digue en 1966), le mât des signaux de tempête avec ses deux cônes, un youyou retourné, une ancre, filets et casiers.
+- **Incohérences trouvées et corrigées** : une étagère plantée dans la porte ouest du hall de la conserverie ; un gilet de sauvetage accroché dans la porte latérale de l'abri ; l'affiche du fest-noz annonçait « samedi 17 novembre », un dimanche en 1974 ; les bancs du canot traversaient sa coque ; le nom du canot était à moitié dans la coque.
+- **Nouveau test** : aucun objet de décor dans une embrasure de porte, vérifié en le faisant échouer avec l'ancienne étagère ; chemins des Noyés à travers chaque zone habillée.
+- **Chaîne qualité** (`docs/QUALITY.md`) :
+  - **pilote automatique** (`tests/bot_tour.gd`) : le vrai joueur traverse toute la carte (22 étapes, environ 670 m), vérifie les invites, échoue s'il tombe ou reste coincé ; dans `-Action Test` et la CI ;
+  - **journal de session local** (`Telemetry`) : manches, achats, morts (zone, position), temps d'image par manche, sessions mal fermées ; rien n'est envoyé ; synthèse par `tools/telemetry_report.py` ;
+  - **rapport de bug** sur **F8** (et Extras) : version, système, réglages, endroit, derniers événements, copié dans le presse-papiers ;
+  - version et commit sous le titre (`BuildInfo`, écrits par l'export) ; moniteurs Godot `maree/…` ; modèle de ticket GitHub.
+- Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=328`, `BOT_TOUR passed=22`. Preuve : `docs/evidence/37-enclos-conserverie-abri.jpg`.
+
 ## 2026-12-05 — Quinzième demande : bourg habillé, mains, sons, musique, cinématique
 
 - **Le bourg n'est plus vide** (« ça fait vide, garde une vraie DA ») : un décor qui raconte trois histoires sans texte, d'après les conventions des cartes Zombies de Black Ops 3 (densité d'objets, flaques de lumière chaude dans la nuit froide, feux, narration par le décor), avec des objets à nous (`BourgDressing`, `docs/ART_BIBLE.md` « Le bourg ») :
   - **l'évacuation du 13 novembre 1974** : valises sur la route du fort, voiture sous sa bâche, diable renversé, terrasse du Café du Port renversée, papiers dans la rue ;
   - **la veille** : barrage des gendarmes devant la Porte du fort (barrières de police rayées, caisses, un feu), sacs de sable contre la marée autour du calvaire ;
   - **la mer dans les rues** : traînées mouillées qui brillent et goémon depuis les portails de jardin, filets qui sèchent et casiers, flaques, brume basse dans les chemins creux ;
-  - **la vie du bourg** : poteaux et fils qui pendent, gouttières et descentes, seuils de granite, jardinières, fenêtres condamnées, linge aux fils des venelles, avis du préfet, affiche du fest-noz du 17, réclames peintes sur les pignons (fictives), bordures, ardoises tombées des toits, ardoise du café, bouteilles et lampe à pétrole au comptoir, la fourche de Jeanne Le Ru au mur du café ;
+  - **la vie du bourg** : poteaux et fils qui pendent, gouttières et descentes, seuils de granite, jardinières, fenêtres condamnées, linge aux fils des venelles, avis du préfet, affiche du fest-noz du samedi 16 (le 17 était un dimanche en 1974 : corrigé à la quinzième revue), réclames peintes sur les pignons (fictives), bordures, ardoises tombées des toits, ardoise du café, bouteilles et lampe à pétrole au comptoir, la fourche de Jeanne Le Ru au mur du café ;
   - **les feux** : braseros dans des fûts (flammes, braises, fumée) et lanternes posées sur les marches du calvaire pour les absents, entretenus par **Job Le Bihan**, le seul qui a refusé le car (`docs/STORY.md`) ;
   - 23 modèles Poly Haven (CC0), chacun vérifié sur sa vignette (époque) ; le reste est construit en code (sacs de toile tissée, filets, traînées, poteaux, barrières).
 - **Mains** (« on dirait de la pâte à modeler ») : gants en vrai cuir brun usé et manches de caban en laine à chevrons teinte marine (textures Poly Haven CC0), relief tiré des textures, reflet du cuir, ourlet au poignet.

@@ -168,3 +168,12 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Sons** : un son par action, nommé par ce qu'il représente (`Sfx.FILES`) ; découper avec `-ss` avant `-i` (sinon les fondus tombent à côté et le clip est muet), normaliser au pic.
 - **Musique** : deux lecteurs en fondu enchaîné sur un bus dédié ; une humeur avec hystérésis (sinon les fondus s'enchaînent quand le nombre de Noyés oscille).
 - **Cinématique** : une caméra à soi, plans interpolés (lissage), le monde continue de tourner mais `_process` du jeu attend ; la touche passée est consommée pour ne pas ouvrir la pause.
+
+## Trois zones habillées, chaîne qualité (quinzième demande, suite)
+
+- **Réutiliser un décor** : `BourgDressing.helper(arena)` donne les outils (`put`, `piece`, `poster`, `scatter`, `sandbags`, `trail`, `wrack`, `lobster_pot`, `net_frame`, `cable`) ; `finish()` à la fin. Une zone = une classe `*Dressing` appelée à la fin de son `build`.
+- **Rien dans une porte** : `BourgZone.room` enregistre chaque embrasure (`arena.doorways`, à partir de 12 cm du sol pour laisser passer rails et tapis) ; tout objet de décor est dans le groupe `dressing` ; le test compare leurs boîtes englobantes. Vérifier un test de ce genre en le faisant échouer une fois exprès.
+- **Coque de bateau en code** (`BoatHull`) : couples le long de la longueur, section en U, demi-largeur qui s'annule aux extrémités ; `inner_half(t, y)` donne la largeur intérieure pour placer bancs et nom sans traverser la coque ; un shader peint l'extérieur (couleurs de sommets) et le bois dedans (`FRONT_FACING`).
+- **Pilote automatique** : appuyer sur l'action (`Input.action_press`) et orienter `_yaw` vers le coin suivant du chemin ; le progrès se mesure vers ce coin (un chemin peut s'éloigner du but) ; `--fixed-fps 60` fait tourner la physique aussi vite que le processeur le permet (670 m en 7 s). Les chemins des Noyés peuvent passer par une barricade, pas le joueur.
+- **Moniteurs Godot** : un moniteur qui appelle un nœud libéré fait planter le moteur à la fermeture : les retirer dans `_exit_tree`.
+- **Fichiers du joueur** : le dossier utilisateur est partagé avec les vraies parties : les tests redirigent `Telemetry.dir` et `BugReport.dir`.
