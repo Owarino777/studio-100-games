@@ -65,6 +65,7 @@ static func build(arena: StationArena) -> BourgZone:
 	bourg._square(arena)
 	bourg._cafe(arena)
 	bourg._lamps(arena)
+	BourgDressing.build(arena)
 	bourg.gate = PaidDoor.new()
 	bourg.gate.position = Vector3(GATE_X, 0, StationArena.HALF)
 	arena.nav_region.add_child(bourg.gate)
@@ -169,21 +170,54 @@ func house(arena: StationArena, x0: float, x1: float, z0: float, z1: float, fron
 	var face := Vector3((x0 + x1) / 2.0 + front.x * (x1 - x0) / 2.0, 0, (z0 + z1) / 2.0 + front.z * (z1 - z0) / 2.0)
 	var yaw := atan2(front.x, front.z)
 	var count := maxi(int(span / 3.2), 2)
+	# The same house always gets the same details (seeded by its corner).
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x0 * 31.0 + z0 * 17.0)
 	for k in count:
 		var off := (k - (count - 1) / 2.0) * (span / count)
 		var at := face + along * off + front * 0.03
 		for floor_y: float in [1.5, 4.0]:
 			if floor_y < 2.0 and k == count / 2:
-				# The door: oak planks under a granite lintel.
+				# The door: oak planks under a granite lintel, a worn step.
 				arena.box(Vector3(1.1, 2.15, 0.06), at + Vector3(0, 1.075, 0), "planks", yaw, false)
 				arena.box(Vector3(1.5, 0.3, 0.1), at + Vector3(0, 2.3, 0), "granite", yaw, false)
+				arena.box(Vector3(1.4, 0.14, 0.42), at + Vector3(0, 0.07, 0) + front * 0.2, "granite", yaw, false)
 				continue
 			var window := arena.box(Vector3(0.85, 1.1, 0.05), at + Vector3(0, floor_y, 0), "window", yaw, false) as MeshInstance3D
 			var on := lit >= 0 and (k * 2 + int(floor_y > 2.0)) == lit
 			window.material_override = _lit if on else _dark
 			arena.box(Vector3(1.05, 0.12, 0.12), at + Vector3(0, floor_y - 0.6, 0) + front * 0.04, "granite", yaw, false)
+			var boarded := floor_y < 2.0 and not on and rng.randf() < 0.45
+			if boarded:
+				# Boarded up before leaving: shutters closed, planks nailed across.
+				for s: float in [-1.0, 1.0]:
+					arena.box(Vector3(0.44, 1.12, 0.04), at + Vector3(0, floor_y, 0) + along * s * 0.22 + front * 0.05, "shutter_wood", yaw, false)
+				for p in 3:
+					_plank(arena, at + Vector3(0, floor_y + (p - 1) * 0.34, 0) + front * 0.1, yaw, rng.randf_range(-0.12, 0.12))
+				continue
 			for s: float in [-1.0, 1.0]:
 				arena.box(Vector3(0.45, 1.15, 0.04), at + Vector3(0, floor_y, 0) + along * s * 0.68 + front * 0.03, "shutter_wood", yaw, false)
+			if floor_y > 2.0 and rng.randf() < 0.35:
+				# A window box on the upstairs sill.
+				var box := prop(arena, "planter_box_01", at + Vector3(0, floor_y - 0.54, 0) + front * 0.24, yaw, false, 0.85)
+				if box != null:
+					box.name = "WindowBox"
+	# Zinc gutter under the eaves and a downpipe at one end of the front.
+	arena.box(Vector3(span + 0.3, 0.12, 0.14) if not ridge_z else Vector3(0.14, 0.12, span + 0.3), face + front * 0.12 + Vector3(0, h - 0.06, 0), "zinc", 0.0, false)
+	var pipe_end := 1.0 if rng.randf() < 0.5 else -1.0
+	arena.box(Vector3(0.1, h - 0.1, 0.1), face + along * pipe_end * (span / 2.0 - 0.25) + front * 0.12 + Vector3(0, (h - 0.1) / 2.0, 0), "zinc", 0.0, false)
+
+
+## One plank nailed across a window, rolled by `roll` in the wall's plane.
+static func _plank(arena: StationArena, at: Vector3, yaw: float, roll: float) -> void:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(1.15, 0.16, 0.035)
+	mesh.mesh = box
+	mesh.material_override = arena.mats["planks"]
+	mesh.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll), at)
+	mesh.name = "BoardedPlank"
+	arena.add_child(mesh)
 
 
 ## A room the player walks into: four walls of `mat` with doorways

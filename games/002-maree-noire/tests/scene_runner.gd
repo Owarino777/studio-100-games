@@ -802,6 +802,29 @@ func _test_village() -> void:
 			[Vector3(0, 0, 9), BourgZone.CALVARY + Vector3(0, 0, -4)]]:
 		var path := NavigationServer3D.map_get_path(map, spec[0], spec[1], true)
 		_expect(path.size() > 1 and path[path.size() - 1].distance_to(spec[1]) < 1.0, "Drowned path from %s to %s" % [str(spec[0]), str(spec[1])])
+	# Set dressing (BourgDressing): never in the way. The loop round the
+	# calvary stays walkable all round, the road from the gate reaches the
+	# café's door and the two boarded garden gates.
+	var ring := 0
+	for k in 16:
+		var p := BourgZone.CALVARY + Vector3(3.7, 0, 0).rotated(Vector3.UP, TAU * k / 16.0)
+		var near := NavigationServer3D.map_get_closest_point(map, p)
+		if Vector2(near.x - p.x, near.z - p.z).length() < 0.3 and absf(near.y - p.y) < 0.6:
+			ring += 1
+	_expect(ring == 16, "the loop round the calvary is clear all round (%d/16 points on the navmesh)" % ring)
+	for goal: Vector3 in [Vector3(BourgZone.CAFE_DOOR_X, 0, BourgZone.SQUARE_S - 1.2), BourgZone.GARDEN_GATES[0] + Vector3(0, 0, -1.6), BourgZone.GARDEN_GATES[1] + Vector3(0, 0, -1.6)]:
+		var route := NavigationServer3D.map_get_path(map, Vector3(BourgZone.GATE_X, 0, 24.0), goal, true)
+		_expect(route.size() > 1 and route[route.size() - 1].distance_to(goal) < 0.6, "from the fort's gate to %s past the dressing" % str(goal))
+	var named := {}
+	var fires := 0
+	for node: Node in arena.find_children("*", "", true, false):
+		for part: String in ["Wires", "Debris", "Notice", "PaintedAd"]:
+			if String(node.name).contains(part):
+				named[part] = int(named.get(part, 0)) + 1
+		if node is Brazier:
+			fires += 1
+	_expect(named.has("Wires") and named.has("Debris") and int(named.get("Notice", 0)) >= 5 and int(named.get("PaintedAd", 0)) == 2, "the village is dressed: wires, debris, notices, painted adverts (%s)" % str(named))
+	_expect(fires >= 8, "braziers and lantern flames burn in the village (%d)" % fires)
 	# The Lambig: a third weapon (the inventory is put back afterwards).
 	var kept := player.weapons.duplicate()
 	var held := player.current

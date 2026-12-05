@@ -80,6 +80,29 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | models/street_lamp_01 | Josh Dean (Poly Haven) | https://polyhaven.com/a/street_lamp_01 | CC0 | réverbères en fonte du bourg, textures 512 px ; téléchargé le 05/12/2026 |
 | models/wooden_bookshelf_worn | Ulan Cabanilla (Poly Haven) | https://polyhaven.com/a/wooden_bookshelf_worn | CC0 | étagères de la conserverie, textures 512 px ; téléchargé le 05/12/2026 |
 | models/wooden_bucket_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/wooden_bucket_01 | CC0 | seaux du bourg, textures 512 px ; téléchargé le 05/12/2026 |
+| models/grass_medium_01 | Rob Tuytel, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/grass_medium_01 | CC0 | touffes d'herbe au pied des murs, textures 512 px ; téléchargé le 05/12/2026 |
+| models/nettle_plant | Rob Tuytel, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/nettle_plant | CC0 | orties des chemins creux, textures 512 px ; téléchargé le 05/12/2026 |
+| models/weed_plant_02 | Rob Tuytel, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/weed_plant_02 | CC0 | herbes folles au pied du calvaire, textures 512 px ; téléchargé le 05/12/2026 |
+| models/dead_tree_trunk | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/dead_tree_trunk | CC0 | bois flotté sur le glacis, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wooden_crate_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/wooden_crate_01 | CC0 | caisses du bourg, textures 512 px ; téléchargé le 05/12/2026 |
+| models/planter_box_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/planter_box_01 | CC0 | jardinières aux fenêtres, textures 512 px ; téléchargé le 05/12/2026 |
+| models/planter_pot_clay | Amal Kumar (Poly Haven) | https://polyhaven.com/a/planter_pot_clay | CC0 | pots de terre devant les portes, textures 512 px ; téléchargé le 05/12/2026 |
+| models/watering_can_metal_01 | Charles Nderitu (Poly Haven) | https://polyhaven.com/a/watering_can_metal_01 | CC0 | arrosoir du chemin creux, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wooden_ladder | Miroslav Turura (Poly Haven) | https://polyhaven.com/a/wooden_ladder | CC0 | escabeau contre une façade, textures 512 px ; téléchargé le 05/12/2026 |
+| models/outdoor_table_chair_set_01 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/outdoor_table_chair_set_01 | CC0 | terrasse du Café du Port, textures 512 px ; téléchargé le 05/12/2026 |
+| models/painted_wooden_chair_01 | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 | chaises du café, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wine_bottles_01 | Rico Cilliers, Jurita Burger (Poly Haven) | https://polyhaven.com/a/wine_bottles_01 | CC0 | bouteilles sur le comptoir du café, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wooden_bucket_02 | James Ray Cock (Poly Haven) | https://polyhaven.com/a/wooden_bucket_02 | CC0 | seaux du bourg, textures 512 px ; téléchargé le 05/12/2026 |
+| models/vintage_oil_lamp | Monsta3D (Poly Haven) | https://polyhaven.com/a/vintage_oil_lamp | CC0 | lampe à pétrole du comptoir, textures 512 px ; téléchargé le 05/12/2026 |
+| models/Lantern_01 | Rajil Jose Macatangay (Poly Haven) | https://polyhaven.com/a/Lantern_01 | CC0 | lanternes allumées pour les absents (calvaire), poste des gendarmes, textures 512 px ; téléchargé le 05/12/2026 |
+| models/barrel_stove | MP (Poly Haven) | https://polyhaven.com/a/barrel_stove | CC0 | braseros des gendarmes, textures 512 px ; téléchargé le 05/12/2026 |
+| models/covered_car | MP (Poly Haven) | https://polyhaven.com/a/covered_car | CC0 | voiture bâchée de la rue de la Cale, textures 512 px ; téléchargé le 05/12/2026 |
+| models/hand_truck | Mutanzom3D (Poly Haven) | https://polyhaven.com/a/hand_truck | CC0 | diable renversé sur le glacis, textures 512 px ; téléchargé le 05/12/2026 |
+| models/rubber_boots | L (Poly Haven) | https://polyhaven.com/a/rubber_boots | CC0 | bottes abandonnées, textures 512 px ; téléchargé le 05/12/2026 |
+| models/standing_chalkboard_01 | ParzivalCG (Poly Haven) | https://polyhaven.com/a/standing_chalkboard_01 | CC0 | ardoise du Café du Port, textures 512 px ; téléchargé le 05/12/2026 |
+| models/vintage_suitcase | Maximilian Schuster (Poly Haven) | https://polyhaven.com/a/vintage_suitcase | CC0 | valises abandonnées de l'évacuation, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wicker_basket_02 | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/wicker_basket_02 | CC0 | paniers du jour de marché, textures 512 px ; téléchargé le 05/12/2026 |
+| models/wooden_military_crate | Prabhjinder Singh (Poly Haven) | https://polyhaven.com/a/wooden_military_crate | CC0 | caisses de munitions des gendarmes, textures 512 px ; téléchargé le 05/12/2026 |
 | models/wicker_basket_01 | Kuutti Siitonen (Poly Haven) | https://polyhaven.com/a/wicker_basket_01 | CC0 | paniers à sardines de la conserverie, textures 512 px ; téléchargé le 05/12/2026 |
 | textures/roof_slates_02 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/roof_slates_02 | CC0 | toits d'ardoise du bourg, 1K ; téléchargé le 05/12/2026 |
 | textures/white_plaster_rough_01 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/white_plaster_rough_01 | CC0 | façades chaulées du bourg, 1K ; téléchargé le 05/12/2026 |

@@ -1,0 +1,186 @@
+class_name Brazier
+extends Node3D
+## A fire burning in a cut-down oil drum (Poly Haven "barrel_stove", CC0):
+## the gendarmes' braziers at their last post in the village. Flames and
+## embers are particles; the light flickers (two slow sines and a little
+## noise, never strobing: photosensitivity). Also a bare flame for
+## hurricane lanterns (`small`).
+
+const STOVE := "barrel_stove"
+
+var light := OmniLight3D.new()
+var small := false
+var _base := 2.2
+var _t := 0.0
+var _seed := 0.0
+
+
+func setup(arena: StationArena, at: Vector3, lantern: bool = false) -> void:
+	small = lantern
+	_seed = at.x * 1.7 + at.z * 0.3
+	arena.add_child(self)
+	global_position = at
+	var top := 0.25
+	if not small:
+		QuayZone.model(arena, STOVE, at, Basis.IDENTITY, true)
+		top = 0.86
+		# A bed of glowing embers and charred wood inside the drum.
+		var bed := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.27
+		disc.bottom_radius = 0.27
+		disc.height = 0.06
+		bed.mesh = disc
+		var glow := StandardMaterial3D.new()
+		glow.albedo_color = Color(0.08, 0.03, 0.02)
+		glow.emission_enabled = true
+		glow.emission = Color(1.0, 0.35, 0.08)
+		glow.emission_energy_multiplier = 1.6
+		glow.roughness = 0.9
+		bed.material_override = glow
+		bed.position = Vector3(0, top - 0.14, 0)
+		add_child(bed)
+		for k in 3:
+			var log := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(0.44, 0.07, 0.08)
+			log.mesh = box
+			var char := StandardMaterial3D.new()
+			char.albedo_color = Color(0.05, 0.04, 0.035)
+			char.roughness = 1.0
+			log.material_override = char
+			log.position = Vector3(0, top - 0.08 + k * 0.03, 0)
+			log.rotation = Vector3(0.1 * k, k * 1.05, 0.12)
+			add_child(log)
+	light.light_color = Color(1.0, 0.55, 0.22) if not small else Color(1.0, 0.7, 0.36)
+	_base = 2.4 if not small else 0.7
+	light.light_energy = _base
+	light.omni_range = 9.0 if not small else 3.5
+	light.omni_attenuation = 1.4
+	light.light_volumetric_fog_energy = 0.8
+	light.position = Vector3(0, top + (0.5 if not small else 0.05), 0)
+	# Not in arena.lamps: those are the lamps the quality presets give
+	# shadows to; a fire's light stays shadowless (cost).
+	add_child(light)
+	add_child(_flames(top))
+	if not small:
+		add_child(_embers(top))
+		add_child(_smoke(top))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var f := 0.82 + 0.1 * sin(_t * 7.3 + _seed) + 0.06 * sin(_t * 13.1 + _seed * 2.0) + 0.04 * sin(_t * 23.0)
+	light.light_energy = _base * f
+
+
+func _flames(top: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 40 if not small else 6
+	p.lifetime = 0.55 if not small else 0.45
+	p.position = Vector3(0, top - 0.05, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.2 if not small else 0.012
+	p.direction = Vector3.UP
+	p.spread = 12.0
+	p.gravity = Vector3(0, 1.2, 0) if not small else Vector3(0, 0.15, 0)
+	p.initial_velocity_min = 0.4 if not small else 0.03
+	p.initial_velocity_max = 0.9 if not small else 0.06
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.2
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 0.6))
+	curve.add_point(Vector2(0.3, 1.0))
+	curve.add_point(Vector2(1.0, 0.0))
+	p.scale_amount_curve = curve
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	ramp.colors = PackedColorArray([Color(1.0, 0.62, 0.22, 0.9), Color(0.95, 0.32, 0.06, 0.7), Color(0.5, 0.08, 0.02, 0.0)])
+	p.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.26, 0.36) if not small else Vector2(0.03, 0.06)
+	quad.material = _flame_material()
+	p.mesh = quad
+	return p
+
+
+func _embers(top: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 14
+	p.lifetime = 2.6
+	p.position = Vector3(0, top, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.2
+	p.direction = Vector3.UP
+	p.spread = 35.0
+	p.gravity = Vector3(0.5, 0.6, 0.2)
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.4
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.6, 0.2, 1.0))
+	ramp.set_color(1, Color(1.0, 0.3, 0.05, 0.0))
+	p.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.025, 0.025)
+	quad.material = _flame_material()
+	p.mesh = quad
+	return p
+
+
+## Grey smoke rising slowly from the drum and drifting with the wind.
+func _smoke(top: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 10
+	p.lifetime = 4.0
+	p.position = Vector3(0, top + 0.3, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.15
+	p.direction = Vector3.UP
+	p.spread = 10.0
+	p.gravity = Vector3(0.35, 0.25, 0.1)
+	p.initial_velocity_min = 0.4
+	p.initial_velocity_max = 0.7
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 0.4))
+	curve.add_point(Vector2(1.0, 1.6))
+	p.scale_amount_curve = curve
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+	ramp.colors = PackedColorArray([Color(0.16, 0.15, 0.14, 0.0), Color(0.16, 0.15, 0.14, 0.35), Color(0.2, 0.2, 0.2, 0.0)])
+	p.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.9, 0.9)
+	var mat := _flame_material().duplicate() as StandardMaterial3D
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	mat.albedo_color = Color(1, 1, 1)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	quad.material = mat
+	p.mesh = quad
+	return p
+
+
+static var _flame_mat: StandardMaterial3D
+
+
+## Additive, unshaded, camera-facing; a soft radial falloff drawn once.
+static func _flame_material() -> StandardMaterial3D:
+	if _flame_mat != null:
+		return _flame_mat
+	var size := 64
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var u := (x + 0.5) / size * 2.0 - 1.0
+			var v := (y + 0.5) / size * 2.0 - 1.0
+			# Tear-drop: narrower at the top (v < 0).
+			var w := 1.0 - clampf(sqrt(u * u / pow(0.55 + 0.45 * (v + 1.0) / 2.0, 2.0) + v * v), 0.0, 1.0)
+			image.set_pixel(x, y, Color(1, 1, 1, w * w))
+	_flame_mat = StandardMaterial3D.new()
+	_flame_mat.albedo_texture = ImageTexture.create_from_image(image)
+	_flame_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_flame_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_flame_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_flame_mat.vertex_color_use_as_albedo = true
+	_flame_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	_flame_mat.albedo_color = Color(1.3, 1.3, 1.3)
+	return _flame_mat

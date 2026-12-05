@@ -50,6 +50,9 @@ func _run() -> void:
 		if spec == "repair":
 			await _repair_shots(out_dir, cam)
 			continue
+		if spec == "hands":
+			await _hands_shots(out_dir, cam)
+			continue
 		var parts: PackedStringArray = spec.split(":")
 		var at := _vec(parts[1])
 		cam.global_position = at
@@ -79,6 +82,23 @@ func _repair_shots(out_dir: String, cam: Camera3D) -> void:
 		root.get_texture().get_image().save_png(out_dir.path_join(String(spec[0]) + ".png"))
 		print("VIEW %s" % spec[0])
 	game.hud.visible = false
+	cam.make_current()
+
+
+## "hands": the first-person arms with each kind of weapon, under the
+## courtyard's lamps (the arms' look).
+func _hands_shots(out_dir: String, cam: Camera3D) -> void:
+	game.player.camera.make_current()
+	game.player.global_position = Vector3(2.0, 0.1, -6.0)
+	game.player._yaw = PI * 0.75
+	game.player._pitch = deg_to_rad(-4)
+	for id: String in ["pistol", "rifle", "shotgun"]:
+		if id != "pistol":
+			game.player.give_weapon(id)
+		for k in 90:
+			await process_frame
+		root.get_texture().get_image().save_png(out_dir.path_join("hands_%s.png" % id))
+		print("VIEW hands_%s" % id)
 	cam.make_current()
 
 
