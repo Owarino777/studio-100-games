@@ -14,7 +14,13 @@ var drowned_alive: Array[Drowned]:
 var fog_night: bool:
 	get: return rounds.fog_night
 	set(value): rounds.fog_night = value
+## The local player. Code that means "a player" goes through players (co-op
+## prep, docs/STANDARDS.md section 5): the Drowned choose their prey in it.
+## Node3D, not Player: anything with a position and "alive" (a remote peer).
 var player: Player
+var players: Array[Node3D] = []
+## Stable entity ids (Drowned, pickups): the name a network peer would use.
+var _next_id := 0
 var hud: Hud
 var auto_start := true
 var menu: GameMenu
@@ -84,6 +90,7 @@ func _ready() -> void:
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(arena)
 	player = Player.new()
+	players.append(player)
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(player)
 	player.global_position = arena.player_start
@@ -171,6 +178,15 @@ func show_locker() -> void:
 			"worn": owned and id == GameSettings.finish, "how": Cosmetics.how_to_get(id),
 			"buyable": Platform.steam() != null and Cosmetics.store_app(id) > 0})
 	menu.show_locker(rows)
+
+
+## Gives an entity its stable id and a unique node name ("Drowned_12"):
+## replication addresses nodes by path, so two peers must name them alike.
+func register(node: Node, kind: String) -> int:
+	_next_id += 1
+	node.set_meta("entity_id", _next_id)
+	node.name = "%s_%d" % [kind, _next_id]
+	return _next_id
 
 
 func apply_settings() -> void:

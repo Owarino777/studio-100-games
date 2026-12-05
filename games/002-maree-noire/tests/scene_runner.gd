@@ -44,6 +44,7 @@ func _run() -> void:
 	await _test_dike()
 	await _test_lighthouse()
 	await _test_fog_night_and_wave()
+	await _test_players_and_ids()
 	await _test_wall_buys()
 	await _test_sea_chest()
 	await _test_double_prime()
@@ -426,7 +427,7 @@ func _test_head_and_body() -> void:
 	var drowned := game.spawn_drowned(Vector3(0, 0.1, 3))
 	drowned.global_position = Vector3(0, 0.1, 3)
 	drowned.speed = 0.0
-	drowned.target = null
+	drowned.hold()
 	await _frames(6)
 	var pistol := game.player.weapons[0]
 	var start := drowned.health
@@ -783,6 +784,42 @@ func _test_lighthouse() -> void:
 
 ## Every fifth round a fog night (faster Drowned, full crate at the end);
 ## the "Lame de fond" float sweeps every Drowned standing.
+## A stand-in second player (co-op prep): anything with a position and "alive".
+class StandIn extends Node3D:
+	var alive := true
+
+
+## Co-op prep: the Drowned choose their prey among the players; every
+## Drowned and pickup has a stable id and a unique name.
+func _test_players_and_ids() -> void:
+	var player := game.player
+	_place_player(Vector3(0, 0.1, 9))
+	_expect(game.players.size() == 1 and game.players[0] == player, "the game keeps a list of players (one today)")
+	var a := game.spawn_drowned(Vector3(-20, 0.2, 20))
+	var b := game.spawn_drowned(Vector3(-20, 0.2, 20))
+	var pickup := game.drop_ammo("box", Vector3(3, 0, 9))
+	var ids: Array = [a.get_meta("entity_id"), b.get_meta("entity_id"), pickup.get_meta("entity_id")]
+	_expect(ids[0] != ids[1] and ids[1] != ids[2] and ids[0] != ids[2] and a.name == "Drowned_%d" % ids[0] and pickup.name == "Pickup_%d" % ids[2],
+		"every Drowned and pickup gets its own id and name (%s, %s)" % [a.name, pickup.name])
+	_expect(a.target == player, "with one player, the Drowned go for the player")
+	var other := StandIn.new()
+	game.add_child(other)
+	other.global_position = a.global_position + Vector3(3, 0, 0)
+	game.players.append(other)
+	a._choose_target()
+	_expect(a.target == other, "a second player closer to a Drowned becomes its prey")
+	other.alive = false
+	a._rethink = 0.0
+	await _frames(3)
+	_expect(a.target == player, "when that player is down, the Drowned turns back to the one standing")
+	game.players.erase(other)
+	other.queue_free()
+	for d: Drowned in [a, b]:
+		d.take_hit(100000.0, false, Vector3.FORWARD)
+	pickup.queue_free()
+	await _frames(3)
+
+
 func _test_fog_night_and_wave() -> void:
 	var player := game.player
 	_place_player(Vector3(0, 0.1, 9))
@@ -912,7 +949,7 @@ func _test_wall_buys() -> void:
 	var drowned := game.spawn_drowned(Vector3(0, 0.1, 7.2))
 	drowned.global_position = Vector3(0, 0.1, 7.2)
 	drowned.speed = 0.0
-	drowned.target = null
+	drowned.hold()
 	await _frames(6)
 	_aim_at(drowned.global_position + Vector3(0, 0.9, 0))
 	var before := player.points
@@ -964,7 +1001,7 @@ func _test_double_prime() -> void:
 	_expect(not is_instance_valid(medal) and player.point_scale == 2 and game.hud.bonus_label.text.begins_with("DOUBLE"), "the gold medal starts a Double prime")
 	var drowned := game.spawn_drowned(Vector3(0, 0.1, 6))
 	drowned.global_position = Vector3(0, 0.1, 6)
-	drowned.target = null
+	drowned.hold()
 	drowned.speed = 0.0
 	await _frames(6)
 	_aim_at(drowned.global_position + Vector3(0, 0.9, 0))
@@ -1048,7 +1085,7 @@ func _test_quest_full() -> void:
 	await _frames(800)
 	quest.on_round(5)
 	marked = quest.marked
-	marked.target = null
+	marked.hold()
 	marked.global_position = Vector3(24.0, 0.1, 0.0)
 	await _frames(2)
 	marked.take_hit(100000.0, false, Vector3.FORWARD)

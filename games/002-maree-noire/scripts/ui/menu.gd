@@ -329,7 +329,7 @@ func show_keys() -> void:
 			b.text = Lang.t("Appuyez sur une touche…"))
 		grid.add_child(b)
 		if first:
-			b.grab_focus.call_deferred()
+			_focus_later(b)
 			first = false
 	_button("Réinitialiser les touches", bindings_reset.emit)
 	_button("Retour", show_input)
@@ -389,8 +389,16 @@ func _button(text: String, action: Callable, focus: bool = false) -> Button:
 	b.pressed.connect(action)
 	buttons.add_child(b)
 	if focus:
-		b.call_deferred("grab_focus")
+		_focus_later(b)
 	return b
+
+
+## Focus once the page is shown, unless it was replaced in the meantime
+## (two pages built in one frame: the first one's buttons are gone).
+func _focus_later(b: Button) -> void:
+	(func() -> void:
+		if is_instance_valid(b) and b.is_inside_tree():
+			b.grab_focus()).call_deferred()
 
 
 func _skin(b: Button) -> void:

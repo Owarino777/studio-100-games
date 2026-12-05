@@ -117,6 +117,10 @@ var health := 150.0
 var max_health := 150.0
 var speed := 1.5
 var target: Node3D
+## Every player this Drowned may go for (the game's list, shared): it picks
+## its prey by Targeting.choose and looks again twice a second.
+var targets: Array = []
+var _rethink := 0.0
 ## Boarded breaches that hold this Drowned back until torn open.
 var barricades: Array[Barricade] = []
 var _tearing := -1.0
@@ -185,11 +189,29 @@ func _ready() -> void:
 	_groan_timer = randf_range(0.5, 4.0)
 
 
-func setup(round_health: float, walk_speed: float, chase: Node3D) -> void:
+func setup(round_health: float, walk_speed: float, players: Array) -> void:
 	health = round_health
 	max_health = round_health
 	speed = walk_speed
-	target = chase
+	targets = players
+	_choose_target()
+
+
+## Stand still and chase nobody (tests and capture tools).
+func hold() -> void:
+	targets = []
+	target = null
+
+
+func _choose_target() -> void:
+	var positions: Array[Vector3] = []
+	var standing: Array[bool] = []
+	for p: Variant in targets:
+		var valid := is_instance_valid(p)
+		positions.append((p as Node3D).global_position if valid and (p as Node3D).is_inside_tree() else Vector3.ZERO)
+		standing.append(valid and (p as Node3D).is_inside_tree() and bool(p.get("alive")))
+	var i := Targeting.choose(global_position if is_inside_tree() else Vector3.ZERO, positions, standing, targets.find(target))
+	target = targets[i] if i >= 0 else null
 
 
 func take_hit(amount: float, headshot: bool, direction: Vector3) -> void:
@@ -217,6 +239,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_stagger = maxf(_stagger - delta, 0.0)
+	if not targets.is_empty():
+		_rethink -= delta
+		if _rethink <= 0.0:
+			_rethink = Targeting.RETHINK
+			_choose_target()
 	var to_target := Vector3.ZERO
 	var distance := INF
 	if is_instance_valid(target):

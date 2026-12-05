@@ -117,7 +117,8 @@ func spawn_drowned(at: Vector3) -> Drowned:
 	game.add_child(drowned)
 	drowned.global_position = at + Vector3(rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-1.5, 1.5))
 	var speed := RoundRules.drowned_speed(maxi(number, 1), rng.randf()) * (RoundRules.FOG_SPEED if fog_night else 1.0)
-	drowned.setup(RoundRules.drowned_health(maxi(number, 1)), speed, game.player)
+	game.register(drowned, "Drowned")
+	drowned.setup(RoundRules.drowned_health(maxi(number, 1)), speed, game.players)
 	drowned.barricades = game.arena.barricades
 	drowned.died.connect(_on_drowned_died)
 	alive.append(drowned)
@@ -175,6 +176,7 @@ func drop_ammo(kind: String, at: Vector3) -> AmmoPickup:
 	pickup.kind = kind
 	pickup.player = game.player
 	pickup.process_mode = Node.PROCESS_MODE_PAUSABLE
+	game.register(pickup, "Pickup")
 	game.add_child(pickup)
 	# On the quays never below the ground; in the basin's pit, on its floor.
 	pickup.global_position = Vector3(at.x, at.y if BasinZone.in_pit(at) else maxf(at.y, 0.0), at.z)

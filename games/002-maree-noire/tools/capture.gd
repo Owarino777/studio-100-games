@@ -76,7 +76,7 @@ func _run() -> void:
 		Drowned.force_outfit = outfit_name
 		var d := game.spawn_drowned(Vector3(x, 0.1, 2))
 		d.global_position = Vector3(x, 0.1, 2)
-		d.target = null
+		d.hold()
 		x += 1.6
 	Drowned.force_outfit = ""
 	_look(Vector3(0, 0.1, 6.2), Vector3(0, 1.1, 2))
@@ -202,7 +202,7 @@ func _run() -> void:
 	game.quest.on_round(4)
 	var marked := game.quest.marked
 	marked.global_position = Vector3(-20.0, 0.1, 6.0)
-	marked.target = null
+	marked.hold()
 	marked.speed = 0.0
 	_look(Vector3(-20.0, 0.1, 10.5), Vector3(-20.0, 1.3, 6.0))
 	await _wait(1.0)

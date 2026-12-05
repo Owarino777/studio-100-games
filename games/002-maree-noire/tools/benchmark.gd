@@ -38,7 +38,7 @@ func _run() -> void:
 		var at := Vector3(-27 + (i / 8) * 3.0, 0.1, 3 + (i % 8) * 1.3) if lab else Vector3(-6 + (i % 8) * 1.7, 0.1, -2 - (i / 8) * 3.0)
 		var d := game.spawn_drowned(at)
 		d.global_position = at
-		d.target = null
+		d.hold()
 	if tower:
 		var at := Lighthouse._p(Lighthouse.lantern_door(), 3.7, Lighthouse.GALLERY_Y + 0.05)
 		game.player.global_position = at

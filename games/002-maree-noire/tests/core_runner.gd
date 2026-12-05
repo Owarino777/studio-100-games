@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_objectives()
 	_test_cosmetics()
 	_test_lang()
+	_test_targeting()
 	_test_rules_reference()
 	_expect(RoundRules.is_guardian_round(10) and RoundRules.is_guardian_round(20) and not RoundRules.is_guardian_round(5), "the Guardian every tenth round")
 	_expect(RoundRules.is_fog_night(5) and RoundRules.is_fog_night(10) and not RoundRules.is_fog_night(3) and not RoundRules.is_fog_night(0), "a fog night every fifth round")
@@ -272,6 +273,19 @@ func _test_rules_reference() -> void:
 
 
 ## Languages: the English table loads whole, placeholders kept.
+## Co-op prep: which player a Drowned goes for (pure rule, same on a server).
+func _test_targeting() -> void:
+	var at := Vector3.ZERO
+	var positions: Array[Vector3] = [Vector3(10, 0, 0), Vector3(4, 0, 0), Vector3(-3, 0, 0)]
+	_expect(Targeting.choose(at, positions, [true, true, true] as Array[bool]) == 2, "the nearest player is chosen")
+	_expect(Targeting.choose(at, positions, [true, true, false] as Array[bool]) == 1, "a downed player is never chosen")
+	_expect(Targeting.choose(at, positions, [false, false, false] as Array[bool]) == -1, "nobody standing: no prey")
+	_expect(Targeting.choose(at, positions, [true, true, true] as Array[bool], 1) == 1, "keeps its prey when another is only a little closer")
+	_expect(Targeting.choose(at, positions, [true, true, true] as Array[bool], 0) == 2, "turns to a player clearly closer")
+	_expect(Targeting.choose(at, [Vector3(2, 30, 0), Vector3(5, 0, 0)] as Array[Vector3], [true, true] as Array[bool]) == 0, "distance is measured on the ground (a player up the lighthouse is not 'further')")
+	_expect(Targeting.choose(at, [] as Array[Vector3], [] as Array[bool]) == -1, "no players: no prey")
+
+
 func _test_lang() -> void:
 	_expect(Lang.same_placeholders("Gagnez %d points (%d / %d)", "Earn %d points (%d / %d)") and not Lang.same_placeholders("%d min %02d s", "%d min"), "placeholders are compared in order")
 	var table := Lang.load_table("res://data/i18n/en.json", "en")
