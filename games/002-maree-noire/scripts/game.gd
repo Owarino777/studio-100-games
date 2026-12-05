@@ -48,6 +48,9 @@ var shop: Shop
 ## is released, so tapping [E] is never faster than holding it (playtest 7).
 var repair_cooldown := 0.0
 var _intro_shown := false
+## The opening film (IntroFilm) while it plays; "Rejouer" skips it.
+var film: IntroFilm
+var _film_allowed := true
 ## Tests and capture tools turn saving off so they never touch the player's run.
 var save_enabled := true
 ## The night has ended (death or giving up): no more saves, one history line.
@@ -153,7 +156,7 @@ func _ready() -> void:
 		menu.show_achievements(achievements.describe(), achievements.done.size(), Achievements.LIST.size()))
 	achievements.unlocked.connect(func(_id: String, title: String) -> void:
 		hud.show_achievement(title)
-		audio.chest.play())
+		audio.play_one("page", -6.0))
 	menu.settings_changed.connect(apply_settings)
 	apply_settings()
 	audio = GameAudio.new()
@@ -169,6 +172,7 @@ func _ready() -> void:
 				achievements.unlock(Achievements.QUEST[at]))
 	if auto_start:
 		rounds.intermission = 2.5
+	_film_allowed = not skip_title
 	if skip_title:
 		skip_title = false
 		_play()
@@ -176,6 +180,7 @@ func _ready() -> void:
 		# The world waits on the title menu instead of running behind it.
 		get_tree().paused = true
 		menu.show_title()
+		audio.music.play("menu", 1.0)
 	print("MAREE_READY")
 
 
@@ -210,6 +215,8 @@ func apply_settings() -> void:
 	player.update_fov()
 	hud.fps_label.visible = GameSettings.show_fps
 	Engine.max_fps = GameSettings.FPS_CAPS[GameSettings.fps_cap]
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(GameSettings.master_volume, 0.0001)))
+	AudioServer.set_bus_volume_db(MusicDirector.ensure_bus(), linear_to_db(maxf(GameSettings.music_volume, 0.0001)))
 	get_tree().root.content_scale_factor = GameSettings.ui_scale
 	# A finish no longer owned (a pack refunded) falls back to the original.
 	var worn := GameSettings.finish if Cosmetics.owned(GameSettings.finish, achievements) else Cosmetics.DEFAULT
@@ -218,12 +225,34 @@ func apply_settings() -> void:
 
 func _play() -> void:
 	# The intro types out once, when the night actually starts (not under the title).
-	if round_number == 0 and auto_start and not _intro_shown:
-		_intro_shown = true
-		hud.show_intro(INTRO)
+	var first := round_number == 0 and auto_start and not _intro_shown
 	menu.close()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if first:
+		_intro_shown = true
+		if _film_allowed and DisplayServer.get_name() != "headless":
+			_start_film()
+		else:
+			hud.show_intro(INTRO)
+
+
+## A new night opens on the film; the night starts when it ends.
+func _start_film() -> void:
+	hud.visible = false
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	film = IntroFilm.new()
+	add_child(film)
+	film.finished.connect(_end_film)
+	film.start(arena, player.camera.global_transform)
+	audio.music.play("menu", 0.5)
+
+
+func _end_film() -> void:
+	film = null
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	player.camera.make_current()
+	hud.visible = true
 
 
 func pause_game() -> void:
@@ -302,7 +331,7 @@ func _interaction() -> Array:
 ## flushing sluice drowns whatever stands in the pit, the player included.
 func pick_cross(i: int) -> void:
 	if crosses.pick(i):
-		audio.pickup.play()
+		audio.play_one("rustle", -6.0)
 		hud.show_pickup(Lang.t("CROIX DE CIRE  ·  %s  (%d/%d)") % [Lang.t(WaxCrosses.ABSENTS[i][0]), crosses.carried.size() + crosses.laid.size(), WaxCrosses.ABSENTS.size()])
 		print("MAREE_CROSS %d" % i)
 
@@ -461,6 +490,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if film != null:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
 		GameSettings.show_fps = not GameSettings.show_fps
 		GameSettings.save()
@@ -482,7 +513,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if get_tree().paused or not player.alive:
+	if get_tree().paused or not player.alive or film != null:
 		return
 	# Safety net (like Halo's kill barriers): never leave the player falling.
 	if player.global_position.y < -6.0:
@@ -514,6 +545,10 @@ func _process(delta: float) -> void:
 	if breach != null and Input.is_action_pressed("interact"):
 		shop.repair_once(breach)
 	rounds.update(delta)
+	var guardian := false
+	for drowned: Drowned in rounds.alive:
+		guardian = guardian or drowned.guardian
+	audio.music.play(audio.music.mood(round_number, rounds.alive.size(), rounds.fog_night, guardian))
 
 
 func objective_state() -> Dictionary:
@@ -651,6 +686,7 @@ func _on_player_died() -> void:
 		SaveGame.erase()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	menu.show_death(round_number, player.kills, player.headshots)
+	audio.music.play("end", 1.5)
 	print("MAREE_DEAD round=%d kills=%d" % [round_number, player.kills])
 
 

@@ -55,6 +55,7 @@ func _run() -> void:
 	await _test_save_and_resume()
 	await _test_achievements()
 	await _test_map_area()
+	await _test_sounds_music_film()
 	print("SCENE_TESTS passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -1405,6 +1406,47 @@ func _test_achievements() -> void:
 	game.menu.close()
 	paused = false
 
+
+
+## Playtest 15: every action has a sound that fits it, the score follows
+## the night, volumes are settings, and the opening film can be skipped
+## and hands the camera back to the player.
+func _test_sounds_music_film() -> void:
+	for sound: String in ["upgrade", "door_wood", "gulp", "page", "hurt", "cork", "rustle", "shutter", "reload", "pickup"]:
+		_expect(Sfx.get_stream(sound) != null, "the sound '%s' exists" % sound)
+	var arena := game.arena
+	_expect(arena.bourg.gate.sound == "door_wood" and arena.cannery.shutter.sound == "shutter" and arena.quay_door.sound == "gate",
+		"an oak door creaks, a shutter rattles, an iron gate scrapes")
+	var music := game.audio.music
+	_expect(music.mood(3, 4, false, false) == "calm" and music.mood(3, 4, true, false) == "tense" and music.mood(14, 0, false, false) == "tense"
+		and music.mood(3, 2, false, true) == "tense", "the score turns tense on fog nights, late rounds and with the Guardian")
+	music.play("tense", 0.01)
+	_expect(music.mood(3, 8, false, false) == "tense" and music.mood(3, 3, false, false) == "calm", "once tense, the score waits for the crowd to thin")
+	music.play("calm", 0.01)
+	var keep := [GameSettings.master_volume, GameSettings.music_volume]
+	GameSettings.master_volume = 0.5
+	GameSettings.music_volume = 0.0
+	game.apply_settings()
+	var bus := AudioServer.get_bus_index(MusicDirector.BUS)
+	_expect(bus > 0 and absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.5)) < 0.01 and AudioServer.get_bus_volume_db(bus) < -60.0,
+		"Options > Son sets the master and music volumes")
+	GameSettings.master_volume = keep[0]
+	GameSettings.music_volume = keep[1]
+	game.apply_settings()
+	# The film: the night waits while it plays; a key skips it.
+	var round_before := game.round_number
+	game._start_film()
+	_expect(game.film != null and game.player.process_mode == Node.PROCESS_MODE_DISABLED and not game.hud.visible, "the opening film holds the player and hides the HUD")
+	await _frames(30)
+	var cam := get_root().get_viewport().get_camera_3d()
+	_expect(cam == game.film.camera, "the film films through its own camera")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_SPACE
+	game.film._unhandled_input(key)
+	await create_timer(1.2).timeout
+	_expect(game.film == null and get_root().get_viewport().get_camera_3d() == game.player.camera and game.hud.visible
+		and game.player.process_mode == Node.PROCESS_MODE_PAUSABLE and game.round_number == round_before, "a key skips the film back to the player's eyes")
 
 func _frames(count: int) -> void:
 	for i in count:

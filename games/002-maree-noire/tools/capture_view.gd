@@ -53,6 +53,9 @@ func _run() -> void:
 		if spec == "hands":
 			await _hands_shots(out_dir, cam)
 			continue
+		if spec == "film":
+			await _film_shots(out_dir, cam)
+			continue
 		var parts: PackedStringArray = spec.split(":")
 		var at := _vec(parts[1])
 		cam.global_position = at
@@ -99,6 +102,21 @@ func _hands_shots(out_dir: String, cam: Camera3D) -> void:
 			await process_frame
 		root.get_texture().get_image().save_png(out_dir.path_join("hands_%s.png" % id))
 		print("VIEW hands_%s" % id)
+	cam.make_current()
+
+
+## "film": the opening film (IntroFilm), one frame in each shot.
+func _film_shots(out_dir: String, cam: Camera3D) -> void:
+	game._start_film()
+	for k in IntroFilm.SHOTS.size():
+		var length: float = IntroFilm.SHOTS[k][4]
+		await create_timer(length * 0.7).timeout
+		root.get_texture().get_image().save_png(out_dir.path_join("film_%d.png" % (k + 1)))
+		print("VIEW film_%d" % (k + 1))
+		await create_timer(length * 0.3).timeout
+	await create_timer(1.5).timeout
+	root.get_texture().get_image().save_png(out_dir.path_join("film_end.png"))
+	print("VIEW film_end")
 	cam.make_current()
 
 
