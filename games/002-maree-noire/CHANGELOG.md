@@ -36,7 +36,19 @@
   - Une porte ouverte pendant que la navigation se recalcule (environ une seconde avec le bourg) n'est plus ignorée : les recalculs passent en file.
   - Une partie avec trois armes se sauvegarde et se reprend.
   - La page de l'ossuaire n'annonce pas faussement qu'elle va dans le carnet.
-- Tests : 115 de règles, 275 de scène. Traductions : 327 messages anglais.
+- **Correctifs après la partie du propriétaire** (« des défauts aussi aberrants c'est interdit ») :
+  - **Porte du fort** :
+    - l'ouverture a maintenant la taille du battant de chêne : plus de fentes ;
+    - le mur est refermé au-dessus, alors qu'on voyait le ciel par un trou ;
+    - l'encadrement de granite est seulement côté glacis : piliers et linteau traversaient le chemin de ronde ;
+    - plus de poteau du chemin de ronde dans l'embrasure.
+  - **Contreforts du mur sud** : ils traversaient le plancher du chemin de ronde, ils sont désormais à l'extérieur.
+  - **Conserverie** : le rideau remplit son ouverture sous un vrai linteau, et la porte nord du hall ne donne plus sur un autoclave.
+  - **Café du Port** : le réverbère est à côté de la porte, plus devant.
+  - **Herbe** : plus claire, pour que les ombres de lune ne ressemblent plus à des trous.
+  - **Nouveaux tests** : chaque porte sous un mur remplit son ouverture, le mur est fermé au-dessus de la porte, rien ne dépasse dans le chemin de ronde, la porte ouverte est dégagée.
+  - **Preuve** : `docs/evidence/33-porte-du-fort-corrigee.jpg`.
+- Tests : 115 de règles, 291 de scène. Traductions : 327 messages anglais.
 
 ## 2026-12-05 — Treizième demande : rendu, personnalisation, accessibilité, coopération
 
