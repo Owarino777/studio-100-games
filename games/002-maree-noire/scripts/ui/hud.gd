@@ -4,6 +4,10 @@ extends CanvasLayer
 
 const FONT_COLOR := Color(0.92, 0.9, 0.84)
 const SODIUM := Color(1.0, 0.68, 0.35)
+## Sound cues for what comes from outside a 110° view (cos 55°).
+const UNSEEN_COS := 0.57
+## Groans shown within this distance (the ones that matter).
+const GROAN_REACH := 14.0
 
 var player: Player
 var round_label := Label.new()
@@ -47,6 +51,7 @@ var _hurt := 0.0
 
 
 func _ready() -> void:
+	add_to_group("sound_cues")
 	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shader := Shader.new()
@@ -209,6 +214,25 @@ void fragment() {
 	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	fps_label.visible = false
 	add_child(fps_label)
+
+
+## A sound worth seeing (GameSettings.sound_cues, for players who cannot hear
+## it): its name and a chevron towards it, for a few seconds. Anything may
+## call it through the "sound_cues" group. unseen_only: only when it comes
+## from outside the view (a Drowned groaning behind the player), within reach.
+func sound_cue(text: String, at: Vector3, unseen_only: bool = false, reach: float = 0.0) -> void:
+	if not GameSettings.sound_cues or crosshair.player == null:
+		return
+	var p := crosshair.player
+	var offset := at - p.global_position
+	if reach > 0.0 and offset.length() > reach:
+		return
+	if unseen_only:
+		var flat := Vector3(offset.x, 0.0, offset.z).normalized()
+		var forward := -p.global_transform.basis.z
+		if flat.dot(Vector3(forward.x, 0.0, forward.z).normalized()) > UNSEEN_COS:
+			return
+	crosshair.add_cue(text, at)
 
 
 func bind(p: Player) -> void:
@@ -436,6 +460,7 @@ func _style(label: Label, font_size: int, color: Color, stencil: bool = false) -
 
 ## Crosshair whose gap follows the real spread; hitmarker on hits.
 class Crosshair extends Control:
+	const CUE_TIME := 2.5
 	var player: Player
 	var _marker := 0.0
 	var _marker_color := Color.WHITE
@@ -444,6 +469,33 @@ class Crosshair extends Control:
 
 	func damage_from(world_position: Vector3) -> void:
 		_damage.append([world_position, 1.2])
+
+	## Sounds on screen (GameSettings.sound_cues): [text, world position, time left].
+	var cues: Array = []
+
+	func add_cue(text: String, at: Vector3) -> void:
+		for cue: Array in cues:
+			if cue[0] == text and (cue[1] as Vector3).distance_to(at) < 4.0:
+				cue[1] = at
+				cue[2] = CUE_TIME
+				return
+		cues.append([text, at, CUE_TIME])
+
+	func _draw_cues(c: Vector2) -> void:
+		for cue: Array in cues:
+			var local: Vector3 = player.global_transform.basis.inverse() * ((cue[1] as Vector3) - player.global_position)
+			var angle := atan2(local.x, -local.z) - PI / 2.0
+			var a := minf(float(cue[2]), 1.0)
+			var dir := Vector2.from_angle(angle)
+			var tip := c + dir * 235.0
+			# A chevron pointing at the sound, its name just beyond it (clear of
+			# the prompts under the crosshair and the banners above it).
+			draw_colored_polygon(PackedVector2Array([tip + dir * 12.0, tip + dir.orthogonal() * 9.0, tip - dir.orthogonal() * 9.0]), Color(1, 1, 1, 0.8 * a))
+			var text := Lang.t(cue[0])
+			var width := UiTheme.TYPE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+			var at := c + dir * 270.0 - Vector2(width / 2.0, -6.0)
+			draw_string(UiTheme.TYPE, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0, 0, 0, 0.7 * a))
+			draw_string(UiTheme.TYPE, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.93, 0.86, a))
 
 	func hitmarker(headshot: bool, killed: bool) -> void:
 		_marker = 0.22 if killed else 0.14
@@ -454,6 +506,9 @@ class Crosshair extends Control:
 		for entry: Array in _damage:
 			entry[1] -= delta
 		_damage = _damage.filter(func(entry: Array) -> bool: return entry[1] > 0.0)
+		for cue: Array in cues:
+			cue[2] -= delta
+		cues = cues.filter(func(cue: Array) -> bool: return cue[2] > 0.0)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -466,12 +521,25 @@ class Crosshair extends Control:
 		var fov := deg_to_rad(player.camera.fov)
 		var gap := tan(deg_to_rad(spread)) / tan(fov / 2.0) * size.y / 2.0 + 4.0
 		var alpha := 1.0 - player.aim_blend
+		var tint: Color = GameSettings.CROSSHAIR_RGB[GameSettings.crosshair_colour]
+		var shape := GameSettings.crosshair
 		if alpha > 0.05:
-			var col := Color(1, 1, 1, 0.85 * alpha)
-			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-				draw_line(c + d * gap, c + d * (gap + 10.0), Color(0, 0, 0, 0.5 * alpha), 4.0)
-				draw_line(c + d * gap, c + d * (gap + 10.0), col, 2.0)
-		draw_circle(c, 1.5, Color(1, 1, 1, 0.8))
+			var col := Color(tint, 0.85 * alpha)
+			var shade := Color(0, 0, 0, 0.5 * alpha)
+			if shape == 0 or shape == 3:
+				for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+					draw_line(c + d * gap, c + d * (gap + 10.0), shade, 4.0)
+					draw_line(c + d * gap, c + d * (gap + 10.0), col, 2.0)
+			elif shape == 2:
+				draw_arc(c, gap + 4.0, 0.0, TAU, 48, shade, 4.0, true)
+				draw_arc(c, gap + 4.0, 0.0, TAU, 48, col, 2.0, true)
+		# The centre dot stays when aiming down the sights (all but the cross alone).
+		if shape == 0:
+			draw_circle(c, 1.5, Color(tint, 0.8))
+		else:
+			draw_circle(c, 3.0, Color(0, 0, 0, 0.5))
+			draw_circle(c, 2.0, Color(tint, 0.95))
+		_draw_cues(c)
 		# Where the hit came from: arc on a ring, oriented with the view.
 		for entry: Array in _damage:
 			var local: Vector3 = player.global_transform.basis.inverse() * ((entry[0] as Vector3) - player.global_position)

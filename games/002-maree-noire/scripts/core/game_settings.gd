@@ -35,6 +35,14 @@ static var ui_scale := 1.0
 const UI_SCALES: Array[float] = [1.0, 1.15, 1.3]
 ## Language (Lang): French or English; the system's on first launch.
 static var language := ""
+## Crosshair shape and colour ("Interface" in Options).
+const CROSSHAIRS: PackedStringArray = ["Croix", "Point", "Cercle", "Croix et point"]
+const CROSSHAIR_COLOURS: PackedStringArray = ["Blanc", "Jaune", "Cyan", "Vert", "Magenta"]
+const CROSSHAIR_RGB: Array[Color] = [Color(1, 1, 1), Color(1.0, 0.9, 0.2), Color(0.3, 0.95, 1.0), Color(0.45, 1.0, 0.35), Color(1.0, 0.4, 0.9)]
+static var crosshair := 0
+static var crosshair_colour := 0
+## Sounds shown on screen with their direction (accessibility).
+static var sound_cues := false
 static var _loaded := false
 
 
@@ -63,6 +71,9 @@ static func load_once(path: String = "") -> void:
 			var code: Variant = cfg.get_value("keys", action)
 			if code is String and InputSetup.decode(code) != null:
 				bindings[action] = code
+	crosshair = clampi(int(cfg.get_value("hud", "crosshair", 0)), 0, CROSSHAIRS.size() - 1)
+	crosshair_colour = clampi(int(cfg.get_value("hud", "crosshair_colour", 0)), 0, CROSSHAIR_COLOURS.size() - 1)
+	sound_cues = bool(cfg.get_value("hud", "sound_cues", false))
 	fov = clampf(float(cfg.get_value("video", "fov", 90.0)), FOV_MIN, FOV_MAX)
 	reduced_motion = bool(cfg.get_value("video", "reduced_motion", false))
 	pad_sensitivity = clampf(float(cfg.get_value("controls", "pad_sensitivity", 1.0)), 0.3, 3.0)
@@ -116,6 +127,9 @@ static func save(path: String = "") -> void:
 	cfg.set_value("video", "ui_scale", ui_scale)
 	for action: String in bindings:
 		cfg.set_value("keys", action, bindings[action])
+	cfg.set_value("hud", "crosshair", crosshair)
+	cfg.set_value("hud", "crosshair_colour", crosshair_colour)
+	cfg.set_value("hud", "sound_cues", sound_cues)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "reduced_motion", reduced_motion)
 	cfg.set_value("controls", "pad_sensitivity", pad_sensitivity)

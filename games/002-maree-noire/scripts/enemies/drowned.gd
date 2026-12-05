@@ -243,6 +243,7 @@ func _physics_process(delta: float) -> void:
 			_tearing = 0.0
 			barricade.tear()
 			_play_sound("tear")
+			get_tree().call_group("sound_cues", "sound_cue", "Planche arrachée", barricade.global_position)
 	elif is_instance_valid(target):
 		_tearing = -1.0
 		_repath -= delta
@@ -267,6 +268,7 @@ func _physics_process(delta: float) -> void:
 		_groan_timer = randf_range(3.5, 8.0)
 		_groan.stream = Sfx.get_stream("groan")
 		_groan.play()
+		get_tree().call_group("sound_cues", "sound_cue", "Gardien" if guardian else "Grognement", global_position, true, Hud.GROAN_REACH)
 
 
 func _animate(_delta: float, moving_speed: float) -> void:

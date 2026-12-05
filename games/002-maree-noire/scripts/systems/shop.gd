@@ -50,6 +50,7 @@ func try_flush() -> bool:
 		return false
 	game.player.spend(Economy.SLUICE, "sluice")
 	game.audio.sluice.play()
+	game.hud.sound_cue("Vanne de chasse", game.audio.sluice.global_position)
 	game.flush_kills = 0
 	game.hud.show_pickup("VANNE DE CHASSE")
 	print("MAREE_SLUICE")

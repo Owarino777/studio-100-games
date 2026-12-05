@@ -31,6 +31,8 @@ func _run(out_dir: String) -> void:
 	await _shot(out_dir, lang + "-options")
 	game.menu.show_keys()
 	await _shot(out_dir, lang + "-keys")
+	game.menu.show_interface()
+	await _shot(out_dir, lang + "-interface")
 	game.menu.show_video()
 	await _shot(out_dir, lang + "-video")
 	game.menu.close()
@@ -41,6 +43,17 @@ func _run(out_dir: String) -> void:
 	game.player._yaw = 0.0
 	await create_timer(2.0).timeout
 	await _shot(out_dir, lang + "-hud")
+	# A customised crosshair and two sounds shown on screen.
+	GameSettings.crosshair = 3
+	GameSettings.crosshair_colour = 2
+	GameSettings.sound_cues = true
+	var basis := game.player.global_transform.basis
+	game.hud.sound_cue("Grognement", game.player.global_position + basis.z * 4.0 - basis.x * 2.0, true, Hud.GROAN_REACH)
+	game.hud.sound_cue("Corne de brume", game.audio.foghorn.global_position)
+	await _shot(out_dir, lang + "-hud-custom")
+	GameSettings.crosshair = 0
+	GameSettings.crosshair_colour = 0
+	GameSettings.sound_cues = false
 	game.quest.read(note)
 	await _shot(out_dir, lang + "-note")
 	game.hud.hide_note()

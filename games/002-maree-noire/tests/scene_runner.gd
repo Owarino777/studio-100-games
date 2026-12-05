@@ -82,7 +82,7 @@ func _test_overlay_lets_clicks_through() -> void:
 	# Steam Deck (1280x800): every settings page fits on the screen.
 	root.size = Vector2i(1280, 800)
 	var fits := true
-	for page: Callable in [game.menu.show_video, game.menu.show_input, game.menu.show_keys, game.menu.show_options, game.menu.show_extras, game.menu.show_pause]:
+	for page: Callable in [game.menu.show_video, game.menu.show_input, game.menu.show_interface, game.menu.show_keys, game.menu.show_options, game.menu.show_extras, game.menu.show_pause]:
 		page.call()
 		await process_frame
 		await process_frame
@@ -224,6 +224,33 @@ func _test_overlay_lets_clicks_through() -> void:
 	_expect(is_equal_approx(root.content_scale_factor, 1.3), "Taille du texte scales the interface")
 	GameSettings.ui_scale = 1.0
 	game.apply_settings()
+	# Interface: crosshair shape and colour cycle and are saved; sound cues.
+	game.menu.show_interface()
+	var shape_button := game.menu.buttons.get_child(0) as Button
+	shape_button.pressed.emit()
+	(game.menu.buttons.get_child(1) as Button).pressed.emit()
+	_expect(GameSettings.crosshair == 1 and GameSettings.crosshair_colour == 1 and shape_button.text.contains("Point"), "Interface: the crosshair becomes a yellow dot")
+	var reread := ConfigFile.new()
+	reread.load(GameSettings.file)
+	_expect(int(reread.get_value("hud", "crosshair", -1)) == 1 and int(reread.get_value("hud", "crosshair_colour", -1)) == 1, "the crosshair choice is saved")
+	GameSettings.crosshair = 0
+	GameSettings.crosshair_colour = 0
+	var behind := player.global_position + player.global_transform.basis.z * 5.0
+	var ahead := player.global_position - player.global_transform.basis.z * 5.0
+	GameSettings.sound_cues = false
+	call_group("sound_cues", "sound_cue", "Grognement", behind, true, Hud.GROAN_REACH)
+	_expect(game.hud.crosshair.cues.is_empty(), "sound indicators are off by default")
+	GameSettings.sound_cues = true
+	call_group("sound_cues", "sound_cue", "Grognement", ahead, true, Hud.GROAN_REACH)
+	call_group("sound_cues", "sound_cue", "Grognement", behind + player.global_transform.basis.z * 30.0, true, Hud.GROAN_REACH)
+	_expect(game.hud.crosshair.cues.is_empty(), "a groan in view or far away is not shown")
+	call_group("sound_cues", "sound_cue", "Grognement", behind, true, Hud.GROAN_REACH)
+	call_group("sound_cues", "sound_cue", "Grognement", behind + Vector3(0.5, 0, 0), true, Hud.GROAN_REACH)
+	game.hud.sound_cue("Corne de brume", game.audio.foghorn.global_position)
+	_expect(game.hud.crosshair.cues.size() == 2, "a groan behind the player and the foghorn are shown, the same groan once (%d)" % game.hud.crosshair.cues.size())
+	game.hud.crosshair._process(Hud.Crosshair.CUE_TIME + 0.1)
+	_expect(game.hud.crosshair.cues.is_empty(), "sound indicators fade after a few seconds")
+	GameSettings.sound_cues = false
 	# Points move only through earn() and spend(), each one logged.
 	var before := player.points
 	_expect(not player.spend(before + 1, "test") and player.points == before, "a purchase the player cannot afford takes nothing")

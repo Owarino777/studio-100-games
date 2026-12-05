@@ -76,6 +76,7 @@ func update(delta: float) -> void:
 	if foghorn_timer <= 0.0:
 		foghorn_timer = game.rng.randf_range(18.0, 30.0) if fog_night else game.rng.randf_range(70.0, 130.0)
 		game.audio.foghorn.play()
+		game.hud.sound_cue("Corne de brume", game.audio.foghorn.global_position)
 	if intermission > 0.0:
 		intermission -= delta
 		if intermission <= 0.0:
@@ -129,6 +130,7 @@ func spawn_guardian(at: Vector3) -> Drowned:
 	guardian.make_guardian(RoundRules.GUARDIAN_HEALTH)
 	guardian.speed = RoundRules.GUARDIAN_SPEED
 	game.audio.foghorn.play()
+	game.hud.sound_cue("Corne de brume", game.audio.foghorn.global_position)
 	game.hud.show_banner("Le Gardien de la Fosse")
 	print("MAREE_GUARDIAN up")
 	return guardian

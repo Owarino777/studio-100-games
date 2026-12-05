@@ -93,6 +93,7 @@ func show_options(back: Callable = Callable()) -> void:
 	_open("options", "OPTIONS", "")
 	_button("Image", show_video, true)
 	_button("Contrôles", show_input)
+	_button("Interface", show_interface)
 	var language := _button(Lang.t("Langue : %s") % Lang.NAMES[GameSettings.language], func() -> void: pass)
 	language.pressed.connect(func() -> void:
 		GameSettings.language = Lang.LOCALES[(Lang.LOCALES.find(GameSettings.language) + 1) % Lang.LOCALES.size()]
@@ -265,6 +266,27 @@ func show_video() -> void:
 	fps.pressed.connect(func() -> void:
 		GameSettings.show_fps = not GameSettings.show_fps
 		fps.text = Lang.t("Compteur d'images/s : %s") % Lang.t("oui" if GameSettings.show_fps else "non")
+		_changed())
+	_button("Retour", show_options)
+
+
+## The crosshair and the on-screen sounds.
+func show_interface() -> void:
+	_open("interface", "INTERFACE", "")
+	var shape := _button(Lang.t("Réticule : %s") % Lang.t(GameSettings.CROSSHAIRS[GameSettings.crosshair]), func() -> void: pass, true)
+	shape.pressed.connect(func() -> void:
+		GameSettings.crosshair = (GameSettings.crosshair + 1) % GameSettings.CROSSHAIRS.size()
+		shape.text = Lang.t("Réticule : %s") % Lang.t(GameSettings.CROSSHAIRS[GameSettings.crosshair])
+		_changed())
+	var colour := _button(Lang.t("Couleur du réticule : %s") % Lang.t(GameSettings.CROSSHAIR_COLOURS[GameSettings.crosshair_colour]), func() -> void: pass)
+	colour.pressed.connect(func() -> void:
+		GameSettings.crosshair_colour = (GameSettings.crosshair_colour + 1) % GameSettings.CROSSHAIR_COLOURS.size()
+		colour.text = Lang.t("Couleur du réticule : %s") % Lang.t(GameSettings.CROSSHAIR_COLOURS[GameSettings.crosshair_colour])
+		_changed())
+	var cues := _button(Lang.t("Indicateurs sonores : %s") % Lang.t("oui" if GameSettings.sound_cues else "non"), func() -> void: pass)
+	cues.pressed.connect(func() -> void:
+		GameSettings.sound_cues = not GameSettings.sound_cues
+		cues.text = Lang.t("Indicateurs sonores : %s") % Lang.t("oui" if GameSettings.sound_cues else "non")
 		_changed())
 	_button("Retour", show_options)
 

@@ -272,6 +272,25 @@
 		"à droite": "to the right",
 		"à gauche": "to the left",
 		"Œil de gendarme": "Gendarme's Eye",
-		"…la lentille a éclaté en trois. Un éclat est resté là-haut, sur le toit des filets. Un autre dort dans le casier qui compte les cuves encore debout. Le dernier, le phare le montrera du doigt quand il aura retrouvé sa voix…": "…the lens burst into three. One shard stayed up there, on the net store's roof. Another sleeps in the locker that counts the tanks still standing. The last, the lighthouse will point at once it has found its voice again…"
+		"…la lentille a éclaté en trois. Un éclat est resté là-haut, sur le toit des filets. Un autre dort dans le casier qui compte les cuves encore debout. Le dernier, le phare le montrera du doigt quand il aura retrouvé sa voix…": "…the lens burst into three. One shard stayed up there, on the net store's roof. Another sleeps in the locker that counts the tanks still standing. The last, the lighthouse will point at once it has found its voice again…",
+		"Interface": "Interface",
+		"INTERFACE": "INTERFACE",
+		"Réticule : %s": "Crosshair: %s",
+		"Couleur du réticule : %s": "Crosshair colour: %s",
+		"Indicateurs sonores : %s": "Sound indicators: %s",
+		"Croix": "Cross",
+		"Point": "Dot",
+		"Cercle": "Circle",
+		"Croix et point": "Cross and dot",
+		"Blanc": "White",
+		"Jaune": "Yellow",
+		"Cyan": "Cyan",
+		"Vert": "Green",
+		"Magenta": "Magenta",
+		"Gardien": "Guardian",
+		"Grognement": "Groan",
+		"Planche arrachée": "Plank torn off",
+		"Corne de brume": "Foghorn",
+		"Vanne de chasse": "Flushing sluice"
 	}
 }
