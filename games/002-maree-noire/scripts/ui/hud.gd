@@ -95,7 +95,7 @@ void fragment() {
 	bottom.add_child(weapon_slots)
 	_style(switch_hint, 14, Color(FONT_COLOR, 0.5))
 	switch_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	switch_hint.text = Lang.t("Molette ou %s : changer d'arme") % GameSettings.key_label(KEY_Q)
+	switch_hint.text = Lang.t("Molette ou %s : changer d'arme") % InputSetup.label("weapon_swap")
 	bottom.add_child(switch_hint)
 	var ammo_row := HBoxContainer.new()
 	ammo_row.alignment = BoxContainer.ALIGNMENT_END
@@ -380,7 +380,7 @@ func _process(delta: float) -> void:
 	elif weapon.ammo == 0 and weapon.reserve == 0:
 		prompt_label.text = "PLUS DE MUNITIONS"
 	elif low:
-		prompt_label.text = "RECHARGER  [R]"
+		prompt_label.text = Lang.t("RECHARGER  [R]").replace("[R]", "[%s]" % InputSetup.label("reload"))
 	else:
 		prompt_label.text = ""
 	health_bar.queue_redraw()

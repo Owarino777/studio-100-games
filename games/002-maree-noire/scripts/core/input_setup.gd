@@ -57,3 +57,119 @@ static func _gamepad() -> void:
 		button.button_index = buttons[action]
 		if not InputMap.action_has_event(action, button):
 			InputMap.action_add_event(action, button)
+
+
+# ---------------------------------------------------------------- rebinding
+
+## Actions the player can move to another key or mouse button (Esc stays
+## Pause, the wheel stays the weapon wheel, the gamepad keeps its layout).
+const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "fire", "aim",
+	"reload", "interact", "weapon_swap", "weapon_1", "weapon_2", "controls"]
+const NAMES := {"move_forward": "Avancer", "move_back": "Reculer", "move_left": "Aller à gauche",
+	"move_right": "Aller à droite", "jump": "Sauter", "sprint": "Sprinter", "fire": "Tirer", "aim": "Viser",
+	"reload": "Recharger", "interact": "Utiliser, acheter", "weapon_swap": "Arme précédente",
+	"weapon_1": "Arme 1", "weapon_2": "Arme 2", "controls": "Voir les commandes"}
+
+
+## Keys whose name the system gives in English: their French name (the
+## translation key), so a French keyboard reads "Espace", "Maj"...
+const KEY_NAMES := {KEY_SPACE: "Espace", KEY_SHIFT: "Maj", KEY_TAB: "Tab", KEY_CTRL: "Ctrl", KEY_ALT: "Alt",
+	KEY_ENTER: "Entrée", KEY_BACKSPACE: "Retour arrière", KEY_CAPSLOCK: "Verr. maj"}
+
+
+## "k:<physical keycode>" or "m:<mouse button>"; "" for anything else.
+static func encode(event: InputEvent) -> String:
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		return "k:%d" % (key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode)
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index not in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		return "m:%d" % (event as InputEventMouseButton).button_index
+	return ""
+
+
+static func decode(code: String) -> InputEvent:
+	var parts := code.split(":")
+	if parts.size() != 2 or not parts[1].is_valid_int() or int(parts[1]) <= 0:
+		return null
+	if parts[0] == "k":
+		var key := InputEventKey.new()
+		key.physical_keycode = int(parts[1]) as Key
+		return key
+	if parts[0] == "m":
+		var button := InputEventMouseButton.new()
+		button.button_index = int(parts[1]) as MouseButton
+		return button
+	return null
+
+
+## The keyboard or mouse event of an action ("" codes are skipped).
+static func current(action: String) -> String:
+	for event in InputMap.action_get_events(action):
+		var code := encode(event)
+		if not code.is_empty():
+			return code
+	return ""
+
+
+## Replaces the action's key or mouse button; the gamepad and the wheel stay.
+static func bind(action: String, code: String) -> bool:
+	var event := decode(code)
+	if event == null or not REBINDABLE.has(action) or not InputMap.has_action(action):
+		return false
+	for old in InputMap.action_get_events(action):
+		if not encode(old).is_empty():
+			InputMap.action_erase_event(action, old)
+	InputMap.action_add_event(action, event)
+	return true
+
+
+## Binds an action; an action already on that key takes this one's old key.
+static func rebind(action: String, code: String) -> void:
+	var before := current(action)
+	for other: String in REBINDABLE:
+		if other != action and current(other) == code and not before.is_empty():
+			bind(other, before)
+	bind(action, code)
+
+
+static func apply_bindings(bindings: Dictionary) -> void:
+	for action: Variant in bindings:
+		if action is String and bindings[action] is String:
+			bind(action, bindings[action])
+
+
+## Back to the default keys (and the saved list forgotten by the caller).
+static func reset() -> void:
+	for action: String in REBINDABLE:
+		if InputMap.has_action(action):
+			InputMap.erase_action(action)
+	apply()
+
+
+static func bindings() -> Dictionary:
+	var out := {}
+	for action: String in REBINDABLE:
+		out[action] = current(action)
+	return out
+
+
+## What the player presses, in words, on their own keyboard.
+static func label(action: String) -> String:
+	var code := current(action)
+	if code.begins_with("k:"):
+		var key := int(code.substr(2)) as Key
+		if KEY_NAMES.has(key):
+			return Lang.t(KEY_NAMES[key])
+		return GameSettings.key_label(key)
+	if code.begins_with("m:"):
+		match int(code.substr(2)):
+			MOUSE_BUTTON_LEFT:
+				return Lang.t("Clic gauche")
+			MOUSE_BUTTON_RIGHT:
+				return Lang.t("Clic droit")
+			MOUSE_BUTTON_MIDDLE:
+				return Lang.t("Clic milieu")
+			var n:
+				return Lang.t("Bouton %d") % n
+	return "—"
+

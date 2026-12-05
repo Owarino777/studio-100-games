@@ -9,6 +9,8 @@ var game: MareeGame
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
+	# Never the player's own settings file.
+	GameSettings.file = "user://tests_settings.cfg"
 	GameSettings.load_once()
 	GameSettings.language = args[1] if args.size() > 1 else "en"
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
@@ -27,6 +29,10 @@ func _run(out_dir: String) -> void:
 	await _shot(out_dir, lang + "-title")
 	game.menu.show_options(game.menu.show_title)
 	await _shot(out_dir, lang + "-options")
+	game.menu.show_keys()
+	await _shot(out_dir, lang + "-keys")
+	game.menu.show_video()
+	await _shot(out_dir, lang + "-video")
 	game.menu.close()
 	paused = false
 	game.start_round(1)

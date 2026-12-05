@@ -16,6 +16,9 @@ signal continue_pressed
 signal history_pressed
 signal achievements_pressed
 signal locker_pressed
+## A key or mouse button chosen for an action (InputSetup code).
+signal binding_chosen(action: String, code: String)
+signal bindings_reset
 ## A finish chosen in the Vestiaire (id).
 signal finish_chosen(id: String)
 signal settings_changed
@@ -242,6 +245,12 @@ func show_video() -> void:
 	_stepper(func() -> String: return Lang.t("Champ de vision : %d°") % roundi(GameSettings.fov),
 		func(step: float) -> void:
 			GameSettings.fov = clampf(GameSettings.fov + step * 50.0, GameSettings.FOV_MIN, GameSettings.FOV_MAX))
+	var text_size := _button(Lang.t("Taille du texte : %d %%") % roundi(GameSettings.ui_scale * 100.0), func() -> void: pass)
+	text_size.pressed.connect(func() -> void:
+		var i := GameSettings.UI_SCALES.find(GameSettings.ui_scale)
+		GameSettings.ui_scale = GameSettings.UI_SCALES[(i + 1) % GameSettings.UI_SCALES.size()]
+		_changed()
+		show_video())
 	var motion := _button(Lang.t("Mouvements réduits : %s") % Lang.t("oui" if GameSettings.reduced_motion else "non"), func() -> void: pass)
 	motion.pressed.connect(func() -> void:
 		GameSettings.reduced_motion = not GameSettings.reduced_motion
@@ -264,6 +273,7 @@ func show_video() -> void:
 func show_input() -> void:
 	_open("input", "CONTRÔLES", "")
 	_button("Voir les commandes", show_controls, true)
+	_button("Touches", show_keys)
 	_stepper(func() -> String: return Lang.t("Sensibilité souris : %.1f") % GameSettings.sensitivity,
 		func(step: float) -> void:
 			GameSettings.sensitivity = clampf(snappedf(GameSettings.sensitivity + step, 0.1), 0.2, 3.0))
@@ -271,6 +281,53 @@ func show_input() -> void:
 		func(step: float) -> void:
 			GameSettings.pad_sensitivity = clampf(snappedf(GameSettings.pad_sensitivity + step, 0.1), 0.3, 3.0))
 	_button("Retour", show_options)
+
+
+## Touches: every rebindable action, in two columns; click, then press.
+var _waiting := ""
+
+
+func show_keys() -> void:
+	_open("keys", "TOUCHES", "")
+	_waiting = ""
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	buttons.add_child(grid)
+	var first := true
+	for action: String in InputSetup.REBINDABLE:
+		var b := Button.new()
+		b.text = Lang.t("%s : %s") % [Lang.t(InputSetup.NAMES[action]), InputSetup.label(action)]
+		b.custom_minimum_size = Vector2(300, 44)
+		_skin(b)
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(func() -> void:
+			_waiting = action
+			b.text = Lang.t("Appuyez sur une touche…"))
+		grid.add_child(b)
+		if first:
+			b.grab_focus.call_deferred()
+			first = false
+	_button("Réinitialiser les touches", bindings_reset.emit)
+	_button("Retour", show_input)
+
+
+func _input(event: InputEvent) -> void:
+	if _waiting.is_empty() or mode != "keys" or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+		_waiting = ""
+		show_keys()
+		get_viewport().set_input_as_handled()
+		return
+	var code := InputSetup.encode(event)
+	if code.is_empty():
+		return
+	var action := _waiting
+	_waiting = ""
+	get_viewport().set_input_as_handled()
+	binding_chosen.emit(action, code)
 
 
 ## A "label  −  +" row: `text` reads the value, `apply` steps it by ±0.1.

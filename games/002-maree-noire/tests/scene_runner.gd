@@ -15,6 +15,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	# The suite reads French text: same language on every machine (CI is English).
+	# Never the player's own settings file.
+	GameSettings.file = "user://tests_settings.cfg"
 	GameSettings.load_once()
 	GameSettings.language = "fr"
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame
@@ -80,7 +82,7 @@ func _test_overlay_lets_clicks_through() -> void:
 	# Steam Deck (1280x800): every settings page fits on the screen.
 	root.size = Vector2i(1280, 800)
 	var fits := true
-	for page: Callable in [game.menu.show_video, game.menu.show_input, game.menu.show_options, game.menu.show_extras, game.menu.show_pause]:
+	for page: Callable in [game.menu.show_video, game.menu.show_input, game.menu.show_keys, game.menu.show_options, game.menu.show_extras, game.menu.show_pause]:
 		page.call()
 		await process_frame
 		await process_frame
@@ -191,6 +193,37 @@ func _test_overlay_lets_clicks_through() -> void:
 	key_press.pressed = true
 	game._input(key_press)
 	_expect(game.prompt("[E]  Ouvrir") == "[E]  Ouvrir", "and the key again on the keyboard")
+	# Keys: rebind, swap on a clash, saved, reset.
+	var jump_before := InputSetup.current("jump")
+	game.menu.show_keys()
+	var key_k := InputEventKey.new()
+	key_k.physical_keycode = KEY_K
+	key_k.pressed = true
+	game.menu._waiting = "jump"
+	game.menu._input(key_k)
+	_expect(InputSetup.current("jump") == "k:%d" % KEY_K and InputMap.event_is_action(key_k, "jump"), "a key can be moved to another action (jump on K)")
+	var reload_key := InputSetup.current("reload")
+	game.menu._waiting = "jump"
+	var key_r := InputEventKey.new()
+	key_r.physical_keycode = KEY_R
+	key_r.pressed = true
+	game.menu._input(key_r)
+	_expect(InputSetup.current("jump") == reload_key and InputSetup.current("reload") == "k:%d" % KEY_K, "a key already used swaps with the old one")
+	_expect(GameSettings.bindings.get("jump", "") == reload_key, "the new keys are saved")
+	var pad_jump := false
+	for ev in InputMap.action_get_events("jump"):
+		pad_jump = pad_jump or ev is InputEventJoypadButton
+	_expect(pad_jump, "the gamepad keeps its button")
+	_expect(game.prompt("[E]  Ouvrir").begins_with("[%s]" % InputSetup.label("interact")), "prompts show the bound key")
+	game.menu.bindings_reset.emit()
+	_expect(InputSetup.current("jump") == jump_before and GameSettings.bindings.is_empty(), "Réinitialiser brings the default keys back")
+	_expect(InputSetup.decode("k:abc") == null and InputSetup.decode("x:5") == null and not InputSetup.bind("pause", "k:75"), "bad saved keys and fixed actions are refused")
+	# Text size scales the interface, not the 3D.
+	GameSettings.ui_scale = 1.3
+	game.apply_settings()
+	_expect(is_equal_approx(root.content_scale_factor, 1.3), "Taille du texte scales the interface")
+	GameSettings.ui_scale = 1.0
+	game.apply_settings()
 	# Points move only through earn() and spend(), each one logged.
 	var before := player.points
 	_expect(not player.spend(before + 1, "test") and player.points == before, "a purchase the player cannot afford takes nothing")

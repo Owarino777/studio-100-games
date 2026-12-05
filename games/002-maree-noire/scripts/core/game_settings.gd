@@ -4,6 +4,9 @@ extends RefCounted
 ## FPS counter). Values are validated and clamped on load.
 
 const PATH := "user://settings.cfg"
+## Where load_once() and save() read and write by default; tests and tools
+## point it elsewhere so the player's own settings are never touched.
+static var file := PATH
 const QUALITIES: PackedStringArray = ["Basse", "Moyenne", "Haute", "Ultra"]
 ## Frame cap: rendering far above the screen rate only burns battery and heat.
 const FPS_CAPS: Array[int] = [60, 120, 0]
@@ -26,12 +29,18 @@ static var reduced_motion := false
 static var pad_sensitivity := 1.0
 ## Weapon finish worn (Cosmetics), "Vestiaire" in Extras.
 static var finish := "origine"
+## Keys moved by the player (InputSetup.bindings()), and the interface size.
+static var bindings := {}
+static var ui_scale := 1.0
+const UI_SCALES: Array[float] = [1.0, 1.15, 1.3]
 ## Language (Lang): French or English; the system's on first launch.
 static var language := ""
 static var _loaded := false
 
 
-static func load_once(path: String = PATH) -> void:
+static func load_once(path: String = "") -> void:
+	if path.is_empty():
+		path = file
 	if _loaded:
 		return
 	_loaded = true
@@ -45,6 +54,15 @@ static func load_once(path: String = PATH) -> void:
 	brightness = clampf(float(cfg.get_value("video", "brightness", 1.0)), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
 	finish = str(cfg.get_value("profile", "finish", "origine"))
 	language = str(cfg.get_value("profile", "language", ""))
+	ui_scale = float(cfg.get_value("video", "ui_scale", 1.0))
+	if not UI_SCALES.has(ui_scale):
+		ui_scale = 1.0
+	bindings.clear()
+	if cfg.has_section("keys"):
+		for action: String in cfg.get_section_keys("keys"):
+			var code: Variant = cfg.get_value("keys", action)
+			if code is String and InputSetup.decode(code) != null:
+				bindings[action] = code
 	fov = clampf(float(cfg.get_value("video", "fov", 90.0)), FOV_MIN, FOV_MAX)
 	reduced_motion = bool(cfg.get_value("video", "reduced_motion", false))
 	pad_sensitivity = clampf(float(cfg.get_value("controls", "pad_sensitivity", 1.0)), 0.3, 3.0)
@@ -66,13 +84,14 @@ static func key_label(physical: Key) -> String:
 
 ## Every control as [keys, action, gamepad], labelled for the player's keyboard.
 static func controls() -> Array:
-	var use := key_label(KEY_E)
-	var move := "%s %s %s %s" % [key_label(KEY_W), key_label(KEY_A), key_label(KEY_S), key_label(KEY_D)]
+	var keys := func(action: String) -> String: return InputSetup.label(action)
+	var move := "%s %s %s %s" % [keys.call("move_forward"), keys.call("move_left"), keys.call("move_back"), keys.call("move_right")]
 	return [
-		[move, "Se déplacer", "Stick G"], ["Maj", "Sprinter", "L3"], ["Espace", "Sauter", "A"],
-		["Clic gauche", "Tirer", "RT"], ["Clic droit", "Viser", "LT"], ["R", "Recharger", "X"],
-		[use, "Utiliser, acheter", "B"], ["Molette · 1 · 2", "Changer d'arme", "LB · RB"], [key_label(KEY_Q), "Arme précédente", "Y"],
-		["Tab (maintenir)", "Voir les commandes", "Select"], ["Échap", "Pause", "Start"], ["F3", "Images par seconde", "—"],
+		[move, "Se déplacer", "Stick G"], [keys.call("sprint"), "Sprinter", "L3"], [keys.call("jump"), "Sauter", "A"],
+		[keys.call("fire"), "Tirer", "RT"], [keys.call("aim"), "Viser", "LT"], [keys.call("reload"), "Recharger", "X"],
+		[keys.call("interact"), "Utiliser, acheter", "B"], ["%s · %s · %s" % [Lang.t("Molette"), keys.call("weapon_1"), keys.call("weapon_2")], "Changer d'arme", "LB · RB"],
+		[keys.call("weapon_swap"), "Arme précédente", "Y"], [keys.call("controls"), "Voir les commandes", "Select"],
+		["Échap", "Pause", "Start"], ["F3", "Images par seconde", "—"],
 	]
 
 
@@ -84,7 +103,9 @@ static func controls_text() -> String:
 	return " · ".join(parts)
 
 
-static func save(path: String = PATH) -> void:
+static func save(path: String = "") -> void:
+	if path.is_empty():
+		path = file
 	var cfg := ConfigFile.new()
 	cfg.set_value("video", "quality", quality)
 	cfg.set_value("video", "show_fps", show_fps)
@@ -92,6 +113,9 @@ static func save(path: String = PATH) -> void:
 	cfg.set_value("video", "brightness", brightness)
 	cfg.set_value("profile", "finish", finish)
 	cfg.set_value("profile", "language", language)
+	cfg.set_value("video", "ui_scale", ui_scale)
+	for action: String in bindings:
+		cfg.set_value("keys", action, bindings[action])
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "reduced_motion", reduced_motion)
 	cfg.set_value("controls", "pad_sensitivity", pad_sensitivity)

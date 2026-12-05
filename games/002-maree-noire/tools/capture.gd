@@ -12,6 +12,8 @@ func _initialize() -> void:
 		out_dir = args[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	FileAccess.open(out_dir.path_join(".gdignore"), FileAccess.WRITE)
+	# Never the player's own settings file.
+	GameSettings.file = "user://tests_settings.cfg"
 	GameSettings.load_once()
 	GameSettings.language = "fr"
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate() as MareeGame

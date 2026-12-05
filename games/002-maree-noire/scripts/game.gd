@@ -72,6 +72,7 @@ func _ready() -> void:
 	# The root keeps handling input while paused; the world itself pauses.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputSetup.apply()
+	InputSetup.apply_bindings(GameSettings.bindings)
 	shop = Shop.new(self)
 	rounds = RoundDirector.new(self)
 	GameSettings.load_once()
@@ -115,6 +116,16 @@ func _ready() -> void:
 	menu.continue_pressed.connect(continue_saved)
 	menu.history_pressed.connect(func() -> void: menu.show_history(RunHistory.load_all()))
 	menu.locker_pressed.connect(show_locker)
+	menu.binding_chosen.connect(func(action: String, code: String) -> void:
+		InputSetup.rebind(action, code)
+		GameSettings.bindings = InputSetup.bindings()
+		GameSettings.save()
+		menu.show_keys())
+	menu.bindings_reset.connect(func() -> void:
+		InputSetup.reset()
+		GameSettings.bindings = {}
+		GameSettings.save()
+		menu.show_keys())
 	menu.finish_chosen.connect(func(id: String) -> void:
 		# A pack's finish not owned: its store page (Steam overlay), if any.
 		if not Cosmetics.owned(id, achievements) and Platform.open_store(Cosmetics.store_app(id)):
@@ -172,6 +183,7 @@ func apply_settings() -> void:
 	player.update_fov()
 	hud.fps_label.visible = GameSettings.show_fps
 	Engine.max_fps = GameSettings.FPS_CAPS[GameSettings.fps_cap]
+	get_tree().root.content_scale_factor = GameSettings.ui_scale
 	# A finish no longer owned (a pack refunded) falls back to the original.
 	var worn := GameSettings.finish if Cosmetics.owned(GameSettings.finish, achievements) else Cosmetics.DEFAULT
 	player.viewmodel.apply_finish(Cosmetics.spec(worn))
@@ -362,7 +374,7 @@ func _notification(what: int) -> void:
 ## match the input in use).
 func prompt(text: String) -> String:
 	var shown := Lang.t(text)
-	return shown.replace("[E]", "[B]") if using_pad else shown
+	return shown.replace("[E]", "[B]" if using_pad else "[%s]" % InputSetup.label("interact"))
 
 
 func _input(event: InputEvent) -> void:
