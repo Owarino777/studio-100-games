@@ -321,6 +321,9 @@ func _test_boundaries() -> void:
 		if game.shop.repair_once(north):
 			tapped += 1
 	_expect(tapped == 0 and north.planks == 1, "tapping [E] cannot beat the repair pace")
+	# Playtest 14: the nailing was a 2D clip cut every 0.45 s with no hammer.
+	_expect(Barricade.REPAIR_TIME >= Barricade.NAIL_DELAY + 0.9 and north.sound is AudioStreamPlayer3D, "one plank outlasts its nailing recording, heard from the breach")
+	_expect(game.player.viewmodel.is_hammering() and _count_spares(game) == 4 * game.arena.barricades.size(), "the hammer is in hand and spare planks lie by every breach")
 	game.repair_cooldown = 0.0
 	game.repair_points_round = Economy.REPAIR_CAP
 	_expect(game.shop.repair_once(north) and game.player.points == Economy.REPAIR, "repairs stop paying past the round cap")
@@ -330,6 +333,10 @@ func _test_boundaries() -> void:
 	game.player.global_position = Vector3(0, -20, 0)
 	game._process(0.016)
 	_expect(game.player.global_position.y > -1.0, "a falling player is put back in the courtyard")
+
+
+func _count_spares(g: MareeGame) -> int:
+	return g.arena.find_children("SparePlank*", "MeshInstance3D", false, false).size()
 
 
 func _aim_at(point: Vector3) -> void:

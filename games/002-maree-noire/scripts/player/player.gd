@@ -302,7 +302,7 @@ func _physics_process(delta: float) -> void:
 func _update_weapon(delta: float, moving: bool, sprinting: bool) -> void:
 	var weapon := weapons[current]
 	var trigger := alive and input_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
-		and Input.is_action_pressed("fire") and _switching <= 0.0 and not sprinting
+		and Input.is_action_pressed("fire") and _switching <= 0.0 and not sprinting and not viewmodel.is_hammering()
 	var pressed := trigger and not _trigger_was
 	_trigger_was = trigger
 	aiming = alive and input_enabled and Input.is_action_pressed("aim") and not sprinting

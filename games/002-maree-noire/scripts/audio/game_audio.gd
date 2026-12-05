@@ -11,7 +11,6 @@ var sluice := AudioStreamPlayer3D.new()
 var wave := AudioStreamPlayer.new()
 var pickup := AudioStreamPlayer.new()
 var gate := AudioStreamPlayer.new()
-var board := AudioStreamPlayer.new()
 var chest := AudioStreamPlayer.new()
 var radio := AudioStreamPlayer.new()
 
@@ -46,8 +45,6 @@ func _ready() -> void:
 	gate.stream = Sfx.get_stream("gate")
 	gate.volume_db = -2.0
 	add_child(gate)
-	board.stream = Sfx.get_stream("board")
-	add_child(board)
 	chest.stream = Sfx.get_stream("chest")
 	chest.volume_db = -4.0
 	add_child(chest)

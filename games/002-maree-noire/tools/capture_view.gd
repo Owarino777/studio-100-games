@@ -2,7 +2,9 @@ extends SceneTree
 ## Renders the real scene from free viewpoints (map dressing checks).
 ## Usage: godot --path . --resolution 1600x900 --script res://tools/capture_view.gd -- <out_dir> name:x,y,z:tx,ty,tz ...
 ## A "rain" spec turns on a fog night with its drizzle, already soaked, for
-## the views after it.
+## the views after it. A "repair" spec shoots the player nailing a plank back
+## at the north breach, through the player's own camera (repair_a: the
+## plank laid and the hammer raised, repair_b: the second blow).
 
 var game: MareeGame
 
@@ -41,6 +43,9 @@ func _run() -> void:
 			for k in 420:
 				await process_frame
 			continue
+		if spec == "repair":
+			await _repair_shots(out_dir, cam)
+			continue
 		var parts: PackedStringArray = spec.split(":")
 		var at := _vec(parts[1])
 		cam.global_position = at
@@ -50,6 +55,27 @@ func _run() -> void:
 		root.get_texture().get_image().save_png(out_dir.path_join(parts[0] + ".png"))
 		print("VIEW %s" % parts[0])
 	quit(0)
+
+
+func _repair_shots(out_dir: String, cam: Camera3D) -> void:
+	game.hud.visible = true
+	game.player.camera.make_current()
+	var north: Barricade = game.arena.barricades[0]
+	for k in 3:
+		north.tear()
+	game.player.global_position = Vector3(-0.6, 0.1, -14.5)
+	game.player._yaw = 0.15
+	game.player._pitch = deg_to_rad(-12)
+	for k in 60:
+		await process_frame
+	game.repair_cooldown = 0.0
+	game.shop.repair_once(north)
+	for spec: Array in [["repair_a", 0.5], ["repair_b", 0.26]]:
+		await create_timer(spec[1]).timeout
+		root.get_texture().get_image().save_png(out_dir.path_join(String(spec[0]) + ".png"))
+		print("VIEW %s" % spec[0])
+	game.hud.visible = false
+	cam.make_current()
 
 
 func _vec(text: String) -> Vector3:

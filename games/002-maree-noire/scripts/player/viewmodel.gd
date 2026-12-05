@@ -34,6 +34,14 @@ var _reload_t := 0.0
 var _reload_tweens: Array[Tween] = []
 ## Real arms (Quaternius mannequin); the weapon sits in the right palm.
 var arms: ArmsRig
+## The carpenter's hammer used at the barricades, held low on the right;
+## the weapon is lowered out of view while it works.
+var _hammer := Node3D.new()
+var _hammer_tween: Tween
+var _lower := 0.0
+var _busy := 0.0
+const HAMMER_REST := Vector3(0.24, -0.36, -0.62)
+const HAMMER_TILT := Vector3(0.25, 0.55, 0.45)
 
 
 func _ready() -> void:
@@ -53,6 +61,7 @@ func _ready() -> void:
 		info.mag_rest = (info.mag as Node3D).position
 		_models[id] = info
 	position = HIP["pistol"]
+	_build_hammer()
 	var fill := OmniLight3D.new()
 	fill.light_cull_mask = 1 << (LAYER_VIEWMODEL - 1)
 	fill.light_color = Color(0.85, 0.8, 0.72)
@@ -344,6 +353,8 @@ func update_pose(delta: float, aim: float, moving: bool, sprinting: bool, bob: f
 	if _current.is_empty():
 		return
 	_tuck = move_toward(_tuck, block, delta * 5.0)
+	_busy = maxf(_busy - delta, 0.0)
+	_lower = move_toward(_lower, 1.0 if _busy > 0.0 else 0.0, delta * 6.0)
 	_sway = _sway.lerp(Vector2.ZERO, minf(delta * 8.0, 1.0))
 	_kick = move_toward(_kick, 0.0, delta * 0.6)
 	# Targets are for the weapon; the arms carry it, so offset by its mount.
@@ -357,8 +368,10 @@ func update_pose(delta: float, aim: float, moving: bool, sprinting: bool, bob: f
 		target += Vector3(-0.06, -0.04, 0.04)
 	# Against a wall: pulled in to the chest, muzzle raised.
 	target += Vector3(-0.03, -0.05, 0.2) * _tuck
+	# Both hands busy with the hammer and plank: the weapon drops away.
+	target += Vector3(0.02, -0.3, 0.1) * _lower
 	position = position.lerp(target, minf(delta * 18.0, 1.0))
-	rotation.x = _kick * 2.5 * (1.0 - aim * 0.7) + _dip * -0.6 + _tilt * 0.25 + _tuck * 0.75
+	rotation.x = _kick * 2.5 * (1.0 - aim * 0.7) + _dip * -0.6 + _tilt * 0.25 + _tuck * 0.75 - _lower * 0.5
 	rotation.z = (0.35 if sprinting else 0.0) + _sway.x * 2.0 * (1.0 - aim) + _tilt * 0.55
 	# Angled slightly towards the crosshair at the hip, straight when aiming.
 	rotation.y = lerpf(0.07, 0.0, aim)
@@ -396,6 +409,61 @@ func _update_casings(delta: float) -> void:
 		entry.age += delta
 	while not _casings.is_empty() and float(_casings[0].age) > 0.6:
 		(_casings.pop_front().node as Node3D).queue_free()
+
+
+## Wooden handle and a dark steel head; the pivot is the hand, off screen.
+func _build_hammer() -> void:
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.36, 0.24, 0.14)
+	wood.roughness = 0.75
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.42, 0.42, 0.44)
+	steel.metallic = 0.5
+	steel.roughness = 0.45
+	# Handle, head, striking face and the split claw behind.
+	for spec: Array in [[Vector3(0.022, 0.28, 0.018), Vector3(0, 0.14, 0), wood],
+			[Vector3(0.026, 0.03, 0.075), Vector3(0, 0.285, -0.01), steel],
+			[Vector3(0.022, 0.022, 0.025), Vector3(0, 0.285, -0.055), steel],
+			[Vector3(0.024, 0.016, 0.05), Vector3(0, 0.29, 0.045), steel]]:
+		var part := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = spec[0]
+		part.mesh = box
+		part.position = spec[1]
+		part.material_override = spec[2]
+		_hammer.add_child(part)
+	_set_layer(_hammer)
+	_hammer.visible = false
+	_hammer.position = HAMMER_REST + Vector3(0, -0.3, 0)
+	get_parent().add_child.call_deferred(_hammer)
+
+
+## Nails one plank: the weapon drops out of view, the hammer comes up and
+## strikes at each time of `blows` (seconds from now), then goes away.
+func hammer(blows: Array[float]) -> void:
+	if _hammer_tween != null and _hammer_tween.is_valid():
+		_hammer_tween.kill()
+	var last: float = blows[blows.size() - 1]
+	_busy = last + 0.3
+	_hammer.visible = true
+	_hammer.position = HAMMER_REST + Vector3(0, -0.3, 0)
+	_hammer.rotation = HAMMER_TILT
+	_hammer_tween = create_tween()
+	_hammer_tween.tween_property(_hammer, "position", HAMMER_REST, 0.12).set_ease(Tween.EASE_OUT)
+	var t := 0.12
+	for blow: float in blows:
+		var up := maxf(blow - 0.16 - t, 0.04)
+		_hammer_tween.tween_property(_hammer, "rotation:x", HAMMER_TILT.x + 0.8, up).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_hammer_tween.tween_property(_hammer, "rotation:x", HAMMER_TILT.x - 0.6, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		# The rebound off the nail head.
+		_hammer_tween.tween_property(_hammer, "rotation:x", HAMMER_TILT.x - 0.4, 0.06)
+		t = blow + 0.06
+	_hammer_tween.tween_property(_hammer, "position", HAMMER_REST + Vector3(0, -0.3, 0), 0.2).set_ease(Tween.EASE_IN)
+	_hammer_tween.tween_callback(func() -> void: _hammer.visible = false)
+
+
+func is_hammering() -> bool:
+	return _busy > 0.0
 
 
 func _set_layer(node: Node) -> void:

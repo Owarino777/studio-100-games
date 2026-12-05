@@ -64,8 +64,8 @@ func repair_once(barricade: Barricade) -> bool:
 	game.repair_cooldown = Barricade.REPAIR_TIME
 	game.repaired_once = true
 	game.achievements.add("planks")
-	game.audio.board.stream = Sfx.get_stream("board")
-	game.audio.board.play()
+	barricade.play_nailing()
+	game.player.viewmodel.hammer(Barricade.BLOWS)
 	var paid := mini(Economy.REPAIR * game.player.point_scale, Economy.REPAIR_CAP - game.repair_points_round)
 	if paid > 0:
 		game.player.earn(paid, "repair")
