@@ -14,8 +14,9 @@ extends RefCounted
 ## The gate sits where the courtyard wall is free (the radio II and the
 ## torn letter are further west), the street in line with it.
 const GATE_X := 3.0
-const GATE_WIDTH := 2.6
-const GATE_HEIGHT := 2.9
+## The opening is the oak door's own size (2.0 x 2.95 m): no gap round it.
+const GATE_WIDTH := 2.0
+const GATE_HEIGHT := 2.95
 const GLACIS_S := 30.0
 const GLACIS_X0 := -40.0
 const GLACIS_X1 := 42.0
@@ -68,10 +69,18 @@ static func build(arena: StationArena) -> BourgZone:
 	bourg.gate.position = Vector3(GATE_X, 0, StationArena.HALF)
 	arena.nav_region.add_child(bourg.gate)
 	bourg.gate.setup(Economy.DOOR_FORT, "Le Bourg", GATE_WIDTH, GATE_HEIGHT, M % ["large_castle_door", "large_castle_door"])
-	# Granite piers and a lintel: the fort's main gate.
-	for x: float in [GATE_X - GATE_WIDTH / 2.0 - 0.4, GATE_X + GATE_WIDTH / 2.0 + 0.4]:
-		arena.box(Vector3(0.8, StationArena.WALL_H + 0.5, 1.0), Vector3(x, (StationArena.WALL_H + 0.5) / 2.0, StationArena.HALF), "wall")
-	arena.box(Vector3(GATE_WIDTH + 1.6, 0.8, 1.0), Vector3(GATE_X, StationArena.WALL_H + 0.1, StationArena.HALF), "wall")
+	# The wall closes over the door up to its top (playtest 14: sky showed
+	# through a hole between the door and a lintel set above the wall).
+	var over := StationArena.WALL_H - GATE_HEIGHT
+	arena.box(Vector3(GATE_WIDTH, over, 0.6), Vector3(GATE_X, GATE_HEIGHT + over / 2.0, StationArena.HALF), "wall")
+	# Granite surround on the glacis side only: nothing reaches past the
+	# wall's top or into the wall walk on the courtyard side.
+	var face := StationArena.HALF + 0.3 + 0.15
+	for x: float in [GATE_X - GATE_WIDTH / 2.0 - 0.3, GATE_X + GATE_WIDTH / 2.0 + 0.3]:
+		arena.box(Vector3(0.6, GATE_HEIGHT + 0.4, 0.3), Vector3(x, (GATE_HEIGHT + 0.4) / 2.0, face), "granite")
+	arena.box(Vector3(GATE_WIDTH + 1.2, 0.4, 0.3), Vector3(GATE_X, GATE_HEIGHT + 0.2, face), "granite", 0.0, false)
+	# The wall's capstone runs on over the gate.
+	arena.box(Vector3(GATE_WIDTH + 0.3, 0.24, 0.9), Vector3(GATE_X, StationArena.WALL_H + 0.12, StationArena.HALF), "wall", 0.0, false)
 	bourg.lambig = RemedyStation.new()
 	bourg.lambig.position = LAMBIG_AT
 	bourg.lambig.rotation.y = PI
@@ -343,7 +352,7 @@ func _cafe(arena: StationArena) -> void:
 ## 1961): along the street and round the square.
 func _lamps(arena: StationArena) -> void:
 	for spec: Array in [[Vector3(STREET_X1 - 0.5, 0, 36.0), -PI / 2.0], [Vector3(STREET_X0 + 0.5, 0, 52.0), PI / 2.0],
-			[Vector3(-20.0, 0, 64.0), 0.0], [Vector3(20.0, 0, 64.0), 0.0], [Vector3(-9.0, 0, 94.5), PI], [Vector3(18.0, 0, 94.5), PI]]:
+			[Vector3(-20.0, 0, 64.0), 0.0], [Vector3(20.0, 0, 64.0), 0.0], [Vector3(CAFE_DOOR_X - 2.6, 0, 94.8), PI], [Vector3(18.0, 0, 94.5), PI]]:
 		prop(arena, "street_lamp_01", spec[0], spec[1], true)
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.75, 0.45)

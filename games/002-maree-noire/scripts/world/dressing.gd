@@ -47,6 +47,11 @@ static func _masonry(arena: StationArena) -> void:
 			var offset := -length / 2.0 + k * length / (count + 1)
 			var at := pos + (Vector3(offset, 0, 0) if along_x else Vector3(0, 0, offset))
 			var foot := Vector3(0.7, StationArena.WALL_H - 0.4, 1.3) if along_x else Vector3(1.3, StationArena.WALL_H - 0.4, 0.7)
+			if along_x and is_equal_approx(pos.z, StationArena.HALF) and at.x > RAMPART_X0 - 1.0 and at.x < RAMPART_X1 + 1.0:
+				# Under the wall walk the buttress stands outside only
+				# (playtest 14: they went up through the deck).
+				foot.z = 0.65
+				at.z += 0.3 + 0.325
 			arena.box(foot, Vector3(at.x, (StationArena.WALL_H - 0.4) / 2.0, at.z), "wall")
 
 
@@ -179,13 +184,20 @@ static func _rampart(arena: StationArena) -> void:
 	var landing_x0 := RAMPART_STAIR_TOP_X - 1.6
 	arena.box(Vector3(1.6, 0.25, RAMPART_Z0 - (RAMPART_STAIR_Z - 0.7)), Vector3(landing_x0 + 0.8, RAMPART_Y - 0.125, (RAMPART_Z0 + RAMPART_STAIR_Z - 0.7) / 2.0), "planks")
 	# Posts and braces under the deck, a hand rail on the courtyard side.
+	# Posts every 3.2 m, but none in front of the fort's main gate: two
+	# frame it instead (playtest 14: a post stood in the doorway).
+	var posts: Array[float] = []
 	var x := RAMPART_X0 + 0.4
 	while x < RAMPART_X1:
-		if x < landing_x0 - 0.3 or x > RAMPART_STAIR_TOP_X + 0.3:
-			arena.box(Vector3(0.22, RAMPART_Y - 0.25, 0.22), Vector3(x, (RAMPART_Y - 0.25) / 2.0, RAMPART_Z0 + 0.15), "planks")
-			var brace := arena.box(Vector3(0.1, 1.4, 0.1), Vector3(x, RAMPART_Y - 0.75, RAMPART_Z0 + 0.6), "planks", 0.0, false)
-			brace.rotation.x = 0.75
+		if (x < landing_x0 - 0.3 or x > RAMPART_STAIR_TOP_X + 0.3) and absf(x - BourgZone.GATE_X) > 2.5:
+			posts.append(x)
 		x += 3.2
+	for side: float in [-1.0, 1.0]:
+		posts.append(BourgZone.GATE_X + side * (BourgZone.GATE_WIDTH / 2.0 + 0.45))
+	for post: float in posts:
+		arena.box(Vector3(0.22, RAMPART_Y - 0.25, 0.22), Vector3(post, (RAMPART_Y - 0.25) / 2.0, RAMPART_Z0 + 0.15), "planks")
+		var brace := arena.box(Vector3(0.1, 1.4, 0.1), Vector3(post, RAMPART_Y - 0.75, RAMPART_Z0 + 0.6), "planks", 0.0, false)
+		brace.rotation.x = 0.75
 	arena.box(Vector3(length, 0.07, 0.07), Vector3(mid_x, RAMPART_Y + 1.0, RAMPART_Z0 + 0.04), "planks", 0.0, false)
 	x = RAMPART_X0 + 0.8
 	while x < RAMPART_X1:

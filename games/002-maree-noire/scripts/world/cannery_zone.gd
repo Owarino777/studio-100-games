@@ -16,6 +16,9 @@ const SOUTH := 96.0
 const SHUTTER_Z := 79.0
 const GATE_WIDTH := 3.0
 const GATE_HEIGHT := 2.8
+## The roller shutter's own proportions (3.0 x 2.34 m), so nothing shows
+## above it; the wall and its granite lintel come down to meet it.
+const SHUTTER_HEIGHT := 2.34
 ## The chemin creux's gate, at its south end.
 const LANE_GATE_X := -35.5
 const LANE_GATE_Z := 62.0
@@ -54,7 +57,7 @@ static func build(arena: StationArena) -> CanneryZone:
 	cannery.shutter.position = Vector3(X1, 0, SHUTTER_Z)
 	cannery.shutter.rotation.y = PI / 2.0
 	arena.nav_region.add_child(cannery.shutter)
-	cannery.shutter.setup(Economy.DOOR_CANNERY, "La Conserverie", GATE_WIDTH, GATE_HEIGHT, LabZone.M % ["rollershutter_door", "rollershutter_door"], true)
+	cannery.shutter.setup(Economy.DOOR_CANNERY, "La Conserverie", GATE_WIDTH, SHUTTER_HEIGHT, LabZone.M % ["rollershutter_door", "rollershutter_door"], true)
 	cannery.lane_gate = PaidDoor.new()
 	cannery.lane_gate.position = Vector3(LANE_GATE_X, 0, LANE_GATE_Z)
 	arena.nav_region.add_child(cannery.lane_gate)
@@ -107,7 +110,8 @@ func _walls(arena: StationArena) -> void:
 	BourgZone.field_wall(arena, Vector3(X1, 0, SHUTTER_Z + GATE_WIDTH / 2.0 + 0.4), Vector3(X1, 0, SOUTH), WALL_H, "plaster")
 	for z: float in [SHUTTER_Z - GATE_WIDTH / 2.0 - 0.2, SHUTTER_Z + GATE_WIDTH / 2.0 + 0.2]:
 		arena.box(Vector3(0.7, 3.6, 0.6), Vector3(X1, 1.8, z), "granite")
-	arena.box(Vector3(0.7, 0.8, GATE_WIDTH + 1.2), Vector3(X1, 3.2, SHUTTER_Z), "granite", 0.0, false)
+	var lintel := 3.6 - SHUTTER_HEIGHT
+	arena.box(Vector3(0.7, lintel, GATE_WIDTH + 1.2), Vector3(X1, SHUTTER_HEIGHT + lintel / 2.0, SHUTTER_Z), "granite")
 	# Painted name over the shutter.
 	var sign := Label3D.new()
 	sign.text = "CONSERVERIE KERDREUX & FILS"
@@ -137,7 +141,7 @@ func _walls(arena: StationArena) -> void:
 
 func _hall(arena: StationArena) -> void:
 	BourgZone.room(arena, HALL_X0, HALL_X1, HALL_N, HALL_S, HALL_H,
-		[["e", 6.0, 3.0], ["e", 20.0, 3.0], ["w", 12.0, 3.0], ["n", 4.0, 2.2]], "plaster", "yard")
+		[["e", 6.0, 3.0], ["e", 20.0, 3.0], ["w", 12.0, 3.0], ["n", 17.0, 2.2]], "plaster", "yard")
 	# Two long packing tables (zinc tops), baskets of sardines left on them.
 	for x: float in [-54.0, -43.0]:
 		arena.box(Vector3(1.4, 0.82, 13.8), Vector3(x, 0.41, 78.0), "planks")

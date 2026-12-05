@@ -299,7 +299,8 @@ func _make_materials() -> void:
 	mats["plaster"] = pbr("white_plaster_rough_01", 0.3, Color(0.86, 0.85, 0.8))
 	# Zinc-topped packing tables and steel autoclaves (the cannery).
 	mats["zinc"] = _flat(Color(0.42, 0.44, 0.46), 0.42, 0.65)
-	mats["grass"] = pbr("sparse_grass", 0.2, Color(0.62, 0.66, 0.58))
+	# Light enough that the moon shadows on it stay grass, not holes.
+	mats["grass"] = pbr("sparse_grass", 0.2, Color(1.0, 1.05, 0.95))
 	mats["shutter_wood"] = _flat(Color(0.16, 0.27, 0.32), 0.7)
 	# Switchboard parts: slate panel, glazed porcelain, bare copper.
 	mats["slate"] = _flat(Color(0.09, 0.1, 0.11), 0.75)

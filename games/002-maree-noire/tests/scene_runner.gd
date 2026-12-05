@@ -763,12 +763,34 @@ func _test_village() -> void:
 	for k in 40:
 		picked = picked or BourgZone.SPAWNS.has(arena.pick_spawn(Vector3(0, 1.6, 80), rng))
 	_expect(not picked and arena.spawn_open(BourgZone.GLACIS_SPAWNS[0]), "shut village: no Drowned from its gardens, the glacis feeds the south breach")
+	# Playtest 14: sky through a hole over the fort's gate, piers through the
+	# wall walk, a post in the doorway, gaps round a narrow door.
+	for id: String in ["quay", "lab", "fort", "cannery_shutter"]:
+		var door: PaidDoor = arena.doors[id]
+		if door.is_open:
+			continue
+		var opening := (door._shape.shape as BoxShape3D).size
+		var seen := PaidDoor.bounds(door._visual).size * door._visual.scale
+		_expect(seen.x >= opening.x * 0.97 and seen.y >= opening.y * 0.97, "the %s door fills its opening (%.2f x %.2f in %.2f x %.2f)" % [id, seen.x, seen.y, opening.x, opening.y])
+	var space := arena.get_world_3d().direct_space_state
+	var above := PhysicsRayQueryParameters3D.create(Vector3(BourgZone.GATE_X, BourgZone.GATE_HEIGHT + 0.3, StationArena.HALF - 2.0), Vector3(BourgZone.GATE_X, BourgZone.GATE_HEIGHT + 0.3, StationArena.HALF + 2.0), StationArena.LAYER_WORLD)
+	_expect(not space.intersect_ray(above).is_empty(), "the wall is closed above the fort's gate")
+	for y: float in [Dressing.RAMPART_Y + 0.3, Dressing.RAMPART_Y + 1.6]:
+		for z: float in [Dressing.RAMPART_Z0 + 0.3, Dressing.RAMPART_Z1 - 0.1]:
+			var along := PhysicsRayQueryParameters3D.create(Vector3(Dressing.RAMPART_X0 + 0.3, y, z), Vector3(Dressing.RAMPART_X1 - 0.3, y, z), StationArena.LAYER_WORLD)
+			var hit := space.intersect_ray(along)
+			_expect(hit.is_empty(), "nothing stands in the wall walk (y %.1f, z %.1f)%s" % [y, z, "" if hit.is_empty() else " : hit at %s" % str(hit.position)])
 	_place_player(Vector3(BourgZone.GATE_X, 0.1, StationArena.HALF - 1.6))
 	player.points = Economy.DOOR_FORT
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Le Bourg"), "the fort's gate shows its price")
 	_expect(game.shop.try_open(arena.bourg.gate) and arena.bourg.is_open(), "the fort's gate opens the village")
 	_expect(not arena.spawn_open(BourgZone.GLACIS_SPAWNS[0]) and arena.spawn_open(BourgZone.SPAWNS[0]), "the Drowned now come from the village's gardens, not the glacis")
+	await _frames(100)
+	for x: float in [BourgZone.GATE_X - BourgZone.GATE_WIDTH / 2.0 + 0.35, BourgZone.GATE_X, BourgZone.GATE_X + BourgZone.GATE_WIDTH / 2.0 - 0.35]:
+		for y: float in [0.3, 1.2, 2.0]:
+			var through := PhysicsRayQueryParameters3D.create(Vector3(x, y, StationArena.HALF - 3.0), Vector3(x, y, StationArena.HALF + 3.0), StationArena.LAYER_WORLD)
+			_expect(space.intersect_ray(through).is_empty(), "the open fort gate is clear at x %.2f, y %.1f" % [x, y])
 	for door: PaidDoor in [arena.enclos.arch, arena.cannery.shutter, arena.abri.glacis_gate]:
 		player.points = door.cost
 		_expect(game.shop.try_open(door), "%s opens (%d)" % [door.zone_name, door.cost])
