@@ -177,3 +177,12 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Pilote automatique** : appuyer sur l'action (`Input.action_press`) et orienter `_yaw` vers le coin suivant du chemin ; le progrès se mesure vers ce coin (un chemin peut s'éloigner du but) ; `--fixed-fps 60` fait tourner la physique aussi vite que le processeur le permet (670 m en 7 s). Les chemins des Noyés peuvent passer par une barricade, pas le joueur.
 - **Moniteurs Godot** : un moniteur qui appelle un nœud libéré fait planter le moteur à la fermeture : les retirer dans `_exit_tree`.
 - **Fichiers du joueur** : le dossier utilisateur est partagé avec les vraies parties : les tests redirigent `Telemetry.dir` et `BugReport.dir`.
+
+## Une quête secondaire sans personnage visible (seizième demande)
+
+- **Un personnage par la voix** : le texte tapé de la radio (`hud.show_intro`) avec son nom en tête ; chaque phrase entendue va dans le Carnet (`JobQuest.journal`), pour que le joueur ne perde jamais le fil.
+- **Retrouver le décor d'un autre script** : les braseros entrent dans un groupe (`fires`, `lanterns`) et la quête prend le plus proche d'une position connue ; un brasero sait s'éteindre et reprendre (`Brazier.set_lit`).
+- **Une récompense qu'on voit** : un feu rallumé ralentit les Noyés qui passent (`Drowned.fire_slow`, un minuteur rechargé chaque image), annoncé par la voix au premier feu.
+- **Un objet lisible qui n'est pas une page** : un `QuestNote` dont on cache la feuille et à qui on donne un autre maillage (le livre) ; il garde `can_reach` et la fermeture automatique de la page.
+- **Hauteur des objets posés** : mesurer le modèle avant (`tools/model_bounds.gd`) : la caisse fait 35 cm, le livre flottait 23 cm au-dessus.
+- **Un bandeau après une page** : il passait derrière la feuille ; il attend maintenant que la page soit fermée.

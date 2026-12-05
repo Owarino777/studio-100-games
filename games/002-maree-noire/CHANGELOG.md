@@ -1,5 +1,19 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-06 — Seizième demande : la quête de Job Le Bihan
+
+- **« Les feux de Job »** (`JobQuest`), quête secondaire courte. On ne voit jamais Job : sa voix dans le noir, ses affaires, sa lanterne sur l'eau.
+  1. En entrant dans le bourg, Job appelle le gendarme depuis le noir : trois de ses feux sont éteints, sa jambe ne le porte plus, il reste du pétrole à la conserverie, contre la chaudière.
+  2. Le bidon de pétrole (conserverie) permet de rallumer les trois braseros : rue de la Cale (nouveau, à l'entrée de la venelle), place du calvaire, côté est de la place.
+  3. **Un feu rallumé fait hésiter les Noyés** qui passent à moins de 3,5 m : ils marchent à 55 % de leur vitesse, pour le reste de la nuit. Job l'annonce au premier feu.
+  4. Les trois feux brûlent : Job parle de la lanterne d'Yves, son fils, gardien au phare depuis le 12 (le « Y. Le Bihan » du livre de quart). On la rallume au calvaire.
+  5. Son livre est dans son coin de l'Abri du canot (paillasse, couverture, lanterne encore allumée, bottes, quart en fer). On y apprend ce qu'il sait des absents (le feu les fait hésiter, ils suivent le phare ; c'est lui qui a taillé la croix sans nom du scaphandrier) et qu'il a pris la plate pour aller chercher Yves.
+  6. En sortant, on voit sa plate et sa lanterne s'éloigner de la cale vers le phare. Succès « Les feux de Job ».
+- Chaque phrase de Job et son livre vont dans le Carnet (pause) : on ne perd jamais le fil. L'état est sauvegardé (feux rallumés, bidon, étapes).
+- Braseros : un feu peut être froid (cendres grises, pas de lumière) puis repris (flammes et lumière qui montent en une seconde) ; son de feu qui prend (`ignite`, synthétisé).
+- Histoire (`docs/STORY.md`) : la famille Le Bihan relie le café (Maryvonne, sa fille), le phare (Yves, son fils), l'Enclos (le cénotaphe de René, son frère, 1951) et le tableau des sauvetages (son Bel-Espoir, sauvé en 1971).
+- Tests : `SCENE_TESTS passed=352` (la quête de bout en bout, feux froids au départ, invites, ralentissement d'un Noyé près d'un feu, sauvegarde, carnet, la route de la plate ne touche aucune terre), `CORE_TESTS passed=115`, `BOT_TOUR passed=22`. Preuve : `docs/evidence/38-quete-job-le-bihan.jpg`.
+
 ## 2026-12-05 — Quinzième demande (suite) : les trois autres zones habillées, chaîne qualité
 
 - **L'Enclos** (« habille les trois autres zones pareil ») : cénotaphes gravés « péri en mer » (dont la famille Abgrall du Saint-Yves), chrysanthèmes de la Toussaint, croix celtique, maquette de chalutier suspendue en ex-voto dans la nef, saint et chandeliers à l'autel, cierges, bannière de la paroisse, lancettes éclairées par la lune, tapis rouge ; trois dalles poussées sur des tombes vides et les traînées depuis la grève (les absents sont sortis), le tas de terre et les outils du fossoyeur, brume entre les rangs, une barque retournée sur la grève.

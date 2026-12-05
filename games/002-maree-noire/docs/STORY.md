@@ -36,7 +36,9 @@ Document de référence pour tous les textes du jeu (intro, pages, noms, sons). 
 | J. Morvan | éclusier, registre des marées | maison de l'éclusier |
 | Fañch Quéméneur | gardien du phare | livre de quart, maison du gardien |
 | L'abbé Guivarc'h | recteur de Kerlann | registre de l'ossuaire, chapelle |
-| Maryvonne Le Bihan | patronne du Café du Port | ardoise du café, le Lambig de son grand-père |
+| Maryvonne Le Bihan | patronne du Café du Port, fille de Job | ardoise du café, le Lambig de son grand-père |
+| Job Le Bihan | ancien patron du *Bel-Espoir*, resté au bourg | sa voix dans le noir, ses feux, son coin à l'Abri du canot |
+| Yves Le Bihan | second gardien du phare, fils de Job, de quart depuis le 12 | livre de quart signé « Y. Le Bihan » |
 | Famille Kerdreux | conserverie de sardines, fermée en 1971 | hall et bureau de la conserverie |
 
 ## Les six absents (quête des croix de cire)
@@ -74,7 +76,14 @@ Au sud du fort, au fond de l'anse : la rue de la Cale qui descend vers la place 
 
 **Ce que le bourg raconte sans un mot** (décor, `BourgDressing`) : les valises lâchées sur la route du fort, la voiture laissée sous sa bâche, la terrasse du café renversée (l'évacuation) ; le barrage des gendarmes devant la porte du fort, barrières et caisses (la veille) ; les sacs de sable autour du calvaire contre la marée de coefficient 112 ; les traînées mouillées et le goémon qui remontent des jardins (la mer est entrée) ; l'avis du préfet et l'affiche du fest-noz du samedi 16, qui n'aura pas lieu.
 
-**Job Le Bihan**, ancien patron pêcheur, est le seul à avoir refusé de monter dans le car. On ne le voit jamais. C'est lui qui entretient les feux des fûts et les lanternes posées sur les marches du calvaire, une par famille qui a encore quelqu'un en mer. (Piste pour une quête : où se cache-t-il, et que sait-il des absents ?)
+**Job Le Bihan**, ancien patron pêcheur, est le seul à avoir refusé de monter dans le car. On ne le voit jamais. C'est lui qui entretient les feux des fûts et les lanternes posées sur les marches du calvaire, une par famille qui a encore quelqu'un en mer.
+
+## La quête « Les feux de Job » (`JobQuest`)
+
+- **Qui** : Job, patron du *Bel-Espoir* (sauvé par le canot en 1971, tableau de l'Abri). Son frère René est perdu en 1951 (cénotaphe de l'Enclos). Sa fille Maryvonne tient le café ; son fils **Yves** est second gardien du phare avec Fañch Quéméneur, de quart depuis le 12 : c'est lui qui signe le livre de quart de la lanterne.
+- **Ce qui se passe** : Job s'est blessé à la jambe et ne peut plus entretenir trois de ses feux. Il guide le gendarme de la voix, sans se montrer : le pétrole de la conserverie, les trois braseros, puis la lanterne d'Yves. Une fois les feux repris, il part chercher son fils au phare avec la plate de l'abri. Le joueur trouve son coin et son livre, et voit sa lanterne s'éloigner sur l'eau.
+- **Ce qu'il sait des absents** : on allume la grève pour ceux qui rentrent de nuit ; ceux de la Fosse ne rentrent pas, ils suivent le phare, et le feu les fait hésiter (« ils reconnaissent quelque chose »). Il a taillé la croix sans nom du scaphandrier et l'a posée au labo, là où il est descendu.
+- **Dates** : le car part le 13 au soir (mercredi) ; le phare vire au rouge dans la nuit du 13 au 14 (jeudi).
 
 ## Le joueur
 

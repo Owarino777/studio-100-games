@@ -2,6 +2,18 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Seizième demande (06/12/2026) — fait, à valider en jouant
+
+Fait : quête « Les feux de Job » (`JobQuest`), braseros froids puis rallumés, Noyés ralentis près d'un feu rallumé, coin de Job à l'Abri, sa plate qui part vers le phare, succès, carnet, sauvegarde.
+
+Questions pour la prochaine partie :
+- La voix de Job (texte tapé comme la radio) suffit-elle, ou faut-il une vraie voix enregistrée (comédien breton, droits à prévoir) ?
+- Le ralentissement près des feux (55 %, 3,5 m) : trop fort, pas assez visible ?
+- La plate qui s'éloigne : l'as-tu vue ? Faut-il un indice pour regarder vers la cale ?
+
+Reste à faire :
+- Une suite possible : retrouver Job et Yves au phare pendant la quête principale (la lanterne de Job sur la digue, un dernier message).
+
 ## Quinzième demande, suite (05/12/2026) — fait, à valider en jouant
 
 Fait : Enclos, Conserverie et Abri du canot habillés (`EnclosDressing`, `CanneryDressing`, `AbriDressing`, `BoatHull`), test « rien dans une porte », pilote automatique, journal de session local, rapport de bug F8, version affichée, `docs/QUALITY.md`.
@@ -23,7 +35,6 @@ Questions pour la prochaine partie :
 
 Reste à faire :
 - **Doigts** : la silhouette reste celle du mannequin Quaternius (doigts épais). Il faudrait un vrai modèle de bras à la première personne (sculpté, ou modélisé dans Blender) ; aucun modèle libre d'usage trouvé chez les sources qui acceptent les robots.
-- **Job Le Bihan** : en faire une quête (où se cache-t-il ? une voix, des traces, des feux qu'il rallume).
 - Musique de manche : une courte ritournelle à chaque nouvelle manche, en plus de la cloche (à composer ou à trouver sous licence libre).
 - Intérieurs des maisons : aujourd'hui pleines ; en ouvrir une ou deux (traverses, cachettes).
 
