@@ -145,6 +145,14 @@ static func _build() -> void:
 		var slats := 0.5 + 0.5 * signf(sin(TAU * 22.0 * t))
 		var env := minf(t * 8.0, 1.0) * clampf((1.8 - t) * 3.0, 0.0, 1.0)
 		return lp_shut[0] * (0.5 + 0.5 * slats) * env * 1.2)
+	# A fire caught with lamp oil: a soft whoomph (low noise swelling in
+	# fast), then the crackle settling.
+	var lp_fire: Array[float] = [0.0]
+	_bank["ignite"] = _make(1.4, func(t: float) -> float:
+		lp_fire[0] = lerpf(lp_fire[0], rng.randf_range(-1, 1), 0.08)
+		var whoomph := lp_fire[0] * 3.0 * minf(t * 12.0, 1.0) * exp(-t * 3.5)
+		var crackle := (rng.randf_range(-1, 1) if rng.randf() < 0.04 else 0.0) * exp(-t * 1.5)
+		return (whoomph + crackle * 0.5) * 0.7)
 	# Iron gate sliding open: low grinding rumble with a clank at each end.
 	var lp_gate: Array[float] = [0.0]
 	_bank["gate"] = _make(1.6, func(t: float) -> float:

@@ -4,7 +4,8 @@ extends Node3D
 ## the fires Job Le Bihan keeps up in the evacuated village (docs/STORY.md). Flames and
 ## embers are particles; the light flickers (two slow sines and a little
 ## noise, never strobing: photosensitivity). Also a bare flame for
-## hurricane lanterns (`small`).
+## hurricane lanterns (`small`). A fire can start cold (`set_lit(false)`):
+## grey ashes, no light, and be lit again (JobQuest).
 
 const STOVE := "barrel_stove"
 
@@ -13,11 +14,17 @@ var small := false
 var _base := 2.2
 var _t := 0.0
 var _seed := 0.0
+var lit := true
+var _flames_node: CPUParticles3D
+var _embers_node: CPUParticles3D
+var _smoke_node: CPUParticles3D
+var _glow: StandardMaterial3D
 
 
 func setup(arena: StationArena, at: Vector3, lantern: bool = false) -> void:
 	small = lantern
 	_seed = at.x * 1.7 + at.z * 0.3
+	add_to_group("lanterns" if small else "fires")
 	arena.add_child(self)
 	global_position = at
 	var top := 0.25
@@ -32,6 +39,7 @@ func setup(arena: StationArena, at: Vector3, lantern: bool = false) -> void:
 		disc.height = 0.06
 		bed.mesh = disc
 		var glow := StandardMaterial3D.new()
+		_glow = glow
 		glow.albedo_color = Color(0.08, 0.03, 0.02)
 		glow.emission_enabled = true
 		glow.emission = Color(1.0, 0.35, 0.08)
@@ -66,13 +74,38 @@ func setup(arena: StationArena, at: Vector3, lantern: bool = false) -> void:
 	# Not in arena.lamps: those are the lamps the quality presets give
 	# shadows to; a fire's light stays shadowless (cost).
 	add_child(light)
-	add_child(_flames(top))
+	_flames_node = _flames(top)
+	add_child(_flames_node)
 	if not small:
-		add_child(_embers(top))
-		add_child(_smoke(top))
+		_embers_node = _embers(top)
+		add_child(_embers_node)
+		_smoke_node = _smoke(top)
+		add_child(_smoke_node)
+
+
+## Cold: grey ashes and no light (a thin wisp of smoke still rises from a
+## drum). Lit again: the flames catch and the light swells over a second.
+func set_lit(on: bool) -> void:
+	if on == lit:
+		return
+	lit = on
+	_flames_node.emitting = on
+	light.visible = on
+	if _embers_node != null:
+		_embers_node.emitting = on
+		_smoke_node.amount = 10 if on else 4
+	if _glow != null:
+		_glow.emission_enabled = on
+		_glow.albedo_color = Color(0.08, 0.03, 0.02) if on else Color(0.2, 0.19, 0.18)
+	if on and is_inside_tree():
+		var full := _base
+		_base = 0.0
+		create_tween().tween_property(self, "_base", full, 1.2).set_ease(Tween.EASE_OUT)
 
 
 func _process(delta: float) -> void:
+	if not lit:
+		return
 	_t += delta
 	var f := 0.82 + 0.1 * sin(_t * 7.3 + _seed) + 0.06 * sin(_t * 13.1 + _seed * 2.0) + 0.04 * sin(_t * 23.0)
 	light.light_energy = _base * f
