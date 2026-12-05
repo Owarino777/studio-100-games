@@ -21,7 +21,7 @@ func try_open(door: PaidDoor) -> bool:
 		return false
 	door.open()
 	game.arena.rebake_navigation()
-	game.audio.gate.play()
+	game.audio.play_door(door)
 	game.hud.show_banner(door.zone_name)
 	print("MAREE_DOOR %s opened" % door.zone_name)
 	if door == game.arena.quay_door:
@@ -104,7 +104,7 @@ func try_upgrade() -> bool:
 		return false
 	game.player.upgrade_current()
 	game.arena.lab.bench.flash()
-	game.audio.gate.play()
+	game.audio.play_one("upgrade", -3.0)
 	game.hud.show_banner("Grande Marée")
 	game.achievements.unlock("UPGRADE")
 	print("MAREE_UPGRADE %s" % game.player.weapons[game.player.current].data.id)
@@ -130,7 +130,7 @@ func try_chest() -> bool:
 	for weapon in game.player.weapons:
 		held.append(weapon.data.id)
 	chest.open(held)
-	game.audio.chest.play()
+	game.audio.play_one("door_wood", -4.0)
 	if chest.uses == SeaChest.MOVE_AFTER - 1:
 		# Last draw here: warn once it closes.
 		chest.drawn.connect(func(_id: String) -> void: game.hud.show_banner("La caisse a coulé…"), CONNECT_ONE_SHOT)
@@ -149,7 +149,8 @@ func try_buy(rack: WallBuy) -> bool:
 		game.hud.show_pickup("Pas assez de points")
 		return false
 	game.player.give_weapon(rack.weapon_id)
-	game.audio.pickup.play()
+	# Taking a gun off the wall: the action racked once.
+	game.audio.play_one("reload", -3.0)
 	game.hud.show_pickup((Lang.t("MUNITIONS : ") if owned else "") + Lang.t(rack.title).to_upper())
 	print("MAREE_BUY %s %s" % [rack.weapon_id, "ammo" if owned else "weapon"])
 	return true
@@ -162,7 +163,7 @@ func try_drink(station: RemedyStation) -> bool:
 		game.hud.show_pickup("Pas assez de points")
 		return false
 	game.player.apply_remedy(station.id)
-	game.audio.pickup.play()
+	game.audio.play_drink()
 	game.hud.show_pickup(Lang.t(station.title).to_upper())
 	print("MAREE_REMEDY %s" % station.id)
 	return true

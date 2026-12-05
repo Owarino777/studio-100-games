@@ -327,6 +327,15 @@
 		"RADIO — Kerlann Un, si vous nous recevez… nous ne recevons plus que la cloche.": "RADIO — Kerlann One, if you read us… all we hear now is the bell.",
 		"RADIO — … (seule la cloche répond)": "RADIO — … (only the bell answers)",
 		"[E] ranger": "[E] put away",
-		"[E]  Ranger la page": "[E]  Put the page away"
+		"[E]  Ranger la page": "[E]  Put the page away",
+		"Pointe de Kerlann, Finistère.\n14 novembre 1974, 23 h 10.": "Kerlann Point, Finistère.\n14 November 1974, 11:10 pm.",
+		"Hier soir, le car de la préfecture a évacué le bourg.\nUn seul homme a refusé de partir.": "Last night the prefecture's bus evacuated the village.\nOnly one man refused to leave.",
+		"Depuis, la mer remonte les rues.\nEt elle ne remonte pas seule.": "Since then the sea has been coming up the streets.\nAnd it is not coming alone.",
+		"Gendarmerie maritime, indicatif « Kerlann Un ».\nLa station ne répond plus.": "Maritime gendarmerie, call sign \"Kerlann One\".\nThe station has stopped answering.",
+		"Une touche pour passer": "Press any key to skip",
+		"Volume général : %d %%": "Master volume: %d %%",
+		"Musique : %d %%": "Music: %d %%",
+		"Son": "Sound",
+		"SON": "SOUND"
 	}
 }

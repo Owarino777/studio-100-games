@@ -15,6 +15,9 @@ var zone_name := ""
 var is_open := false
 ## Roller shutters roll up; gates slide into the wall.
 var lifts := false
+## What it sounds like opening (GameAudio.play_door): an oak door creaks,
+## a rolling shutter rattles up, an iron gate's clasp scrapes.
+var sound := "gate"
 var _height := 3.0
 var _visual: Node3D
 var _shape := CollisionShape3D.new()
@@ -24,6 +27,7 @@ var _shape := CollisionShape3D.new()
 func setup(price: int, zone: String, width: float, height: float, model: String = MODEL, lift: bool = false) -> void:
 	cost = price
 	lifts = lift
+	sound = "shutter" if lift else ("door_wood" if model.contains("castle_door") else "gate")
 	_height = height
 	zone_name = zone
 	collision_layer = StationArena.LAYER_WORLD

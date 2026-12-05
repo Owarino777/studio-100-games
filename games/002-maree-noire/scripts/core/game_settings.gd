@@ -43,6 +43,9 @@ static var crosshair := 0
 static var crosshair_colour := 0
 ## Sounds shown on screen with their direction (accessibility).
 static var sound_cues := false
+## Volumes (0 to 1): everything, and the music on its own bus.
+static var master_volume := 1.0
+static var music_volume := 0.7
 static var _loaded := false
 
 
@@ -77,6 +80,8 @@ static func load_once(path: String = "") -> void:
 	fov = clampf(float(cfg.get_value("video", "fov", 90.0)), FOV_MIN, FOV_MAX)
 	reduced_motion = bool(cfg.get_value("video", "reduced_motion", false))
 	pad_sensitivity = clampf(float(cfg.get_value("controls", "pad_sensitivity", 1.0)), 0.3, 3.0)
+	master_volume = clampf(float(cfg.get_value("audio", "master", 1.0)), 0.0, 1.0)
+	music_volume = clampf(float(cfg.get_value("audio", "music", 0.7)), 0.0, 1.0)
 
 
 static func fps_cap_label() -> String:
@@ -133,5 +138,7 @@ static func save(path: String = "") -> void:
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "reduced_motion", reduced_motion)
 	cfg.set_value("controls", "pad_sensitivity", pad_sensitivity)
+	cfg.set_value("audio", "master", master_volume)
+	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("controls", "sensitivity", sensitivity)
 	cfg.save(path)

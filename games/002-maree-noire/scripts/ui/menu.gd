@@ -94,6 +94,7 @@ func show_options(back: Callable = Callable()) -> void:
 	_button("Image", show_video, true)
 	_button("Contrôles", show_input)
 	_button("Interface", show_interface)
+	_button("Son", show_sound)
 	var language := _button(Lang.t("Langue : %s") % Lang.NAMES[GameSettings.language], func() -> void: pass)
 	language.pressed.connect(func() -> void:
 		GameSettings.language = Lang.LOCALES[(Lang.LOCALES.find(GameSettings.language) + 1) % Lang.LOCALES.size()]
@@ -127,6 +128,8 @@ Interrupteur : Antti Makkonen ; parasites radio : Fredrik Johansson (CC BY 3.0, 
 Ressac : earthcalling (domaine public, Wikimedia Commons)
 Torrent : Gideon Fiadowu Norkplim (CC BY 4.0) ; gouttes : ZooFari (CC BY-SA 3.0), Wikimedia Commons
 Marteau : Antti Luode (CC BY 3.0) ; culasse : Mike Koenig (CC BY-SA 4.0) ; loquet : stephan (domaine public), Wikimedia Commons
+Télégraphe de machine : Work With Sounds (CC BY 4.0) ; gorgée, grognement : gregoryweir ; page : planish ; grincement : stephan ; cris : stilgar (domaine public), Wikimedia Commons
+Musique : Kevin MacLeod (incompetech.com), « Myst on the Moor », « Dark Fog », « Gathering Darkness », « Lightless Dawn » (CC BY 4.0)
 Polices : Special Elite, Astigmatic (Apache 2.0) ; Stardos Stencil, Vernon Adams (OFL)
 Moteur : Godot Engine (MIT)")
 	_button("Retour", show_extras, true)
@@ -267,6 +270,18 @@ func show_video() -> void:
 		GameSettings.show_fps = not GameSettings.show_fps
 		fps.text = Lang.t("Compteur d'images/s : %s") % Lang.t("oui" if GameSettings.show_fps else "non")
 		_changed())
+	_button("Retour", show_options)
+
+
+## Volumes: everything, and the music alone.
+func show_sound() -> void:
+	_open("sound", "SON", "")
+	_stepper(func() -> String: return Lang.t("Volume général : %d %%") % roundi(GameSettings.master_volume * 100.0),
+		func(step: float) -> void:
+			GameSettings.master_volume = clampf(snappedf(GameSettings.master_volume + step, 0.1), 0.0, 1.0))
+	_stepper(func() -> String: return Lang.t("Musique : %d %%") % roundi(GameSettings.music_volume * 100.0),
+		func(step: float) -> void:
+			GameSettings.music_volume = clampf(snappedf(GameSettings.music_volume + step, 0.1), 0.0, 1.0))
 	_button("Retour", show_options)
 
 

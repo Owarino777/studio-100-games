@@ -42,6 +42,16 @@ const FILES := {
 	"reload": ["res://assets/sounds/reload_cock.ogg"],
 	"gate": ["res://assets/sounds/gate_clasp.ogg"],
 	"drips": ["res://assets/sounds/basin_drips.ogg"],
+	# Playtest 15, sounds that matched their action: the tide bench rings a
+	# ship's engine-order telegraph (Work With Sounds, CC BY 4.0); an oak
+	# door and a chest's lid creak; a remedy is swallowed; a page turns in
+	# the notebook for an achievement; the player grunts when hit (public
+	# domain, Wikimedia Commons, see CREDITS).
+	"upgrade": ["res://assets/sounds/bench_telegraph.ogg"],
+	"door_wood": ["res://assets/sounds/door_creak.ogg"],
+	"gulp": ["res://assets/sounds/drink_gulp.ogg"],
+	"page": ["res://assets/sounds/page_turn.ogg"],
+	"hurt": ["res://assets/sounds/hurt_grunt_1.ogg", "res://assets/sounds/hurt_grunt_2.ogg", "res://assets/sounds/hurt_grunt_3.ogg", "res://assets/sounds/hurt_grunt_4.ogg"],
 	# Real surf on a pebble beach (Commons, public domain), looped.
 	"ambience": ["res://assets/sounds/surf_pebbles.ogg"],
 	# Steady rain (ezwa, PDSounds via Commons, public domain), looped: the
@@ -95,8 +105,6 @@ static func _build() -> void:
 	_bank["head"] = _make(0.16, func(t: float) -> float:
 		lp_head[0] = lerpf(lp_head[0], rng.randf_range(-1, 1), 0.3)
 		return (lp_head[0] * 1.6 + sin(TAU * 85.0 * t) * 0.7) * exp(-t * 28.0) * 0.5)
-	_bank["kill"] = _make(0.25, func(t: float) -> float:
-		return sin(TAU * lerpf(900.0, 500.0, t * 4.0) * t) * exp(-t * 14.0) * 0.3)
 	_bank["hurt"] = _make(0.3, func(t: float) -> float:
 		return (sin(TAU * 70.0 * t) + rng.randf_range(-1, 1) * 0.3) * exp(-t * 12.0) * 0.8)
 	_bank["groan"] = _make(1.4, func(t: float) -> float:
@@ -106,14 +114,37 @@ static func _build() -> void:
 		return voice * env * 0.5)
 	_bank["swing"] = _make(0.3, func(t: float) -> float:
 		return rng.randf_range(-1, 1) * sin(PI * clampf(t / 0.3, 0.0, 1.0)) * 0.35)
-	# Ammo pickup: three quick metallic clicks rising in pitch.
-	_bank["pickup"] = _make(0.32, func(t: float) -> float:
+	# Ammunition picked up: two dull clacks of boxes knocking together
+	# (low-passed noise, no tone: the old rising clicks sounded like a
+	# game-show chime, playtest 15).
+	var lp_pick: Array[float] = [0.0]
+	_bank["pickup"] = _make(0.3, func(t: float) -> float:
+		lp_pick[0] = lerpf(lp_pick[0], rng.randf_range(-1, 1), 0.25)
 		var out := 0.0
-		for k in 3:
-			var tk := t - k * 0.08
+		for k in 2:
+			var tk := t - k * 0.11
 			if tk >= 0.0:
-				out += sin(TAU * (1800.0 + k * 500.0) * tk) * exp(-tk * 70.0) + rng.randf_range(-1, 1) * 0.3 * exp(-tk * 120.0)
-		return out * 0.3)
+				out += exp(-tk * 55.0) * (1.0 if k == 0 else 0.7)
+		return lp_pick[0] * out * 1.6)
+	# A cork pulled from a bottle: a short, hollow pop (filtered noise).
+	var lp_cork: Array[float] = [0.0]
+	_bank["cork"] = _make(0.12, func(t: float) -> float:
+		lp_cork[0] = lerpf(lp_cork[0], rng.randf_range(-1, 1), 0.35)
+		return lp_cork[0] * exp(-t * 60.0) * 1.4)
+	# Cloth and wax: a soft rustle as a cross is picked up and pocketed.
+	var lp_rustle: Array[float] = [0.0]
+	_bank["rustle"] = _make(0.5, func(t: float) -> float:
+		var n := rng.randf_range(-1, 1)
+		lp_rustle[0] = lerpf(lp_rustle[0], n, 0.4)
+		var env := sin(PI * clampf(t / 0.5, 0.0, 1.0)) * (0.6 + 0.4 * sin(TAU * 9.0 * t))
+		return (n - lp_rustle[0]) * env * 0.35)
+	# A rolling shutter going up: slats rattling on their guides, a rumble.
+	var lp_shut: Array[float] = [0.0]
+	_bank["shutter"] = _make(1.8, func(t: float) -> float:
+		lp_shut[0] = lerpf(lp_shut[0], rng.randf_range(-1, 1), 0.2)
+		var slats := 0.5 + 0.5 * signf(sin(TAU * 22.0 * t))
+		var env := minf(t * 8.0, 1.0) * clampf((1.8 - t) * 3.0, 0.0, 1.0)
+		return lp_shut[0] * (0.5 + 0.5 * slats) * env * 1.2)
 	# Iron gate sliding open: low grinding rumble with a clank at each end.
 	var lp_gate: Array[float] = [0.0]
 	_bank["gate"] = _make(1.6, func(t: float) -> float:
@@ -132,8 +163,6 @@ static func _build() -> void:
 			if tk >= 0.0:
 				out += (sin(TAU * 180.0 * tk) * 0.8 + rng.randf_range(-1, 1) * 0.4) * exp(-tk * 45.0)
 		return out * 0.5)
-	# Sea chest: a slow, rising and falling minor arpeggio, like a music box
-	# heard underwater (low register, soft attack, no shrill tones).
 	# Cannery steam trap: a broadband hiss (noise with its lows taken out),
 	# fluttering a little, looped while the valve is open.
 	var lp_steam: Array[float] = [0.0]
@@ -141,14 +170,6 @@ static func _build() -> void:
 		var n := rng.randf_range(-1, 1)
 		lp_steam[0] = lerpf(lp_steam[0], n, 0.08)
 		return (n - lp_steam[0]) * 0.5 * (0.85 + 0.15 * sin(TAU * 3.0 * t)), true)
-	_bank["chest"] = _make(3.4, func(t: float) -> float:
-		var notes := [220.0, 261.6, 329.6, 392.0, 329.6, 261.6, 220.0, 196.0]
-		var step := 3.2 / notes.size()
-		var k := mini(int(t / step), notes.size() - 1)
-		var tk := t - k * step
-		var f: float = notes[k]
-		var env := minf(tk * 30.0, 1.0) * exp(-tk * 3.5)
-		return (sin(TAU * f * t) * 0.6 + sin(TAU * f * 0.5 * t) * 0.3) * env * 0.35)
 	# Radios: a burst of static (wrong order), a low hum (right set), and the
 	# lighthouse's answer: a slow, deep, detuned chord.
 	var lp_static: Array[float] = [0.0]

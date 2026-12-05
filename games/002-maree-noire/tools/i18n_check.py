@@ -24,8 +24,9 @@ IGNORE = {
     # The absent sailors' names (WaxCrosses).
     "Yann Calvez", "Jeanne Le Ru", "Corentin Abgrall", "Hervé Kerdreux", "Soizic Morvan",
 }
-# Files whose literals are developer messages (data validation), not UI.
-SKIP_FILES = ("arms_rig", "drowned.gd", "weapon_data.gd", "platform.gd", "map_area.gd")
+# Files whose literals are developer messages (data validation) or the
+# village's in-world signs and notices (BourgDressing, kept in French), not UI.
+SKIP_FILES = ("arms_rig", "drowned.gd", "weapon_data.gd", "platform.gd", "map_area.gd", "bourg_dressing.gd")
 
 
 def literals():
