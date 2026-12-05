@@ -1,13 +1,15 @@
 class_name BourgDressing
 extends RefCounted
 ## The village's set dressing (art direction: docs/ART_BIBLE.md, "Le
-## bourg"). Kerlann was evacuated in a hurry on the night of 13 November
-## 1973 and the gendarmes held out on the square; the sea came in after
-## them. Three stories told by objects, never by text alone:
+## bourg"). Kerlann was evacuated in a hurry by the prefecture's bus on the
+## evening of 13 November 1974 (docs/STORY.md), the spring tide at 112;
+## the sea came in after. Three stories told by objects, never by text alone:
 ## - the evacuation: suitcases dropped in the street, a car left under its
 ##   cover, a hand truck on its side, the café's terrace knocked over;
-## - the last post: sandbags at the fort gate and round the calvary,
-##   braziers still burning, opened ammunition crates;
+## - the night before: the gendarmes' checkpoint at the fort gate (police
+##   barriers, crates), sandbags against the tide round the calvary, and
+##   the fires and lanterns Job Le Bihan keeps burning, the old skipper who
+##   would not get on the bus (never seen);
 ## - the sea in the streets: wet drag marks and wrack from the garden
 ##   gates, nets and pots, puddles, low mist in the sunken lanes.
 ## Plus village life: poles and sagging wires, gutters, window boxes,
@@ -49,7 +51,8 @@ static func build(on: StationArena) -> BourgDressing:
 
 # --------------------------------------------------------------- places
 
-## The fort gate: the gendarmes' checkpoint either side of the road, the
+## The fort gate: the gendarmes' checkpoint of the evacuation either side
+## of the road (sandbags, a fire, their crates), the
 ## things the evacuees dropped on the way up to the fort, nets drying.
 func _glacis() -> void:
 	var gx := BourgZone.GATE_X
@@ -110,8 +113,9 @@ func _street() -> void:
 	notice(Vector3(9.96, 1.75, 51.25), -PI / 2.0, "festnoz")
 
 
-## The square: the gendarmes' last post round the calvary, lanterns lit
-## for the absent on its steps, and the sea's trail from the garden gates.
+## The square: sandbags against the tide round the calvary, Job Le
+## Bihan's fires and his lanterns for the absent on its steps, and the
+## sea's trail from the garden gates.
 func _square() -> void:
 	var c := BourgZone.CALVARY
 	# Back from the base: the loop round the calvary stays 2.5 m wide.
@@ -465,7 +469,7 @@ func notice(at: Vector3, yaw: float, kind: String) -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD
 	if kind == "avis":
 		text.font_size = 22
-		text.text = "RÉPUBLIQUE FRANÇAISE\nPRÉFECTURE DU FINISTÈRE\n\nAVIS À LA POPULATION\n\nPar ordre du préfet, la population de Kerlann est évacuée sans délai. Rassemblement au fort à 19 h. Emportez le strict nécessaire.\n\nBrest, le 13 novembre 1973"
+		text.text = "RÉPUBLIQUE FRANÇAISE\nPRÉFECTURE DU FINISTÈRE\n\nAVIS À LA POPULATION\n\nPar ordre du préfet, la population de Kerlann est évacuée sans délai. Rassemblement au fort à 19 h. Emportez le strict nécessaire.\n\nBrest, le 13 novembre 1974"
 	else:
 		text.font_size = 26
 		text.text = "GRAND\nFEST-NOZ\n\nSamedi 17 novembre\nSalle du Café du Port\n\nsonneurs de Kerlann"

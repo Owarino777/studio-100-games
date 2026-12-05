@@ -1,7 +1,7 @@
 class_name Brazier
 extends Node3D
 ## A fire burning in a cut-down oil drum (Poly Haven "barrel_stove", CC0):
-## the gendarmes' braziers at their last post in the village. Flames and
+## the fires Job Le Bihan keeps up in the evacuated village (docs/STORY.md). Flames and
 ## embers are particles; the light flickers (two slow sines and a little
 ## noise, never strobing: photosensitivity). Also a bare flame for
 ## hurricane lanterns (`small`).

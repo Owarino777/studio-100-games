@@ -72,6 +72,10 @@ Le poste du gendarme grésille entre les manches. Ce sont les seules voix vivant
 
 Au sud du fort, au fond de l'anse : la rue de la Cale qui descend vers la place du calvaire, le Café du Port, l'enclos paroissial (chapelle Notre-Dame-des-Flots, cimetière des disparus où les tombes sont des cénotaphes, ossuaire des absents), et la conserverie Kerdreux, fermée depuis la crise de la sardine. Le bourg a été évacué le 13 novembre au soir par le car de la préfecture ; on a tout laissé : les verres sur le comptoir, la craie sur l'ardoise, les paniers de sardines vides.
 
+**Ce que le bourg raconte sans un mot** (décor, `BourgDressing`) : les valises lâchées sur la route du fort, la voiture laissée sous sa bâche, la terrasse du café renversée (l'évacuation) ; le barrage des gendarmes devant la porte du fort, barrières et caisses (la veille) ; les sacs de sable autour du calvaire contre la marée de coefficient 112 ; les traînées mouillées et le goémon qui remontent des jardins (la mer est entrée) ; l'avis du préfet et l'affiche du fest-noz du samedi 17, qui n'aura pas lieu.
+
+**Job Le Bihan**, ancien patron pêcheur, est le seul à avoir refusé de monter dans le car. On ne le voit jamais. C'est lui qui entretient les feux des fûts et les lanternes posées sur les marches du calvaire, une par famille qui a encore quelqu'un en mer. (Piste pour une quête : où se cache-t-il, et que sait-il des absents ?)
+
 ## Le joueur
 
 Un **gendarme maritime** de la brigade de Brest, indicatif radio « Kerlann Un », envoyé le 14 novembre à 23 h 10 parce que la station ne répond plus. Il arrive avec son seul **pistolet de service**. Tout le reste, il le trouve sur place : le fusil de bord, le fusil de chasse du gardien, le pistolet-mitrailleur de l'armurerie, la caisse de bord, l'établi.
