@@ -34,7 +34,8 @@ const FILES := {
 	# The basin: a torrent for the flushing sluice, drips in the dry pit
 	# (Commons: G. F. Norkplim CC BY 4.0; ZooFari CC BY-SA 3.0).
 	"sluice": ["res://assets/sounds/sluice_rush.ogg"],
-	# A plank nailed back: two hammer blows (Antti Luode, CC BY 3.0); the
+	# A plank nailed back: two dry hammer blows (Antti Luode, CC BY 3.0; the
+	# boards' ringing cut, it sounded like notes, playtest 14); the
 	# slide or bolt racked at the end of a reload (Mike Koenig, CC BY-SA
 	# 4.0); a rusty clasp as a gate is unbarred (public domain).
 	"board": ["res://assets/sounds/plank_nail_1.ogg", "res://assets/sounds/plank_nail_2.ogg", "res://assets/sounds/plank_nail_3.ogg"],
