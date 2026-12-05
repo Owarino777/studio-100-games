@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_objectives()
 	_test_cosmetics()
 	_test_lang()
+	_test_rules_reference()
 	_expect(RoundRules.is_guardian_round(10) and RoundRules.is_guardian_round(20) and not RoundRules.is_guardian_round(5), "the Guardian every tenth round")
 	_expect(RoundRules.is_fog_night(5) and RoundRules.is_fog_night(10) and not RoundRules.is_fog_night(3) and not RoundRules.is_fog_night(0), "a fog night every fifth round")
 	if OS.get_cmdline_user_args().has("--force-failure"):
@@ -259,6 +260,15 @@ func _test_economy_curve(weapons: Array[WeaponData]) -> void:
 	var everything := Economy.WALL_RIFLE + Economy.WALL_SHOTGUN + Economy.WALL_SMG + Economy.DOOR_QUAY + Economy.DOOR_LAB \
 		+ Economy.TONIQUE + Economy.CAFE + Economy.SEA_CHEST
 	_expect(totals[2] < everything, "round 3 cannot buy everything: choices matter (%d < %d)" % [totals[2], everything])
+
+
+## The rules match data/rules_reference.json (the contract for any port;
+## a balance change means running tools/export_rules.gd on purpose).
+func _test_rules_reference() -> void:
+	var expected: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/rules_reference.json"))
+	var actual: Variant = JSON.parse_string(JSON.stringify(preload("res://tools/export_rules.gd").build()))
+	_expect(expected is Dictionary and expected == actual, "rounds, prices and rewards match data/rules_reference.json (run tools/export_rules.gd after a deliberate change)")
+	_expect(expected is Dictionary and (expected.rounds as Array).size() == 30, "the reference covers rounds 1 to 30")
 
 
 ## Languages: the English table loads whole, placeholders kept.

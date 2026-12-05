@@ -1,0 +1,334 @@
+{
+	"fog_speed": 1.25,
+	"guardian_health_factor": 14.0,
+	"guardian_speed": 1.7,
+	"max_alive": 24,
+	"prices": {
+		"CAFE": 1000,
+		"DOOR_BASIN": 1250,
+		"DOOR_DIKE": 1500,
+		"DOOR_LAB": 1000,
+		"DOOR_QUAY": 750,
+		"RHUM": 1500,
+		"SEA_CHEST": 950,
+		"SEL": 1500,
+		"SLUICE": 1000,
+		"TONIQUE": 1500,
+		"UPGRADE": 2500,
+		"WALL_RIFLE": 600,
+		"WALL_SHOTGUN": 900,
+		"WALL_SMG": 1200
+	},
+	"rewards": {
+		"guardian_bounty": 1000,
+		"head_kill": 110,
+		"hit": 10,
+		"kill": 70,
+		"repair": 10,
+		"repair_cap": 200,
+		"wave_bounty": 400
+	},
+	"rounds": [
+		{
+			"count": 6,
+			"fog_night": false,
+			"guardian": false,
+			"health": 150.0,
+			"round": 1,
+			"runner_speed": 1.5,
+			"spawn_interval": 2.2,
+			"walker_speed": 1.5
+		},
+		{
+			"count": 9,
+			"fog_night": false,
+			"guardian": false,
+			"health": 177.0,
+			"round": 2,
+			"runner_speed": 1.62,
+			"spawn_interval": 2.08,
+			"walker_speed": 1.62
+		},
+		{
+			"count": 12,
+			"fog_night": false,
+			"guardian": false,
+			"health": 209.0,
+			"round": 3,
+			"runner_speed": 1.74,
+			"spawn_interval": 1.96,
+			"walker_speed": 1.74
+		},
+		{
+			"count": 15,
+			"fog_night": false,
+			"guardian": false,
+			"health": 246.0,
+			"round": 4,
+			"runner_speed": 3.162,
+			"spawn_interval": 1.84,
+			"walker_speed": 1.86
+		},
+		{
+			"count": 18,
+			"fog_night": true,
+			"guardian": false,
+			"health": 291.0,
+			"round": 5,
+			"runner_speed": 3.366,
+			"spawn_interval": 1.72,
+			"walker_speed": 1.98
+		},
+		{
+			"count": 21,
+			"fog_night": false,
+			"guardian": false,
+			"health": 343.0,
+			"round": 6,
+			"runner_speed": 3.57,
+			"spawn_interval": 1.6,
+			"walker_speed": 2.1
+		},
+		{
+			"count": 24,
+			"fog_night": false,
+			"guardian": false,
+			"health": 405.0,
+			"round": 7,
+			"runner_speed": 3.774,
+			"spawn_interval": 1.48,
+			"walker_speed": 2.22
+		},
+		{
+			"count": 27,
+			"fog_night": false,
+			"guardian": false,
+			"health": 478.0,
+			"round": 8,
+			"runner_speed": 3.978,
+			"spawn_interval": 1.36,
+			"walker_speed": 2.34
+		},
+		{
+			"count": 30,
+			"fog_night": false,
+			"guardian": false,
+			"health": 564.0,
+			"round": 9,
+			"runner_speed": 4.182,
+			"spawn_interval": 1.24,
+			"walker_speed": 2.46
+		},
+		{
+			"count": 33,
+			"fog_night": true,
+			"guardian": true,
+			"health": 665.0,
+			"round": 10,
+			"runner_speed": 4.386,
+			"spawn_interval": 1.12,
+			"walker_speed": 2.58
+		},
+		{
+			"count": 36,
+			"fog_night": false,
+			"guardian": false,
+			"health": 785.0,
+			"round": 11,
+			"runner_speed": 4.59,
+			"spawn_interval": 1.0,
+			"walker_speed": 2.7
+		},
+		{
+			"count": 39,
+			"fog_night": false,
+			"guardian": false,
+			"health": 926.0,
+			"round": 12,
+			"runner_speed": 4.794,
+			"spawn_interval": 0.88,
+			"walker_speed": 2.82
+		},
+		{
+			"count": 42,
+			"fog_night": false,
+			"guardian": false,
+			"health": 1093.0,
+			"round": 13,
+			"runner_speed": 4.998,
+			"spawn_interval": 0.76,
+			"walker_speed": 2.94
+		},
+		{
+			"count": 45,
+			"fog_night": false,
+			"guardian": false,
+			"health": 1290.0,
+			"round": 14,
+			"runner_speed": 5.202,
+			"spawn_interval": 0.64,
+			"walker_speed": 3.06
+		},
+		{
+			"count": 48,
+			"fog_night": true,
+			"guardian": false,
+			"health": 1522.0,
+			"round": 15,
+			"runner_speed": 5.406,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.18
+		},
+		{
+			"count": 51,
+			"fog_night": false,
+			"guardian": false,
+			"health": 1796.0,
+			"round": 16,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 54,
+			"fog_night": false,
+			"guardian": false,
+			"health": 2119.0,
+			"round": 17,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 57,
+			"fog_night": false,
+			"guardian": false,
+			"health": 2501.0,
+			"round": 18,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 60,
+			"fog_night": false,
+			"guardian": false,
+			"health": 2951.0,
+			"round": 19,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 63,
+			"fog_night": true,
+			"guardian": true,
+			"health": 3482.0,
+			"round": 20,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 66,
+			"fog_night": false,
+			"guardian": false,
+			"health": 4109.0,
+			"round": 21,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 69,
+			"fog_night": false,
+			"guardian": false,
+			"health": 4849.0,
+			"round": 22,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 72,
+			"fog_night": false,
+			"guardian": false,
+			"health": 5721.0,
+			"round": 23,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 75,
+			"fog_night": false,
+			"guardian": false,
+			"health": 6751.0,
+			"round": 24,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 78,
+			"fog_night": true,
+			"guardian": false,
+			"health": 7966.0,
+			"round": 25,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 81,
+			"fog_night": false,
+			"guardian": false,
+			"health": 9400.0,
+			"round": 26,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 84,
+			"fog_night": false,
+			"guardian": false,
+			"health": 11092.0,
+			"round": 27,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 87,
+			"fog_night": false,
+			"guardian": false,
+			"health": 13089.0,
+			"round": 28,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 90,
+			"fog_night": false,
+			"guardian": false,
+			"health": 15445.0,
+			"round": 29,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		},
+		{
+			"count": 93,
+			"fog_night": true,
+			"guardian": true,
+			"health": 18225.0,
+			"round": 30,
+			"runner_speed": 5.44,
+			"spawn_interval": 0.6,
+			"walker_speed": 3.2
+		}
+	],
+	"version": 1
+}
