@@ -26,7 +26,9 @@ Au sud du fort, au fond de l'anse. Tout est au niveau 0 (le bourg est au pied de
 | 7. L'Enclos | x 26–54, z 62–104 | porte triomphale sur la place (x = 26, z = 79) ou grille au bout de la venelle (x = 37,5, z = 62), 1 250 | Bourg (2) |
 | 8. La Conserverie | x −66–−24, z 62–96 | rideau sur la place (x = −24, z = 79) ou portail au bout du chemin creux (x = −35,5, z = 62), 1 250 | Bourg (2) |
 
-Ouvrir une des deux entrées ouvre la zone (comme le Bassin).
+| 9. L'Abri du canot | x 42–70, z 16–62 | grille à l'est du glacis (z = 23) ou de la venelle (z = 50), 1 000 | Bourg (2) |
+
+Ouvrir une des deux entrées ouvre la zone (comme le Bassin). La Porte du fort est à x = 3 (le mur de la Cour est libre là ; le poste radio II et la lettre déchirée sont plus à l'ouest), la rue de la Cale dans son axe (x −3 à 9).
 
 ## Boucles
 
@@ -53,6 +55,7 @@ Ouvrir une des deux entrées ouvre la zone (comme le Bassin).
 - Cale de la conserverie (la mer, à l'ouest) : 2 points.
 - Mur du cimetière côté grève (est) : 2 points.
 - Jardins derrière les maisons, au bout du chemin creux et de la venelle (sud-ouest et sud-est de la place) : 2 points.
+- Cale de l'Abri (la mer, au nord) et brèche de la lande (est) : 2 points.
 - Les deux points du glacis (sous la brèche sud) ne servent plus une fois le bourg ouvert : les Noyés arrivent alors du bourg.
 
 ## Limites

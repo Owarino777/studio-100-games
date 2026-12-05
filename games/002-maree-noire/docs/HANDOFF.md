@@ -1,4 +1,4 @@
-# MARÉE NOIRE — passation (état au 02/12/2026, lots 4 et 5 faits, douze demandes)
+# MARÉE NOIRE — passation (état au 05/12/2026, lot 6 fait, quatorze demandes)
 
 À lire pour reprendre le travail dans une nouvelle session.
 
@@ -13,7 +13,8 @@
 - Onzième demande (05/12) : règles du projet `docs/STANDARDS.md`, audit `docs/AUDIT.md` (à relire avant tout lot), monétisation `docs/MONETIZATION.md` ; exports et CI ; Vestiaire ; manette ; `Shop`, `GameAudio`, `InputSetup`.
 - Douzième demande (06/12) : `RoundDirector`, anglais (`data/i18n/en.json` ; tout nouveau texte y entre, `tools/i18n_check.py`), touches, taille du texte, `data/rules_reference.json` (regénérer avec `tools/export_rules.gd` après un changement d'équilibrage voulu), étude Roblox `docs/ROBLOX.md`.
 - Treizième demande (05/12) : crachin des nuits de brume (`Drizzle`, sol mouillé, pluie réelle), SMAA et débandage, Options > Interface (réticule, indicateurs sonores par le groupe `sound_cues`), `game.players` et `Targeting` (cible des Noyés), `game.register` (identifiants). Pour figer un Noyé dans un test : `hold()`.
-- Tests : `CORE_TESTS passed=112`, `SCENE_TESTS passed=237` ; aussi sur GitHub Actions (`.github/workflows/maree-noire.yml`). (`tools/MareeNoire.ps1 -Action Test`).
+- Quatorzième demande (05/12) : carte ×4 (lot 6, `BOURG_PLAN.md` : `BourgZone`, `EnclosZone`, `CanneryZone`, `AbriZone`, constructeurs partagés `BourgZone.house/room/roof/field_wall`), surface mesurée par `MapArea` (test : ≥ 4 × 2 059 m²), barricade logique (marteau, `Barricade.play_nailing`), Lambig (`Player.max_weapons`), vapeur (`CanneryZone.vent`), croix de cire (`WaxCrosses`, `Player.blessed`), radio (`StoryRadio`), réflexion `GAMEPLAY.md`, histoire `STORY.md`. Après une porte, la navigation se recalcule en environ une seconde ; les recalculs passent en file (`StationArena.baking`) et les tests attendent avec `_rebaked()`.
+- Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=275` ; aussi sur GitHub Actions (`.github/workflows/maree-noire.yml`). (`tools/MareeNoire.ps1 -Action Test`).
 - Build : `-Action Export` (Windows et Linux, test de fumée).
 - Captures du vrai rendu : `-Action Capture` (toutes les zones, le Gardien) ; `tools/capture_guardian.gd` pour le boss seul ; points de vue libres : `tools/capture_view.gd -- <dossier> nom:x,y,z:cx,cy,cz` ; performance : `tools/benchmark.gd` (fenêtre au premier plan, sur secteur ; `-- lab` ou `-- phare` pour d'autres scènes).
 - Assets : `python tools/fetch_polyhaven.py --list|--models|--textures` (API Poly Haven) ; rochers lourds : sources dans `build/asset_sources/` (PH_ROOT), puis `tools/decimate_rocks.py` dans Blender 5.3 (installé sur ce poste).
@@ -24,7 +25,7 @@ Voir `BACKLOG.md`, « Après le lot 4 » : le Bassin, la fosse inondée, la vann
 
 ## Prochain lot
 
-Phase B de `docs/AUDIT.md` (commandes d'entrée, puis prototype de coopération ; la liste de joueurs est faite) ; décisions du propriétaire : Steamworks, Roblox (Lune, Studio), démo itch.io. Liste complète : `BACKLOG.md`.
+Retours de jeu sur le bourg (questions dans `BACKLOG.md`), puis phase B de `docs/AUDIT.md` (commandes d'entrée, puis prototype de coopération ; la liste de joueurs est faite) ; décisions du propriétaire : Steamworks, Roblox (Lune, Studio), démo itch.io. Liste complète : `BACKLOG.md`.
 
 ## Règles de travail
 

@@ -147,3 +147,12 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Cible des Noyés** : règle pure `Targeting.choose` (positions, debout, cible actuelle) testée sans scène ; une hystérésis de 2 m évite qu'un Noyé hésite entre deux joueurs côte à côte. Les tests qui figent un Noyé appellent `hold()` (vider la cible ne suffit plus : il la rechoisirait).
 - **Identifiants** : `game.register(node, "Drowned")` donne un numéro et un nom unique (`Drowned_12`) ; la réplication de Godot désigne les nœuds par leur chemin, les deux machines doivent donc les nommer pareil.
 
+
+## Bourg, barricades, histoire (quatorzième demande)
+
+- **Mesurer avant de dire « ×4 »** : `MapArea` remplit le maillage de navigation polygone par polygone depuis le départ, sans traverser une collision « joueur ». Les toits et le terrain des Noyés derrière les brèches ne comptent donc pas. Un simple chemin de navigation ne suffit pas : il passe par les brèches.
+- **Construire un village en code** : `PrismMesh` fait un toit à deux pentes. Un prisme d'ardoise plus large que les pignons laisse un débord, et des prismes fins couvrent les pignons. Les maisons sans intérieur sont des blocs pleins, avec portes et fenêtres plaquées sur la façade ; les salles où l'on entre passent par `BourgZone.room` (murs découpés aux portes, linteaux, plancher, plafond).
+- **Entrées des Noyés au bourg** : des portails barricadés (`Barricade`), jamais un mur invisible sur un passage ouvert. `Barricade.setup(..., out)` donne le côté extérieur quand « loin du centre du fort » est faux (cale de l'Abri).
+- **Recalcul de navigation** : environ une seconde sur la carte entière. Un deuxième `bake_navigation_mesh` pendant un calcul est refusé par Godot, d'où la file (`StationArena.baking`). Dans les tests, attendre `bake_finished` puis quelques images physiques (synchronisation de la carte), jamais un nombre d'images fixe.
+- **Son d'une action répétée** : une action ne doit jamais durer moins que son enregistrement (sinon il est coupé et relancé). Le son vient de l'objet (`AudioStreamPlayer3D`), pas de la tête du joueur. Avant d'utiliser un enregistrement d'impact, chercher ses résonances tonales (analyse de fréquence) : trois variantes aux notes différentes jouées en série font une mélodie.
+- **Matériaux** : vérifier en capture ce qu'une texture donne sur un mur entier. `granite_wall` (Poly Haven) faisait des rayures de rondins ; la pierre du fort (`stone_wall_04`) sert donc partout. Vérifier aussi les vieilles clés : `mats["wood"]` est du métal rouillé.

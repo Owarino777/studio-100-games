@@ -30,7 +30,7 @@ Modèle économique et règles : `MONETIZATION.md` ; règles générales : `STAN
 
 ## Succès Steam (préparés le 02/12/2026)
 
-Le jeu a déjà ses 23 succès (`scripts/core/achievements.gd`) : ils se débloquent, se comptent et s'affichent en jeu (ticket « SUCCÈS » en haut à droite, page Extras > Succès), et sont gardés dans `user://maree_achievements.cfg`. Les identifiants sont les noms d'API Steam : il suffit de les recopier dans Steamworks.
+Le jeu a déjà ses 24 succès (`scripts/core/achievements.gd`) : ils se débloquent, se comptent et s'affichent en jeu (ticket « SUCCÈS » en haut à droite, page Extras > Succès), et sont gardés dans `user://maree_achievements.cfg`. Les identifiants sont les noms d'API Steam : il suffit de les recopier dans Steamworks.
 
 Pour qu'ils apparaissent sur Steam (à faire quand la page Steamworks existe ; décision et frais du propriétaire) :
 1. Créer l'application dans Steamworks (100 $), noter son App ID.

@@ -1,5 +1,43 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-05 — Quatorzième demande : carte ×4, gameplay, histoire, barricades logiques
+
+- **Barricades** (« le son de reconstruction n'est pas logique », puis « une musique horrible ») :
+  - **Cause du son** : l'enregistrement de 0,9 s (deux coups de marteau) était relancé toutes les 0,45 s, donc coupé en plein milieu. Il jouait en plus « dans la tête » du joueur.
+  - **Cause de la « musique »** : après chaque coup, la planche résonnait sur des notes nettes (environ 225, 275 et 625 Hz). Les trois variantes ayant des notes différentes, une suite de planches jouait une petite mélodie. La résonance est maintenant coupée : il reste un « toc » sec de 0,1 s par coup.
+  - **Ce qu'on voit maintenant** : une planche de rechange est prise sur la pile posée près de chaque brèche et glisse en place. Ensuite viennent deux coups d'un vrai marteau (modèle Poly Haven CC0) tenu en main, calés sur les coups du son. L'arme est baissée et on ne peut pas tirer pendant ce temps. Le son vient de la brèche. Une planche prend 1,05 s.
+  - Les planches avaient la texture du métal rouillé : elles sont maintenant en bois patiné.
+- **Carte quatre fois plus grande** : de 2 059 à **8 590 m²** de surface où le joueur peut marcher. Cette surface est mesurée par `MapArea` (le maillage de navigation que le joueur atteint) et vérifiée par un test. Lot 6, plan dans `docs/BOURG_PLAN.md` :
+  - **Le Bourg** (Porte du fort au sud de la Cour, 1 000) :
+    - le glacis et ses vieux canons ;
+    - la rue de la Cale, entre des maisons de granite et chaulées aux toits d'ardoise ;
+    - des venelles autour des pâtés de maisons ;
+    - la place du calvaire, une boucle autour du calvaire ;
+    - le **Café du Port**, avec le **Lambig de l'Aïeul** (porter une troisième arme) et le fusil de chasse du grand-père.
+  - **L'Enclos** (1 250, deux entrées) : la chapelle Notre-Dame-des-Flots (bancs, autel, clocher-mur), le cimetière des disparus (des cénotaphes, entre lesquels on tourne) et l'ossuaire des absents.
+  - **La Conserverie** (1 250, deux entrées) :
+    - le hall des sardines, avec deux longues tables pour faire tourner les Noyés ;
+    - le **piège à vapeur des autoclaves** (1 000 points, 25 s, il faut le courant, il brûle aussi le joueur) ;
+    - le pistolet-mitrailleur au mur ;
+    - la cale sur l'anse.
+  - **L'Abri du canot** (1 000, deux entrées) : le canot de sauvetage sur son chariot, la cale vers la mer, les bouées, le fusil de bord.
+  - **Accès et anneau** : chaque zone a deux entrées, et la carte forme un grand anneau. Les Noyés entrent par les portails de jardin que les villageois ont barricadés en partant, par le mur du cimetière côté grève et par les cales. Ces barricades se réparent comme celles du fort. Les apparitions du glacis s'arrêtent quand le bourg ouvre.
+  - **Décor et performances** : la falaise sud est repoussée derrière le bourg, et une anse est ouverte à l'ouest. Les nouveaux assets sont CC0 (ardoise, enduit, herbe, tables, tonneaux, bancs, canon, porte, réverbères, étagères, paniers) et ont été vérifiés en image (`tools/lineup_models.gd`). Performance (RTX 4060 Laptop, 1600×900) : Cour en Ultra de 4,00 à 4,35 ms, Bourg 2,93 ms.
+- **Réflexion gameplay** (`docs/GAMEPLAY.md`) : ce que les joueurs aiment (des boucles dans un grand anneau, des salles pour entraîner les Noyés, des apparitions qu'on maîtrise, un objectif par zone) et le défaut reproché à Sker Ritual (la répétition), avec sources.
+- **Histoire** (`docs/STORY.md`) :
+  - **Lanvor**, la paroisse engloutie au fond de la Fosse ;
+  - **les absents**, ces marins que la mer n'a pas rendus et que les pompes de la station ont tirés avec l'eau ;
+  - les gens de Kerlann ;
+  - pourquoi le phare « appelle ».
+- **En jeu** :
+  - **Quête « Les absents »** : six croix de cire, chacune au nom d'un disparu, à trouver dans la station et le bourg. À l'ossuaire, chaque croix déposée fait lire le nom et l'histoire du disparu. Les six ensemble donnent une seconde chance qui revient à chaque manche, et le succès « Les absents » (24 succès en tout).
+  - **Radio de Brest** : neuf messages tapés sur fond de grésillement, des manches 1 à 20. Brest appelle, promet la vedette, puis n'entend plus que la cloche.
+- **Corrections** :
+  - Une porte ouverte pendant que la navigation se recalcule (environ une seconde avec le bourg) n'est plus ignorée : les recalculs passent en file.
+  - Une partie avec trois armes se sauvegarde et se reprend.
+  - La page de l'ossuaire n'annonce pas faussement qu'elle va dans le carnet.
+- Tests : 115 de règles, 275 de scène. Traductions : 327 messages anglais.
+
 ## 2026-12-05 — Treizième demande : rendu, personnalisation, accessibilité, coopération
 
 - **Crachin les nuits de brume** : des gouttes tombent en biais avec le vent de mer autour du joueur. Les toits les arrêtent (labo, abris et phare restent au sec), grâce à une carte des hauteurs de la scène vue d'en haut. Une vraie pluie enregistrée (domaine public) s'étouffe sous un toit. Dehors, le sol fonce et se met à briller en une vingtaine de secondes : les lampes s'y reflètent. Il sèche à l'aube. Coût mesuré : Ultra de 4,00 à 4,04 ms par image. Luminosité moyenne des vues inchangée (36 sec, 39 et 32 mouillé).

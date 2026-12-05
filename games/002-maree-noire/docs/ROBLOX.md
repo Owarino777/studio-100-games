@@ -51,3 +51,7 @@ Estimation : un lot 1 à 2 jouable entre amis en quelques semaines de travail su
 - **Roblox Studio** n'est pas installé sur la machine, et la publication demande ton compte Roblox.
 - **Lune**, pour tester le Luau sans Studio : je n'ai pas pu l'installer moi-même. Télécharger et exécuter un programme demande ton accord explicite (règle de sécurité de la session). Une fois installé, le lot 1 peut se faire et se tester entièrement ici.
 - **Décision de ton côté** : faire l'adaptation maintenant ou après la sortie Steam, et choisir entre « Moderate » et « Restricted ».
+
+## Note du 05/12/2026 (lot 6)
+
+Le bourg est construit à partir de quelques blocs réutilisables (maison pleine, salle avec portes, toit en prisme, muret doublé d'une limite). Ces blocs se transposent tels quels en pièces Roblox (Parts et modèles), et le plan chiffré `BOURG_PLAN.md` sert de patron. La quête des croix de cire et la radio sont des données (`WaxCrosses.ABSENTS`, `StoryRadio.MESSAGES`) qu'on pourra copier dans des ModuleScripts.

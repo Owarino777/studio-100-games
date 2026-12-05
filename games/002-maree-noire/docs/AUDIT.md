@@ -1,4 +1,4 @@
-# MARÉE NOIRE — audit structurel (05/12/2026, mis à jour avec la treizième demande)
+# MARÉE NOIRE — audit structurel (05/12/2026, mis à jour avec la quatorzième demande)
 
 But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour qu'il ne parte pas à la dérive. On refait cet audit à chaque grand lot, avec les mêmes mesures.
 
@@ -6,13 +6,13 @@ But : savoir où en est le jeu par rapport aux règles de `STANDARDS.md`, pour q
 
 | Mesure | Valeur | Repère |
 |---|---|---|
-| Code du jeu | 51 scripts, 10 235 lignes | — |
-| Plus gros fichiers | `lighthouse.gd` et `station_arena.gd` (≈ 630 à 650 lignes, du décor) ; `game.gd` 621 (965 au début de l'audit), `hud.gd` 576 | ≤ 500 lignes |
+| Code du jeu | 58 scripts, 11 744 lignes | — |
+| Plus gros fichiers | `station_arena.gd` 697 et `lighthouse.gd` ≈ 640 (du décor) ; `game.gd` 689 (965 au début de l'audit ; +68 avec la vapeur, les croix et la radio : à redécouper), `hud.gd` 580 | ≤ 500 lignes |
 | Appels de fonctions privées d'autres classes | 0 (152 au début de l'audit) | 0 |
-| Tests | 112 de règles, 237 de scène, plus le contrôle des traductions, sur GitHub Actions | tous verts |
-| Performance (RTX 4060 Laptop, Ultra, 16 Noyés) | cour 4,0 ms, sous le crachin 4,04 ms (05/12, sur secteur) ; galerie du phare 6,6 ms | ≤ 8,3 ms |
+| Tests | 115 de règles, 275 de scène, plus le contrôle des traductions, sur GitHub Actions | tous verts |
+| Performance (RTX 4060 Laptop, Ultra, 16 Noyés) | cour 4,35 ms avec le bourg (4,0 avant), place du bourg 2,93 ms, sous le crachin 4,04 ms ; galerie du phare 6,6 ms | ≤ 8,3 ms |
 | Build | Windows et Linux, test de fumée | reproductible |
-| Pack exporté | 205 Mo (textures BPTC 2k, roches photogrammétriques) | à surveiller |
+| Pack exporté | 229 Mo (205 avant le bourg ; textures BPTC 2k, roches photogrammétriques) | à surveiller |
 | Données validées à l'entrée | armes, cosmétiques, traductions, touches, sauvegarde, réglages, succès | toutes |
 | Règles de référence | `data/rules_reference.json` (manches 1 à 30, prix, récompenses, choix de la cible), vérifié par les tests | tout écart est voulu |
 
@@ -59,6 +59,12 @@ Faite le 06/12/2026 : `Shop`, `RoundDirector`, API publique du décor, français
 **Phase C — sortie** :
 8. Page Steamworks (décision et frais du propriétaire), GodotSteam, succès et pack de soutien branchés, icônes des succès.
 9. Test sur Steam Deck et sous Proton, capsule, bande-annonce montrant le jeu dès les 5 premières secondes, captures du vrai jeu.
+
+## Fait avec la quatorzième demande (05/12/2026)
+
+- Carte ×4 (lot 6) en quatre fichiers de zone et des constructeurs partagés ; surface mesurée par `MapArea` et vérifiée par un test.
+- Les recalculs de navigation passent en file : une porte ouverte pendant un calcul était ignorée.
+- Dette : `game.gd` repasse à 689 lignes (vapeur, croix, radio). Prochain découpage : un `SideQuests` (croix, radio) et les pièges (vanne, vapeur) dans un `Traps`.
 
 ## Fait avec la treizième demande (05/12/2026)
 

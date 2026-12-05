@@ -52,6 +52,10 @@ Manche → points (touches, éliminations, barricades réparées) → dépenses 
 | 2 | **Le Quai** | grille de fer, 750 | chalutier, échelles d'où sortent les Noyés, boîtier électrique, Café de Quart | fait (remède : lot 1) |
 | 3 | **Le Laboratoire** | rideau de fer depuis la Cour, 1 000 | salle des cuves (Noyés en formol, Tonique du Marin), salle des machines (disjoncteur), Noyés qui sortent des cuves brisées | fait (lot 1) |
 | 4 | **Le Bassin de marée** | portes étanches depuis le Quai et la Cour, 1 250 | fosse, cale, passerelle, écluse, maison de l'éclusier ; fosse inondée à la grande marée ; vanne de chasse ; Sel de Fosse (`BASSIN_PLAN.md`) | fait (lot 4) |
+| 6 | **Le Bourg** | Porte du fort au sud de la Cour, 1 000 | glacis, rue de la Cale, venelles, place du calvaire, Café du Port (Lambig de l'Aïeul) | fait (lot 6, `BOURG_PLAN.md`) |
+| 7 | **L'Enclos** | porte triomphale ou grille de la venelle, 1 250 | chapelle, cimetière des disparus, ossuaire (croix de cire) | fait (lot 6) |
+| 8 | **La Conserverie** | rideau sur la place ou portail du chemin creux, 1 250 | hall, piège à vapeur, cale sur l'anse | fait (lot 6) |
+| 9 | **L'Abri du canot** | grille du glacis ou de la venelle, 1 000 | canot de sauvetage, cale vers la mer | fait (lot 6) |
 | 5 | **La Digue et le Phare** | grille dans le mur de mer du Bassin, 1 500 | chaussée, terrasse autour du phare, maison du gardien, Rhum de l'Écluse ; escalier de 105 marches, lanterne, galerie, final de la quête | fait (02/12/2026) |
 
 Règles de chaque zone : silhouette repérable de loin, deux sorties au moins, couverts et boucles pour tourner autour des Noyés, apparitions logiques (mer, cuves, égouts), limites crédibles doublées d'une collision « joueur », moins de 10 Mo d'assets, au plus 3 lampes avec ombres visibles en même temps.
@@ -92,4 +96,5 @@ Suite prévue (lot 5) : le Phare jouable, le Gardien de la fosse, et des variant
 | 3 | Établi de la marée, radios (quête 2), double prime, caisse qui change de place | fait |
 | 3 bis | Côte autour du fort, enceinte en granite, habillage, toit accessible, sons réels, sauvegarde | fait (septième partie) |
 | 4 | Bassin, marée, piège (vanne de chasse), manches spéciales (nuits de brume), Lame de fond, chemin de ronde, chalutier et phare modélisés | fait (02/12/2026) |
-| 5 | Digue et Phare, Gardien de la Fosse, intérieur du phare, final à la lanterne (faits) ; succès Steam | **en cours** ; accès anticipé Steam (`PUBLISHING.md`) |
+| 5 | Digue et Phare, Gardien de la Fosse, intérieur du phare, final à la lanterne (faits) ; succès Steam | fait ; accès anticipé Steam (`PUBLISHING.md`) |
+| 6 | Le bourg (4 zones, carte ×4), Lambig, vapeur, croix de cire, radio de Brest | fait (05/12/2026) ; à jouer |

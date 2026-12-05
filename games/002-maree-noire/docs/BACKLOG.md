@@ -2,6 +2,24 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Quatorzième demande (05/12/2026) — fait, à valider en jouant
+
+Fait : barricade logique (planche de la pile, marteau, coups secs depuis la brèche, plus de « musique »), carte ×4 (lot 6 : Bourg, Enclos, Conserverie, Abri du canot), Lambig (trois armes), piège à vapeur, quête des croix de cire, radio de Brest, `GAMEPLAY.md`, histoire enrichie.
+
+À valider en jouant :
+1. Le bourg donne-t-il envie d'y aller, ou reste-t-on au fort ? La place du calvaire est-elle une bonne boucle à haute manche ?
+2. La carte est-elle trop grande pour un joueur seul (temps de traversée, Noyés qui arrivent de loin) ?
+3. Le son du marteau convient-il maintenant ? La réparation (1,05 s par planche) est-elle trop lente ?
+4. La troisième arme (2 000 points) et la vapeur (1 000 points, 25 s) : prix justes ?
+5. Les messages radio : lisibles en pleine manche, ou à déplacer entre les manches ?
+
+Pistes suivantes :
+- Bourg plus vivant : intérieurs de maisons ouvrables, étals du marché, enseignes, linge, vélos d'époque, chats noirs ; textures de façades plus variées (ambientCG).
+- Un Noyé spécial du bourg (le goémonier, lent et coriace, ou une « sirène » qui attire la horde).
+- Une arme du bourg : le fusil lance-fusées du canot de sauvetage (éclaire et brûle).
+- Les croix de cire dans le carnet (menu pause), avec les noms déjà rendus.
+- Les cloches de la chapelle qui sonnent la grande marée.
+
 ## Retours de la huitième partie (01/12/2026) — traités
 
 Fait : menus regroupés (Options, Extras), rien d'utilisable depuis le toit ou l'escalier, page du mécanicien déplacée, rechargement porté par la main, audit d'époque de tous les modèles (10 remplacés ou retirés), tests isolés de la sauvegarde du joueur.

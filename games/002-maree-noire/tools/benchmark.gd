@@ -5,6 +5,7 @@ extends SceneTree
 ## "lab": inside the powered laboratory, looking at the tanks.
 ## "phare": on the lighthouse's gallery, the whole station in view.
 ## "pluie": a fog night with its drizzle (any scene).
+## "bourg": in the village square, the calvary and the café in view.
 
 var game: MareeGame
 
@@ -27,6 +28,7 @@ func _run() -> void:
 	Engine.max_fps = 0
 	var lab := OS.get_cmdline_user_args().has("lab")
 	var tower := OS.get_cmdline_user_args().has("phare")
+	var village := OS.get_cmdline_user_args().has("bourg")
 	game.player.global_position = Vector3(-17.8, 0.1, 9.5) if lab else Vector3(0, 0.1, 12)
 	game.player._yaw = PI / 2.0 if lab else 0.0
 	game.player._pitch = deg_to_rad(-4)
@@ -39,6 +41,14 @@ func _run() -> void:
 		var d := game.spawn_drowned(at)
 		d.global_position = at
 		d.hold()
+	if village:
+		for door: PaidDoor in game.arena.doors.values():
+			door.open()
+		game.player.global_position = Vector3(-14.0, 0.1, 66.0)
+		var look := BourgZone.CALVARY + Vector3(0, 1.5, 12.0) - game.player.global_position
+		game.player._yaw = atan2(-look.x, -look.z)
+		for d: Drowned in game.drowned_alive:
+			d.global_position += Vector3(4.0, 0.0, 74.0)
 	if tower:
 		var at := Lighthouse._p(Lighthouse.lantern_door(), 3.7, Lighthouse.GALLERY_Y + 0.05)
 		game.player.global_position = at
@@ -51,7 +61,7 @@ func _run() -> void:
 		game.arena.drizzle.follow = game.player.camera
 		await create_timer(6.5).timeout
 	print("BENCH rain=%s" % rain)
-	print("BENCH scene=%s" % ("laboratoire" if lab else ("phare" if tower else "cour")))
+	print("BENCH scene=%s" % ("laboratoire" if lab else ("phare" if tower else ("bourg" if village else "cour"))))
 	print("BENCH GPU=%s" % RenderingServer.get_video_adapter_name())
 	for level in GameSettings.QUALITIES.size():
 		Quality.apply(level, root, game.arena.environment, game.arena.lamps)
