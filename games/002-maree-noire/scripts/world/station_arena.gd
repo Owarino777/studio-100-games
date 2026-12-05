@@ -180,8 +180,28 @@ func set_fog_night(on: bool) -> void:
 	drizzle.set_raining(on)
 
 
+## The village made the bake longer (about a second): a second door opened
+## meanwhile waits for the first bake to end, then bakes again (Godot
+## refuses a bake while one runs, and that door would be ignored).
+var baking := false
+var _rebake_again := false
+
+
 func rebake_navigation() -> void:
+	if baking:
+		_rebake_again = true
+		return
+	baking = true
+	if not nav_region.bake_finished.is_connected(_on_baked):
+		nav_region.bake_finished.connect(_on_baked)
 	nav_region.bake_navigation_mesh(true)
+
+
+func _on_baked() -> void:
+	baking = false
+	if _rebake_again:
+		_rebake_again = false
+		rebake_navigation()
 
 
 func _process(delta: float) -> void:

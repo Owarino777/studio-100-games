@@ -339,6 +339,19 @@ func _test_boundaries() -> void:
 	_expect(game.player.global_position.y > -1.0, "a falling player is put back in the courtyard")
 
 
+## After a door opens: the navigation is baked again in the background (a
+## second or so since the village); wait for it rather than a fixed time.
+func _rebaked() -> void:
+	var waited := 0
+	while game.arena.baking and waited < 6000:
+		await process_frame
+		waited += 1
+	# The navigation map takes the new mesh at its next synchronisation.
+	for k in 20:
+		await physics_frame
+	print("REBAKED after %d frames" % waited)
+
+
 func _count_spares(g: MareeGame) -> int:
 	return g.arena.find_children("SparePlank*", "MeshInstance3D", false, false).size()
 
@@ -600,7 +613,7 @@ func _test_quay_door() -> void:
 	_expect(player.global_position.x < StationArena.HALF, "the closed gate blocks the player (x = %.2f)" % player.global_position.x)
 	player.points = Economy.DOOR_QUAY + 40
 	_expect(game.shop.try_open(door) and door.is_open and player.points == 40, "paying %d points opens the gate" % Economy.DOOR_QUAY)
-	await _frames(200)
+	await _rebaked()
 	_place_player(Vector3(13.5, 0.1, QuayZone.GATE_Z))
 	for i in 150:
 		player.velocity.x = Player.SPRINT
@@ -636,7 +649,7 @@ func _test_basin() -> void:
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("Le Bassin"), "the courtyard's watertight door shows its price")
 	_expect(game.shop.try_open(basin.court_door) and basin.is_open() and player.points == 0, "one watertight door opens the basin")
-	await _frames(200)
+	await _rebaked()
 	var map := game.arena.nav_region.get_navigation_map()
 	var floor_spot := Vector3(25.0, BasinZone.FLOOR_Y, -30.5)
 	for target: Vector3 in [floor_spot, Vector3(33.5, BasinZone.ROOF_TOP, -37.5), Vector3(14.0, 0.0, -38.0), Vector3(33.0, 0.0, -24.0)]:
@@ -720,7 +733,7 @@ func _test_dike() -> void:
 	await _frames(4)
 	_expect(game.hud.interact_label.text.contains("La Digue"), "the dike's gate shows its price")
 	_expect(game.shop.try_open(dike.gate) and dike.is_open(), "the gate opens the way to the lighthouse")
-	await _frames(200)
+	await _rebaked()
 	var map := game.arena.nav_region.get_navigation_map()
 	for target: Vector3 in [Vector3(34.0, 0.0, -53.0), Vector3(39.0, 0.0, -48.0), Vector3(34.0, 0.0, -43.3)]:
 		var path := NavigationServer3D.map_get_path(map, Vector3(0, 0, 9), target, true)
@@ -760,7 +773,7 @@ func _test_village() -> void:
 		player.points = door.cost
 		_expect(game.shop.try_open(door), "%s opens (%d)" % [door.zone_name, door.cost])
 	_expect(arena.enclos.is_open() and arena.cannery.is_open() and arena.abri.is_open(), "the parish close, the cannery and the lifeboat house are open")
-	await _frames(240)
+	await _rebaked()
 	var map := arena.nav_region.get_navigation_map()
 	for spec: Array in [[BourgZone.SPAWNS[0], BourgZone.CALVARY + Vector3(0, 0, -4)], [EnclosZone.SPAWNS[0], Vector3(35.0, 0, 86.0)],
 			[CanneryZone.SPAWNS[0], Vector3(-48.0, 0, 78.0)], [AbriZone.SPAWNS[0], Vector3(53.0, 0, 33.0)],
