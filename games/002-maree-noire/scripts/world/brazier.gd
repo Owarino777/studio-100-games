@@ -40,17 +40,21 @@ func setup(arena: StationArena, at: Vector3, lantern: bool = false) -> void:
 		bed.material_override = glow
 		bed.position = Vector3(0, top - 0.14, 0)
 		add_child(bed)
+		# Charred logs, round and black, sunk in the embers below the rim.
+		var char := StandardMaterial3D.new()
+		char.albedo_color = Color(0.02, 0.018, 0.016)
+		char.roughness = 1.0
 		for k in 3:
 			var log := MeshInstance3D.new()
-			var box := BoxMesh.new()
-			box.size = Vector3(0.44, 0.07, 0.08)
-			log.mesh = box
-			var char := StandardMaterial3D.new()
-			char.albedo_color = Color(0.05, 0.04, 0.035)
-			char.roughness = 1.0
+			var round_log := CylinderMesh.new()
+			round_log.top_radius = 0.035
+			round_log.bottom_radius = 0.04
+			round_log.height = 0.4
+			round_log.radial_segments = 8
+			log.mesh = round_log
 			log.material_override = char
-			log.position = Vector3(0, top - 0.08 + k * 0.03, 0)
-			log.rotation = Vector3(0.1 * k, k * 1.05, 0.12)
+			log.position = Vector3(0, top - 0.11 + k * 0.025, 0)
+			log.rotation = Vector3(0, k * 1.05, PI / 2.0 - 0.1)
 			add_child(log)
 	light.light_color = Color(1.0, 0.55, 0.22) if not small else Color(1.0, 0.7, 0.36)
 	_base = 2.4 if not small else 0.7

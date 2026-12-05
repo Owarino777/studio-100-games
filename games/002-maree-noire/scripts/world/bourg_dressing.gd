@@ -21,7 +21,7 @@ extends RefCounted
 
 const POLE_TOP := 6.6
 ## The alleys between the two house rows (z).
-const ROW_GAP := Vector2(44.25, 47.75)
+const ROW_GAP := Vector2(44.0, 48.0)
 
 var arena: StationArena
 var _cables := SurfaceTool.new()

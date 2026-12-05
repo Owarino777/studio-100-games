@@ -49,17 +49,20 @@ void fragment() {
 	// darker in the creases.
 	float worn = smoothstep(0.45, 0.9, noise(rest * 14.0 + 3.0));
 	vec3 hide = skin_leather * vec3(0.5, 0.42, 0.36) * (1.0 + worn * 0.18);
-	// Stitched welt where the glove meets the cuff.
+	// A darker welt where the glove meets the cuff (stitches drawn here
+	// were too fine for the screen: they flickered as a pale line).
 	float welt = glove * (1.0 - smoothstep(0.0, 0.008, ax - 0.69));
-	float stitch = welt * step(0.5, fract(rest.y * 90.0 + rest.z * 90.0));
-	hide = mix(hide, hide * 0.45, welt);
-	hide = mix(hide, vec3(0.14, 0.12, 0.09), stitch * 0.6);
+	hide = mix(hide, hide * 0.55, welt);
 	c = mix(c, hide, glove);
 	ALBEDO = c;
 	ROUGHNESS = mix(0.95, clamp(lr - worn * 0.1, 0.5, 0.9), glove);
 	SPECULAR = mix(0.15, 0.3, glove);
 	// Relief from the textures' brightness (bump through derivatives).
-	float h = dot(mix(cloth, skin_leather, glove), vec3(0.33)) + welt * 0.4;
+	// Each texture's relief around its own mean, so the seam between wool
+	// and leather is no cliff (it caught the light as a white line).
+	float hc = dot(cloth, vec3(0.33)) - dot(textureLod(wool, vec2(0.5), 10.0).rgb, vec3(0.33));
+	float hl = dot(skin_leather, vec3(0.33)) - dot(textureLod(leather, vec2(0.5), 10.0).rgb, vec3(0.33));
+	float h = mix(hc, hl, glove);
 	vec3 dpdx = dFdx(VERTEX);
 	vec3 dpdy = dFdy(VERTEX);
 	vec3 n = normalize(NORMAL);
@@ -68,7 +71,9 @@ void fragment() {
 	float det = dot(dpdx, r1);
 	vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
 	// Height in metres: a fraction of a millimetre of grain.
-	NORMAL = normalize(abs(det) * n - grad * mix(0.0012, 0.0008, glove));
+	// No relief on the seam itself (the step between the two caught the light).
+	float seam = smoothstep(0.668, 0.68, ax) * (1.0 - smoothstep(0.692, 0.704, ax));
+	NORMAL = normalize(abs(det) * n - grad * mix(0.0012, 0.0008, glove) * (1.0 - seam));
 	// A faint sheen at grazing angles: leather and wool catch the light.
 	RIM = 0.15 * glove;
 	RIM_TINT = 0.5;
