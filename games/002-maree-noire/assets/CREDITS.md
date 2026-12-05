@@ -107,3 +107,5 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 | textures/roof_slates_02 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/roof_slates_02 | CC0 | toits d'ardoise du bourg, 1K ; téléchargé le 05/12/2026 |
 | textures/white_plaster_rough_01 | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/white_plaster_rough_01 | CC0 | façades chaulées du bourg, 1K ; téléchargé le 05/12/2026 |
 | textures/sparse_grass | Amal Kumar (Poly Haven) | https://polyhaven.com/a/sparse_grass | CC0 | herbe rase de la lande et du cimetière, 1K ; téléchargé le 05/12/2026 |
+| textures/brown_leather | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/brown_leather | CC0 | cuir des gants (bras à la première personne), 1K ; téléchargé le 05/12/2026 |
+| textures/poly_wool_herringbone | colormass, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/poly_wool_herringbone | CC0 | laine des manches du caban (teinte marine), 1K ; téléchargé le 05/12/2026 |

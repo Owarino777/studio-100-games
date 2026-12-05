@@ -4,15 +4,24 @@ extends Node3D
 ## pistol pose (real fingers closed on a grip), seen from its own eyes.
 ## Head, neck and legs are collapsed so only the arms show. The right hand
 ## holds the weapon; for long guns the left arm reaches the fore-end with a
-## two-bone IK. Gloves and pea-coat sleeves come from a shader on the
-## bind-pose position (CUSTOM0), like the Drowned's clothes.
+## two-bone IK. Gloves and pea-coat sleeves: real leather and wool
+## textures projected on the bind-pose position (CUSTOM0), relief from the
+## textures (playtest 15: the plain shading looked like modelling clay).
 
 const BODY := preload("res://assets/quaternius/arms_body.scn")
 ## Eyes in the posed mannequin (just in front of the head bone).
 const EYE := Vector3(-0.02, 1.60, 0.09)
 const SHADER := """shader_type spatial;
+// Gloves of worn brown leather and a navy pea-coat sleeve in herringbone
+// wool (Poly Haven textures, CC0), projected three ways on the bind-pose
+// position so they never slide on the skinned mesh. Relief comes from the
+// textures (bump from screen derivatives: the mesh has no tangents).
+uniform sampler2D leather : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D leather_rough : hint_roughness_g, filter_linear_mipmap, repeat_enable;
+uniform sampler2D wool : source_color, filter_linear_mipmap, repeat_enable;
 varying vec3 rest;
-void vertex() { rest = CUSTOM0.xyz; }
+varying vec3 axis;
+void vertex() { rest = CUSTOM0.xyz; axis = NORMAL; }
 float hash(vec3 v) { return fract(sin(dot(v, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float noise(vec3 v) {
 	vec3 i = floor(v); vec3 f = fract(v); f = f * f * (3.0 - 2.0 * f);
@@ -20,23 +29,52 @@ float noise(vec3 v) {
 	float b = mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y);
 	return mix(a, b, f.z);
 }
+vec4 tri(sampler2D t, vec3 p, vec3 w) {
+	return texture(t, p.zy) * w.x + texture(t, p.xz) * w.y + texture(t, p.xy) * w.z;
+}
 void fragment() {
 	float ax = abs(rest.x);
+	vec3 w = pow(abs(normalize(axis)), vec3(4.0));
+	w /= (w.x + w.y + w.z);
 	// Leather gloves past the wrist, a turned-back cuff, wool sleeves.
-	float glove = smoothstep(0.685, 0.695, ax);
-	float cuff = smoothstep(0.6, 0.61, ax) * (1.0 - glove);
-	float grain = noise(rest * 160.0) * 0.5 + noise(rest * 40.0) * 0.5;
-	// Linear colours (shader space): dark brown leather, navy wool.
-	vec3 leather = vec3(0.016, 0.0095, 0.0065) * (0.8 + grain * 0.4);
-	vec3 wool = vec3(0.012, 0.016, 0.032) * (0.85 + noise(rest * 300.0) * 0.3);
-	vec3 c = mix(wool, wool * 1.25, cuff);
-	c = mix(c, leather, glove);
-	// Worn knuckles: slightly lighter, shinier leather on the back of the hand.
-	float worn = glove * smoothstep(0.55, 0.85, noise(rest * 70.0 + 3.0));
-	ALBEDO = c * (1.0 + worn * 0.5);
-	ROUGHNESS = mix(0.95, mix(0.7, 0.5, worn), glove);
-	SPECULAR = 0.25;
+	float glove = smoothstep(0.682, 0.69, ax);
+	float cuff = smoothstep(0.6, 0.608, ax) * (1.0 - glove);
+	vec3 skin_leather = tri(leather, rest * 1.6, w).rgb;
+	float lr = tri(leather_rough, rest * 1.6, w).g;
+	vec3 cloth = tri(wool, rest * 4.0, w).rgb;
+	// Navy wool: the grey herringbone dyed dark blue.
+	vec3 navy = cloth * vec3(0.07, 0.085, 0.15);
+	vec3 c = mix(navy, navy * 1.18, cuff);
+	// Worn leather: lighter and smoother on the knuckles and finger backs,
+	// darker in the creases.
+	float worn = smoothstep(0.45, 0.9, noise(rest * 14.0 + 3.0));
+	vec3 hide = skin_leather * vec3(0.5, 0.42, 0.36) * (1.0 + worn * 0.18);
+	// Stitched welt where the glove meets the cuff.
+	float welt = glove * (1.0 - smoothstep(0.0, 0.008, ax - 0.69));
+	float stitch = welt * step(0.5, fract(rest.y * 90.0 + rest.z * 90.0));
+	hide = mix(hide, hide * 0.45, welt);
+	hide = mix(hide, vec3(0.14, 0.12, 0.09), stitch * 0.6);
+	c = mix(c, hide, glove);
+	ALBEDO = c;
+	ROUGHNESS = mix(0.95, clamp(lr - worn * 0.1, 0.5, 0.9), glove);
+	SPECULAR = mix(0.15, 0.3, glove);
+	// Relief from the textures' brightness (bump through derivatives).
+	float h = dot(mix(cloth, skin_leather, glove), vec3(0.33)) + welt * 0.4;
+	vec3 dpdx = dFdx(VERTEX);
+	vec3 dpdy = dFdy(VERTEX);
+	vec3 n = normalize(NORMAL);
+	vec3 r1 = cross(dpdy, n);
+	vec3 r2 = cross(n, dpdx);
+	float det = dot(dpdx, r1);
+	vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+	// Height in metres: a fraction of a millimetre of grain.
+	NORMAL = normalize(abs(det) * n - grad * mix(0.0012, 0.0008, glove));
+	// A faint sheen at grazing angles: leather and wool catch the light.
+	RIM = 0.15 * glove;
+	RIM_TINT = 0.5;
 }"""
+const LEATHER := "res://assets/polyhaven/textures/brown_leather/"
+const WOOL := "res://assets/polyhaven/textures/poly_wool_herringbone/"
 
 ## Curl per finger joint (radians), base to tip.
 const CURL := [0.9, 1.1, 0.8]
@@ -63,6 +101,9 @@ func _ready() -> void:
 	var shader := Shader.new()
 	shader.code = SHADER
 	material.shader = shader
+	material.set_shader_parameter("leather", load(LEATHER + "albedo.jpg"))
+	material.set_shader_parameter("leather_rough", load(LEATHER + "rough.jpg"))
+	material.set_shader_parameter("wool", load(WOOL + "albedo.jpg"))
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = material
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
