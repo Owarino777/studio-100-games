@@ -1,5 +1,17 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-06 — Dix-huitième demande : retours de partie (murs, coups, Noyés bloqués, béton, marteau)
+
+- **On passait à travers les rambardes** de l'escalier du toit (bloc central de la cour) et du chemin de ronde : elles n'étaient que décor. Elles arrêtent maintenant le joueur (collisions réservées au joueur : les Noyés gardent leurs chemins).
+- **On sautait par-dessus le mur du fort** depuis le chemin de ronde (plancher à 3,30 m, mur à 4 m : un saut suffisait) et on entrait dans le bourg encore fermé. Une collision réservée au joueur couvre maintenant tout le haut de l'enceinte, de la margelle à 8 m au-dessus ; portes et brèches restent ouvertes en dessous. Test : le vrai joueur saute contre le mur à cinq endroits du chemin de ronde ; sans la correction, il sort aux cinq (vérifié).
+- **Des coups à travers les murs et les marches** : la portée d'attaque d'un Noyé se mesurait à plat, sans hauteur ni obstacle ; dans l'escalier du phare, un Noyé un tour plus bas (3,6 m sous les pieds) frappait. Un coup ne part et ne touche maintenant que si la cible est à hauteur d'homme (1,3 m d'écart au plus) et si rien de solide ne se trouve entre les deux (les barricades, elles, laissent passer les bras). Tests : un tour plus bas, non ; à travers le mur de la tour, non ; deux marches plus bas, oui.
+- **Noyés bloqués** : un Noyé qui n'avance plus pendant environ 8 s alors que son chemin continue revient par une entrée cachée (comme les modes zombies du genre). Chaque blocage est noté dans le journal de session local avec sa zone et sa position ; `tools/telemetry_report.py` liste les endroits où ça arrive, pour corriger la carte à la source après tes parties. Test : un Noyé muré dans la cour repart par une entrée.
+- **Bloc central de la cour** (« fait trop parfait ») : béton vieilli par un shader (`Weathering`) : béton coulé par levées (Poly Haven `concrete_wall_007`), plaques de béton taché (`dirty_concrete`), coulures de pluie sous chaque levée, pied sali et algues vertes (`concrete_moss`), coulures et pied plus humides. Semelle de fondation (coupée devant le rideau), appuis de fenêtre coulés, vitres sombres au lieu de plaques cyan. Le même béton sur le parapet du toit et la façade haute du labo.
+- **Marteau** : on entendait encore un petit air en enchaînant les planches. Les trois enregistrements gardaient des notes nettes (vers 650 et 2 000 Hz) qui changeaient d'une variante à l'autre. Les trois viennent maintenant de la même paire de coups, résonances atténuées, coup sec ; même timbre à chaque planche.
+- **Journal de session** : une partie relancée après la mort ou un retour au titre comptait comme « fermée anormalement » (la session n'était pas close) ; en lançant depuis l'éditeur, la version affichée était celle du dernier export (un commit de la veille). Corrigés.
+- Lu dans ton journal de partie : la quête principale finie à la manche 4 ; la vague finale (24 Noyés) t'a tué sur la terrasse du phare. Question d'équilibrage ouverte (`BACKLOG.md`).
+- Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=385`, `BOT_TOUR passed=22`. Preuve : `docs/evidence/40-retours-partie-17.jpg` (bloc central avant et après, coin et pied du bloc, spectre du marteau avant et après).
+
 ## 2026-12-06 — Dix-septième demande : Job et Yves au phare
 
 - **« La relève »** (`ReliefQuest`), la suite des « Feux de Job ». On ne voit toujours ni Job ni Yves : leurs voix, leurs affaires, deux lanternes sur l'eau.

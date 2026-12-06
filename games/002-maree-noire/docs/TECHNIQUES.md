@@ -187,6 +187,15 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Hauteur des objets posés** : mesurer le modèle avant (`tools/model_bounds.gd`) : la caisse fait 35 cm, le livre flottait 23 cm au-dessus.
 - **Un bandeau après une page** : il passait derrière la feuille ; il attend maintenant que la page soit fermée.
 
+## Retours de partie (dix-huitième demande)
+
+- **Une rambarde de décor n'arrête rien** : tout garde-corps visible doit avoir une collision « joueur » (couche `LAYER_PLAYER_CLIP`), qui n'entre pas dans la navigation des Noyés.
+- **Hauteur de saut** : le joueur saute de 0,8 m environ ; tout plancher à moins de 0,9 m sous le haut d'un mur qui sépare deux zones demande une collision joueur au-dessus du mur. Le test fait sauter le vrai joueur, et il a été vérifié en retirant la correction (il sortait).
+- **Une attaque de mêlée se vérifie en 3D** : une distance à plat suffit pour décider d'approcher, pas pour frapper ; avant le coup, écart de hauteur et rayon contre le décor.
+- **Un ennemi bloqué** : mesurer le chemin parcouru toutes les 2,5 s ; trois mesures sans progrès alors que le chemin continue, il repart d'une entrée cachée et la position est notée. Corriger ensuite la carte là où le journal montre des blocages, plutôt que de compter sur le renvoi.
+- **Un matériau de béton crédible sans modèle** : triplanaire en coordonnées du monde, deux échantillonnages de la base à deux échelles (la répétition disparaît), une texture de taches mêlée par un bruit large, des coulures (bruit étiré en hauteur) et un pied sali et humide. Godot refuse qu'une même fonction reçoive des textures aux réglages différents : une copie de la fonction par sorte de texture.
+- **Des notes dans un bruit** : un spectrogramme (`ffmpeg … showspectrumpic`) montre les notes (lignes horizontales). Pour un son répété, mieux vaut un seul enregistrement nettoyé que trois variantes qui ne sonnent pas à la même hauteur.
+
 ## La suite au phare (dix-septième demande)
 
 - **Vérifier contre un décor sans collision** : les rochers de la côte (`Coast`) n'ont pas de collision ; le test leur en donne une provisoire (`create_trimesh_collision`, sur une couche à part, libérée après) et lance ses rayons dessus. Le test vérifie d'abord qu'il touche un rocher connu, sinon il pourrait passer sans rien voir (c'est ce qui était arrivé : la route de la plate passait sur le récif).

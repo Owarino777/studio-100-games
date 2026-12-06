@@ -9,7 +9,7 @@ Ce qui garantit qu'une correction ne casse rien, que les problèmes des testeurs
 | 1 | Traductions : chaque texte affiché a son anglais (`tools/i18n_check.py`) | CI | secondes |
 | 2 | Import sans erreur de script (scènes, ressources cassées) | local + CI | ~1 min |
 | 3 | Tests de règles : 115 (`tests/core_runner.gd`) | local + CI | secondes |
-| 4 | Tests de scène : 377, le vrai jeu en mode sans écran (`tests/scene_runner.gd`) | local + CI | ~3 min |
+| 4 | Tests de scène : 385, le vrai jeu en mode sans écran (`tests/scene_runner.gd`) | local + CI | ~3 min |
 | 5 | **Pilote automatique** : le vrai joueur traverse toute la carte (`tests/bot_tour.gd`) | local + CI | ~10 s |
 | 6 | Export Windows et Linux, puis démarrage de l'exécutable (test de fumée) | local (`-Action Export`) | ~2 min |
 | 7 | Revue en images des jonctions avant livraison (`tools/capture_view.gd`) | local, à la main | — |

@@ -1,4 +1,4 @@
-# MARÉE NOIRE — passation (état au 06/12/2026, lot 6 fait, dix-sept demandes)
+# MARÉE NOIRE — passation (état au 06/12/2026, lot 6 fait, dix-huit demandes)
 
 À lire pour reprendre le travail dans une nouvelle session.
 
@@ -18,7 +18,8 @@
 - Quinzième demande, suite (05/12) : décor des trois autres zones (`EnclosDressing`, `CanneryDressing`, `AbriDressing` sur les outils partagés `BourgDressing.helper/put/piece/poster/scatter`), coques lofées `BoatHull`, embrasures des salles dans `arena.doorways` (groupe `dressing` testé contre elles), chaîne qualité `docs/QUALITY.md` (pilote `tests/bot_tour.gd` avec `--fixed-fps 60`, `Telemetry` et `BugReport` dont les dossiers sont redirigés par les tests, `BuildInfo`).
 - Seizième demande (06/12) : quête `JobQuest` (`scripts/quest/job_quest.gd`, branchée dans `MareeGame` comme `crosses` : `interaction`, `update`, `to_dict`/`restore`, `journal`), `Brazier.set_lit` et groupes `fires`/`lanterns`, `Drowned.fire_slow`, son `ignite`, succès `JOB`, vue `capture_view.gd -- <dossier> job`.
 - Dix-septième demande (06/12) : quête `ReliefQuest` (`scripts/quest/relief_quest.gd`, branchée comme `job`), la plate de Job (`JobQuest._build_punt`, `_sail`, `moor_now`, `row_home`, `home_now`), `JobQuest.open_book` (livre lisible) et `JobQuest.hesitate` (feux qui ralentissent), porte du gardien `Lighthouse.keeper_door`, succès `RELIEF`, vue `capture_view.gd -- <dossier> job releve`. Les rochers de la côte n'ont pas de collision : un bateau ou un objet posé près d'eux se vérifie avec `_aground` dans `tests/scene_runner.gd`.
-- Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=377`, `BOT_TOUR passed=22` ; aussi sur GitHub Actions (`.github/workflows/maree-noire.yml`). (`tools/MareeNoire.ps1 -Action Test`).
+- Dix-huitième demande (06/12) : `Drowned.can_strike` (hauteur et ligne de vue avant chaque coup), signal `Drowned.stuck` traité par `RoundDirector._on_drowned_stuck` (entrée cachée, événement `stuck` du journal), collisions joueur au-dessus de l'enceinte (`StationArena.OVER_WALL`) et sur les rambardes (`Dressing`), béton vieilli `Weathering.concrete()` (matériau `block`). La physique tourne à 120 images par seconde : compter les attentes des tests en conséquence.
+- Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=385`, `BOT_TOUR passed=22` ; aussi sur GitHub Actions (`.github/workflows/maree-noire.yml`). (`tools/MareeNoire.ps1 -Action Test`).
 - Build : `-Action Export` (Windows et Linux, test de fumée).
 - Captures du vrai rendu : `-Action Capture` (toutes les zones, le Gardien) ; `tools/capture_guardian.gd` pour le boss seul ; points de vue libres : `tools/capture_view.gd -- <dossier> nom:x,y,z:cx,cy,cz` ; performance : `tools/benchmark.gd` (fenêtre au premier plan, sur secteur ; `-- lab` ou `-- phare` pour d'autres scènes).
 - Assets : `python tools/fetch_polyhaven.py --list|--models|--textures` (API Poly Haven) ; rochers lourds : sources dans `build/asset_sources/` (PH_ROOT), puis `tools/decimate_rocks.py` dans Blender 5.3 (installé sur ce poste).

@@ -2,6 +2,19 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Dix-huitième demande (06/12/2026) — fait, à valider en jouant
+
+Fait : rambardes solides, plus de saut par-dessus l'enceinte, coups seulement à hauteur et sans mur entre, Noyés bloqués renvoyés à une entrée (et notés dans le journal), béton vieilli du bloc central, marteau sans notes, journal de session juste.
+
+Questions pour la prochaine partie :
+- Les Noyés bloqués : où ça arrive encore ? (`python tools/telemetry_report.py`, section « Noyés bloqués », après la partie.)
+- D'autres bâtiments te paraissent-ils « trop parfaits » ? Le même béton peut habiller le labo, le Quai et la maison de l'éclusier.
+- La vague finale à la manche 4 (24 Noyés) : faut-il exiger une manche minimale pour monter la lentille, ou adapter la vague à la manche ?
+
+Reste à faire :
+- Les caisses d'acier rouillé de la cour (cubes texturés) sont du même niveau que le bloc d'avant : à remplacer par de vraies caisses modélisées.
+- Une sonde générale « peut-on sortir d'une zone fermée en sautant » sur toute la carte ; aujourd'hui, seuls le chemin de ronde et les escaliers sont testés.
+
 ## Dix-septième demande (06/12/2026) — fait, à valider en jouant
 
 Fait : quête « La relève » (`ReliefQuest`) : la voix de Job depuis le récif, la lanterne du Bel-Espoir portée à la porte du gardien, une marée à tenir, la porte qui s'entrouvre, le livre d'Yves (le sort de Fañch Quéméneur), deux feux sur la terrasse, la plate qui rentre avec deux lanternes, les affaires d'Yves à l'Abri, succès, carnet, sauvegarde. Corrigé : la route de la plate passait sur les rochers du récif ; une entrée des Noyés était dans la maison du gardien.
