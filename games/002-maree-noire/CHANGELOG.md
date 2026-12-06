@@ -1,5 +1,21 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-06 — Dix-septième demande : Job et Yves au phare
+
+- **« La relève »** (`ReliefQuest`), la suite des « Feux de Job ». On ne voit toujours ni Job ni Yves : leurs voix, leurs affaires, deux lanternes sur l'eau.
+  1. Après les feux de Job, en arrivant sur la terrasse du phare, Job appelle depuis le récif : il a échoué la plate sur les rochers, sa jambe ne passe plus le parapet. Yves s'est barricadé dans la maison du gardien et n'ouvre à personne : il croit que tout ce qui frappe vient de la mer. Job a posé sa lanterne sur le parapet est.
+  2. On porte la **lanterne du Bel-Espoir** jusqu'à la porte du gardien (avant, la porte est « barrée de l'intérieur »).
+  3. Yves répond derrière la porte : il reconnaît la lanterne de son père, mais n'ouvrira pas tant que les Noyés montent. **Il faut tenir jusqu'à la marée basse** (la fin de la manche en cours, ou de la suivante si on pose la lanterne entre deux manches).
+  4. À la marée basse, il tire la barre : la porte s'entrouvre sur la lumière d'une lampe, son livre de quart est sur le seuil.
+  5. Le livre dit ce qu'est devenu **Fañch Quéméneur**, le gardien : pris par une lame en cherchant les éclats de la lentille, remonté le soir « avec la lumière du phare dans les yeux » ; « s'il revient, rendez-le à la mer, sur le quai, comme il l'écrivait dans son carnet » (le lien avec le Noyé marqué de la quête principale).
+  6. Récompense : Yves a versé le reste du pétrole dans **deux feux sur la terrasse**, près des deux endroits où les Noyés escaladent le parapet : ils y hésitent (comme près des feux du bourg), utile pour le final au phare. Job et Yves rentrent au bourg en plate, deux lanternes ; la plate reste à la cale, une lanterne allumée. À l'Abri, une couverture pliée, une casquette de gardien et un second quart rejoignent le coin de Job. Succès « La relève ».
+- **Défaut corrigé dans la livraison précédente** : la route de la plate (slip → phare) passait sur les rochers du récif, qui sont un décor sans collision : le test « la route ne touche aucune terre » ne pouvait pas les voir. La plate passe maintenant à l'est du récif, par l'eau libre, et s'échoue à son bord (61,5 ; −21,5). Le test donne aux rochers des collisions provisoires (couche à part, retirées ensuite) et vérifie d'abord qu'il voit bien un rocher connu.
+- **Défaut corrigé** : une des deux entrées des Noyés sur la terrasse du phare (25,6 ; −53,2) était à l'intérieur de la maison du gardien. Elle est entre la maison et la tour ; un test vérifie que chaque entrée est dégagée.
+- La porte du gardien est en planches peintes du gris-bleu des volets de la côte (c'était une plaque sombre). Elle s'ouvre vers l'extérieur sur un vrai collisionneur.
+- Les lanternes de la plate sont de vraies lanternes posées sur les bancs (il n'y avait que la flamme).
+- Chaque phrase et le livre d'Yves vont dans le Carnet ; l'état est sauvegardé (étape, manche à tenir).
+- Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=377`, `BOT_TOUR passed=22`. Preuve : `docs/evidence/39-la-releve-du-phare.jpg`.
+
 ## 2026-12-06 — Seizième demande : la quête de Job Le Bihan
 
 - **« Les feux de Job »** (`JobQuest`), quête secondaire courte. On ne voit jamais Job : sa voix dans le noir, ses affaires, sa lanterne sur l'eau.

@@ -14,7 +14,7 @@ Document de référence pour tous les textes du jeu (intro, pages, noms, sons). 
 ## Ce qui s'est passé
 
 1. 1973 : la station pompe de l'eau de la Fosse pour les cuves du Dr Kerhervé. L'échantillon « reste inerte à marée basse ».
-2. 12 novembre 1974 : tempête. Le disjoncteur général saute, la station devient « aveugle et sourde » (rapport de R. Le Goff, chef mécanicien). La lentille du phare éclate en trois.
+2. 12 novembre 1974 : tempête. Le disjoncteur général saute, la station devient « aveugle et sourde » (rapport de R. Le Goff, chef mécanicien). Dans la nuit du 13 au 14, à 0 h 40, le feu du phare vire au rouge et sa lentille éclate en trois (livre de quart d'Yves Le Bihan ; ce point disait « le 12 », contraire aux pages du jeu).
 3. Le scaphandrier de la station était descendu dans la Fosse en 1973 ; il n'est pas remonté, pas comme avant. Toutes les dix marées, il revient : **le Gardien de la Fosse**, dans sa combinaison de toile et son casque de laiton.
 4. Depuis, à chaque marée, les noyés de la côte (marins, gardiens, techniciens) remontent par l'estran, les échelles du quai et les cuves brisées : **les Noyés**. Ils portent encore leurs habits : ciré et suroît, bleu de chauffe, marinière, pull de laine.
 5. **La marée noire** du titre, ce n'est pas le pétrole : c'est l'eau de la Fosse qui se répand avec la marée.
@@ -34,11 +34,11 @@ Document de référence pour tous les textes du jeu (intro, pages, noms, sons). 
 | Dr Anne Kerhervé | biologiste, cuves de l'eau de la Fosse | notes du labo ; elle a compris trop tard |
 | R. Le Goff | chef mécanicien | rapport du disjoncteur |
 | J. Morvan | éclusier, registre des marées | maison de l'éclusier |
-| Fañch Quéméneur | gardien du phare | livre de quart, maison du gardien |
+| Fañch Quéméneur | gardien du phare, pris par une lame le 14 en cherchant les éclats de la lentille, remonté le soir « avec la lumière du phare dans les yeux » | son carnet (« Carnet du gardien de phare », au quai), le livre d'Yves |
 | L'abbé Guivarc'h | recteur de Kerlann | registre de l'ossuaire, chapelle |
 | Maryvonne Le Bihan | patronne du Café du Port, fille de Job | ardoise du café, le Lambig de son grand-père |
 | Job Le Bihan | ancien patron du *Bel-Espoir*, resté au bourg | sa voix dans le noir, ses feux, son coin à l'Abri du canot |
-| Yves Le Bihan | second gardien du phare, fils de Job, de quart depuis le 12 | livre de quart signé « Y. Le Bihan » |
+| Yves Le Bihan | second gardien du phare, fils de Job, de quart depuis le 12, barricadé dans la maison du gardien depuis le 14 | livre de quart de la lanterne, sa voix derrière la porte, son livre de quart sur le seuil |
 | Famille Kerdreux | conserverie de sardines, fermée en 1971 | hall et bureau de la conserverie |
 
 ## Les six absents (quête des croix de cire)
@@ -84,6 +84,13 @@ Au sud du fort, au fond de l'anse : la rue de la Cale qui descend vers la place 
 - **Ce qui se passe** : Job s'est blessé à la jambe et ne peut plus entretenir trois de ses feux. Il guide le gendarme de la voix, sans se montrer : le pétrole de la conserverie, les trois braseros, puis la lanterne d'Yves. Une fois les feux repris, il part chercher son fils au phare avec la plate de l'abri. Le joueur trouve son coin et son livre, et voit sa lanterne s'éloigner sur l'eau.
 - **Ce qu'il sait des absents** : on allume la grève pour ceux qui rentrent de nuit ; ceux de la Fosse ne rentrent pas, ils suivent le phare, et le feu les fait hésiter (« ils reconnaissent quelque chose »). Il a taillé la croix sans nom du scaphandrier et l'a posée au labo, là où il est descendu.
 - **Dates** : le car part le 13 au soir (mercredi) ; le phare vire au rouge dans la nuit du 13 au 14 (jeudi).
+
+## La quête « La relève » (`ReliefQuest`)
+
+- **Quand** : après « Les feux de Job », sur la terrasse du phare (zone de la Digue).
+- **Ce qui se passe** : Job a échoué la plate sur le récif et ne peut pas passer le parapet. Yves s'est barricadé chez le gardien depuis que Fañch est remonté : il n'ouvre à personne, « ils frappent tous ». Le gendarme porte la lanterne du Bel-Espoir devant sa porte ; Yves la reconnaît, mais n'ouvre qu'à la marée basse. Il laisse son livre sur le seuil, puis rejoint son père ; ils rentrent au bourg tous les deux.
+- **Ce qu'on apprend** : Fañch Quéméneur est descendu chercher les éclats de la lentille, une lame l'a pris ; il est remonté le soir même avec la lumière du phare dans les yeux et a frappé à la porte « comme on frappe chez soi ». C'est son carnet qu'on lit au quai (« certains ont les yeux du phare… il faut le rendre à la mer, sur le quai ») : le Noyé marqué de la quête principale pourrait être lui. Le jeu ne le dit pas plus clairement.
+- **Ce qui reste** : deux feux sur la terrasse (Yves y a mis le reste du pétrole) ; à l'Abri du canot, la couverture et la casquette d'Yves à côté de la paillasse de son père ; la plate à la cale, une lanterne allumée.
 
 ## Le joueur
 

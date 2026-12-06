@@ -30,7 +30,7 @@ Modèle économique et règles : `MONETIZATION.md` ; règles générales : `STAN
 
 ## Succès Steam (préparés le 02/12/2026)
 
-Le jeu a déjà ses 24 succès (`scripts/core/achievements.gd`) : ils se débloquent, se comptent et s'affichent en jeu (ticket « SUCCÈS » en haut à droite, page Extras > Succès), et sont gardés dans `user://maree_achievements.cfg`. Les identifiants sont les noms d'API Steam : il suffit de les recopier dans Steamworks.
+Le jeu a déjà ses 26 succès (`scripts/core/achievements.gd`) : ils se débloquent, se comptent et s'affichent en jeu (ticket « SUCCÈS » en haut à droite, page Extras > Succès), et sont gardés dans `user://maree_achievements.cfg`. Les identifiants sont les noms d'API Steam : il suffit de les recopier dans Steamworks.
 
 Pour qu'ils apparaissent sur Steam (à faire quand la page Steamworks existe ; décision et frais du propriétaire) :
 1. Créer l'application dans Steamworks (100 $), noter son App ID.
@@ -59,6 +59,9 @@ Pour qu'ils apparaissent sur Steam (à faire quand la page Steamworks existe ; d
 | `UPGRADE` | Grande marée | Réveiller une arme à l'établi de la marée. | non |
 | `CHEST` | Caisse de bord | Ouvrir la caisse de bord. | non |
 | `WAVE` | Lame de fond | Ramasser le flotteur de verre. | non |
+| `ABSENTS` | Les absents | Porter les six croix de cire à l'ossuaire. | non |
+| `JOB` | Les feux de Job | Rallumer les feux de Job Le Bihan et lire son livre. | non |
+| `RELIEF` | La relève | Ramener Yves Le Bihan à son père. | non |
 | `RADIOS` | À l'écoute | Le phare a répondu. | oui |
 | `VIAL` | Rendu à la mer | Une fiole tiède. | oui |
 | `LENS` | Le phare appelle | La lentille de secours est montée. | oui |

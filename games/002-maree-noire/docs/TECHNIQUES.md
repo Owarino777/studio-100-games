@@ -186,3 +186,11 @@ Références : les vues à la première personne appréciées des jeux de tir r�
 - **Un objet lisible qui n'est pas une page** : un `QuestNote` dont on cache la feuille et à qui on donne un autre maillage (le livre) ; il garde `can_reach` et la fermeture automatique de la page.
 - **Hauteur des objets posés** : mesurer le modèle avant (`tools/model_bounds.gd`) : la caisse fait 35 cm, le livre flottait 23 cm au-dessus.
 - **Un bandeau après une page** : il passait derrière la feuille ; il attend maintenant que la page soit fermée.
+
+## La suite au phare (dix-septième demande)
+
+- **Vérifier contre un décor sans collision** : les rochers de la côte (`Coast`) n'ont pas de collision ; le test leur en donne une provisoire (`create_trimesh_collision`, sur une couche à part, libérée après) et lance ses rayons dessus. Le test vérifie d'abord qu'il touche un rocher connu, sinon il pourrait passer sans rien voir (c'est ce qui était arrivé : la route de la plate passait sur le récif).
+- **Une porte qui s'ouvre sur un mur plein** : la maison du gardien est une boîte. La porte est accrochée à un pivot sur son bord (charnière), s'ouvre vers l'extérieur (vers l'intérieur, elle traverserait le mur) et garde un collisionneur. Derrière, un panneau très sombre à peine lumineux et une lampe posée devant le seuil suffisent à faire croire à une pièce éclairée.
+- **Attendre un moment du jeu plutôt qu'un minuteur** : « tenir jusqu'à la marée basse » se lit dans l'état des manches (`rounds.number` et `rounds.intermission`), avec la manche à tenir enregistrée et sauvegardée.
+- **Des personnages vus de loin seulement** : les silhouettes de la plate (capsules sombres) ne se voient que de nuit, à plus de dix mètres, éclairées par leurs lanternes ; de près, il faudrait de vrais modèles.
+- **Un bandeau doit tenir en 1280 px** : « Deux lanternes s'éloignent vers le bourg » débordait des deux côtés ; un bandeau reste court.

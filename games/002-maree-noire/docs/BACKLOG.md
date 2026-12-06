@@ -2,6 +2,19 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Dix-septième demande (06/12/2026) — fait, à valider en jouant
+
+Fait : quête « La relève » (`ReliefQuest`) : la voix de Job depuis le récif, la lanterne du Bel-Espoir portée à la porte du gardien, une marée à tenir, la porte qui s'entrouvre, le livre d'Yves (le sort de Fañch Quéméneur), deux feux sur la terrasse, la plate qui rentre avec deux lanternes, les affaires d'Yves à l'Abri, succès, carnet, sauvegarde. Corrigé : la route de la plate passait sur les rochers du récif ; une entrée des Noyés était dans la maison du gardien.
+
+Questions pour la prochaine partie :
+- La marée à tenir devant la porte : trop longue, trop courte ? Faut-il un compte à rebours ou un rappel à l'écran ?
+- Les deux feux de la terrasse aident-ils vraiment pendant le final au phare ?
+- La plate et ses deux silhouettes se voient de loin et de nuit : suffisant, ou faut-il de vrais personnages (modèle à faire, il n'y en a aucun de vivant dans le jeu) ?
+- Le lien entre Fañch et le Noyé marqué est seulement suggéré : assez clair, ou trop discret ?
+
+Reste à faire :
+- Si les deux silhouettes gênent de près : vrais personnages assis (modèles et poses à trouver, licence libre).
+
 ## Seizième demande (06/12/2026) — fait, à valider en jouant
 
 Fait : quête « Les feux de Job » (`JobQuest`), braseros froids puis rallumés, Noyés ralentis près d'un feu rallumé, coin de Job à l'Abri, sa plate qui part vers le phare, succès, carnet, sauvegarde.
@@ -10,9 +23,6 @@ Questions pour la prochaine partie :
 - La voix de Job (texte tapé comme la radio) suffit-elle, ou faut-il une vraie voix enregistrée (comédien breton, droits à prévoir) ?
 - Le ralentissement près des feux (55 %, 3,5 m) : trop fort, pas assez visible ?
 - La plate qui s'éloigne : l'as-tu vue ? Faut-il un indice pour regarder vers la cale ?
-
-Reste à faire :
-- Une suite possible : retrouver Job et Yves au phare pendant la quête principale (la lanterne de Job sur la digue, un dernier message).
 
 ## Quinzième demande, suite (05/12/2026) — fait, à valider en jouant
 
@@ -80,7 +90,7 @@ Fait ensuite (dixième retour) : nuit moins sombre et option Luminosité ; 23 su
 
 À valider : la nuit éclaircie (encore assez d'ambiance ?), les succès (lesquels manquent ? trop faciles ?).
 
-À décider (propriétaire) : créer la page Steamworks (100 $) pour brancher les succès et faire les 46 icônes.
+À décider (propriétaire) : créer la page Steamworks (100 $) pour brancher les succès et faire les icônes (deux par succès, 52 pour les 26 succès au 06/12).
 
 Fait ensuite (onzième demande, 05/12) : recherche et règles (`STANDARDS.md`), audit (`AUDIT.md`), exports reproductibles, intégration continue, Vestiaire et monétisation cosmétique (`MONETIZATION.md`), manette, champ de vision, mouvements réduits, points centralisés, `game.gd` découpé.
 
