@@ -150,10 +150,10 @@ static func _roof_stair(arena: StationArena) -> void:
 	arena.box(Vector3(1.5, 0.2, 1.7), Vector3(STAIR_X, ROOF_Y - 0.1, STAIR_TOP_Z - 0.85), "metal")
 	# Roof parapet (0.6 m), open where the landing meets the roof.
 	var low := 0.6
-	arena.box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -2.32), "lab")
-	arena.box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -9.68), "lab")
-	arena.box(Vector3(0.25, low, 7.6), Vector3(5.18, ROOF_Y + low / 2.0, -6.0), "lab")
-	arena.box(Vector3(0.25, low, 5.4), Vector3(-5.18, ROOF_Y + low / 2.0, -4.9), "lab")
+	arena.box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -2.32), "block")
+	arena.box(Vector3(10.6, low, 0.25), Vector3(0, ROOF_Y + low / 2.0, -9.68), "block")
+	arena.box(Vector3(0.25, low, 7.6), Vector3(5.18, ROOF_Y + low / 2.0, -6.0), "block")
+	arena.box(Vector3(0.25, low, 5.4), Vector3(-5.18, ROOF_Y + low / 2.0, -4.9), "block")
 	# Things on a station roof: the radio mast's crate, a fuel can, a vent.
 	_model(arena, "old_military_crate", Vector3(2.5, ROOF_Y, -7.8), Basis(Vector3.UP, 0.2), true)
 	_model(arena, "metal_jerrycan", Vector3(-3.6, ROOF_Y, -9.2), Basis(Vector3.UP, 1.1), false)

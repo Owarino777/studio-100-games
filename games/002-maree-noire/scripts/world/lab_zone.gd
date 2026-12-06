@@ -97,7 +97,7 @@ func _shell(arena: StationArena) -> void:
 	arena.box(Vector3(1.0, 3.0, SOUTH - NORTH + 8.0), Vector3(X0 - 9.5, 1.5, 0), "wall")
 	arena.box(Vector3(width + 0.6, 0.3, SOUTH - NORTH + 0.6), Vector3(mid, HEIGHT + 0.15, 0), "metal")
 	# The courtyard wall is lower than the lab: close the gap under the roof.
-	arena.box(Vector3(0.6, HEIGHT - StationArena.WALL_H, SOUTH - NORTH), Vector3(-StationArena.HALF, StationArena.WALL_H + (HEIGHT - StationArena.WALL_H) / 2.0, 0), "lab")
+	arena.box(Vector3(0.6, HEIGHT - StationArena.WALL_H, SOUTH - NORTH), Vector3(-StationArena.HALF, StationArena.WALL_H + (HEIGHT - StationArena.WALL_H) / 2.0, 0), "block")
 	# Partition between the two rooms, with a wide opening.
 	arena.box(Vector3(4.5, HEIGHT, 0.4), Vector3(-29.75, HEIGHT / 2.0, 0), "lab")
 	arena.box(Vector3(6.2, HEIGHT, 0.4), Vector3(-19.4, HEIGHT / 2.0, 0), "lab")

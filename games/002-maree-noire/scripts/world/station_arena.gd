@@ -258,11 +258,14 @@ func _make_materials() -> void:
 	mats["rust"] = _flat(Color(0.38, 0.14, 0.08), 0.6, 0.4)
 	mats["metal"] = _flat(Color(0.16, 0.17, 0.18), 0.45, 0.7)
 	var window := StandardMaterial3D.new()
-	window.albedo_color = Color(0.03, 0.06, 0.07)
-	window.roughness = 0.1
+	# Wired glass with the lab's cold light behind, dimmed: a pane, not a
+	# flat cyan sign (playtest 17).
+	window.albedo_color = Color(0.02, 0.035, 0.04)
+	window.roughness = 0.06
+	window.metallic = 0.3
 	window.emission_enabled = true
-	window.emission = Color(0.35, 0.62, 0.6)
-	window.emission_energy_multiplier = 0.22
+	window.emission = Color(0.3, 0.5, 0.48)
+	window.emission_energy_multiplier = 0.1
 	mats["window"] = window
 	var lamp := StandardMaterial3D.new()
 	lamp.albedo_color = Color(1, 0.8, 0.5)
@@ -283,6 +286,9 @@ func _make_materials() -> void:
 	# the 1960s station buildings stay concrete.
 	mats["wall"] = pbr("stone_wall_04", 0.3, Color(0.62, 0.64, 0.66))
 	mats["lab"] = pbr("concrete_wall_006", 0.33, Color(1.0, 0.98, 0.94))
+	# Outside faces of the station's concrete: weathered by the sea air
+	# (playtest 17: the central block looked "too perfect").
+	mats["block"] = Weathering.concrete()
 	mats["metal"] = pbr("rusty_metal_02", 0.5, Color(0.85, 0.85, 0.85))
 	mats["rust"] = mats["metal"]
 	mats["wood"] = pbr("rusty_metal_02", 0.7, Color(0.55, 0.62, 0.68))
@@ -542,10 +548,19 @@ func spawn_open(point: Vector3) -> bool:
 
 
 func _build_lab() -> void:
-	box(Vector3(10, 5, 7), Vector3(0, 2.5, -6), "lab")
+	box(Vector3(10, 5, 7), Vector3(0, 2.5, -6), "block")
+	# A footing a little proud of the walls, as poured first; none across
+	# the shutter's opening (x = -0.9..0.9 on the south face).
+	box(Vector3(10.16, 0.32, 0.08), Vector3(0, 0.16, -9.54), "block")
+	box(Vector3(0.08, 0.32, 7.16), Vector3(-5.04, 0.16, -6), "block")
+	box(Vector3(0.08, 0.32, 7.16), Vector3(5.04, 0.16, -6), "block")
+	for span: Vector2 in [Vector2(-5.08, -0.9), Vector2(0.9, 5.08)]:
+		box(Vector3(span.y - span.x, 0.32, 0.08), Vector3((span.x + span.y) / 2.0, 0.16, -2.46), "block")
 	box(Vector3(10.6, 0.4, 7.6), Vector3(0, 5.2, -6), "roof")
 	for x: float in [-3.5, -1.2, 1.2, 3.5]:
 		box(Vector3(1.4, 1.1, 0.06), Vector3(x, 2.8, -2.47), "window", 0.0, false)
+		# A cast sill under each window, throwing the rain off the wall.
+		box(Vector3(1.72, 0.07, 0.17), Vector3(x, 2.15, -2.42), "block", 0.0, false)
 		box(Vector3(1.56, 0.08, 0.1), Vector3(x, 3.37, -2.45), "metal", 0.0, false)
 		box(Vector3(1.56, 0.08, 0.1), Vector3(x, 2.23, -2.45), "metal", 0.0, false)
 		box(Vector3(0.06, 1.1, 0.1), Vector3(x, 2.8, -2.45), "metal", 0.0, false)

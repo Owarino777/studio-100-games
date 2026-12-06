@@ -6,6 +6,9 @@ Tous les fichiers listés sont sous licence CC0 (aucune attribution obligatoire,
 |---|---|---|---|---|
 | textures/damaged_concrete_floor_02 | Poly Haven | https://polyhaven.com/a/damaged_concrete_floor_02 | CC0 | 1K albedo, rough, normal (GL) |
 | textures/concrete_wall_006 | Poly Haven | https://polyhaven.com/a/concrete_wall_006 | CC0 | 1K albedo, rough, normal (GL) |
+| textures/concrete_wall_007 | Poly Haven | https://polyhaven.com/a/concrete_wall_007 | CC0 | 1K albedo, rough, normal (GL) ; béton coulé par levées, base du béton vieilli (`Weathering`) ; téléchargé le 06/12/2026 |
+| textures/dirty_concrete | Poly Haven | https://polyhaven.com/a/dirty_concrete | CC0 | 1K albedo, rough, normal (GL) ; taches du béton vieilli ; téléchargé le 06/12/2026 |
+| textures/concrete_moss | Poly Haven | https://polyhaven.com/a/concrete_moss | CC0 | 1K albedo, rough, normal (GL) ; algues au pied des murs ; téléchargé le 06/12/2026 |
 | textures/rusty_metal_02 | Poly Haven | https://polyhaven.com/a/rusty_metal_02 | CC0 | 1K albedo, rough, normal (GL) |
 | textures/painted_metal_shutter | Poly Haven | https://polyhaven.com/a/painted_metal_shutter | CC0 | 1K albedo, rough, normal (GL) |
 | models/concrete_road_barrier | Poly Haven | https://polyhaven.com/a/concrete_road_barrier | CC0 | glTF 1K |
