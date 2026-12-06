@@ -12,6 +12,8 @@ const LAYER_PLAYER_CLIP := 8
 const BREACHES := [[Vector3(0, 0, -16), Vector3.RIGHT, 3.0], [Vector3(12.5, 0, 16), Vector3.RIGHT, 3.0],
 	[Vector3(16, 0, 2), Vector3.BACK, 3.0], [Vector3(-16, 0, -3), Vector3.BACK, 3.0]]
 const HALF := 16.0
+## Height of the player clips over the fort's walls.
+const OVER_WALL := 8.0
 const WALL_H := 4.0
 const SODIUM := Color(1.0, 0.62, 0.3)
 ## Sea fog density: a clear night (playtest 9: the old 0.026 washed the whole
@@ -479,6 +481,16 @@ func _build_walls() -> void:
 	var lab_b := LabZone.DOOR_Z + LabZone.DOOR_WIDTH / 2.0
 	box(Vector3(t, WALL_H, lab_a + 1.5), Vector3(-HALF, y, (-1.5 + lab_a) / 2.0), "wall")
 	box(Vector3(t, WALL_H, HALF - lab_b), Vector3(-HALF, y, (lab_b + HALF) / 2.0), "wall")
+	# Nothing goes over the fort's walls (playtest 17: from the wall walk,
+	# 0.7 m under the coping, the player jumped into the shut village):
+	# player-only clips above the whole perimeter, from just under the
+	# coping, so the doors and breaches below stay open.
+	var over := WALL_H - 0.3 + OVER_WALL / 2.0
+	for side: Array in [[Vector3(2.0 * HALF + 1.2, OVER_WALL, t + 0.2), Vector3(0, over, -HALF)],
+			[Vector3(2.0 * HALF + 1.2, OVER_WALL, t + 0.2), Vector3(0, over, HALF)],
+			[Vector3(t + 0.2, OVER_WALL, 2.0 * HALF + 1.2), Vector3(HALF, over, 0)],
+			[Vector3(t + 0.2, OVER_WALL, 2.0 * HALF + 1.2), Vector3(-HALF, over, 0)]]:
+		BourgZone.clip(self, side[0], side[1])
 	_build_barricades()
 	# Rubble at the breaches.
 	for p: Vector3 in [Vector3(-2.2, 0.3, -16.8), Vector3(2.4, 0.25, -17.2), Vector3(16.9, 0.3, 4.4), Vector3(-16.8, 0.3, -5.3)]:

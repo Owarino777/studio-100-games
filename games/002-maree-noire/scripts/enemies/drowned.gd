@@ -6,6 +6,9 @@ extends CharacterBody3D
 
 signal died(drowned: Drowned, headshot: bool)
 signal damaged(drowned: Drowned, amount: float, headshot: bool)
+## Not getting any nearer for STUCK_STRIKES checks in a row although its
+## path goes on (RoundDirector moves it to a hidden entry and logs where).
+signal stuck(drowned: Drowned)
 
 const LAYER_ENEMY := 4
 const HEAD_SHAPE := 1
@@ -13,6 +16,12 @@ const ATTACK_RANGE := 1.45
 const HIT_RANGE := 1.9
 const WINDUP := 0.55
 const ATTACK_COOLDOWN := 1.1
+## A blow lands only on someone at about the same height, with no wall
+## or floor between (playtest 17: hits through the lighthouse's stair).
+const REACH_HEIGHT := 1.3
+const STUCK_CHECK := 2.5
+const STUCK_MOVE := 0.6
+const STUCK_STRIKES := 3
 const DAMAGE := 35.0
 const GRAVITY := 14.0
 const BODY_SCENE := preload("res://assets/quaternius/drowned_body.scn")
@@ -157,6 +166,9 @@ var _stagger := 0.0
 var _walk := 0.0
 var _groan := AudioStreamPlayer3D.new()
 var _groan_timer := 0.0
+var _stuck_timer := 0.0
+var _stuck_from := Vector3.ZERO
+var _stuck_strikes := 0
 
 
 func _ready() -> void:
@@ -259,9 +271,9 @@ func _physics_process(delta: float) -> void:
 		if _windup >= WINDUP:
 			_windup = -1.0
 			_cooldown = ATTACK_COOLDOWN
-			if distance <= HIT_RANGE * _reach_scale and target.has_method("take_damage"):
+			if distance <= HIT_RANGE * _reach_scale and target.has_method("take_damage") and can_strike():
 				target.take_damage(DAMAGE * _hit_scale, global_position)
-	elif distance <= ATTACK_RANGE * _reach_scale and _cooldown <= 0.0:
+	elif distance <= ATTACK_RANGE * _reach_scale and _cooldown <= 0.0 and can_strike():
 		_windup = 0.0
 		_play_swing()
 	elif _held_by() != null:
@@ -286,6 +298,7 @@ func _physics_process(delta: float) -> void:
 		if flat.length() < 0.05 or _agent.is_navigation_finished():
 			flat = to_target
 		desired = flat.normalized() * speed * (0.25 if _stagger > 0.0 else 1.0) * (JobQuest.FIRE_SLOW if fire_slow > 0.0 else 1.0)
+		_watch_progress(delta, distance)
 	var horizontal := Vector3(velocity.x, 0, velocity.z).lerp(desired, minf(delta * 6.0, 1.0))
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
@@ -299,6 +312,36 @@ func _physics_process(delta: float) -> void:
 		_groan.stream = Sfx.get_stream("groan")
 		_groan.play()
 		get_tree().call_group("sound_cues", "sound_cue", "Gardien" if guardian else "Grognement", global_position, true, Hud.GROAN_REACH)
+
+
+## The target is at arm's height and nothing solid stands between.
+func can_strike() -> bool:
+	if not is_instance_valid(target) or not is_inside_tree():
+		return false
+	if absf(target.global_position.y - global_position.y) > REACH_HEIGHT:
+		return false
+	var from := global_position + Vector3(0, 1.3, 0)
+	var to := target.global_position + Vector3(0, 1.2, 0)
+	var ray := PhysicsRayQueryParameters3D.create(from, to, StationArena.LAYER_WORLD)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## Chasing but not getting anywhere while the path goes on: stuck on a
+## corner or a prop. (A target out of reach ends the path: not stuck.)
+func _watch_progress(delta: float, distance: float) -> void:
+	_stuck_timer += delta
+	if _stuck_timer < STUCK_CHECK:
+		return
+	_stuck_timer = 0.0
+	var moved := Vector2(global_position.x - _stuck_from.x, global_position.z - _stuck_from.z).length()
+	_stuck_from = global_position
+	if moved < STUCK_MOVE and distance > ATTACK_RANGE * 2.0 and speed > 0.3 and not _agent.is_navigation_finished():
+		_stuck_strikes += 1
+		if _stuck_strikes >= STUCK_STRIKES:
+			_stuck_strikes = 0
+			stuck.emit(self)
+	else:
+		_stuck_strikes = 0
 
 
 func _animate(_delta: float, moving_speed: float) -> void:

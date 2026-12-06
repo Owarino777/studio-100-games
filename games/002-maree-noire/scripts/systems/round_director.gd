@@ -129,6 +129,7 @@ func spawn_drowned(at: Vector3) -> Drowned:
 	drowned.setup(RoundRules.drowned_health(maxi(number, 1)), speed, game.players)
 	drowned.barricades = game.arena.barricades
 	drowned.died.connect(_on_drowned_died)
+	drowned.stuck.connect(_on_drowned_stuck)
 	alive.append(drowned)
 	return drowned
 
@@ -143,6 +144,16 @@ func spawn_guardian(at: Vector3) -> Drowned:
 	game.hud.show_banner("Le Gardien de la Fosse")
 	print("MAREE_GUARDIAN up")
 	return guardian
+
+
+## A Drowned stuck on the way comes back in at a hidden entry; where it
+## stuck goes in the session journal (tools/telemetry_report.py).
+func _on_drowned_stuck(drowned: Drowned) -> void:
+	var at := drowned.global_position
+	game.telemetry.track("stuck", {"zone": MapArea.zone_at(at), "x": snappedf(at.x, 0.1), "y": snappedf(at.y, 0.1), "z": snappedf(at.z, 0.1), "round": number})
+	print("MAREE_STUCK %s %s" % [MapArea.zone_at(at), str(at.snapped(Vector3.ONE * 0.1))])
+	drowned.global_position = game.arena.pick_spawn(game.player.camera.global_position, game.rng)
+	drowned.velocity = Vector3.ZERO
 
 
 func _on_drowned_died(drowned: Drowned, headshot: bool) -> void:

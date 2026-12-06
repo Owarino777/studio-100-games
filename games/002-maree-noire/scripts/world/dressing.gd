@@ -146,6 +146,18 @@ static func _roof_stair(arena: StationArena) -> void:
 		for k in 5:
 			var t := (k + 0.5) / 5.0
 			arena.box(Vector3(0.05, 0.95, 0.05), Vector3(STAIR_X + side, ROOF_Y * t + 0.47, STAIR_FOOT_Z - run * t), "metal", 0.0, false)
+		# The rails hold the player (playtest 17: one walked through them).
+		var guard := StaticBody3D.new()
+		guard.collision_layer = StationArena.LAYER_PLAYER_CLIP
+		guard.collision_mask = 0
+		guard.position = mid + Vector3(side, 0.45, 0)
+		guard.rotation.x = angle
+		var guard_shape := CollisionShape3D.new()
+		var guard_box := BoxShape3D.new()
+		guard_box.size = Vector3(0.08, 1.1, length)
+		guard_shape.shape = guard_box
+		guard.add_child(guard_shape)
+		arena.add_child(guard)
 	# Landing at the top, flush with the roof.
 	arena.box(Vector3(1.5, 0.2, 1.7), Vector3(STAIR_X, ROOF_Y - 0.1, STAIR_TOP_Z - 0.85), "metal")
 	# Roof parapet (0.6 m), open where the landing meets the roof.
@@ -199,6 +211,9 @@ static func _rampart(arena: StationArena) -> void:
 		var brace := arena.box(Vector3(0.1, 1.4, 0.1), Vector3(post, RAMPART_Y - 0.75, RAMPART_Z0 + 0.6), "planks", 0.0, false)
 		brace.rotation.x = 0.75
 	arena.box(Vector3(length, 0.07, 0.07), Vector3(mid_x, RAMPART_Y + 1.0, RAMPART_Z0 + 0.04), "planks", 0.0, false)
+	# The hand rail holds the player, except where the stair arrives.
+	for span: Vector2 in [Vector2(RAMPART_X0, landing_x0), Vector2(RAMPART_STAIR_TOP_X, RAMPART_X1)]:
+		BourgZone.clip(arena, Vector3(span.y - span.x, 1.2, 0.1), Vector3((span.x + span.y) / 2.0, RAMPART_Y + 0.6, RAMPART_Z0 + 0.04))
 	x = RAMPART_X0 + 0.8
 	while x < RAMPART_X1:
 		if x < landing_x0 or x > RAMPART_STAIR_TOP_X:

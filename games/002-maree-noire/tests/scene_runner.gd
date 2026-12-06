@@ -46,6 +46,7 @@ func _run() -> void:
 	await _test_basin()
 	await _test_dike()
 	await _test_lighthouse()
+	await _test_playtest_17()
 	await _test_village()
 	await _test_fog_night_and_wave()
 	await _test_players_and_ids()
@@ -1112,6 +1113,83 @@ func _test_map_area() -> void:
 ## The lighthouse: climbed from the door to the lantern by its spiral
 ## stair; the Drowned's paths up to the landing and the gallery; the
 ## lantern's page and the lens only from up there.
+## Playtest 17: the player walked through the stairs' rails and jumped
+## from the wall walk over the fort's wall into the shut village; the
+## Drowned hit through the lighthouse's stair and walls; some got stuck.
+func _test_playtest_17() -> void:
+	var player := game.player
+	# Jumping at the fort's wall from the wall walk, again and again.
+	var escaped: Array[String] = []
+	for x: float in [-14.0, -7.0, 0.0, 6.0, 9.5]:
+		_place_player(Vector3(x, Dressing.RAMPART_Y + 0.1, 15.0))
+		player._yaw = PI
+		Input.action_press("move_forward")
+		for k in 150:
+			if player.is_on_floor():
+				player.velocity.y = Player.JUMP
+			await physics_frame
+		Input.action_release("move_forward")
+		if player.global_position.z > StationArena.HALF - 0.2:
+			escaped.append("x=%.0f -> %s" % [x, str(player.global_position.snapped(Vector3.ONE * 0.1))])
+	_expect(escaped.is_empty(), "nobody jumps from the wall walk over the fort's wall %s" % ", ".join(escaped))
+	# The wall walk's hand rail and the roof stair's rails hold the player.
+	_place_player(Vector3(-2.0, Dressing.RAMPART_Y + 0.1, 14.6))
+	player._yaw = 0.0
+	Input.action_press("move_forward")
+	await _frames(60)
+	Input.action_release("move_forward")
+	_expect(player.global_position.z > Dressing.RAMPART_Z0 - 0.1 and player.global_position.y > Dressing.RAMPART_Y - 0.3, "the wall walk's rail holds (at z = %.2f, y = %.2f)" % [player.global_position.z, player.global_position.y])
+	var mid_z := (Dressing.STAIR_FOOT_Z + Dressing.STAIR_TOP_Z) / 2.0
+	_place_player(Vector3(Dressing.STAIR_X, Dressing.ROOF_Y / 2.0 + 0.3, mid_z))
+	player._yaw = PI / 2.0
+	Input.action_press("move_forward")
+	await _frames(60)
+	Input.action_release("move_forward")
+	_expect(player.global_position.x > Dressing.STAIR_X - 0.75 and player.global_position.y > 1.5, "the roof stair's rail holds (at x = %.2f, y = %.2f)" % [player.global_position.x, player.global_position.y])
+	# A Drowned a turn below on the lighthouse's stair, or outside its wall,
+	# cannot strike; one beside the player can.
+	var a := Lighthouse.STAIR_START + 40.0 * Lighthouse.TREAD
+	var lane := (Lighthouse.NEWEL_R + Lighthouse.INNER_R) / 2.0
+	var up := Lighthouse._p(a, lane, Lighthouse.ramp_y(a) + 0.1)
+	_place_player(up)
+	await _frames(2)
+	var below := game.spawn_drowned(up)
+	below.global_position = Lighthouse._p(a - TAU, lane, Lighthouse.ramp_y(a - TAU) + 0.1)
+	below.hold()
+	below.target = player
+	_expect(not below.can_strike(), "a Drowned one turn below on the stair cannot strike through it")
+	below.global_position = Lighthouse._p(a - 2.0 * Lighthouse.TREAD, lane, Lighthouse.ramp_y(a - 2.0 * Lighthouse.TREAD) + 0.1)
+	await _frames(2)
+	_expect(below.can_strike(), "a Drowned two treads below strikes")
+	# Inside the plinth by the door, the Drowned outside its wall.
+	var inside := Lighthouse.AT + Lighthouse._dir(Lighthouse.DOOR_ANGLE - 0.5) * (Lighthouse.INNER_R - 0.35) + Vector3(0, 0.1, 0)
+	_place_player(inside)
+	below.global_position = Lighthouse.AT + Lighthouse._dir(Lighthouse.DOOR_ANGLE - 0.5) * (Lighthouse.PLINTH_R + 0.35) + Vector3(0, 0.1, 0)
+	await _frames(2)
+	_expect(not below.can_strike(), "nor from outside the tower's wall")
+	below.take_hit(99999.0, false, Vector3.FORWARD)
+	# A Drowned walled in where its path goes on comes back at an entry.
+	var pen := Vector3(-11.0, 0.1, 6.0)
+	var walls: Array[Node] = []
+	for spec: Array in [[Vector3(2.4, 2.0, 0.3), Vector3(0, 1.0, -1.05)], [Vector3(2.4, 2.0, 0.3), Vector3(0, 1.0, 1.05)],
+			[Vector3(0.3, 2.0, 2.4), Vector3(-1.05, 1.0, 0)], [Vector3(0.3, 2.0, 2.4), Vector3(1.05, 1.0, 0)]]:
+		walls.append(game.arena.box(spec[0], pen + spec[1], "wall"))
+	_place_player(Vector3(8.0, 0.1, 9.0))
+	var penned := game.spawn_drowned(pen)
+	penned.global_position = pen
+	penned.speed = 1.5
+	await _frames(4)
+	var frames := 0
+	while frames < 2400 and penned.global_position.distance_to(pen) < 3.0:
+		frames += 1
+		await physics_frame
+	_expect(penned.global_position.distance_to(pen) > 3.0, "a stuck Drowned is moved to an entry (after %d frames)" % frames)
+	_expect(game.telemetry.recent.any(func(line: String) -> bool: return line.contains("\"stuck\"")), "where it stuck goes in the session journal")
+	penned.take_hit(99999.0, false, Vector3.FORWARD)
+	for wall in walls:
+		wall.queue_free()
+
+
 func _test_lighthouse() -> void:
 	var player := game.player
 	var quest := game.quest

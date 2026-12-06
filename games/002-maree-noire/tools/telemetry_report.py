@@ -50,6 +50,7 @@ def main(argv):
     buys = collections.defaultdict(list)
     perf = collections.defaultdict(list)
     unclean = 0
+    stuck = collections.Counter()
     count = 0
     for _name, events in sessions(folders):
         count += 1
@@ -70,6 +71,9 @@ def main(argv):
                 buys[e.get("for", "?")].append(int(e.get("round", 0)))
             elif kind == "perf":
                 perf[quality].append((float(e.get("avg_ms", 0)), float(e.get("p99_ms", 0))))
+            elif kind == "stuck":
+                # Rounded to 2 m: the same corner counts once per place.
+                stuck["%s (%d, %d)" % (e.get("zone", "?"), round(float(e.get("x", 0)) / 2) * 2, round(float(e.get("z", 0)) / 2) * 2)] += 1
             elif kind == "previous_session_unclean":
                 unclean += 1
         rounds.append(best)
@@ -87,6 +91,9 @@ def main(argv):
         print("- %s : %d" % (zone, n))
     if death_rounds:
         print("\nManche de la mort : médiane %s" % statistics.median(death_rounds))
+    print("\n## Noyés bloqués (zone, position arrondie à 2 m)\n")
+    for place, n in stuck.most_common(15):
+        print("- %s : %d" % (place, n))
     print("\n## Achats (nombre, manche médiane)\n")
     for what, at in sorted(buys.items(), key=lambda kv: -len(kv[1])):
         print("- %s : %d, manche %s" % (what, len(at), statistics.median(at)))
