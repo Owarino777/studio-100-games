@@ -22,11 +22,18 @@ Sources consultées le 30/11/2026 : [Valve — Clip](https://developer.valvesoft
 
 - Textures 1K, pas plus, tant qu'aucun gros plan ne l'exige ; compression VRAM par défaut.
 - Sons en OGG mono, raccourcis : 88 Ko pour toutes les voix et tous les tirs.
-- Personnages : ne garder que les animations utilisées (`tools/bake_drowned.gd` : 448 Ko au lieu de 15 Mo).
+- Personnages : ne garder que les animations utilisées (`tools/bake_drowned.gd` : 10 clips, 295 Ko au lieu de 15 Mo de sources) ; textures des Noyés partagées entre tenues (`assets/makehuman/textures/`, glTF à textures séparées).
 - Les sources lourdes restent hors du dépôt (`imports/`, `build/asset_sources/`).
 - Budget actuel : `assets/` = 23 Mo, essentiellement les textures Poly Haven.
 
 ## Personnages
+
+- **Corps et vêtements MakeHuman sans l'add-on** (`tools/model_drowned.py`) : position d'un sommet de vêtement = w0·v0 + w1·v1 + w2·v2 + décalage (d0·sx, d1·sy, d2·sz), où sx, sy, sz sont un écart mesuré sur le corps divisé par la valeur de référence du `.mhclo` (axes natifs de l'OBJ, Y en haut, décimètres). Les poids d'un vêtement se mélangent de la même façon depuis les trois sommets du corps.
+- **À faire** : après avoir retiré des faces, renuméroter les sommets **et** leurs poids ensemble (un tee-shirt retiré seul a fait exploser la salopette en pointes).
+- **À faire** : ranger les couches de l'intérieur vers l'extérieur et repousser sous chaque vêtement ce qui le traverse un peu (6 mm) ; la peau juste dessous prend les poids du vêtement (elle bouge avec lui). **À éviter** : repousser le cou contre un col ouvert (il se froisse) ou la tête sous un bonnet (le front se creuse).
+- **À éviter** : les JPEG écrits par Blender 5.3 : Godot 4.7 les refuse (« Error loading image »). Blender écrit un PNG, ffmpeg fait le JPEG.
+- **Reciblage** (`tools/bake_drowned.gd`) : rotation globale cible = rotation globale source × inverse(repos source) × alignement × repos cible ; l'alignement tourne bras, jambes et doigts de la cible pour que leur direction de repos égale celle de la source (T-pose contre A-pose) ; le tronc n'est pas aligné. Les hanches suivent, à l'échelle de la hauteur du bassin.
+- **À vérifier sur chaque modèle** : un rendu Blender posé (bras, jambe, cou, tête tournés) puis des captures du vrai jeu, cou et poignets en gros plan.
 
 - **Mort physique (ragdoll)** plutôt qu'une animation unique : le corps garde son élan, reçoit la poussée de la balle sur la partie touchée et s'effondre selon le sol. 11 os physiques, créés seulement à la mort (un Noyé vivant ne coûte rien de plus), sur une couche « cadavre » qui ne touche que le décor ; puis le corps cesse de collisionner et s'enfonce avant d'être libéré.
 - **Vérifier qu'une animation s'applique vraiment** : une animation importée d'un autre squelette ne joue rien, sans erreur visible (`tools/list_anims.gd` liste ce qui est extrait ; l'avertissement « couldn't resolve track » le signale).

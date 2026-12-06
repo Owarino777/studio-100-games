@@ -34,11 +34,18 @@ Chaque zone a une couleur dominante et une silhouette propre. Toute lumière loc
 | Sols et murs | Textures Poly Haven / ambientCG (béton abîmé, béton mouillé, tôle rouillée) | PBR 1K, triplanaire, carte de rugosité pour les flaques |
 | Accessoires | Modèles Poly Haven industriels (barils, barrières, grillage, projecteurs, bouée, tuyaux) | glTF 1K, éclairés par le sodium |
 | Ciel | HDRI Poly Haven nocturne couvert | ambiance et reflets uniquement, assombri par le brouillard |
-| Personnages | Quaternius Universal Base Characters + Universal Animation Library 1 et 2 (CC0) | retexturés « noyés » : peau livide, vêtements de marin et de technicien trempés, algues |
+| Personnages | Corps et vêtements MakeHuman (CC0, CC BY 4.0) assemblés par `tools/model_drowned.py` ; animations Quaternius Universal Animation Library 1 et 2 (CC0) reciblées | vrais corps humains en vêtements d'époque (pull de pêcheur, salopette cirée, bleu de chauffe, pull torsadé, casquette) ; shader « noyé » par-dessus leurs textures : peau livide et marbrée, tissu trempé depuis les pieds, algues |
 | Armes | modèles CC0 d'époque (M1911, M1 Garand…), texturés en PBR | sur la couche dédiée, avec bras modélisés |
 | Sons | Kenney (impacts, interface), Freesound CC0 (océan, vent) ; Sonniss GDC **hors dépôt public** | mixage : tirs secs, réverbération de cour, ressac permanent |
 
 Les sources et licences de chaque fichier sont tenues à jour dans `assets/CREDITS.md`. Les fichiers Sonniss bruts ne doivent jamais entrer dans ce dépôt (public), et aucun asset non commercial n'est accepté.
+
+## Personnages (dix-neuvième demande)
+
+- **Ce qu'on vise** : la crédibilité des cartes Zombies de BO3 et de Sker Ritual (des gens reconnaissables, morts, dans leurs vêtements de travail), pas des monstres.
+- **Qui sont les Noyés** : les gens de Kerlann en novembre 1974. Pêcheurs (pull de pêcheur, salopette cirée jaune, bottes, bonnet), mécaniciens de la station (bleu de chauffe), matelots (pull torsadé, pantalon de laine), gens du bourg (pull, casquette). Ni plastique, ni logo, ni marque : toute marque moderne trouvée sur une texture est effacée.
+- **Lecture en 3 secondes** : silhouette humaine voûtée, tête basse, couleurs de vêtements différentes d'un Noyé à l'autre ; peau grise, yeux pâles lumineux visibles dans le noir.
+- **Règles de fabrication** : un vêtement ne traverse ni la peau ni un autre vêtement (couches rangées, vérifiées en rendu posé et en jeu) ; textures 1K ; même squelette pour tous.
 
 ## Interface (HUD)
 

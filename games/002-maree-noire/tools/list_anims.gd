@@ -16,7 +16,7 @@ func _initialize() -> void:
 			names.append(anim_name)
 		print("%s: %s" % [source, ", ".join(names)])
 		root_node.free()
-	var lib := load("res://assets/quaternius/drowned_anims.res") as AnimationLibrary
+	var lib := load("res://assets/makehuman/drowned_anims.res") as AnimationLibrary
 	for anim_name in lib.get_animation_list():
 		var anim := lib.get_animation(anim_name)
 		print("baked %s length=%.2f loop=%d" % [anim_name, anim.length, anim.loop_mode])

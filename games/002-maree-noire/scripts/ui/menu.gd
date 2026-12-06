@@ -121,7 +121,8 @@ func show_credits() -> void:
 	_open("credits", "CRÉDITS", "MARÉE NOIRE — studio 100 Games
 
 Coups de feu : Vincent Sevedge (CC-BY 3.0, OpenGameArt)
-Personnages et animations : Quaternius (CC0)
+Corps des Noyés : MakeHuman (CC0) ; pulls et bonnet tricotés : Mindfront ; combinaison et casquette : Elvaerwyn (CC BY 4.0, MakeHuman) ; pull de pêcheur, pantalon, bottines : MRT (CC0)
+Animations, bras : Quaternius (CC0)
 Textures et accessoires : Poly Haven (CC0)
 Voix des Noyés : OpenGameArt « Zombies sound pack » (CC0)
 Pas : Fantozzi, OpenGameArt (CC0)

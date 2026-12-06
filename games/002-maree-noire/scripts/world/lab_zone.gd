@@ -142,9 +142,14 @@ func _tank_room(arena: StationArena) -> void:
 			continue
 		_cylinder_body(arena, 0.95, 2.6, base + Vector3(0, 1.8, 0), glass)
 		_cylinder_mesh(arena, 0.88, 2.3, base + Vector3(0, 1.68, 0), _liquid)
-		var body := (Drowned.BODY_SCENE.instantiate()) as Node3D
+		var body := (load(Drowned.SPECIMEN) as PackedScene).instantiate() as Node3D
 		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-			mesh.material_override = specimen
+			# The tank's tint over the body's own skin (MakeHuman texture).
+			var own := specimen.duplicate() as StandardMaterial3D
+			var source := mesh.mesh.surface_get_material(0) as BaseMaterial3D
+			if source != null:
+				own.albedo_texture = source.albedo_texture
+			mesh.material_override = own
 		body.position = base + Vector3(0, 0.75, 0)
 		body.rotation = Vector3(0.08, PI / 2.0 + z * 0.3, 0.05)
 		body.scale = Vector3.ONE * 0.8

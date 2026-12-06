@@ -24,14 +24,13 @@ const STUCK_MOVE := 0.6
 const STUCK_STRIKES := 3
 const DAMAGE := 35.0
 const GRAVITY := 14.0
-const BODY_SCENE := preload("res://assets/quaternius/drowned_body.scn")
-const ANIMS := preload("res://assets/quaternius/drowned_anims.res")
+const ANIMS := preload("res://assets/makehuman/drowned_anims.res")
 const WALK_ANIM_SPEED := 1.1
 ## Corpses collide with the world only (not the player, nor each other).
 const LAYER_CORPSE := 16
 ## Ragdoll: bone -> [bone where its segment ends ("" = head), capsule radius].
 const RAGDOLL := {
-	"pelvis": ["spine_02", 0.14], "spine_02": ["neck_01", 0.15], "Head": ["", 0.11],
+	"pelvis": ["spine_02", 0.14], "spine_02": ["neck_01", 0.15], "head": ["", 0.11],
 	"upperarm_l": ["lowerarm_l", 0.06], "lowerarm_l": ["hand_l", 0.05],
 	"upperarm_r": ["lowerarm_r", 0.06], "lowerarm_r": ["hand_r", 0.05],
 	"thigh_l": ["calf_l", 0.08], "calf_l": ["foot_l", 0.06],
@@ -40,87 +39,68 @@ const RAGDOLL := {
 const RAGDOLL_PUSH := 22.0
 const CORPSE_REST := 3.0
 const CORPSE_SINK := 2.5
-## One material shared by every Drowned (compiled once); each body's outfit
-## comes from instance uniforms. Regions use the bind-pose position baked in
-## CUSTOM0 (arms along X, feet at y = 0), so clothes stay put on a ragdoll.
-const SKIN_SHADER := """shader_type spatial;
-instance uniform vec3 skin_tint : source_color = vec3(0.40, 0.48, 0.46);
-instance uniform vec3 top_col : source_color = vec3(0.6, 0.45, 0.1);
-instance uniform vec3 bottom_col : source_color = vec3(0.08, 0.09, 0.12);
-instance uniform float coat_bottom = 0.92;
-instance uniform float sleeve_end = 0.68;
-instance uniform float boot_top = 0.12;
-instance uniform float stripes = 0.0;
-instance uniform float gloss = 0.0;
-instance uniform float seed = 0.0;
+## Drowned look over the MakeHuman textures (tools/model_drowned.py): one
+## material per garment texture, shared by every Drowned in that outfit
+## (compiled once); each body varies through instance uniforms. Skin goes
+## livid and bruised, cloth is soaked from the feet up with algae in it.
+const DROWNED_SHADER := """shader_type spatial;
+render_mode cull_back;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
+uniform bool has_normal = false;
+uniform bool is_skin = false;
+uniform bool alpha_clip = false;
+uniform float rough = 0.85;
 instance uniform float flash = 0.0;
-varying vec3 rest;
-void vertex() { rest = CUSTOM0.xyz; }
-float hash(vec3 v) { return fract(sin(dot(v, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-float noise(vec3 v) {
-	vec3 i = floor(v); vec3 f = fract(v); f = f * f * (3.0 - 2.0 * f);
-	float a = mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y);
-	float b = mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y);
-	return mix(a, b, f.z);
+instance uniform float seed = 0.0;
+instance uniform vec4 dye = vec4(0.0);
+instance uniform vec3 skin_tint : source_color = vec3(0.56, 0.64, 0.62);
+varying float height;
+void vertex() { height = VERTEX.y; }
+float hash(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 v) {
+	vec2 i = floor(v); vec2 f = fract(v); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 void fragment() {
-	vec3 rn = rest + vec3(seed * 13.7);
-	float ax = abs(rest.x);
-	float n1 = noise(rn * 7.0) * 0.6 + noise(rn * 19.0) * 0.4;
-	// Skin: bruised, sunken eye sockets and a gaping mouth.
-	vec3 skin = mix(skin_tint, vec3(0.30, 0.34, 0.40), smoothstep(0.55, 0.8, n1));
-	float sockets = 1.0 - smoothstep(0.018, 0.045, length(vec3(ax, rest.y, rest.z) - vec3(0.035, 1.659, 0.10)));
-	float mouth = (1.0 - smoothstep(0.006, 0.014, abs(rest.y - 1.585))) * (1.0 - smoothstep(0.022, 0.036, ax)) * step(0.05, rest.z);
-	skin = mix(skin, vec3(0.04, 0.05, 0.05), max(sockets * 0.85, mouth * 0.9));
-	// Garments: torso and legs below the collar, sleeves along the arms.
-	float arm = smoothstep(0.17, 0.22, ax) * step(1.25, rest.y);
-	float hem = coat_bottom + (noise(rn * 14.0) - 0.5) * 0.07;
-	// Collar: low at the neck, up over the shoulders.
-	float collar = mix(1.45, 1.53, smoothstep(0.07, 0.12, ax));
-	float torso = step(hem, rest.y) * (1.0 - smoothstep(collar - 0.015, collar, rest.y)) * (1.0 - arm);
-	float sleeve = arm * (1.0 - smoothstep(sleeve_end - 0.01, sleeve_end + 0.01, ax + (noise(rn * 20.0) - 0.5) * 0.04));
-	float top = max(torso, sleeve);
-	float bottom = step(rest.y, 0.95) * (1.0 - arm) * (1.0 - top);
-	float boot = step(rest.y, boot_top + (noise(rn * 10.0) - 0.5) * 0.03);
-	float holes = smoothstep(0.78, 0.82, noise(rn * 6.0 + 11.0));
-	float cloth = max(max(top, bottom) * (1.0 - holes), boot);
-	vec3 top_c = top_col;
-	if (stripes > 0.5) {
-		float along = mix(rest.y, ax, arm);
-		top_c = mix(vec3(0.70, 0.68, 0.60), vec3(0.06, 0.09, 0.20), step(0.5, fract(along * 14.0)));
+	vec4 a = texture(albedo_tex, UV);
+	if (alpha_clip && a.a < 0.5) { discard; }
+	vec2 q = UV * 9.0 + vec2(seed * 7.1, seed * 3.3);
+	float n = noise(q) * 0.6 + noise(q * 3.1) * 0.4;
+	vec3 c = a.rgb;
+	float lum = dot(c, vec3(0.3, 0.59, 0.11));
+	float wet = 1.0 - smoothstep(0.15, 1.35, height);
+	if (is_skin) {
+		// Bloodless, grey-green, darker in patches (bruising, lividity).
+		c = mix(c, vec3(lum) * skin_tint * 1.6, 0.8);
+		c = mix(c, vec3(0.20, 0.22, 0.30), smoothstep(0.55, 0.85, n) * 0.55);
+	} else {
+		c = mix(c, dye.rgb * (0.4 + lum), dye.a);
+		c *= mix(0.78, 0.48, wet);
+		float algae = smoothstep(0.66, 0.86, n) * (0.25 + wet * 0.75);
+		c = mix(c, vec3(0.09, 0.13, 0.06), algae * 0.65);
 	}
-	vec3 garment = mix(bottom_col, top_c, top) * (0.72 + n1 * 0.45);
-	vec3 c = mix(skin, garment, cloth);
-	c = mix(c, vec3(0.035, 0.035, 0.04), boot);
-	// Soaked from the feet up, algae caught in the folds.
-	float wet = 1.0 - smoothstep(0.0, 1.1, rest.y);
-	c *= mix(1.0, 0.55, wet);
-	float algae = smoothstep(0.7, 0.9, noise(rn * 11.0 + 3.0)) * (0.3 + wet * 0.7);
-	c = mix(c, vec3(0.10, 0.15, 0.07), algae * 0.6);
 	ALBEDO = c;
-	float rough = mix(0.5 - smoothstep(0.6, 0.9, n1) * 0.15, mix(0.85, 0.28, gloss * top), cloth);
-	rough = mix(rough, 0.25, boot) - wet * 0.25;
-	ROUGHNESS = clamp(rough, 0.08, 1.0);
+	ROUGHNESS = clamp(is_skin ? 0.42 : rough * mix(0.85, 0.5, wet), 0.08, 1.0);
 	SPECULAR = 0.5;
-	// Cheap fabric and skin relief: bump from screen-space derivatives.
-	float h = noise(rn * mix(24.0, 30.0, cloth)) + holes * 0.5;
-	vec3 dpdx = dFdx(VERTEX);
-	vec3 dpdy = dFdy(VERTEX);
-	vec3 r1 = cross(dpdy, NORMAL);
-	vec3 r2 = cross(NORMAL, dpdx);
-	float det = dot(dpdx, r1);
-	vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
-	NORMAL = normalize(abs(det) * NORMAL - grad * mix(0.003, 0.01, cloth));
+	if (has_normal) {
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+	}
 	EMISSION = vec3(0.5, 0.9, 0.85) * flash;
 }"""
-## 1974 Breton coast outfits: [weight, top, bottom, coat_bottom, sleeve_end,
-## boot_top, stripes, gloss, hat]. Heights are rest-pose metres.
+## Period outfits (1974 Breton coast), built from MakeHuman bodies and
+## clothes: [weight, model scene].
 const OUTFITS := {
-	"marin": [35, Color(0.62, 0.45, 0.08), Color(0.08, 0.09, 0.12), 0.5, 0.69, 0.36, 0.0, 1.0, "suroit"],
-	"technicien": [25, Color(0.12, 0.20, 0.33), Color(0.12, 0.20, 0.33), 0.0, 0.58, 0.14, 0.0, 0.0, ""],
-	"mariniere": [20, Color.WHITE, Color(0.26, 0.22, 0.16), 0.9, 0.5, 0.11, 1.0, 0.0, ""],
-	"pull": [20, Color(0.15, 0.18, 0.16), Color(0.10, 0.10, 0.10), 0.86, 0.68, 0.36, 0.0, 0.0, "bonnet"],
+	"marin": [35, "res://assets/makehuman/drowned_fisherman.gltf"],
+	"technicien": [25, "res://assets/makehuman/drowned_mechanic.gltf"],
+	"pull": [20, "res://assets/makehuman/drowned_sailor.gltf"],
+	"bourg": [20, "res://assets/makehuman/drowned_villager.gltf"],
 }
+## A bare body (the lab's specimen in its tank).
+const SPECIMEN := "res://assets/makehuman/drowned_specimen.gltf"
+## Clips that answer a hit (short flinches; the knockback fell over).
+const HIT_CLIPS := ["Hit_Chest", "Hit_Head"]
+const ATTACK_CLIPS := ["Zombie_Scratch", "Attack_Hook"]
 
 var health := 150.0
 var max_health := 150.0
@@ -146,6 +126,8 @@ var _head_bone := -1
 var _head_shape: CollisionShape3D
 var _meshes: Array[MeshInstance3D] = []
 var _eye_mat: StandardMaterial3D
+var _eye_mesh: MeshInstance3D
+static var _shared_eyes: StandardMaterial3D
 ## The quest's "marked" Drowned: red eyes, tougher.
 var marked := false
 ## The Guardian of the Fosse (boss): bigger, tougher, hits harder and further.
@@ -157,8 +139,12 @@ var _body_shape: CollisionShape3D
 var outfit := ""
 ## Tools and tests can force the next outfit ("" = random).
 static var force_outfit := ""
-static var _shared_skin: ShaderMaterial
-static var _hat_materials := {}
+static var _shader: Shader
+## Garment material -> its drowned ShaderMaterial (shared by all bodies).
+static var _materials := {}
+static var _scenes := {}
+var _attack_clip := "Zombie_Scratch"
+var _hit_clip := ""
 var _repath := 0.0
 var _windup := -1.0
 var _cooldown := 0.0
@@ -234,6 +220,7 @@ func take_hit(amount: float, headshot: bool, direction: Vector3) -> void:
 	health -= amount
 	damaged.emit(self, amount, headshot)
 	_stagger = 0.18 if not headshot else 0.3
+	_hit_clip = HIT_CLIPS[1] if headshot else HIT_CLIPS[0]
 	velocity += Vector3(direction.x, 0, direction.z).normalized() * (1.2 if headshot else 0.6)
 	_flash()
 	if health <= 0.0:
@@ -275,6 +262,7 @@ func _physics_process(delta: float) -> void:
 				target.take_damage(DAMAGE * _hit_scale, global_position)
 	elif distance <= ATTACK_RANGE * _reach_scale and _cooldown <= 0.0 and can_strike():
 		_windup = 0.0
+		_attack_clip = ATTACK_CLIPS[randi() % ATTACK_CLIPS.size()]
 		_play_swing()
 	elif _held_by() != null:
 		# At a boarded breach: stand and rip the planks off one by one.
@@ -347,10 +335,15 @@ func _watch_progress(delta: float, distance: float) -> void:
 func _animate(_delta: float, moving_speed: float) -> void:
 	if _anim == null:
 		return
-	if _windup >= 0.0 or _tearing >= 0.0:
+	if _windup >= 0.0:
+		_play(_attack_clip, 1.25)
+	elif _tearing >= 0.0:
 		_play("Zombie_Scratch")
 	elif _stagger > 0.0:
-		pass
+		if not _hit_clip.is_empty():
+			_anim.play(_hit_clip, 0.06)
+			_anim.speed_scale = 1.6
+			_hit_clip = ""
 	elif moving_speed > 0.2:
 		_play("Zombie_Walk_Fwd", moving_speed / WALK_ANIM_SPEED)
 	else:
@@ -407,7 +400,7 @@ func _start_ragdoll(headshot: bool, direction: Vector3) -> void:
 	var push := Vector3(direction.x, 0.0, direction.z).normalized() + Vector3.UP * 0.15
 	for part: PhysicalBone3D in parts.values():
 		part.linear_velocity = carried
-	var hit_part: PhysicalBone3D = parts["Head" if headshot else "spine_02"]
+	var hit_part: PhysicalBone3D = parts["head" if headshot else "spine_02"]
 	hit_part.apply_central_impulse(push * (RAGDOLL_PUSH * (1.4 if headshot else 1.0)))
 	# A tween bound to this node pauses with the game and dies with the scene.
 	var tween := create_tween()
@@ -490,21 +483,17 @@ func make_guardian(health_scale: float) -> void:
 	(_head_shape.shape as SphereShape3D).radius = 0.19 * size
 	_head_shape.position = Vector3(0, 1.66 * size, 0.04 * size)
 	_agent.radius = 0.5
-	# Rubberised canvas diving dress, wet, heavy boots.
+	# Rubberised canvas diving dress over his clothes; the helmet replaces
+	# cap and hair.
 	for mesh in _meshes:
-		mesh.set_instance_shader_parameter("top_col", Color(0.22, 0.19, 0.14))
-		mesh.set_instance_shader_parameter("bottom_col", Color(0.2, 0.17, 0.13))
-		mesh.set_instance_shader_parameter("coat_bottom", 0.0)
-		mesh.set_instance_shader_parameter("sleeve_end", 0.66)
-		mesh.set_instance_shader_parameter("boot_top", 0.3)
-		mesh.set_instance_shader_parameter("stripes", 0.0)
-		mesh.set_instance_shader_parameter("gloss", 0.6)
+		mesh.set_instance_shader_parameter("dye", Color(0.24, 0.2, 0.14, 0.85))
+		if _is_headwear(mesh):
+			mesh.visible = false
 	if _eye_mat != null:
+		_eye_mat = _eye_mat.duplicate() as StandardMaterial3D
 		_eye_mat.albedo_color = Color(0.3, 1.0, 0.7)
+		_apply_eye_material()
 	if _head_mount != null:
-		for child in _head_mount.get_children():
-			if child is MeshInstance3D and not (child as MeshInstance3D).mesh is SphereMesh:
-				child.queue_free()
 		_diving_helmet(_head_mount)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(0.3, 1.0, 0.7)
@@ -562,7 +551,9 @@ func make_marked(health_scale: float) -> void:
 	max_health *= health_scale
 	_visual.scale *= 1.1
 	if _eye_mat != null:
+		_eye_mat = _eye_mat.duplicate() as StandardMaterial3D
 		_eye_mat.albedo_color = Color(1.0, 0.15, 0.08)
+		_apply_eye_material()
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(1.0, 0.15, 0.08)
 	glow.light_energy = 1.2
@@ -595,62 +586,83 @@ func _play_swing() -> void:
 	player.finished.connect(player.queue_free)
 
 
-## Rigged Quaternius mannequin (CC0) with the drowned skin shader, sea-glow
-## eyes on the head bone and the baked animation subset.
+## A MakeHuman body in period clothes (tools/model_drowned.py, CC0 and
+## CC BY), the drowned material over its own textures, pale sea-glow eyes
+## and the retargeted Quaternius clips (tools/bake_drowned.gd).
 func _build_visual() -> void:
 	add_child(_visual)
-	var body := BODY_SCENE.instantiate() as Node3D
+	outfit = force_outfit if OUTFITS.has(force_outfit) else _pick_outfit()
+	var path: String = OUTFITS[outfit][1]
+	if not _scenes.has(path):
+		_scenes[path] = load(path)
+	var body := (_scenes[path] as PackedScene).instantiate() as Node3D
 	_visual.add_child(body)
 	_skeleton = body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	if _shared_skin == null:
-		_shared_skin = ShaderMaterial.new()
-		var shader := Shader.new()
-		shader.code = SKIN_SHADER
-		_shared_skin.shader = shader
-	outfit = force_outfit if OUTFITS.has(force_outfit) else _pick_outfit()
-	var spec: Array = OUTFITS[outfit]
+	var tint := Color(0.56, 0.64, 0.62).lightened(randf_range(-0.08, 0.06))
+	var seed := randf() * 10.0
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = _shared_skin
-		mesh.set_instance_shader_parameter("skin_tint", Color(0.40, 0.48, 0.46).lightened(randf_range(-0.08, 0.08)))
-		mesh.set_instance_shader_parameter("top_col", (spec[1] as Color).darkened(randf_range(0.0, 0.25)))
-		mesh.set_instance_shader_parameter("bottom_col", spec[2])
-		mesh.set_instance_shader_parameter("coat_bottom", spec[3])
-		mesh.set_instance_shader_parameter("sleeve_end", spec[4])
-		mesh.set_instance_shader_parameter("boot_top", spec[5])
-		mesh.set_instance_shader_parameter("stripes", spec[6])
-		mesh.set_instance_shader_parameter("gloss", spec[7])
-		mesh.set_instance_shader_parameter("seed", randf() * 10.0)
+		if mesh.name == "Eyes":
+			_eye_mesh = mesh
+			continue
+		for surface in mesh.mesh.get_surface_count():
+			mesh.set_surface_override_material(surface, _drowned_material(mesh.mesh.surface_get_material(surface), mesh.name))
+		mesh.set_instance_shader_parameter("skin_tint", tint)
+		mesh.set_instance_shader_parameter("seed", seed)
 		_meshes.append(mesh)
-	_visual.scale = Vector3.ONE * randf_range(0.94, 1.06)
-	for bone_name: String in ["head", "Head", "DEF-head", "mixamorig:Head"]:
-		_head_bone = _skeleton.find_bone(bone_name)
-		if _head_bone >= 0:
-			break
+	if _eye_mesh != null:
+		if _shared_eyes == null:
+			_shared_eyes = StandardMaterial3D.new()
+			_shared_eyes.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_shared_eyes.albedo_color = Color(0.55, 1.0, 0.95)
+			var source := _eye_mesh.mesh.surface_get_material(0) as BaseMaterial3D
+			if source != null:
+				_shared_eyes.albedo_texture = source.albedo_texture
+		_eye_mat = _shared_eyes
+		_apply_eye_material()
+	_visual.scale = Vector3.ONE * randf_range(0.95, 1.05)
+	_head_bone = _skeleton.find_bone("head")
 	if _head_bone >= 0:
-		var eyes := BoneAttachment3D.new()
-		eyes.bone_idx = _head_bone
-		_skeleton.add_child(eyes)
-		_head_mount = eyes
-		var eye_mat := StandardMaterial3D.new()
-		_eye_mat = eye_mat
-		eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		eye_mat.albedo_color = Color(0.55, 1.0, 0.95)
-		for side: float in [-1.0, 1.0]:
-			var eye := MeshInstance3D.new()
-			var sphere := SphereMesh.new()
-			sphere.radius = 0.018
-			sphere.height = 0.03
-			eye.mesh = sphere
-			eye.material_override = eye_mat
-			eye.position = Vector3(side * 0.035, 0.09, 0.095)
-			eyes.add_child(eye)
-		_add_hat(eyes, spec[8])
+		var mount := BoneAttachment3D.new()
+		mount.bone_idx = _head_bone
+		_skeleton.add_child(mount)
+		_head_mount = mount
 	_anim = AnimationPlayer.new()
 	body.add_child(_anim)
 	_anim.root_node = NodePath("..")
 	_anim.add_animation_library("", ANIMS)
 	_anim.play("Zombie_Walk_Fwd")
 	_anim.seek(randf() * 1.0)
+
+
+func _apply_eye_material() -> void:
+	if _eye_mesh != null:
+		_eye_mesh.material_override = _eye_mat
+
+
+static func _is_headwear(mesh: MeshInstance3D) -> bool:
+	var n := String(mesh.name).to_lower()
+	return n.contains("hat") or n.contains("cap") or n == "hair" or n == "brows"
+
+
+static func _drowned_material(source: Material, mesh_name: String) -> Material:
+	if _materials.has(source):
+		return _materials[source]
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = DROWNED_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = _shader
+	var base := source as BaseMaterial3D
+	if base != null:
+		mat.set_shader_parameter("albedo_tex", base.albedo_texture)
+		if base.normal_enabled and base.normal_texture != null:
+			mat.set_shader_parameter("normal_tex", base.normal_texture)
+			mat.set_shader_parameter("has_normal", true)
+		mat.set_shader_parameter("rough", base.roughness)
+		mat.set_shader_parameter("alpha_clip", base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED)
+	mat.set_shader_parameter("is_skin", mesh_name == "Body")
+	_materials[source] = mat
+	return mat
 
 
 static func _pick_outfit() -> String:
@@ -660,47 +672,3 @@ static func _pick_outfit() -> String:
 		if roll < 0:
 			return outfit_name
 	return OUTFITS.keys()[0]
-
-
-## Sou'wester (oilskin storm hat) or wool watch cap, on the head bone.
-func _add_hat(head: BoneAttachment3D, kind: String) -> void:
-	if kind.is_empty() or randf() < 0.35:
-		return
-	if not _hat_materials.has(kind):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.55, 0.40, 0.08) if kind == "suroit" else Color(0.22, 0.17, 0.13)
-		mat.roughness = 0.35 if kind == "suroit" else 0.95
-		_hat_materials[kind] = mat
-	var mat: Material = _hat_materials[kind]
-	var crown := MeshInstance3D.new()
-	var dome := SphereMesh.new()
-	dome.radius = 0.118 if kind == "suroit" else 0.1
-	dome.height = 0.17 if kind == "suroit" else 0.11
-	dome.is_hemisphere = true
-	crown.mesh = dome
-	crown.material_override = mat
-	crown.position = Vector3(0, 0.115 if kind == "suroit" else 0.125, -0.01)
-	head.add_child(crown)
-	if kind == "suroit":
-		# Wide brim, longer at the back to shed the rain.
-		var brim := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		disc.top_radius = 0.17
-		disc.bottom_radius = 0.19
-		disc.height = 0.012
-		disc.radial_segments = 20
-		brim.mesh = disc
-		brim.material_override = mat
-		brim.position = Vector3(0, 0.12, -0.03)
-		brim.rotation = Vector3(deg_to_rad(-8), 0, 0)
-		head.add_child(brim)
-
-
-func _part(mesh: PrimitiveMesh, mat: Material, pos: Vector3, scale_vec: Vector3) -> MeshInstance3D:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.material_override = mat
-	part.position = pos
-	part.scale = scale_vec
-	_visual.add_child(part)
-	return part

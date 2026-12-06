@@ -6,7 +6,7 @@ FPS de survie par manches pour PC, solo d'abord. Godot 4.7.2 stable, Forward+, G
 - menus titre, pause et mort avec un vrai « Rejouer » ;
 - préréglages de qualité, plafond d'images par seconde et outil de mesure ;
 - station habillée de textures et d'accessoires CC0 Poly Haven ([crédits](assets/CREDITS.md)) ;
-- Noyés animés (Quaternius, CC0) en 4 tenues de 1974 (ciré et suroît, bleu de chauffe, marinière, pull de laine), morts en ragdoll ;
+- Noyés humains (corps et vêtements MakeHuman, animations Quaternius reciblées) en 4 tenues de 1974 (pêcheur en salopette cirée, mécanicien en bleu de chauffe, matelot en pull torsadé, homme du bourg en casquette), réactions aux coups, deux attaques, morts en ragdoll ;
 - points (touches, éliminations) et grille payante vers la zone 2, **le Quai** : chalutier amarré, Noyés qui sortent de la mer par les échelles, caisses et fûts pour se couvrir ([plan des zones](docs/MAP_PLAN.md)) ;
 - zone 3, **le Laboratoire** : cuves avec spécimens, cuve brisée d'où sortent les Noyés, salle des machines et disjoncteur qui rallume la station ; remèdes (Tonique du Marin, Café de Quart) qui demandent le courant ;
 - **barricades** que les Noyés arrachent planche par planche et que l'on recloue ([E] maintenu) ;

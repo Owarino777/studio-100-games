@@ -1,5 +1,16 @@
 # MARÉE NOIRE — journal du jeu
 
+## 2026-12-06 — Dix-neuvième demande : saut de qualité visuelle (1re partie : recherche d'assets, Noyés humains)
+
+- **Recherche d'assets** (`docs/ASSET_RESEARCH.md`) : personnages, animations, armes, bras, objets, classés par gain, avec liens, auteurs, licences, redistribution, époque, polygones et ce que tu dois télécharger toi-même (Mixamo, Sketchfab), plus trois solutions pour les assets non redistribuables.
+- **Les Noyés sont de vrais hommes** : corps MakeHuman (CC0) et vêtements d'époque des packs MakeHuman (CC0 et CC BY 4.0), construits par `tools/model_drowned.py` (Blender, ne lit que des fichiers de données) : un pêcheur (pull de pêcheur bleu marine, salopette cirée jaune, bottes de caoutchouc, bonnet), un mécanicien de la station (bleu de chauffe), un matelot (pull torsadé rouge, pantalon de laine, bonnet), un homme du bourg (pull écru, casquette). Ils remplacent le mannequin Quaternius peint par shader. Même squelette pour tous (53 os, mains à trois phalanges).
+- Le script ajuste chaque vêtement au corps (tables `.mhclo` de MakeHuman), enlève la peau cachée, range les couches (bottes sous le pantalon, pantalon sous le pull) et repousse dessous ce qui traverse, efface les marques modernes (badge « MakeHuman » de la combinaison), teint les tissus et réduit les textures à 1K.
+- **Matière noyée** : un seul shader posé sur les textures des vêtements : peau livide et marbrée, tissus trempés depuis les pieds, algues ; variations par Noyé ; yeux pâles lumineux (verts pour le Gardien, rouges pour le Noyé marqué). Le Gardien porte une toile de scaphandrier par-dessus, sans bonnet ni cheveux sous le casque.
+- **Animations** : 10 clips Quaternius (CC0) reciblés sur le nouveau squelette par `tools/bake_drowned.gd` (rotation par rapport au repos, membres d'abord alignés T-pose → A-pose) : marche, attente, **deux attaques** (griffure, crochet), **réactions aux coups** (poitrine, tête : brèves, sans chute), recul, mort, escalade, relevé. La mort reste physique (ragdoll). L'escalade et le relevé sont prêts mais pas encore branchés sur un moment de jeu.
+- Le spécimen des cuves du labo est un corps MakeHuman nu, teinté par la cuve.
+- Performance (`tools/benchmark.gd`, cour, 16 Noyés, RTX 4060 Laptop, 1600×900) : Ultra 4,50 → 4,82 ms par image, Basse 3,66 → 3,76 ms ; budget 8,3 ms tenu. Poids : `assets/makehuman/` 8,3 Mo dans le dépôt, environ 10,6 Mo dans le build (textures compressées pour la carte graphique, animations), contre 0,4 Mo pour l'ancien mannequin ; le `.pck` Windows fait 318 Mo. Export Windows et Linux refait, test de fumée passé.
+- Tests : `CORE_TESTS passed=115`, `SCENE_TESTS passed=385`, `BOT_TOUR passed=22`. Captures : `docs/evidence/41-noyes-makehuman.jpg` (vrai jeu : alignement, visages, marche, coup, recul, ragdoll, Gardien, cuves).
+
 ## 2026-12-06 — Dix-huitième demande : retours de partie (murs, coups, Noyés bloqués, béton, marteau)
 
 - **On passait à travers les rambardes** de l'escalier du toit (bloc central de la cour) et du chemin de ronde : elles n'étaient que décor. Elles arrêtent maintenant le joueur (collisions réservées au joueur : les Noyés gardent leurs chemins).

@@ -489,7 +489,7 @@ func _test_head_and_body() -> void:
 	var spread := 0.0
 	for part: PhysicalBone3D in drowned.ragdoll.get_children():
 		spread = maxf(spread, part.global_position.distance_to(drowned.global_position))
-		if part.bone_name == "Head":
+		if part.bone_name == "head":
 			head_y = part.global_position.y - ground
 	print("TEST ragdoll head %.2f m above ground, parts within %.2f m" % [head_y, spread])
 	_expect(drowned.ragdoll != null and head_y < 0.6, "killed Drowned collapses to the ground (head at %.2f m)" % head_y)

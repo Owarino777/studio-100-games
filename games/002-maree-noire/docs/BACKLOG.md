@@ -2,6 +2,27 @@
 
 Règle : une idée sort de ce fichier dès qu'elle est intégrée (elle passe alors dans `CHANGELOG.md` et `README.md`).
 
+## Dix-neuvième demande (06/12/2026) — saut de qualité visuelle, en cours
+
+Rapport de recherche : `docs/ASSET_RESEARCH.md`. Fait : Noyés humains MakeHuman, 10 animations reciblées, spécimens du labo.
+
+Décisions du propriétaire (voir la fin de `ASSET_RESEARCH.md`) :
+- Mixamo : solution A (hors git, dans les builds), B (dépôt privé) ou C (Quaternius seul) ? Puis télécharger la liste.
+- Sketchfab : télécharger les quatre armes et le casque de scaphandrier (liens et réglages dans le rapport).
+- Fusil de chasse : pompe ou juxtaposé à deux coups ?
+- MPFB : l'autoriser, ou garder le script maison ?
+
+Reste à faire, dans l'ordre de la demande :
+1. Noyés : un ciré à capuche et un suroît modélisés (rien de libre ne convient) ; brancher l'escalade (barricades, murets) et le relevé (sortie de l'eau) ; animations Mixamo si la solution A ou B est choisie ; plus de variété de visages (âge, corpulence) ; LOD vérifiés de loin.
+2. Bras à la première personne tirés du corps MakeHuman (mains réalistes, manches de laine, gants courts) ; armes Sketchfab dès qu'elles sont dans `imports/`, avec culasse, glissière et chargeur séparés pour les rechargements.
+3. Décors : caisses d'acier rivetées modélisées pour la cour ; tuyauteries, verrerie, microscope, chariot d'atelier, réglettes (Poly Haven) au labo et au Quai ; béton vieilli (`Weathering`) sur le labo, le Quai et la maison de l'éclusier.
+4. Plan de niveau vu de dessus, zone par zone (boucles, goulots, repères visibles de loin, hauteurs, lignes de vue, deux sorties), puis tests.
+
+Limites connues :
+- Un Noyé pèse 27 000 à 47 000 triangles (le mécanicien garde tout son corps sous la combinaison) ; mesuré : +0,3 ms en Ultra avec 16 Noyés. À revoir avec 24 Noyés et sur machine modeste.
+- Le cou du mécanicien garde un petit cran au bord du col quand la tête tourne fort.
+- Les réactions aux coups et les attaques viennent d'animations génériques Quaternius, pas de vraies animations de zombie (Mixamo ou capture payante pour mieux faire).
+
 ## Dix-huitième demande (06/12/2026) — fait, à valider en jouant
 
 Fait : rambardes solides, plus de saut par-dessus l'enceinte, coups seulement à hauteur et sans mur entre, Noyés bloqués renvoyés à une entrée (et notés dans le journal), béton vieilli du bloc central, marteau sans notes, journal de session juste.
