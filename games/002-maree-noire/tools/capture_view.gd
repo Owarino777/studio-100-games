@@ -4,7 +4,9 @@ extends SceneTree
 ## A "rain" spec turns on a fog night with its drizzle, already soaked, for
 ## the views after it. "absents": a wax cross, then the ossuary (WaxCrosses).
 ## "job": Job Le Bihan's quest step by step through the player's eyes
-## (JobQuest), then his punt seen from the slip.
+## (JobQuest), then his punt seen from the slip. "releve" (after "job"):
+## the sequel at the lighthouse (ReliefQuest), then the punt beached at the
+## reef and rowing home, and Yves's things in the lifeboat house.
 ## A "repair" spec shoots the player nailing a plank back
 ## at the north breach, through the player's own camera (repair_a: the
 ## plank laid and the hammer raised, repair_b: the second blow).
@@ -51,6 +53,9 @@ func _run() -> void:
 			continue
 		if spec == "job":
 			await _job_shots(out_dir, cam)
+			continue
+		if spec == "releve":
+			await _releve_shots(out_dir, cam)
 			continue
 		if spec == "repair":
 			await _repair_shots(out_dir, cam)
@@ -207,6 +212,88 @@ func _job_shots(out_dir: String, cam: Camera3D) -> void:
 		await process_frame
 	root.get_texture().get_image().save_png(out_dir.path_join("job_barque.png"))
 	print("VIEW job_barque")
+
+
+## "releve": Job's call on the terrace, his lantern on the parapet, set
+## down at the keeper's door, the door opened a crack, Yves's log, the
+## terrace's fires; then free views of the punt and of Job's corner.
+func _releve_shots(out_dir: String, cam: Camera3D) -> void:
+	game.hud.visible = true
+	game.player.camera.make_current()
+	for door: PaidDoor in game.arena.doors.values():
+		door.open()
+	var job := game.job
+	var relief := game.relief
+	job.moor_now()
+	var rounds := game.rounds
+	# A round in progress that spawns nobody (no banner over the views).
+	rounds.number = 3
+	rounds.intermission = 0.0
+	rounds.to_spawn = 1000
+	rounds.spawn_timer = 1.0e6
+	var shots := [
+		["releve_appel", Vector3(31.5, 0.1, -42.75), ReliefQuest.PARAPET_LANTERN + Vector3(0, 0.15, 0), 200],
+		["releve_lanterne", Vector3(38.2, 0.1, -46.6), ReliefQuest.PARAPET_LANTERN + Vector3(0, 0.1, 0), 60],
+		["releve_porte", Vector3(27.9, 0.1, -47.6), ReliefQuest.DOOR + Vector3(-0.3, 0.7, 0), 120],
+		["releve_ouverte", Vector3(25.7, 0.1, -48.2), ReliefQuest.DOOR + Vector3(0.1, 0.7, 0.2), 150],
+		["releve_feu_est", Vector3(37.4, 0.1, -46.8), ReliefQuest.TERRACE_FIRES[0] + Vector3(0, 0.6, 0), 120],
+		["releve_feu_nord", Vector3(32.4, 0.1, -50.9), ReliefQuest.TERRACE_FIRES[1] + Vector3(0, 0.6, 0), 60],
+	]
+	for shot: Array in shots:
+		match shot[0]:
+			"releve_porte":
+				relief.take_lantern()
+				relief.set_lantern()
+			"releve_ouverte":
+				rounds.to_spawn = 0
+				rounds.intermission = 3.0
+				for k in 3:
+					await process_frame
+				rounds.intermission = 0.0
+				rounds.to_spawn = 1000
+			"releve_feu_est":
+				game.player.global_position = ReliefQuest.LOG_AT + Vector3(0.3, 0.1, 0.6)
+				game.player._yaw = 0.3
+				game.player._pitch = -0.5
+				relief.read_log()
+				for k in 120:
+					await process_frame
+				root.get_texture().get_image().save_png(out_dir.path_join("releve_livre.png"))
+				print("VIEW releve_livre")
+				game.hud.hide_note()
+		var from: Vector3 = shot[1]
+		var to: Vector3 = shot[2]
+		var eye := from + Vector3(0, 1.6, 0)
+		game.player.global_position = from
+		game.player._yaw = atan2(-(to - eye).x, -(to - eye).z)
+		game.player._pitch = atan2(to.y - eye.y, Vector2(to.x - eye.x, to.z - eye.z).length())
+		for k in int(shot[3]):
+			await process_frame
+		root.get_texture().get_image().save_png(out_dir.path_join(str(shot[0]) + ".png"))
+		print("VIEW %s" % shot[0])
+	game.hud.visible = false
+	game.player.global_position = Vector3(0, 0.1, 9)
+	cam.make_current()
+	# The punt leaving the reef with its two lanterns, close, then later
+	# from the terrace.
+	for k in 240:
+		cam.global_position = job.boat.global_position + Vector3(-4.5, 2.2, 3.5)
+		cam.look_at(job.boat.global_position + Vector3(0, 0.5, 0), Vector3.UP)
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join("releve_barque.png"))
+	print("VIEW releve_barque")
+	cam.global_position = Vector3(39.4, 1.8, -44.0)
+	for k in 600:
+		cam.look_at(job.boat.global_position + Vector3(0, 0.4, 0), Vector3.UP)
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join("releve_au_loin.png"))
+	print("VIEW releve_au_loin")
+	cam.global_position = JobQuest.CORNER + Vector3(2.3, 1.5, 1.9)
+	cam.look_at(JobQuest.CORNER + Vector3(0.6, 0.1, 0.4), Vector3.UP)
+	for k in 30:
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join("releve_coin.png"))
+	print("VIEW releve_coin")
 
 
 func _vec(text: String) -> Vector3:

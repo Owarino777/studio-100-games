@@ -32,6 +32,7 @@ const LIST := {
 	"WAVE": ["Lame de fond", "Ramasser le flotteur de verre.", false],
 	"ABSENTS": ["Les absents", "Porter les six croix de cire à l'ossuaire.", false],
 	"JOB": ["Les feux de Job", "Rallumer les feux de Job Le Bihan et lire son livre.", false],
+	"RELIEF": ["La relève", "Ramener Yves Le Bihan à son père.", false],
 	"RADIOS": ["À l'écoute", "Le phare a répondu.", true],
 	"VIAL": ["Rendu à la mer", "Une fiole tiède.", true],
 	"LENS": ["Le phare appelle", "La lentille de secours est montée.", true],

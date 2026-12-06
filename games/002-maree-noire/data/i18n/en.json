@@ -356,6 +356,23 @@
 		"[E]  Rallumer la lanterne d'Yves": "[E]  Light Yves's lantern again",
 		"BIDON DE PÉTROLE": "CAN OF LAMP OIL",
 		"Une lanterne s'éloigne sur l'eau": "A lantern moves away over the water",
-		"Du pétrole : à la conserverie, contre la chaudière": "Lamp oil: at the cannery, against the boiler"
+		"Du pétrole : à la conserverie, contre la chaudière": "Lamp oil: at the cannery, against the boiler",
+		"Gendarme ! Par ici, sur les rochers. J'ai échoué la plate sur le récif et ma jambe ne passe plus le parapet. Yves s'est enfermé chez le gardien : il ne m'ouvre pas, il croit que tout ce qui frappe vient de la mer. J'ai posé ma lanterne sur le parapet, côté est. Porte-la devant sa porte : celle du Bel-Espoir, il la connaît depuis qu'il est petit.": "Gendarme! Over here, on the rocks. I ran the punt aground on the reef and my leg won't get me over the parapet. Yves has shut himself in the keeper's house: he won't open to me, he thinks anything that knocks comes from the sea. I left my lantern on the parapet, on the east side. Take it to his door: the Bel-Espoir's lantern, he's known it since he was a boy.",
+		"La lanterne du Bel-Espoir… Papa est là ? Et vous, qui êtes-vous ? Un gendarme. Ils sont dans les rochers, je les entends gratter. Je n'ouvre pas tant qu'ils montent. Tenez jusqu'à la marée basse.": "The Bel-Espoir's lantern… Dad's here? And who are you? A gendarme. They're in the rocks, I can hear them scratching. I won't open while they're climbing. Hold out until low tide.",
+		"La mer redescend. J'ai tiré la barre. Ne me demandez pas de sortir tout de suite. Mon livre est sur le seuil : lisez-le. Il faut que quelqu'un sache, pour Fañch.": "The sea's going down. I've drawn the bar. Don't ask me to come out just yet. My log is on the doorstep: read it. Someone has to know, about Fañch.",
+		"Je l'ai, gendarme. On rentre au bourg tant que la mer est basse. Yves a mis le reste du pétrole dans les deux feux de la terrasse : là où ils montent, ils hésiteront.": "I've got him, gendarme. We're going back to the village while the sea is low. Yves put the last of the oil in the two fires on the terrace: where they climb up, they'll hesitate.",
+		"13 novembre. Le car du bourg est passé à six heures. On ne quitte pas un phare : Fañch et moi, on reste. Papa aussi, je le connais, à cause de ses feux.\n14 novembre, 0 h 40. Le feu a viré au rouge et la lentille a éclaté. Fañch est descendu sur les rochers chercher les éclats avec la lampe-tempête. Une lame l'a pris sous mes yeux.\n14 novembre, marée du soir. Fañch est remonté par les rochers. Il avait la lumière du phare dans les yeux. Il a frappé à la porte comme on frappe chez soi. Je n'ai pas ouvert.\nDepuis, ils frappent tous. Je compte les coups jusqu'à la marée basse.\nS'il revient, rendez-le à la mer, sur le quai, comme il l'écrivait dans son carnet.\n— Y. Le Bihan, second gardien": "13 November. The village bus went by at six. You don't leave a lighthouse: Fañch and I are staying. Dad too, I know him, because of his fires.\n14 November, 0:40. The light turned red and the lens burst. Fañch went down onto the rocks with the storm lantern to look for the pieces. A wave took him before my eyes.\n14 November, evening tide. Fañch came back up over the rocks. He had the lighthouse's light in his eyes. He knocked at the door the way you knock at home. I didn't open.\nSince then they all knock. I count the knocks until low tide.\nIf he comes back, give him back to the sea, on the quay, as he wrote in his notebook.\n— Y. Le Bihan, second keeper",
+		"Livre de quart d'Yves Le Bihan": "Yves Le Bihan's watch log",
+		"Job, sur les rochers": "Job, on the rocks",
+		"Yves, derrière la porte": "Yves, behind the door",
+		"[E]  Prendre la lanterne du Bel-Espoir": "[E]  Take the Bel-Espoir's lantern",
+		"[E]  Poser la lanterne devant la porte du gardien": "[E]  Set the lantern down at the keeper's door",
+		"Porte barrée  ·  Yves attend la marée basse": "Door barred  ·  Yves is waiting for low tide",
+		"Porte barrée de l'intérieur": "Door barred from the inside",
+		"LANTERNE DU BEL-ESPOIR": "THE BEL-ESPOIR'S LANTERN",
+		"Personne ne répond. On entend bouger à l'intérieur.": "No one answers. Something moves inside.",
+		"La relève": "The relief",
+		"Ramener Yves Le Bihan à son père.": "Bring Yves Le Bihan back to his father.",
+		"Deux lanternes sur l'eau": "Two lanterns on the water"
 	}
 }

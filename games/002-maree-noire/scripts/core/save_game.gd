@@ -66,6 +66,7 @@ static func validate(data: Dictionary) -> Dictionary:
 	for key in ["remedies", "doors"]:
 		if not data.get(key, []) is Array:
 			return {}
-	if not data.get("crosses", {}) is Dictionary or not data.get("job", {}) is Dictionary:
-		return {}
+	for key in ["crosses", "job", "relief"]:
+		if not data.get(key, {}) is Dictionary:
+			return {}
 	return data

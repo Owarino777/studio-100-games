@@ -68,6 +68,7 @@ var quest: QuestDirector
 var crosses := WaxCrosses.new()
 ## Side quest "Les feux de Job" (docs/STORY.md).
 var job := JobQuest.new()
+var relief := ReliefQuest.new()
 var _cross_note := false
 ## Mirrors quest.stage (1 power, 2 radios, ... 7 done).
 var quest_stage: int:
@@ -130,7 +131,7 @@ func _ready() -> void:
 	menu.resume_pressed.connect(_play)
 	menu.restart_pressed.connect(restart)
 	menu.title_pressed.connect(return_to_title)
-	menu.journal_pressed.connect(func() -> void: menu.show_journal(quest.journal() + job.journal()))
+	menu.journal_pressed.connect(func() -> void: menu.show_journal(quest.journal() + job.journal() + relief.journal()))
 	menu.quit_pressed.connect(func() -> void:
 		save_run()
 		telemetry.close()
@@ -176,6 +177,8 @@ func _ready() -> void:
 	crosses.setup(arena.enclos.crosses_shelf)
 	arena.add_child(job)
 	job.setup(self)
+	arena.add_child(relief)
+	relief.setup(self)
 	quest.stage_changed.connect(func(stage: int) -> void:
 		for at: int in Achievements.QUEST:
 			if stage >= at:
@@ -314,6 +317,9 @@ func _interaction() -> Array:
 	var job_action := job.interaction(at)
 	if not job_action.is_empty():
 		return job_action
+	var relief_action := relief.interaction(at)
+	if not relief_action.is_empty():
+		return relief_action
 	for door: PaidDoor in arena.doors.values():
 		if door.can_reach(at):
 			return [door.prompt(player.points), shop.try_open.bind(door)]
@@ -562,6 +568,7 @@ func _process(delta: float) -> void:
 	_update_basin(delta)
 	_update_steam(delta)
 	job.update(delta)
+	relief.update(delta)
 	if _cross_note and not crosses.at_ossuary(player.global_position):
 		_cross_note = false
 		hud.hide_note()
@@ -641,7 +648,7 @@ func snapshot() -> Dictionary:
 		"round": maxi(round_number, 1), "points": player.points, "kills": player.kills, "headshots": player.headshots,
 		"play_time": play_time, "weapons": weapons, "current": player.current, "remedies": player.remedies.duplicate(),
 		"doors": doors, "powered": arena.lab.powered, "repaired_once": repaired_once, "quest": quest.to_dict(),
-		"crosses": crosses.to_dict(), "job": job.to_dict()}
+		"crosses": crosses.to_dict(), "job": job.to_dict(), "relief": relief.to_dict()}
 
 
 ## Autosave: only a living player in a running night is worth keeping.
@@ -685,6 +692,7 @@ func resume(data: Dictionary) -> void:
 	quest.restore(data.get("quest", {}))
 	crosses.restore(data.get("crosses", {}))
 	job.restore(data.get("job", {}))
+	relief.restore(data.get("relief", {}))
 	if crosses.is_done():
 		player.blessed = true
 		player.blessing_ready = true

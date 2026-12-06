@@ -52,8 +52,10 @@ const LINES := {
 const ORDER := ["meet", "fire1", "fire2", "fire3", "lantern"]
 const BOOK_TITLE := "Livre de Job Le Bihan"
 const BOOK_TEXT := "13 novembre. Le car est parti à six heures. Je suis resté : il faut quelqu'un pour les feux, et Yves est là-bas sur sa roche avec Quéméneur.\nOn a toujours allumé la grève pour ceux qui rentrent de nuit. Ceux de la Fosse ne rentrent pas : ils suivent le phare. Le feu les fait hésiter. Ce n'est pas de la peur, c'est qu'ils reconnaissent quelque chose.\nLa croix sans nom du scaphandrier, c'est moi qui l'ai taillée. Personne ne savait son nom. Je l'ai posée au labo, là où il est descendu.\n14 novembre. Le phare a viré au rouge et Yves ne répond plus. Je prends la plate.\nSi le gendarme lit ceci : garde les feux.\n— Job Le Bihan, patron du Bel-Espoir"
-## The punt's way from the slip to the lighthouse's rock, in seconds.
-const ROW := [Vector3(56.5, -1.25, 5.0), Vector3(54.0, -1.25, -8.0), Vector3(46.0, -1.25, -30.0), Vector3(41.5, -1.25, -41.0)]
+## The punt's way from the slip to the reef the lighthouse stands on: east
+## of the rocks (they dry out to x = 59 at low water), beached at the
+## reef's edge; ROW_TIME in seconds.
+const ROW := [Vector3(56.5, -1.25, 5.0), Vector3(58.5, -1.25, -8.0), Vector3(61.0, -1.25, -17.5), Vector3(61.5, -1.25, -21.5)]
 const ROW_TIME := 75.0
 
 var game: MareeGame
@@ -67,9 +69,18 @@ var lantern: Brazier
 var can: Node3D
 var book: QuestNote
 var boat: Node3D
+## Rowing (oars sweep), beached at the reef, back at the slip.
+var rowing := false
+var moored := false
+var home := false
 ## The punt's hull and crew, bobbing inside `boat` (which the tween moves).
 var _bob: Node3D
+var _rower: Node3D
+var _passenger: Node3D
 var _oars: Array[Node3D] = []
+## [stern, bow] lantern holders (a flame and its glow).
+var _lanterns: Array[Node3D] = []
+var _tween: Tween
 var _t := 0.0
 ## The banner waits for the book's page to close (it showed behind it).
 var _cue := false
@@ -144,13 +155,18 @@ func _corner(d: BourgDressing) -> void:
 	mug.position = BOOK_AT + Vector3(0.08, 0.05, 0.25)
 	arena.add_child(mug)
 	d.piece(Vector3(0.07, 0.025, 0.1), BOOK_AT + Vector3(-0.1, 0.0125, 0.3), tin)
-	# The book, open, held by its own page node so it reads like the
-	# station's documents ([E], the notebook).
-	book = QuestNote.new()
-	book.position = BOOK_AT
-	arena.add_child(book)
-	book.setup("job", BOOK_TITLE, BOOK_TEXT)
-	for child in book.get_children():
+	book = open_book(arena, BOOK_AT, "job", BOOK_TITLE, BOOK_TEXT)
+	book.rotation.y = 0.15
+
+
+## An open book lying on a surface at `at`, read like the station's typed
+## pages ([E], the notebook): a QuestNote with its page hidden.
+static func open_book(arena: Node3D, at: Vector3, id: String, title: String, text: String) -> QuestNote:
+	var note := QuestNote.new()
+	note.position = at
+	arena.add_child(note)
+	note.setup(id, title, text)
+	for child in note.get_children():
 		(child as Node3D).visible = false
 	var cover := StandardMaterial3D.new()
 	cover.albedo_color = Color(0.2, 0.12, 0.07)
@@ -166,7 +182,7 @@ func _corner(d: BourgDressing) -> void:
 		half.material_override = cover
 		half.position = Vector3(side * 0.076, 0.004, 0)
 		half.rotation.z = side * 0.06
-		book.add_child(half)
+		note.add_child(half)
 		var pages := MeshInstance3D.new()
 		var leaf := BoxMesh.new()
 		leaf.size = Vector3(0.14, 0.012, 0.205)
@@ -174,8 +190,8 @@ func _corner(d: BourgDressing) -> void:
 		pages.material_override = paper
 		pages.position = Vector3(side * 0.072, 0.013, 0)
 		pages.rotation.z = side * 0.06
-		book.add_child(pages)
-	book.rotation.y = 0.15
+		note.add_child(pages)
+	return note
 
 
 func to_dict() -> Dictionary:
@@ -183,7 +199,7 @@ func to_dict() -> Dictionary:
 
 
 ## From a save: the fires lit stay lit, the can stays carried; a punt that
-## had left does not row again (the lantern is already out of sight).
+## had left lies beached at the reef (ReliefQuest may bring it home).
 func restore(data: Variant) -> void:
 	if not data is Dictionary:
 		return
@@ -201,6 +217,8 @@ func restore(data: Variant) -> void:
 		can.visible = false
 	if stage >= BOOK and lantern != null:
 		lantern.set_lit(true)
+	if stage >= DONE:
+		moor_now()
 
 
 func update(delta: float) -> void:
@@ -210,16 +228,22 @@ func update(delta: float) -> void:
 		_set_stage(MET)
 		say("meet")
 	# The Drowned hesitate by a lit fire.
-	for drowned: Drowned in game.drowned_alive:
-		for i in lit:
-			var p: Vector3 = FIRES[i]
-			if Vector2(drowned.global_position.x - p.x, drowned.global_position.z - p.z).length() < FIRE_RADIUS:
-				drowned.fire_slow = 0.3
+	hesitate(game.drowned_alive, lit.map(func(i: int) -> Vector3: return FIRES[i]))
 	if _cue and not game.hud.note_panel.visible:
 		_cue = false
 		game.hud.show_banner(Lang.t("Une lanterne s'éloigne sur l'eau"))
 	if boat != null:
 		_row(delta)
+
+
+## The Drowned within FIRE_RADIUS of one of `points` slow down
+## (Drowned.fire_slow) for the next few frames.
+static func hesitate(drowned: Array, points: Array) -> void:
+	for one: Drowned in drowned:
+		for p: Vector3 in points:
+			if Vector2(one.global_position.x - p.x, one.global_position.z - p.z).length() < FIRE_RADIUS:
+				one.fire_slow = 0.3
+				break
 
 
 ## [prompt, action] for [E] here, or [].
@@ -330,44 +354,108 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 # ------------------------------------------------------------ the punt
 
 ## Job rows away to the lighthouse: a tarred punt, a dark hunched figure,
-## his lantern on the stern; seen from the slip, gone at the rock.
+## his lantern on the stern; seen from the slip, beached at the reef's
+## edge east of the lighthouse (ReliefQuest takes it from there).
 func _depart() -> void:
+	_build_punt(ROW[0])
+	_set_crew(1)
+	_sail(ROW, _moor)
+
+
+## Through open water only: the reef east of the tower is rock down to
+## the low-water mark (Coast's photogrammetry, which has no collider; the
+## scene test checks the way against its meshes).
+func _sail(points: Array, then: Callable) -> void:
+	rowing = true
+	if _tween != null:
+		_tween.kill()
+	var tween := boat.create_tween()
+	_tween = tween
+	var legs := points.size() - 1
+	var total := 0.0
+	for k in legs:
+		total += (points[k + 1] as Vector3).distance_to(points[k])
+	for k in legs:
+		var a: Vector3 = points[k]
+		var b: Vector3 = points[k + 1]
+		tween.tween_callback(func() -> void: boat.rotation.y = atan2(-(b - a).x, -(b - a).z))
+		tween.tween_property(boat, "position", b, ROW_TIME * a.distance_to(b) / total)
+	tween.tween_callback(then)
+
+
+## At the reef: Job has gone ashore over the rocks with his lantern.
+func _moor() -> void:
+	rowing = false
+	moored = true
+	_set_crew(0)
+	print("MAREE_JOB_ASHORE")
+
+
+## From a save: the punt already lies at the reef.
+func moor_now() -> void:
+	if boat == null:
+		_build_punt(ROW[ROW.size() - 1])
+	if _tween != null:
+		_tween.kill()
+	boat.position = ROW[ROW.size() - 1]
+	boat.rotation.y = _heading(ROW[ROW.size() - 2], ROW[ROW.size() - 1])
+	_moor()
+
+
+## Job and Yves row home to the village (ReliefQuest), two lanterns.
+func row_home() -> void:
+	if boat == null:
+		moor_now()
+	moored = false
+	_set_crew(2)
+	var back := ROW.duplicate()
+	back.reverse()
+	_sail(back, _home)
+
+
+## At the slip: they have gone up to the lifeboat house; a lantern is
+## left burning on the stern.
+func _home() -> void:
+	rowing = false
+	home = true
+	_set_crew(0)
+	(_lanterns[0] as Node3D).visible = true
+	print("MAREE_RELIEF_HOME")
+
+
+func home_now() -> void:
+	if boat == null:
+		_build_punt(ROW[0])
+	if _tween != null:
+		_tween.kill()
+	boat.position = ROW[0]
+	boat.rotation.y = _heading(ROW[1], ROW[0])
+	_home()
+
+
+static func _heading(a: Vector3, b: Vector3) -> float:
+	return atan2(-(b - a).x, -(b - a).z)
+
+
+## 0: nobody aboard, no light; 1: Job rowing, his lantern on the stern;
+## 2: Yves at the oars, Job on the stern thwart, a lantern at each end.
+func _set_crew(count: int) -> void:
+	_rower.visible = count >= 1
+	_passenger.visible = count >= 2
+	(_lanterns[0] as Node3D).visible = count >= 1
+	(_lanterns[1] as Node3D).visible = count >= 2
+
+
+func _build_punt(at: Vector3) -> void:
 	boat = Node3D.new()
 	boat.name = "JobPunt"
 	game.arena.add_child(boat)
-	boat.global_position = ROW[0]
+	boat.global_position = at
 	_bob = Node3D.new()
 	boat.add_child(_bob)
 	BoatHull.build(_bob, Vector3.ZERO, 3.4, 1.25, 0.5, 0.0, Color(0.16, 0.13, 0.1), Color(0.1, 0.09, 0.08), Color(0.08, 0.07, 0.06))
-	var coat := StandardMaterial3D.new()
-	coat.albedo_color = Color(0.05, 0.055, 0.07)
-	coat.roughness = 0.9
-	var body := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.22
-	capsule.height = 0.8
-	body.mesh = capsule
-	body.material_override = coat
-	body.position = Vector3(0, 0.62, 0.15)
-	body.rotation.x = 0.35
-	_bob.add_child(body)
-	var head := MeshInstance3D.new()
-	var ball := SphereMesh.new()
-	ball.radius = 0.11
-	ball.height = 0.22
-	head.mesh = ball
-	head.material_override = coat
-	head.position = Vector3(0, 1.0, 0.0)
-	_bob.add_child(head)
-	var cap := MeshInstance3D.new()
-	var brim := CylinderMesh.new()
-	brim.top_radius = 0.1
-	brim.bottom_radius = 0.13
-	brim.height = 0.06
-	cap.mesh = brim
-	cap.material_override = coat
-	cap.position = Vector3(0, 1.1, -0.02)
-	_bob.add_child(cap)
+	_rower = _figure(Vector3(0, 0, 0.15), 0.35)
+	_passenger = _figure(Vector3(0, -0.05, 1.05), 0.55)
 	for side: float in [-1.0, 1.0]:
 		var pivot := Node3D.new()
 		pivot.position = Vector3(side * 0.6, 0.5, 0.1)
@@ -381,38 +469,77 @@ func _depart() -> void:
 		oar.rotation.z = side * -0.25
 		pivot.add_child(oar)
 		_oars.append(pivot)
-	# His lantern on the stern thwart, and its glow on the water.
-	var flame := Brazier.new()
-	flame.setup(game.arena, boat.global_position + Vector3(0, 0.62, 1.2), true)
-	flame.remove_from_group("lanterns")
-	flame.reparent(_bob, true)
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.7, 0.36)
-	glow.light_energy = 1.0
-	glow.omni_range = 7.0
-	glow.position = Vector3(0, 0.9, 1.2)
-	_bob.add_child(glow)
-	var tween := boat.create_tween()
-	var legs := ROW.size() - 1
-	var total := 0.0
-	for k in legs:
-		total += (ROW[k + 1] as Vector3).distance_to(ROW[k])
-	for k in legs:
-		var a: Vector3 = ROW[k]
-		var b: Vector3 = ROW[k + 1]
-		tween.tween_callback(func() -> void: boat.rotation.y = atan2(-(b - a).x, -(b - a).z))
-		tween.tween_property(boat, "position", b, ROW_TIME * a.distance_to(b) / total)
-	tween.tween_callback(func() -> void:
-		boat.queue_free()
-		boat = null
-		print("MAREE_JOB_ASHORE"))
+	# The Bel-Espoir's lantern on the stern thwart beside Job, Yves's on
+	# the bow thwart (BoatHull: thwarts at a quarter of the length, their
+	# tops 0.385 m up), and their glow on the water.
+	for spot: Vector3 in [Vector3(0.35, 0.385, 0.85), Vector3(-0.3, 0.385, -0.85)]:
+		var holder := Node3D.new()
+		holder.position = spot
+		_bob.add_child(holder)
+		var model := BourgZone.prop(game.arena, "Lantern_01", boat.global_position, 0.0, false)
+		model.reparent(holder, false)
+		model.position = Vector3.ZERO
+		var flame := Brazier.new()
+		flame.setup(game.arena, boat.global_position, true)
+		flame.remove_from_group("lanterns")
+		flame.reparent(holder, false)
+		flame.position = Vector3(0, 0.13, 0)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.7, 0.36)
+		glow.light_energy = 1.0
+		glow.omni_range = 7.0
+		glow.position = Vector3(0, 0.45, 0)
+		holder.add_child(glow)
+		_lanterns.append(holder)
 
 
-## Bobbing on the swell; the oars sweep in a slow stroke.
+## A dark hunched figure in oilskins, `lean` forward over the thwart.
+func _figure(at: Vector3, lean: float) -> Node3D:
+	var coat := StandardMaterial3D.new()
+	coat.albedo_color = Color(0.05, 0.055, 0.07)
+	coat.roughness = 0.9
+	var figure := Node3D.new()
+	figure.position = at
+	_bob.add_child(figure)
+	var body := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.22
+	capsule.height = 0.8
+	body.mesh = capsule
+	body.material_override = coat
+	body.position = Vector3(0, 0.62, 0)
+	body.rotation.x = lean
+	figure.add_child(body)
+	var head := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.11
+	ball.height = 0.22
+	head.mesh = ball
+	head.material_override = coat
+	head.position = Vector3(0, 1.0, -0.15 - (lean - 0.35) * 0.4)
+	figure.add_child(head)
+	var cap := MeshInstance3D.new()
+	var brim := CylinderMesh.new()
+	brim.top_radius = 0.1
+	brim.bottom_radius = 0.13
+	brim.height = 0.06
+	cap.mesh = brim
+	cap.material_override = coat
+	cap.position = head.position + Vector3(0, 0.1, -0.02)
+	figure.add_child(cap)
+	return figure
+
+
+## Bobbing on the swell; the oars sweep in a slow stroke, or rest along
+## the gunwales.
 func _row(_delta: float) -> void:
 	_bob.position.y = 0.06 * sin(_t * 1.3)
 	_bob.rotation.z = 0.04 * sin(_t * 0.9)
 	var stroke := sin(_t * 1.6)
 	for pivot in _oars:
-		pivot.rotation.y = stroke * 0.45 * signf(pivot.position.x)
-		pivot.rotation.x = 0.12 * cos(_t * 1.6)
+		if rowing:
+			pivot.rotation.y = stroke * 0.45 * signf(pivot.position.x)
+			pivot.rotation.x = 0.12 * cos(_t * 1.6)
+		else:
+			pivot.rotation.y = -1.25 * signf(pivot.position.x)
+			pivot.rotation.x = 0.0

@@ -4,6 +4,9 @@ extends SceneTree
 ## from inside the player's collider, pause.
 ## Usage: godot --headless --path . --script res://tests/scene_runner.gd
 
+## A layer of its own for the coast rocks' temporary colliders (_aground).
+const REEF_LAYER := 1 << 19
+
 var _passed := 0
 var _failed := 0
 var game: MareeGame
@@ -865,6 +868,7 @@ func _test_village() -> void:
 	player.health = player.max_health
 	await _test_wax_crosses()
 	await _test_job_quest()
+	await _test_relief_quest()
 	_place_player(Vector3(0, 0.1, 9))
 	await _frames(30)
 
@@ -964,21 +968,133 @@ func _test_job_quest() -> void:
 	job.read_book()
 	_expect(job.stage == JobQuest.DONE and game.hud.note_panel.visible and game.achievements.done.has("JOB"), "the book is read: the achievement")
 	_expect(job.boat != null and job.boat.global_position.y < -0.5, "his punt is on the water")
-	var wet: Array[String] = []
-	for k in JobQuest.ROW.size() - 1:
-		for step in 11:
-			var p := (JobQuest.ROW[k] as Vector3).lerp(JobQuest.ROW[k + 1], step / 10.0)
-			for side: float in [-1.0, 1.0]:
-				var q := p + Vector3(side * 0.9, 0, 0)
-				var ray := PhysicsRayQueryParameters3D.create(q + Vector3(0, 6.0, 0), q + Vector3(0, -0.6, 0), StationArena.LAYER_WORLD)
-				var hit := space.intersect_ray(ray)
-				if not hit.is_empty():
-					wet.append("%s (%s)" % [str(q.snapped(Vector3.ONE * 0.5)), (hit.collider as Node).name])
-	_expect(wet.is_empty(), "the punt's way to the lighthouse crosses no land %s" % ", ".join(wet.slice(0, 5)))
+	var reef := await _aground([Vector3(46.0, -1.25, -30.0), Vector3(46.0, -1.25, -31.0)])
+	_expect(not reef.is_empty(), "the probe sees the reef's rocks (the old way ran over them at x = 46, z = -30)")
+	var wet := await _aground(JobQuest.ROW)
+	_expect(wet.is_empty(), "the punt's way to the lighthouse crosses no land nor reef %s" % ", ".join(wet.slice(0, 5)))
 	var pages: Array = job.journal()
 	_expect(pages.size() == 6, "his five lines and his book go in the notebook (%d)" % pages.size())
 	var saved: Dictionary = game.snapshot()
 	_expect(int(saved.job.stage) == JobQuest.DONE and (saved.job.lit as Array).size() == 3 and not SaveGame.validate(saved).is_empty(), "Job's quest goes in the save")
+	game.hud.hide_note()
+
+
+## Points along a boat's way (both gunwales, every tenth of each leg) that
+## touch land: the station's colliders, or the coast's rocks, which have
+## none in game (Coast): they get a temporary one here, on a layer of
+## their own, freed afterwards.
+func _aground(way: Array) -> Array[String]:
+	var temporary: Array[Node] = []
+	for node in game.arena.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var path := String(mesh.get_path()).to_lower()
+		if mesh.mesh != null and (path.contains("coast_") or path.contains("rocks")):
+			mesh.create_trimesh_collision()
+			for child in mesh.get_children():
+				if child is StaticBody3D:
+					(child as StaticBody3D).collision_layer = REEF_LAYER
+					temporary.append(child)
+	for k in 2:
+		await physics_frame
+	var space := game.arena.get_world_3d().direct_space_state
+	var hits: Array[String] = []
+	for k in way.size() - 1:
+		for step in 11:
+			var p := (way[k] as Vector3).lerp(way[k + 1], step / 10.0)
+			var along := ((way[k + 1] as Vector3) - (way[k] as Vector3)).normalized()
+			var across := along.cross(Vector3.UP)
+			for side: float in [-1.0, 1.0]:
+				for end: float in [-1.0, 0.0, 1.0]:
+					var q := p + across * side * 0.7 + along * end * 1.7
+					var ray := PhysicsRayQueryParameters3D.create(q + Vector3(0, 6.0, 0), q + Vector3(0, -0.6, 0), StationArena.LAYER_WORLD | REEF_LAYER)
+					var hit := space.intersect_ray(ray)
+					if not hit.is_empty():
+						hits.append("%s (%s)" % [str(q.snapped(Vector3.ONE * 0.5)), (hit.collider as Node).get_parent().name])
+	for body in temporary:
+		body.free()
+	return hits
+
+
+## "La relève": Job's voice from the reef, the Bel-Espoir's lantern carried
+## to the keeper's door, a tide held, the door opened a crack, Yves's log;
+## the punt home with both of them, the terrace's fires, the save.
+func _test_relief_quest() -> void:
+	var relief := game.relief
+	var job := game.job
+	var space := game.arena.get_world_3d().direct_space_state
+	game.arena.dike.gate.open()
+	await _rebaked()
+	job.moor_now()
+	_expect(job.moored and not job.rowing and job.boat.global_position.distance_to(JobQuest.ROW[JobQuest.ROW.size() - 1]) < 0.1, "Job's punt lies beached at the reef, nobody aboard")
+	var clear := true
+	for at: Vector3 in DikeZone.SPAWNS:
+		var probe := PhysicsShapeQueryParameters3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 0.35
+		probe.shape = ball
+		probe.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.9, 0))
+		probe.collision_mask = StationArena.LAYER_WORLD
+		clear = clear and space.intersect_shape(probe).is_empty()
+	_expect(clear, "the Drowned climb onto the terrace in the open, not inside the keeper's house")
+	_expect(relief.stage == 0 and not relief.lantern.visible and not relief.fires[0].lit and not relief.fires[1].lit, "before: no lantern on the parapet, the terrace's fires cold")
+	_place_player(Vector3(26.0, 0.1, -44.5))
+	await _frames(4)
+	_expect(relief.stage == ReliefQuest.CALLED and relief.heard.has("call") and relief.lantern.visible, "on the terrace, Job calls from the reef; his lantern is on the parapet")
+	_place_player(ReliefQuest.DOORSTEP + Vector3(0, 0.1, 0.3))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("barrée"), "the keeper's door is barred")
+	_place_player(Vector3(39.4, 0.1, -45.2))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Bel-Espoir"), "the lantern can be taken from the terrace")
+	relief.take_lantern()
+	_expect(relief.stage == ReliefQuest.CARRIED and not relief.lantern.visible, "the lantern is carried")
+	_place_player(ReliefQuest.DOORSTEP + Vector3(0, 0.1, 0.3))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Poser"), "it can be set down at the door")
+	var rounds := game.rounds
+	var before := [rounds.number, rounds.intermission, rounds.to_spawn]
+	rounds.number = maxi(rounds.number, 3)
+	rounds.intermission = 0.0
+	relief.set_lantern()
+	_expect(relief.stage == ReliefQuest.HOLD and relief.heard.has("door") and relief.lantern_down.visible and relief.hold_round == rounds.number, "Yves answers; the round in progress must be held")
+	await _frames(4)
+	_expect(relief.stage == ReliefQuest.HOLD, "the door stays barred while the round goes on")
+	rounds.to_spawn = 0
+	rounds.intermission = 4.0
+	await _frames(4)
+	_expect(relief.stage == ReliefQuest.OPEN and relief.heard.has("open") and relief.log_book.visible, "at the low tide Yves draws the bar; his log on the doorstep")
+	await create_timer(1.8).timeout
+	_expect(absf(relief.door_pivot.rotation.y - ReliefQuest.DOOR_OPEN) < 0.02, "the door has swung out a crack")
+	var tip := relief.door_pivot.global_transform * Vector3(-Lighthouse.DOOR_W, 0, 0)
+	_expect(tip.z > ReliefQuest.DOOR.z + 0.2 and tip.distance_to(Vector3(ReliefQuest.LOG_AT.x, 0, ReliefQuest.LOG_AT.z) + Vector3(0, tip.y, 0)) > 0.25, "outwards, clear of the log (tip %s)" % str(tip.snapped(Vector3.ONE * 0.01)))
+	var through := PhysicsRayQueryParameters3D.create(tip + Vector3(0.3, 0, 0.6), tip + Vector3(0.3, 0, -0.6), StationArena.LAYER_WORLD)
+	_expect(not space.intersect_ray(through).is_empty(), "the open door is solid")
+	rounds.number = before[0]
+	rounds.intermission = before[1]
+	rounds.to_spawn = before[2]
+	_place_player(ReliefQuest.LOG_AT + Vector3(0.3, 0.1, 0.5))
+	await _frames(4)
+	_expect(game.hud.interact_label.text.contains("Yves Le Bihan"), "his log can be read from the doorstep")
+	relief.read_log()
+	_expect(relief.stage == ReliefQuest.DONE and game.hud.note_panel.visible and game.achievements.done.has("RELIEF"), "the log is read: the achievement")
+	_expect(relief.fires[0].lit and relief.fires[1].lit and not relief.lantern_down.visible, "the terrace's two fires burn; the lantern has gone")
+	_expect(job.boat != null and job.rowing and not job.moored and job._passenger.visible, "the punt rows home with the two of them")
+	var slow := game.spawn_drowned(ReliefQuest.TERRACE_FIRES[0] + Vector3(-1.5, 0.1, 0.0))
+	slow.global_position = ReliefQuest.TERRACE_FIRES[0] + Vector3(-1.5, 0.1, 0.0)
+	slow.hold()
+	await _frames(3)
+	_expect(slow.fire_slow > 0.0, "a Drowned climbing by a terrace fire hesitates")
+	slow.take_hit(99999.0, false, Vector3.FORWARD)
+	var map := game.arena.nav_region.get_navigation_map()
+	var round_trip := NavigationServer3D.map_get_path(map, DikeZone.SPAWNS[0], DikeZone.SPAWNS[1], true)
+	_expect(round_trip.size() > 1 and round_trip[round_trip.size() - 1].distance_to(DikeZone.SPAWNS[1]) < 0.8, "the fires leave the way round the tower open")
+	_expect(game.arena.find_child("YvesBlanket", true, false) != null, "Yves's blanket and cap are by his father's mattress")
+	var pages: Array = relief.journal()
+	_expect(pages.size() == 5, "their four lines and Yves's log go in the notebook (%d)" % pages.size())
+	var saved: Dictionary = game.snapshot()
+	_expect(int(saved.relief.stage) == ReliefQuest.DONE and not SaveGame.validate(saved).is_empty(), "the relief goes in the save")
+	relief.restore(saved.relief)
+	_expect(job.home and job.boat.global_position.distance_to(JobQuest.ROW[0]) < 0.1 and not job.rowing, "from a save, the punt lies at the slip")
 	game.hud.hide_note()
 
 

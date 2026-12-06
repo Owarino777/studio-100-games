@@ -48,11 +48,14 @@ const LENS_R := 0.5
 ## The keeper's house, north-west of the tower on the rock terrace.
 const HOUSE := Vector3(-7.0, 0.0, -4.1)
 const HOUSE_SIZE := Vector3(4.0, 3.0, 3.0)
+## Its door, on the south front, 0.4 m west of the middle.
+const DOOR_W := 0.9
 const LANTERN_SEGMENTS := 16
 
 var lens_material: StandardMaterial3D
 var lantern_light: OmniLight3D
 var lens_mounted := false
+var keeper_door: MeshInstance3D
 
 
 static func build(arena: StationArena) -> Lighthouse:
@@ -77,7 +80,7 @@ static func build(arena: StationArena) -> Lighthouse:
 	_windows(arena, paint)
 	_lantern(arena, paint, glass, brass)
 	light._lens(arena, brass)
-	_house(arena, granite, paint)
+	light.keeper_door = _house(arena, granite, paint)
 	_colliders(arena)
 	light._lights(arena)
 	return light
@@ -403,7 +406,7 @@ static func _lantern(arena: StationArena, paint: Material, glass: Material, bras
 		_part(arena, Vector3(0.05, 1.1, 0.05), _p(a, RAIL_R, GALLERY_Y + 0.55), a, paint)
 
 
-static func _part(arena: StationArena, size: Vector3, at: Vector3, rot_y: float, mat: Material) -> void:
+static func _part(arena: StationArena, size: Vector3, at: Vector3, rot_y: float, mat: Material) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
@@ -412,6 +415,7 @@ static func _part(arena: StationArena, size: Vector3, at: Vector3, rot_y: float,
 	mesh.position = at
 	mesh.rotation.y = rot_y
 	arena.add_child(mesh)
+	return mesh
 
 
 static func _cylinder(arena: StationArena, top: float, bottom: float, height: float, offset: Vector3, mat: Material) -> MeshInstance3D:
@@ -472,8 +476,9 @@ func _lens(arena: StationArena, brass: Material) -> void:
 		_part(arena, Vector3(0.03, 1.56, 0.03), _p(a, 0.63, GALLERY_Y + 1.72), a, brass)
 
 
-## The keeper's house at the foot, on the station side.
-static func _house(arena: StationArena, granite: Material, paint: Material) -> void:
+## The keeper's house at the foot, on the station side. Returns its door
+## (Yves opens it a crack in ReliefQuest).
+static func _house(arena: StationArena, granite: Material, paint: Material) -> MeshInstance3D:
 	var house := AT + HOUSE
 	var body := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -492,8 +497,12 @@ static func _house(arena: StationArena, granite: Material, paint: Material) -> v
 	arena.add_child(roof)
 	_part(arena, Vector3(0.5, 1.0, 0.5), house + Vector3(1.3, HOUSE_SIZE.y + 1.2, -0.6), 0.0, granite)
 	# Door and windows on the south front, towards the causeway.
-	_part(arena, Vector3(0.9, 2.0, 0.08), house + Vector3(-0.4, 1.0, HOUSE_SIZE.z / 2.0 + 0.02), 0.0, paint)
+	# A planked door painted the grey-blue of the coast's shutters.
+	var boards := (arena.mats["planks"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+	boards.albedo_color = Color(0.42, 0.56, 0.62)
+	var door := _part(arena, Vector3(DOOR_W, 2.0, 0.08), house + Vector3(-0.4, 1.0, HOUSE_SIZE.z / 2.0 + 0.02), 0.0, boards)
 	_part(arena, Vector3(0.7, 0.8, 0.08), house + Vector3(1.2, 1.7, HOUSE_SIZE.z / 2.0 + 0.02), 0.0, paint)
+	return door
 
 
 # ---------------------------------------------------------------- collision
