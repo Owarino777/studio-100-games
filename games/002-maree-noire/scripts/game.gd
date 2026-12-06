@@ -289,6 +289,8 @@ func restart() -> void:
 		SaveGame.erase()
 	skip_title = true
 	get_tree().paused = false
+	# The session ends here: not "unclean" at the next start (playtest 17).
+	telemetry.close()
 	get_tree().reload_current_scene()
 
 
@@ -485,6 +487,7 @@ func return_to_title() -> void:
 	save_run()
 	skip_title = false
 	get_tree().paused = false
+	telemetry.close()
 	get_tree().reload_current_scene()
 
 

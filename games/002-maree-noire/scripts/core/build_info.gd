@@ -14,7 +14,10 @@ static var _info: Dictionary = {}
 static func info() -> Dictionary:
 	if _info.is_empty():
 		_info = {"version": VERSION, "commit": "dev", "date": ""}
-		if FileAccess.file_exists(FILE):
+		# Only an exported build: from the editor the file is the last
+		# export's, older than the code running (playtest 17's journal
+		# named a commit of the day before).
+		if OS.has_feature("template") and FileAccess.file_exists(FILE):
 			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 			if data is Dictionary:
 				_info["commit"] = str((data as Dictionary).get("commit", "dev")).left(12)
