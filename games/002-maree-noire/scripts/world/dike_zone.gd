@@ -18,7 +18,10 @@ const CAUSE_N := -42.5
 const TERRACE_X0 := 24.5
 const TERRACE_X1 := 40.0
 const TERRACE_N := -54.0
-const SPAWNS := [Vector3(39.0, 0.2, -53.0), Vector3(25.6, 0.2, -53.2)]
+## Where the Drowned climb over the north parapet: the north-east corner,
+## and between the keeper's house and the tower (the house stands from
+## x = 25 to 29, z = -53.6 to -50.6: the second entry used to be inside it).
+const SPAWNS := [Vector3(39.0, 0.2, -53.0), Vector3(31.0, 0.2, -53.3)]
 const RHUM_AT := Vector3(28.0, 0.0, -50.3)
 
 var gate: PaidDoor
